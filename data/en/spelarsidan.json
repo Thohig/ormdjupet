@@ -1,5 +1,14 @@
 {
   "spelarsidan": {
+    "kronika_rubrik": "The chronicle",
+    "kronika_mote": "You met.",
+    "kronika_korsning": "Your paths crossed, {tid} apart.",
+    "kronika_narmast": "You were only {n} squares apart, without seeing each other.",
+    "kronika_uppe": "Went up with {guld} gold.",
+    "kronika_dog": "Fell to {orsak}.",
+    "kronika_dog_tyst": "Died in the deep.",
+    "kronika_kvar": "Was still down when the wandering was ended.",
+    "kronika_langst": "Came {n} squares from the entrance, and was down for {tid}.",
     "kronika_sek": "{n} s",
     "kronika_min": "{n} min",
     "kort_motet": "You have met",

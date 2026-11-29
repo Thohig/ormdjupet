@@ -228,31 +228,6 @@ export class Pergamentet {
     return Math.min(this.canvas.clientWidth, this.canvas.clientHeight) / this.rutor;
   }
 
-  // ritaPapper ritar papperet en gång för fönstrets storlek: färgen,
-  // fläckarna och de mörka kanterna.
-  private ritaPapper(w: number, h: number): HTMLCanvasElement {
-    const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    const g = c.getContext("2d")!;
-    g.fillStyle = F.papper;
-    g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 70; i++) {
-      const x = hash(i, 1) * w, y = hash(i, 2) * h, r = 20 + hash(i, 3) * Math.min(w, h) * 0.18;
-      const f = g.createRadialGradient(x, y, 0, x, y, r);
-      f.addColorStop(0, F.flack + "38");
-      f.addColorStop(1, F.flack + "00");
-      g.fillStyle = f;
-      g.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-    const kant = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.hypot(w, h) * 0.55);
-    kant.addColorStop(0, F.kant + "00");
-    kant.addColorStop(1, F.kant + "d0");
-    g.fillStyle = kant;
-    g.fillRect(0, 0, w, h);
-    return c;
-  }
-
   // bild ger chunkens bläck, ritat om när chunken eller det man har sett i
   // den har ändrats.
   private bild(c: Chunkvy, n: number): HTMLCanvasElement {
@@ -265,89 +240,7 @@ export class Pergamentet {
     const har = this.bilder.get(k);
     if (har && har.version === version) return har.canvas;
     const canvas = har?.canvas ?? document.createElement("canvas");
-    canvas.width = canvas.height = n * PPR;
-    const g = canvas.getContext("2d")!;
-    g.clearRect(0, 0, canvas.width, canvas.height);
-    const m = l.minne;
-    const ox = c.cx * n, oy = c.cy * n;
-    // Golvet som en svag lavering, och det man har ritat av från den andra
-    // blekare.
-    const avritat = (x: number, y: number) => !m.harSett(x, y) && m.harAvritat(x, y);
-    g.fillStyle = F.golv;
-    for (let y = 0; y < n; y++) {
-      for (let x = 0; x < n; x++) {
-        const sett = m.harSett(ox + x, oy + y);
-        if (!sett && !m.harAvritat(ox + x, oy + y)) continue;
-        const t = c.rutor[y * n + x];
-        g.globalAlpha = sett ? 1 : 0.55;
-        if (golv(t)) g.fillRect(x * PPR, y * PPR, PPR, PPR);
-      }
-    }
-    g.globalAlpha = 1;
-    // Murarna som darriga streck där golv möter något annat, i bläck där
-    // man har sett och i den andras färg där man har ritat av.
-    g.lineWidth = 1.3;
-    g.lineCap = "round";
-    const andra = l.andra !== undefined ? platsfarg(l.andra) : F.black;
-    for (const egen of [true, false]) {
-      g.strokeStyle = egen ? F.black : andra;
-      g.beginPath();
-      const streck = (x0: number, y0: number, x1: number, y1: number) => {
-        const d = P.darr * PPR;
-        const mx = (x0 + x1) / 2 + (hash(ox * PPR + x0 + x1, oy * PPR + y0 + y1, 1) - 0.5) * 2 * d;
-        const my = (y0 + y1) / 2 + (hash(ox * PPR + x0 + x1, oy * PPR + y0 + y1, 2) - 0.5) * 2 * d;
-        g.moveTo(x0, y0);
-        g.quadraticCurveTo(mx, my, x1, y1);
-      };
-      for (let y = 0; y < n; y++) {
-        for (let x = 0; x < n; x++) {
-          const gx = ox + x, gy = oy + y;
-          if ((egen ? !m.harSett(gx, gy) : !avritat(gx, gy)) || !golv(c.rutor[y * n + x])) continue;
-          const px = x * PPR, py = y * PPR;
-          if (!golv(m.ruta(gx, gy - 1))) streck(px, py, px + PPR, py);
-          if (!golv(m.ruta(gx, gy + 1))) streck(px, py + PPR, px + PPR, py + PPR);
-          if (!golv(m.ruta(gx - 1, gy))) streck(px, py, px, py + PPR);
-          if (!golv(m.ruta(gx + 1, gy))) streck(px + PPR, py, px + PPR, py + PPR);
-        }
-      }
-      g.stroke();
-    }
-    // Rämnans rasade och låsta korsningar, och trapporna.
-    for (let y = 0; y < n; y++) {
-      for (let x = 0; x < n; x++) {
-        if (!m.harSett(ox + x, oy + y)) continue;
-        const t = c.rutor[y * n + x];
-        const px = x * PPR, py = y * PPR;
-        if (t === "%") {
-          g.strokeStyle = F.ras;
-          g.lineWidth = 1;
-          g.beginPath();
-          for (let i = 0; i < 3; i++) {
-            g.moveTo(px + i * 3, py + PPR);
-            g.lineTo(px + i * 3 + 3, py);
-          }
-          g.stroke();
-        } else if (t === "=") {
-          g.strokeStyle = F.galler;
-          g.lineWidth = 1.2;
-          g.beginPath();
-          for (let i = 1; i < 4; i++) {
-            g.moveTo(px + i * 2, py + 1);
-            g.lineTo(px + i * 2, py + PPR - 1);
-          }
-          g.stroke();
-        } else if (t === "<") {
-          g.strokeStyle = F.black;
-          g.lineWidth = 1;
-          g.beginPath();
-          for (let i = 1; i < 4; i++) {
-            g.moveTo(px + 1, py + i * 2);
-            g.lineTo(px + PPR - 1, py + i * 2);
-          }
-          g.stroke();
-        }
-      }
-    }
+    ritaBlack(canvas, c, n, l.minne, l.andra !== undefined ? platsfarg(l.andra) : F.black);
     this.bilder.set(k, { canvas, version });
     return canvas;
   }
@@ -364,7 +257,7 @@ export class Pergamentet {
     }
     const c = this.ctx;
     c.setTransform(1, 0, 0, 1, 0, 0);
-    if (!this.papper) this.papper = this.ritaPapper(this.canvas.width, this.canvas.height);
+    if (!this.papper) this.papper = ritaPapper(this.canvas.width, this.canvas.height);
     c.drawImage(this.papper, 0, 0);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     const r = this.storlek();
@@ -501,4 +394,126 @@ export function ritaNal(c: CanvasRenderingContext2D, x: number, y: number, typ: 
   c.textAlign = "center";
   c.textBaseline = "middle";
   c.fillText(tecken, x, y - (liten ? 0 : 6) + 0.5);
+}
+
+// ritaPapper ritar papperet en gång för fönstrets storlek: färgen,
+// fläckarna och de mörka kanterna.
+export function ritaPapper(w: number, h: number): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+  g.fillStyle = F.papper;
+  g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 70; i++) {
+    const x = hash(i, 1) * w, y = hash(i, 2) * h, r = 20 + hash(i, 3) * Math.min(w, h) * 0.18;
+    const f = g.createRadialGradient(x, y, 0, x, y, r);
+    f.addColorStop(0, F.flack + "38");
+    f.addColorStop(1, F.flack + "00");
+    g.fillStyle = f;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  const kant = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.hypot(w, h) * 0.55);
+  kant.addColorStop(0, F.kant + "00");
+  kant.addColorStop(1, F.kant + "d0");
+  g.fillStyle = kant;
+  g.fillRect(0, 0, w, h);
+  return c;
+}
+
+
+// Bläckminne är det ritaBlack behöver av ett minne: det man har sett, det
+// man har ritat av och rutorna.
+export type Blackminne = {
+  harSett(x: number, y: number): boolean;
+  harAvritat(x: number, y: number): boolean;
+  ruta(x: number, y: number): string;
+};
+
+// ritaBlack ritar chunkens bläck i canvasen: golvet som en svag lavering,
+// murarna som darriga streck (i bläck där man har sett, i andra-färgen där
+// man har ritat av), rämnans korsningar och trapporna. Pergamentet och
+// krönikan ritar med den.
+export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: Blackminne, andra: string) {
+  canvas.width = canvas.height = n * PPR;
+  const g = canvas.getContext("2d")!;
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  const ox = c.cx * n, oy = c.cy * n;
+  // Golvet som en svag lavering, och det man har ritat av från den andra
+  // blekare.
+  const avritat = (x: number, y: number) => !m.harSett(x, y) && m.harAvritat(x, y);
+  g.fillStyle = F.golv;
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const sett = m.harSett(ox + x, oy + y);
+      if (!sett && !m.harAvritat(ox + x, oy + y)) continue;
+      const t = c.rutor[y * n + x];
+      g.globalAlpha = sett ? 1 : 0.55;
+      if (golv(t)) g.fillRect(x * PPR, y * PPR, PPR, PPR);
+    }
+  }
+  g.globalAlpha = 1;
+  // Murarna som darriga streck där golv möter något annat, i bläck där
+  // man har sett och i den andras färg där man har ritat av.
+  g.lineWidth = 1.3;
+  g.lineCap = "round";
+  for (const egen of [true, false]) {
+    g.strokeStyle = egen ? F.black : andra;
+    g.beginPath();
+    const streck = (x0: number, y0: number, x1: number, y1: number) => {
+      const d = P.darr * PPR;
+      const mx = (x0 + x1) / 2 + (hash(ox * PPR + x0 + x1, oy * PPR + y0 + y1, 1) - 0.5) * 2 * d;
+      const my = (y0 + y1) / 2 + (hash(ox * PPR + x0 + x1, oy * PPR + y0 + y1, 2) - 0.5) * 2 * d;
+      g.moveTo(x0, y0);
+      g.quadraticCurveTo(mx, my, x1, y1);
+    };
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const gx = ox + x, gy = oy + y;
+        if ((egen ? !m.harSett(gx, gy) : !avritat(gx, gy)) || !golv(c.rutor[y * n + x])) continue;
+        const px = x * PPR, py = y * PPR;
+        if (!golv(m.ruta(gx, gy - 1))) streck(px, py, px + PPR, py);
+        if (!golv(m.ruta(gx, gy + 1))) streck(px, py + PPR, px + PPR, py + PPR);
+        if (!golv(m.ruta(gx - 1, gy))) streck(px, py, px, py + PPR);
+        if (!golv(m.ruta(gx + 1, gy))) streck(px + PPR, py, px + PPR, py + PPR);
+      }
+    }
+    g.stroke();
+  }
+  // Rämnans rasade och låsta korsningar, och trapporna.
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      if (!m.harSett(ox + x, oy + y)) continue;
+      const t = c.rutor[y * n + x];
+      const px = x * PPR, py = y * PPR;
+      if (t === "%") {
+        g.strokeStyle = F.ras;
+        g.lineWidth = 1;
+        g.beginPath();
+        for (let i = 0; i < 3; i++) {
+          g.moveTo(px + i * 3, py + PPR);
+          g.lineTo(px + i * 3 + 3, py);
+        }
+        g.stroke();
+      } else if (t === "=") {
+        g.strokeStyle = F.galler;
+        g.lineWidth = 1.2;
+        g.beginPath();
+        for (let i = 1; i < 4; i++) {
+          g.moveTo(px + i * 2, py + 1);
+          g.lineTo(px + i * 2, py + PPR - 1);
+        }
+        g.stroke();
+      } else if (t === "<") {
+        g.strokeStyle = F.black;
+        g.lineWidth = 1;
+        g.beginPath();
+        for (let i = 1; i < 4; i++) {
+          g.moveTo(px + 1, py + i * 2);
+          g.lineTo(px + PPR - 1, py + i * 2);
+        }
+        g.stroke();
+      }
+    }
+  }
 }

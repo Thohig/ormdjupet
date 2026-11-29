@@ -17,6 +17,7 @@ import { Pergamentet } from "./pergamentet";
 import { Ljuden, type Ljudvy } from "./ljuden";
 import { Spelkort, type Kortvy } from "./spelkort";
 import { bild } from "./kortbilder";
+import { Kronikan, type Kronika } from "./kronikan";
 
 // Spelvy är Djupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -40,6 +41,8 @@ type Spelvy = {
   teckenlista?: Teckentyp[];
   ljud?: Ljudvy[];
   kort?: Kortvy[];
+  kronika?: Kronika;
+  kronikaChunkar?: Chunkvy[];
   avritat?: { cx: number; cy: number; bitar: string }[];
   uppsatta?: Uppsattvy[];
   oppnar?: number;
@@ -117,6 +120,9 @@ if (harWebGL()) {
 const pergamentet = new Pergamentet($("pergamentet"), $<HTMLCanvasElement>("pergamentCanvas"), $("stangPergamentet"), $("nalval"), (o) => onska(o));
 const ljuden = new Ljuden();
 const spelkort = new Spelkort($("spelkort"), $("storkort"), () => matchMedia("(max-width: 700px)").matches);
+// Krönikan när vandringen är slut; den kommer en gång och sparas här.
+const kronikan = new Kronikan($("kronikan"), (k) => spelkort.visaStort(k));
+let kronika: { k: Kronika; chunkar: Chunkvy[] } | null = null;
 const minikartan = new Minikartan($<HTMLCanvasElement>("minikartan"), () => pergamentet.oppna());
 
 // visaNiva skriver kamerans nivå mellan knapparna, en stund efter bytet.
@@ -155,6 +161,8 @@ const kanal = oppnaKanal({
           pergamentet.glom();
           ljuden.glom();
           spelkort.glom();
+          kronikan.glom();
+          kronika = null;
         }
         if (spel.chunks) {
           for (const c of spel.chunks) minne.chunk(c, spel.chunkSida ?? 32);
@@ -162,6 +170,7 @@ const kanal = oppnaKanal({
         }
         if (spel.ser) minne.nyttSer(spel.ser, spel.chunkSida ?? 32);
         if (spel.avritat) minne.nyttAvritat(spel.avritat, spel.chunkSida ?? 32);
+        if (spel.kronika) kronika = { k: spel.kronika, chunkar: spel.kronikaChunkar ?? [] };
         if (vy.fas === "omgang") {
           ljuden.nya(spel.ljud ?? []);
           spelkort.nya(spel.kort ?? []);
@@ -392,6 +401,8 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   const slut = v.fas === "slut";
   const paIngangen = !!jag && !jag.uppe && jag.x === jag.ingang[0] && jag.y === jag.ingang[1];
   $("slutet").hidden = !slut;
+  document.body.classList.toggle("slut", slut);
+  if (slut && kronika) kronikan.visa(kronika.k, kronika.chunkar, s.chunkSida!, v.taktMs, s.teckenlista ?? []);
   $("tillLobbyn").hidden = !slut || !s.spelledare;
   $("gaUpp").hidden = slut || !paIngangen;
   $("taFacklan").hidden = slut || !(s.kanTa || s.kanOppna || s.kanSatta) || !!jag?.uppe || !!jag?.dod || !!s.oppnar;

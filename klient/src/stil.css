@@ -221,7 +221,23 @@ details[open] > summary { margin-bottom: 8px; }
 }
 .slutet {
   position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center;
-  justify-content: center; gap: 8px; text-align: center; background: rgba(13, 11, 17, .78);
+  gap: 8px; text-align: center; background: rgba(13, 11, 17, .9); overflow-y: auto; padding: 24px 12px 40px;
+}
+/* Loggen döljs medan krönikan står uppe; den har det loggen sa. */
+body.slut #loggen { display: none; }
+/* Krönikan (src/kronikan.ts): kartan, en rad per händelse med var sin spalt
+   och mitten emellan, och hur det slutade. */
+.kronikan { width: min(900px, 100%); text-align: left; }
+.kronikan h2 { text-align: center; }
+.kronika-karta { display: block; width: 100%; border-radius: 8px; box-shadow: 0 4px 18px rgba(0, 0, 0, .6); margin-bottom: 14px; }
+.kronika-rader { display: grid; grid-template-columns: 1fr minmax(90px, 160px) 1fr; gap: 6px 12px; align-items: start; }
+.kronika-namn { font-size: 15px; padding-bottom: 6px; border-bottom: 1px solid var(--linje); }
+.kronika-hand { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
+.kronika-mitt { text-align: center; font-size: 13px; color: var(--guld2); }
+.kronika-slut { margin-top: 8px; padding: 8px 10px; border-left: 3px solid; font-size: 13px; background: var(--yta2); border-radius: 4px; }
+@media (max-width: 700px) {
+  .kronika-rader { grid-template-columns: 1fr 70px 1fr; gap: 4px 6px; }
+  .kronika-hand { font-size: 12px; }
 }
 /* Under vandringen står bara Värdsidan kvar av sidhuvudet, uppe till höger,
    och loggens senaste rader nere till vänster. */

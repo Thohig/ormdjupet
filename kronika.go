@@ -76,6 +76,7 @@ type kronika struct {
 	Takter   int            `json:"takter"`
 	Vandrare []kronvandrare `json:"vandrare"`
 	Mitt     []kronhandelse `json:"mitt"`
+	Tecken   []teckenvy     `json:"tecken,omitempty"` // tecknen båda ristade
 }
 
 // laggVag lägger rutan vandraren gick till på vägen, med takten.
@@ -91,6 +92,9 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 	}
 	takt := k.Takt()
 	c := &kronika{Takter: takt}
+	for _, t := range w.Tecken {
+		c.Tecken = append(c.Tecken, teckenvy{t.X, t.Y, t.Hall, t.Typ, t.Nr, t.DX, t.DY})
+	}
 	nr := make([]int, 0, len(w.V))
 	for n := range w.V {
 		nr = append(nr, n)

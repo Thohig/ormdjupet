@@ -1,6 +1,15 @@
 {
   "_om": "Spelarsidans texter (klient/index.html, klient/src/spelarsida.ts) och raderna i loggen som kvällen skickar dit (logg_*), på nyckel. Sidan visar dem med t(\"nyckel\") och data-t=\"nyckel\" (klient/src/grund/texter.ts). {namn} och liknande fylls i.",
   "spelarsidan": {
+    "kronika_rubrik": "Krönikan",
+    "kronika_mote": "Ni möttes.",
+    "kronika_korsning": "Era vägar korsades, med {tid} emellan.",
+    "kronika_narmast": "Ni var bara {n} rutor ifrån varandra, utan att se varandra.",
+    "kronika_uppe": "Gick upp med {guld} guld.",
+    "kronika_dog": "Dog för {orsak}.",
+    "kronika_dog_tyst": "Dog i djupet.",
+    "kronika_kvar": "Var kvar nere när vandringen avslutades.",
+    "kronika_langst": "Kom {n} rutor från ingången, och var nere i {tid}.",
     "kronika_sek": "{n} s",
     "kronika_min": "{n} min",
     "kort_motet": "Ni har mötts",
