@@ -130,14 +130,15 @@ senare steg fylls i när stegen byggs.
   byggd från fröet och chunkens läge (`grund.Delslump`). Varje kant mellan
   två chunks har **portar** som båda är överens om. En chunk är **salar**
   (rum och korridorer) eller **grottor**. Varje vandrare har en **ingång**,
-  en trappa mitt i sitt **ingångsrum**, 4–7 chunks från den andra.
+  en trappa mitt i sitt **ingångsrum**, 3–8 chunks från den andra.
   **Gå ner** tar båda dit från lobbyn; **gå upp** gör man på sin egen
   ingång, och vandringen är slut när båda är uppe.
 - **rämnan** och **korsningarna**: rämnan går mellan ingångarna, oändligt
   långt norrut och söderut, och går bara att korsa vid en korsning. En
   korsning är **öppen**, **rasad**, **låst** från andra sidan eller
   **gömd**; bara de öppna går att gå igenom än. **Mötesläget** (Möten på
-  värdsidan: Sällan, Ibland, Ofta) styr hur ofta de finns och är öppna.
+  värdsidan: Sällan, Ibland, Ofta) styr hur ofta de finns och är öppna,
+  och hur långt isär ingångarna ligger.
 - **kartan** (`klient/src/karta3d.ts`, `data/kartan.json`): djupet snett
   ovanifrån i three.js i hela fönstret, med **murar**, **berget** bakom
   dem, **facklorna** (lagda av generatorn) och **figurerna**

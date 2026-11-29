@@ -181,3 +181,59 @@ Frågor efter bygget:
    finns kvar att vrida på är (a) att mötesläget också styr hur långt
    isär ingångarna ligger (Ofta närmare), (b) färre varelser nära
    ingångarnas rad i Ofta, eller (c) lägre mål för två AI-vandrare.
+
+## Nästa
+
+Förslag på frågorna ovan, inskrivna på användarens begäran
+(2026-11-29). Inget av det är byggt eller mätt än, och det byggs först
+när användaren har sagt ja.
+
+**Svar på frågorna:**
+
+- Fråga 1: målen står kvar (10–20, 35–50 och 60–75 %).
+- Fråga 3: djupet gäller människor också, som det redan är byggt.
+- Fråga 2 och 4: Tjuven behåller de fyra liven och smygandet. Hon ändras
+  inte mer förrän Ormynglet nedan är mätt.
+- Fråga 5: (a) och ynglet nedan, inte (b). (c) bara om målen ändå inte
+  nås.
+
+**1. Mötesläget styr avståndet mellan ingångarna.** `ingangar_avstand`
+flyttas från `djupet` in i varje läge i `motet` (`data/djupet.json`), och
+`nyttDjup` i `djupet.go` läser det från läget:
+
+| Mötesläge | Ingångarna isär |
+| --- | --- |
+| Sällan | 5–8 chunks |
+| Ibland | 4–6 chunks |
+| Ofta | 3–5 chunks |
+
+Det är vad man väntar sig av Ofta, och det rör bara data. Kortare väg ger
+färre varelser på vägen och därmed färre flykter. Kontrollen av
+datafilerna och testet av avståndet i `djupet_test.go` följer med.
+
+**2. Ormynglet blir långsammare** (`steg_sekunder` 0,33 → 0,40 i
+`data/varelser.json`). En vandrare tar ett steg på 0,3 sekunder, så ynglet
+hinner i dag nästan alltid ifatt den som flyr, och nästan alla som dör
+dör på flykt. Ändringen gäller både mötena och Tjuven. Ynglet slår lika
+hårt som förut när det väl hinner fram.
+
+**Inte (b).** Färre varelser nära ingångarnas rad i Ofta skulle låta
+mötesläget styra hur farligt djupet är, och de två valen ska hållas isär.
+
+**(c) om det inte räcker.** Når Ofta ändå inte 60 % sänks målen för två
+AI-vandrare till ungefär 30–45 % (Ibland) och 50–65 % (Ofta). En människa
+som letar möts oftare.
+
+**3. Webbläsarprovet når mötet** (punkt 4 och 5 i [todo.md](todo.md)).
+`-simulera` letar upp ett frö där två AI-vandrare möts tidigt i Ofta, och
+webbläsarprovet startar provläget med det fröet. Då provas mötet, att ge
+en fackla, viskningen och korsningen och närmast i krönikan i
+webbläsaren, utan något särskilt i spelet för provet.
+
+**4. Shaderfelet** (punkt 3 i [todo.md](todo.md)): webbläsarprovet
+stoppar vid varje shaderfel i konsolen, så att det fångas nästa gång det
+syns. Ingen ändring i `stil.ts` förrän felet går att få fram.
+
+**Prova:** `-simulera 60 -ai 2` med fröna 1001 och 2001 före och efter
+varje del, och tabellen ovan uppdateras. Sedan `verktyg/kontroll.sh`,
+robotarna och webbläsarprovet på båda språken. En commit för varje del.

@@ -127,10 +127,11 @@ func TestRamnanKorsasBaraVidOppnaKorsningar(t *testing.T) {
 func TestIngangarna(t *testing.T) {
 	d := provdata(t, "sv").Djupet
 	for fro := uint64(1); fro <= 50; fro++ {
-		dj := nyttDjup(fro, &d, "ibland")
+		mote := moteslagen[fro%uint64(len(moteslagen))]
+		dj := nyttDjup(fro, &d, mote)
 		avst := dj.ingangX[1] - dj.ingangX[0]
-		if avst < d.IngangarAvstand[0] || avst > d.IngangarAvstand[1] {
-			t.Fatalf("frö %d: ingångarna ligger %d chunks isär", fro, avst)
+		if a := d.Motet[mote].IngangarAvstand; avst < a[0] || avst > a[1] {
+			t.Fatalf("frö %d (%s): ingångarna ligger %d chunks isär", fro, mote, avst)
 		}
 		if !(dj.ingangX[0] < dj.ramna && dj.ramna <= dj.ingangX[1]) {
 			t.Fatalf("frö %d: rämnan ligger inte mellan ingångarna", fro)
