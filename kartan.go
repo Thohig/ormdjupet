@@ -38,9 +38,18 @@ type Kartdata struct {
 		Radie  float64 `json:"radie"`
 		Styrka float64 `json:"styrka"`
 	} `json:"vandrarens_fackla"`
-	Manljus float64 `json:"manljus"`
-	TrogtMs float64 `json:"trogt_ms"`
+	Manljus    float64 `json:"manljus"`
+	TrogtMs    float64 `json:"trogt_ms"`
+	Minikartan struct {
+		Storlek     float64           `json:"storlek"`
+		StorlekSmal float64           `json:"storlek_smal"`
+		Radie       float64           `json:"radie"`
+		Farger      map[string]string `json:"farger"`
+	} `json:"minikartan"`
 }
+
+// minikartansFarger är färgerna minikartan behöver.
+var minikartansFarger = []string{"bakgrund", "golv", "minne", "mur", "ras", "galler", "kista", "oppnad", "falla", "kant"}
 
 var fargform = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
@@ -102,5 +111,17 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 	}
 	if d.TrogtMs < 10 || d.TrogtMs > 500 {
 		k.Fel(fil, "trogt_ms ska vara 10–500 (%g)", d.TrogtMs)
+	}
+	m := d.Minikartan
+	if m.Storlek < 60 || m.Storlek > 400 || m.StorlekSmal < 60 || m.StorlekSmal > m.Storlek {
+		k.Fel(fil, "minikartan: storlek ska vara 60–400 och storlek_smal 60 eller mer, högst storlek")
+	}
+	if m.Radie < 5 || m.Radie > 80 {
+		k.Fel(fil, "minikartan: radie ska vara 5–80 (%g)", m.Radie)
+	}
+	for _, namn := range minikartansFarger {
+		if !fargform.MatchString(m.Farger[namn]) {
+			k.Fel(fil, "minikartan: färgen %s ska vara #rrggbb (%q)", namn, m.Farger[namn])
+		}
 	}
 }

@@ -9,9 +9,10 @@ import { atgard, oppnaKanal, tillSkalet, type Lage, type Meddelande } from "./gr
 import { byttSprak, forval, laddade, laddaTexter, t } from "./grund/texter";
 import { el, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
-import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartvy, type Vandrarvy, type Varelsevy } from "./platt";
+import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Vandrarvy, type Varelsevy } from "./platt";
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
+import { Minikartan } from "./minikartan";
 
 // Spelvy är Djupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -96,6 +97,9 @@ if (harWebGL()) {
   $("zoomknappar").hidden = true;
 }
 
+// Minikartan nere till höger. Ett tryck på den öppnar pergamentet.
+const minikartan = new Minikartan($<HTMLCanvasElement>("minikartan"), () => {});
+
 // visaNiva skriver kamerans nivå mellan knapparna, en stund efter bytet.
 let nivaTimer = 0;
 function visaNiva(namn: string) {
@@ -128,6 +132,7 @@ const kanal = oppnaKanal({
         if (vy.fas === "omgang" && forut !== "omgang" && forut !== undefined) {
           karta.glom();
           minne.glom();
+          minikartan.glom();
         }
         if (spel.chunks) {
           for (const c of spel.chunks) minne.chunk(c, spel.chunkSida ?? 32);
@@ -205,6 +210,8 @@ window.addEventListener("keydown", (e) => {
     onska("ta");
   } else if (e.key === "t" || e.key === "T") {
     onska("tand");
+  } else if (e.key === "m" || e.key === "M") {
+    minikartan.vaxla();
   } else if (e.key === "z" || e.key === "Z") {
     karta3d?.byt(0);
   } else if (e.key === "+") {
@@ -295,13 +302,15 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   // Åskådaren ser det vandraren den följer ser, som om den vore sin egen.
   const v = vv.du >= 0 ? vv : { ...vv, du: s.tittar ?? -1 };
   const vandrare = s.vandrare ?? [];
-  karta.uppdatera({
+  const lage: Kartlage = {
     chunkSida: s.chunkSida!, vandrare, du: v.du, takt: v.takt ?? 0, taktMs: v.taktMs,
     takterPerSteg: s.takterPerSteg ?? 1, pausad: !!v.pausad || v.fas !== "omgang",
     namn: new Map(v.platser.map((p) => [p.nr, p.namn])),
     minne, borta: new Set((s.borta ?? []).map(([x, y]) => x + "," + y)), sken: s.sken ?? [],
     fackla: s.fackla ?? 0, radie: s.radie ?? 1, varelser: s.varelser ?? [], hogar: s.hogar ?? [], fallor: s.fallor ?? [],
-  });
+  };
+  karta.uppdatera(lage);
+  minikartan.uppdatera(lage);
   const jag = vandrare.find((w) => w.nr === v.du);
   const slut = v.fas === "slut";
   const paIngangen = !!jag && !jag.uppe && jag.x === jag.ingang[0] && jag.y === jag.ingang[1];
@@ -395,6 +404,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   karta3d: () => !!karta3d,
   kartan: () => karta3d, // för att felsöka i konsolen
   niva: () => karta3d?.nivaNamn() ?? "",
+  minikartan: () => minikartan.syns,
   skarmpunkt: (x: number, y: number) => karta3d?.skarmpunkt(x, y),
   narmasteFackla: (x: number, y: number) => karta3d?.narmasteFackla(x, y) ?? null,
 };

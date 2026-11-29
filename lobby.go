@@ -188,7 +188,7 @@ type chunkvy struct {
 	Facklor [][3]int `json:"facklor"` // x och y i chunken, och hållet (djupet.go)
 	Sett    string   `json:"sett"`    // det vandraren har sett i chunken, en bit per ruta (sikt.go)
 	Losa    [][2]int `json:"losa"`    // släckta facklor på golvet, x och y i chunken
-	Kistor  [][3]int `json:"kistor"`  // kistorna som inte har öppnats: x och y i chunken, och guldet
+	Kistor  [][3]int `json:"kistor"`  // kistorna: x och y i chunken, och guldet; de öppnade står i borta
 }
 
 // chunkRadie är hur många chunks åt varje håll från den egna vandraren
@@ -540,12 +540,8 @@ func (l *lobby) nyaChunks(kl *grund.Klient, v *vandrare) []chunkvy {
 					losa = append(losa, f)
 				}
 			}
-			kistor := [][3]int{}
-			for _, f := range c.Kistor {
-				if !dj.borta[[2]int{x*dj.n + f[0], y*dj.n + f[1]}] {
-					kistor = append(kistor, f)
-				}
-			}
+			// Alla kistor, också de öppnade, som sidan känner igen på borta.
+			kistor := append([][3]int{}, c.Kistor...)
 			ut = append(ut, chunkvy{x, y, c.Sort, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor})
 		}
 	}

@@ -1,7 +1,10 @@
 // Minnet: det den egna vandraren ser just nu och det den har sett, som
 // kvällen skickar (sikt.go, docs/sikten.md). Det man ser kommer som en ram
 // med en bit per ruta när det ändras; det man har sett kommer med varje
-// chunk och växer sedan med det man ser. Kartorna läser det härifrån.
+// chunk och växer sedan med det man ser. Minnet behåller också varje chunk
+// sidan har fått under vandringen, så att minikartan och pergamentet
+// (docs/pergamentet.md) har allt man har gått igenom. Kartorna läser det
+// härifrån.
 import type { Chunkvy } from "./platt";
 
 // Siktvy är det man ser (siktvy i sikt.go).
@@ -17,6 +20,7 @@ function avkoda(s: string, antal: number): Uint8Array {
 
 export class Minne {
   private sett = new Map<string, Uint8Array>(); // "cx,cy" → en byte per ruta
+  private chunkar = new Map<string, Chunkvy>(); // "cx,cy" → chunken
   private ser: Siktvy | null = null;
   private serBitar: Uint8Array = new Uint8Array(0);
   version = 0; // ökar när något ändras, så att kartorna vet när de ska rita om
@@ -24,6 +28,7 @@ export class Minne {
 
   glom() {
     this.sett.clear();
+    this.chunkar.clear();
     this.ser = null;
     this.version++;
   }
@@ -33,6 +38,7 @@ export class Minne {
     this.n = n;
     const b = avkoda(c.sett, n * n);
     const k = c.cx + "," + c.cy;
+    this.chunkar.set(k, c);
     const har = this.sett.get(k);
     if (har) for (let i = 0; i < b.length; i++) har[i] |= b[i];
     else this.sett.set(k, b);
@@ -61,6 +67,25 @@ export class Minne {
       this.sett.set(k, b);
     }
     b[(y - cy * n) * n + (x - cx * n)] = 1;
+  }
+
+  // ruta ger rutan på läget (djupet.go), eller "" när sidan inte har
+  // chunken.
+  ruta(x: number, y: number): string {
+    const n = this.n;
+    const cx = Math.floor(x / n), cy = Math.floor(y / n);
+    const c = this.chunkar.get(cx + "," + cy);
+    return c ? c.rutor[(y - cy * n) * n + (x - cx * n)] : "";
+  }
+
+  // chunken ger chunken sidan har fått, om den finns.
+  chunken(cx: number, cy: number): Chunkvy | undefined {
+    return this.chunkar.get(cx + "," + cy);
+  }
+
+  // allaChunkar ger chunkarna sidan har fått.
+  allaChunkar(): IterableIterator<Chunkvy> {
+    return this.chunkar.values();
   }
 
   // serNu är sant när man ser rutan just nu.

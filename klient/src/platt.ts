@@ -19,7 +19,7 @@ export type Chunkvy = {
   facklor: [number, number, number][];
   sett: string; // det man har sett i chunken, en bit per ruta i base64
   losa: [number, number][]; // släckta facklor på golvet
-  kistor: [number, number, number][]; // kistorna som inte har öppnats: x och y i chunken, och guldet
+  kistor: [number, number, number][]; // kistorna: x och y i chunken, och guldet; de öppnade står i borta
 };
 
 // Varelsevy är en varelse man ser (varelsevy i varelser.go).

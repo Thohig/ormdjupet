@@ -1,5 +1,6 @@
 {
   "spelarsidan": {
+    "minikartan": "The map (M). Tap for the parchment (K).",
     "sidans_titel": "Djupet",
     "rubrik": "Djupet",
     "underrubrik": "Two wanderers go down the same night",
@@ -32,7 +33,7 @@
     "natet_letar": "Looking for the host …",
     "natet_hittar_inte": "The host cannot be found. Is the host's tab open? If it was closed, a new link is needed.",
     "ga_upp": "Go up",
-    "styrning": "Walk with the arrow keys or WASD, or tap a square. Walk into a creature to strike, or tap it; G attacks the nearest. Esc stops. F takes a torch or opens a chest, T lights a new torch. Go up at your entrance with U. Z, + and − change how close the map is.",
+    "styrning": "Walk with the arrow keys or WASD, or tap a square. Walk into a creature to strike, or tap it; G attacks the nearest. Esc stops. F takes a torch or opens a chest, T lights a new torch. Go up at your entrance with U. Z, + and − change how close the map is, and M hides and shows the minimap.",
     "styrning_tryck": "Tap a square to walk there. Walk onto a torch to pick it up. Go up at your entrance.",
     "pa_ingangen": "You are standing at your entrance.",
     "du_ar_uppe": "You have gone up. The other one is still down there.",

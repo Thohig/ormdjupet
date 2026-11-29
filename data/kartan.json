@@ -34,6 +34,24 @@
     "vandrarens_fackla": { "radie": 9, "styrka": 70 },
     "manljus": 0.15,
     "_trogt": "Tar en bildruta längre än så många millisekunder (median) slås konturerna och skuggorna av och upplösningen sänks.",
-    "trogt_ms": 40
+    "trogt_ms": 40,
+    "_minikartan": "Minikartan nere till höger (klient/src/minikartan.ts, docs/pergamentet.md). storlek är sidan i punkter, storlek_smal på en smal skärm, och radie hur många rutor från vandraren den visar. Den ritas från det man har sett: golvet, murarna som gränsar till golv, kistorna (oppnad när den har öppnats), fällorna, den egna ingången, och en pil hem i kanten när ingången ligger utanför.",
+    "minikartan": {
+      "storlek": 150,
+      "storlek_smal": 104,
+      "radie": 20,
+      "farger": {
+        "bakgrund": "#0d0b11",
+        "golv": "#8c8273",
+        "minne": "#4a443d",
+        "mur": "#2b2631",
+        "ras": "#6e5e4c",
+        "galler": "#3e6f9e",
+        "kista": "#e0b04a",
+        "oppnad": "#7a6a48",
+        "falla": "#d0503f",
+        "kant": "#c9b48a"
+      }
+    }
   }
 }
