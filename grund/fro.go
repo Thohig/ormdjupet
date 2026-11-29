@@ -60,3 +60,22 @@ func (f *Fro) SattNasta(fro uint64) bool {
 	f.Nasta = fro
 	return true
 }
+
+// Delslump ger en slump som bara beror på fröet och delarna, till exempel
+// en nivå och ett läge i världen. Den är skild från Slump, så att det som
+// byggs med den blir likadant vilken ordning det byggs i.
+func (f *Fro) Delslump(delar ...int64) *rand.Rand {
+	a := blanda(f.Nu ^ 0x243f6a8885a308d3)
+	for _, d := range delar {
+		a = blanda(a ^ uint64(d))
+	}
+	return rand.New(rand.NewPCG(a, blanda(a^0x13198a2e03707344)))
+}
+
+// blanda är splitmix64: varje bit i svaret beror på alla bitar i x.
+func blanda(x uint64) uint64 {
+	x += 0x9e3779b97f4a7c15
+	x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9
+	x = (x ^ (x >> 27)) * 0x94d049bb133111eb
+	return x ^ (x >> 31)
+}

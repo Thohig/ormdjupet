@@ -142,5 +142,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   takten läggs in i steg 2. Allt i Stegen är byggt.
 - [docs/takten.md](docs/takten.md): steg 2 i förslaget, takten i grunden
   och en prick per vandrare som går i realtid på en tom yta. Allt är
-  byggt. Nästa steg är generatorn; skriv en plan och vänta på
-  godkännande.
+  byggt.
+- [docs/generatorn.md](docs/generatorn.md): steg 3 i förslaget, djupet i
+  chunks från fröet, ingångarna, rämnan och korsningarna, med en platt
+  karta och simulering. Väntar på godkännande.
