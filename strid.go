@@ -21,8 +21,10 @@ type hog struct {
 	Y       int `json:"y"`
 	Guld    int `json:"guld"`
 	Facklor int `json:"facklor"`
-	// Dod är platsen plus ett för en död vandrares packning, annars 0.
-	Dod int `json:"dod,omitempty"`
+	// Dod är platsen plus ett för en död vandrares packning, annars 0, och
+	// Lade platsen plus ett för facklor en vandrare har lagt (sparen.go).
+	Dod  int `json:"dod,omitempty"`
+	Lade int `json:"lade,omitempty"`
 }
 
 // traffar slår för en träff med kraft mot försvar.
@@ -174,6 +176,9 @@ func (l *lobby) plockaHog(nr int, v *vandrare) {
 		}
 		v.Guld += h.Guld
 		tar := min(h.Facklor, l.data.Sikten.FacklorMax-v.Facklor)
+		if h.Lade == nr+1 {
+			tar = 0 // det man själv har lagt tar man med F
+		}
 		v.Facklor += tar
 		h.Facklor -= tar
 		if h.Guld > 0 {

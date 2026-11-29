@@ -50,8 +50,10 @@ type loggrad struct {
 	Varelse string `json:"varelse,omitempty"`
 	Text    string `json:"text,omitempty"`
 	Nr      int    `json:"nr,omitempty"`
-	// Falla är en rad ur data/fallor.json, när en fälla slog till.
-	Falla string `json:"falla,omitempty"`
+	// Falla är en rad ur data/fallor.json, när en fälla slog till, och
+	// Tecken ett ristat tecken vandraren hittade (sparen.go).
+	Falla  string `json:"falla,omitempty"`
+	Tecken string `json:"tecken,omitempty"`
 }
 
 func nyLobby(d *Data, min int) *lobby {
@@ -177,6 +179,8 @@ type spelarvy struct {
 	Spar          []sparvy    `json:"spar,omitempty"`     // den andras fotspår där man ser (sparen.go)
 	Uppsatta      []uppsattvy `json:"uppsatta,omitempty"` // facklorna vandrarna har satt upp, nära
 	KanSatta      bool        `json:"kanSatta,omitempty"` // F sätter upp en fackla på muren
+	Tecken        []teckenvy  `json:"tecken,omitempty"`   // tecknen man har ristat eller sett, nära
+	Teckenlista   []Teckentyp `json:"teckenlista,omitempty"`
 	Varelser      []varelsevy `json:"varelser,omitempty"` // varelserna man ser
 	Guld          int         `json:"guld"`               // guldet den egna vandraren bär
 	Hogar         []hog       `json:"hogar,omitempty"`    // guld och packningar man ser
@@ -227,6 +231,7 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 	for _, c := range l.data.Klasser {
 		v.Klasser = append(v.Klasser, klassvy{c.ID, c.Namn, c.Text, c.Styrka, c.Svaghet})
 	}
+	v.Teckenlista = l.data.Sparen.Tecken
 	for _, r := range l.logg {
 		if r.Till != 0 && (p == nil || r.Till != p.Nr+1) {
 			continue
@@ -235,6 +240,10 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 			v.Logg = append(v.Logg, l.data.varelseText(r.Varelse, r.Text, r.Nr))
 		} else if r.Falla != "" {
 			v.Logg = append(v.Logg, l.data.fallaText(r.Falla, r.Nr))
+		} else if r.Tecken != "" {
+			if t := l.data.teckentyp(r.Tecken); t != nil {
+				v.Logg = append(v.Logg, l.data.Text("logg_tecken", "text", t.Text))
+			}
 		} else {
 			v.Logg = append(v.Logg, l.data.Text(r.Key, r.Vars...))
 		}
@@ -338,13 +347,17 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 			case "ta":
 				// F öppnar en kista bredvid, tar en väggfackla, eller sätter
 				// upp en fackla ur packningen på muren.
-				if !l.vand.borjaOppna(v, takt, l.data) && !l.vand.ta(v, l.data) {
+				if !l.vand.borjaOppna(v, takt, l.data) && !l.vand.ta(v, l.data) && !l.taTillbaka(p.Nr, v) {
 					l.vand.sattUpp(p.Nr, v, takt, l.data)
 				}
+			case "l":
+				l.laggFackla(k, p.Nr, v)
 			case "tand":
 				v.tand(l.data)
 			default:
-				if id, ok := tolkaAnfall(o); ok {
+				if typ, ok := tolkaRista(o); ok {
+					l.vand.rista(p.Nr, v, typ, l.data)
+				} else if id, ok := tolkaAnfall(o); ok {
 					v.Anfaller = id
 					v.Hall = ""
 				} else {
@@ -372,6 +385,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 	l.vand.minnasAndra(takt)
 	l.vand.glomSpar(takt, l.data)
 	l.vand.slocknaUppsatta(takt)
+	l.upptackaTecken()
 	l.vand.vakna(l.data)
 	l.vand.varelsernasTakt(k, l.data)
 	for _, e := range l.vand.Varelser {
@@ -462,6 +476,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	v.Senast, v.Nalar = jag.Senast, jag.Nalar
 	v.Spar = l.syndaSpar(jag, nr, takt)
 	v.Uppsatta = l.uppsattaNara(jag)
+	v.Tecken = l.kandaTecken(jag)
 	if !jag.Uppe && !jag.Dod && !v.KanTa && !v.KanOppna && jag.Facklor > 0 {
 		_, v.KanSatta = l.vand.murForFackla(jag)
 	}

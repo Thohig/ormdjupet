@@ -151,3 +151,81 @@ func TestFallnaVarelserLiggerKvar(t *testing.T) {
 		t.Fatalf("den fallna varelsen syns inte längre (%d)", n)
 	}
 }
+
+func TestAttRistaTecken(t *testing.T) {
+	k, l, a, b := provvandring(t)
+	onska(t, a, k, "r:fara")
+	takter(k, 1)
+	n := gor(k, func() int { return len(l.vand.Tecken) })
+	if n != 1 {
+		t.Fatalf("%d tecken ristades", n)
+	}
+	// Ett okänt tecken ristas inte, och ett nytt på samma ställe ersätter.
+	onska(t, a, k, "r:drake")
+	takter(k, 1)
+	onska(t, a, k, "r:skatt")
+	takter(k, 1)
+	te := gor(k, func() tecken { return *l.vand.Tecken[len(l.vand.Tecken)-1] })
+	if n := gor(k, func() int { return len(l.vand.Tecken) }); n != 1 || te.Typ != "skatt" {
+		t.Fatalf("tecknen blev %d, det sista %q", n, te.Typ)
+	}
+	// Den andra ser det inte förrän hen ser platsen; då säger loggen till.
+	_, s := b.vanta(t, func(gv grund.Vy, _ spelarvy) bool { return gv.Takt >= 2 })
+	if len(s.Tecken) != 0 {
+		t.Fatalf("den andra fick tecknet utan att se det: %v", s.Tecken)
+	}
+	k.Gor(func() {
+		w, v := l.vand.V[1], l.vand.V[0]
+		w.X, w.Y, w.FranX, w.FranY = v.X, v.Y, v.X, v.Y
+	})
+	takter(k, 1)
+	tn := gor(k, func() int { return k.Takt() })
+	_, s = b.vanta(t, func(gv grund.Vy, _ spelarvy) bool { return gv.Takt >= tn })
+	if len(s.Tecken) != 1 || s.Tecken[0].Typ != "skatt" {
+		t.Fatalf("den andra såg inte tecknet: %v", s.Tecken)
+	}
+	vantad := l.data.Text("logg_tecken", "text", l.data.teckentyp("skatt").Text)
+	finns := false
+	for _, rad := range s.Logg {
+		finns = finns || rad == vantad
+	}
+	if !finns {
+		t.Fatalf("loggen sa inget om tecknet: %q", s.Logg)
+	}
+}
+
+func TestAttLaggaOchGeFacklor(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	g := gor(k, func() [2]int { return l.vand.djup.Ingang(0) })
+	bredvid, _, ok := golvBredvid(l.vand.djup, g)
+	if !ok {
+		t.Skip("ingen golvruta bredvid ingången")
+	}
+	k.Gor(func() {
+		v, w := l.vand.V[0], l.vand.V[1]
+		v.X, v.Y, v.FranX, v.FranY, v.Facklor = g[0], g[1], g[0], g[1], 2
+		w.X, w.Y, w.FranX, w.FranY, w.Facklor = bredvid[0], bredvid[1], bredvid[0], bredvid[1], 0
+	})
+	// Bredvid den andra går facklan till henom.
+	onska(t, a, k, "l")
+	takter(k, 1)
+	if v, w := vandrareNr(k, l, 0), vandrareNr(k, l, 1); v.Facklor != 1 || w.Facklor != 1 {
+		t.Fatalf("facklan gavs inte: %d och %d", v.Facklor, w.Facklor)
+	}
+	// Långt ifrån läggs den på golvet, och den som lade den tar den inte
+	// genom att stå på den, bara med F.
+	k.Gor(func() {
+		w := l.vand.V[1]
+		w.X, w.Y = l.vand.djup.Ingang(1)[0], l.vand.djup.Ingang(1)[1]
+	})
+	onska(t, a, k, "l")
+	takter(k, 2)
+	if v := vandrareNr(k, l, 0); v.Facklor != 0 || gor(k, func() int { return len(l.vand.Hogar) }) != 1 {
+		t.Fatalf("facklan lades inte på golvet: %d kvar", v.Facklor)
+	}
+	onska(t, a, k, "ta")
+	takter(k, 1)
+	if v := vandrareNr(k, l, 0); v.Facklor != 1 {
+		t.Fatalf("F tog inte tillbaka facklan: %d", v.Facklor)
+	}
+}

@@ -9,7 +9,7 @@ import { atgard, oppnaKanal, tillSkalet, type Lage, type Meddelande } from "./gr
 import { byttSprak, forval, laddade, laddaTexter, t } from "./grund/texter";
 import { el, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
-import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Senast, type Sparvy, type Uppsattvy, type Vandrarvy, type Varelsevy } from "./platt";
+import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Senast, type Sparvy, type Uppsattvy, type Teckenvy, type Teckentyp, type Vandrarvy, type Varelsevy } from "./platt";
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
@@ -33,6 +33,8 @@ type Spelvy = {
   kanTa?: boolean;
   kanOppna?: boolean;
   kanSatta?: boolean;
+  tecken?: Teckenvy[];
+  teckenlista?: Teckentyp[];
   uppsatta?: Uppsattvy[];
   oppnar?: number;
   ser?: Siktvy;
@@ -189,6 +191,29 @@ $("folj").onclick = () => {
   kanal.skicka({ t: "titta", nr: tittar });
 };
 $("taFacklan").onclick = () => onska("ta");
+$("rista").onclick = () => valjTecken();
+$("laggFackla").onclick = () => onska("l");
+
+// valjTecken visar tecknen att rista (R), eller döljer listan.
+function valjTecken() {
+  const v = $("teckenval");
+  if (!v.hidden) {
+    v.hidden = true;
+    return;
+  }
+  v.replaceChildren(
+    el("div", "", t("rista_valj")),
+    ...(spel?.teckenlista ?? []).map((typ) => {
+      const k = el("button", "", typ.glyf + "  " + typ.namn);
+      k.onclick = () => {
+        onska("r:" + typ.id);
+        v.hidden = true;
+      };
+      return k;
+    }),
+  );
+  v.hidden = false;
+}
 $("tandNy").onclick = () => onska("tand");
 
 // Tangenterna: piltangenterna och WASD går så länge de hålls. Hålls flera
@@ -232,6 +257,10 @@ window.addEventListener("keydown", (e) => {
     onska("ta");
   } else if (e.key === "t" || e.key === "T") {
     onska("tand");
+  } else if (e.key === "r" || e.key === "R") {
+    valjTecken();
+  } else if (e.key === "l" || e.key === "L") {
+    onska("l");
   } else if (e.key === "k" || e.key === "K") {
     pergamentet.vaxla();
   } else if (e.key === "m" || e.key === "M") {
@@ -335,7 +364,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     namn: new Map(v.platser.map((p) => [p.nr, p.namn])),
     minne, borta: new Set((s.borta ?? []).map(([x, y]) => x + "," + y)), sken: s.sken ?? [],
     fackla: s.fackla ?? 0, radie: s.radie ?? 1, varelser: s.varelser ?? [], hogar: s.hogar ?? [], fallor: s.fallor ?? [],
-    nalar: s.nalar ?? [], senast: s.senast, spar: s.spar ?? [], uppsatta: s.uppsatta ?? [],
+    nalar: s.nalar ?? [], senast: s.senast, spar: s.spar ?? [], uppsatta: s.uppsatta ?? [], tecken: s.tecken ?? [], teckenlista: s.teckenlista ?? [],
   };
   karta.uppdatera(lage);
   minikartan.uppdatera(lage);
@@ -362,6 +391,10 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   );
   $("guldet").textContent = t("guld", { guld: s.guld ?? 0 });
   $("tandNy").hidden = !(s.facklor ?? 0);
+  const nere = !slut && !!jag && !jag.uppe && !jag.dod && vv.du >= 0;
+  $("rista").hidden = !nere;
+  $("laggFackla").hidden = !nere || !(s.facklor ?? 0);
+  if (!nere) $("teckenval").hidden = true;
   const plats = v.platser.find((p) => p.nr === v.du);
   let text = "";
   if (slut) text = "";
@@ -382,7 +415,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     text = t("tittar_pa", { namn: jagNamn }) + (text ? " " + text : "");
     $("vandringText").textContent = text;
   }
-  $("kartrad").hidden = !text && $("gaUpp").hidden && $("taFacklan").hidden && $("folj").hidden;
+  $("kartrad").hidden = !text && $("gaUpp").hidden && $("taFacklan").hidden && $("folj").hidden && $("rista").hidden;
   $("styrning").textContent = slut || vv.du < 0 ? "" : t(matchMedia("(pointer: coarse)").matches ? "styrning_tryck" : "styrning");
 }
 

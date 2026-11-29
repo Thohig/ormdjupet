@@ -1,0 +1,42 @@
+{
+  "_om": "The traces, with only the texts. Each sign is matched to the Swedish one by id.",
+  "sparen": {
+    "tecken": [
+      {
+        "id": "fara",
+        "namn": "Danger",
+        "text": "Danger here."
+      },
+      {
+        "id": "skatt",
+        "namn": "Treasure",
+        "text": "Treasure nearby."
+      },
+      {
+        "id": "pil",
+        "namn": "Arrow",
+        "text": "I went this way."
+      },
+      {
+        "id": "vanta",
+        "namn": "Wait",
+        "text": "Wait here."
+      },
+      {
+        "id": "hem",
+        "namn": "Home",
+        "text": "I turned home."
+      },
+      {
+        "id": "facklor",
+        "namn": "Torches",
+        "text": "My torches are running out."
+      },
+      {
+        "id": "halsning",
+        "namn": "Greeting",
+        "text": "I was here."
+      }
+    ]
+  }
+}

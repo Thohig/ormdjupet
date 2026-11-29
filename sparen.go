@@ -6,14 +6,26 @@ package main
 
 import (
 	"sort"
+	"strconv"
+	"strings"
 
 	"djupet/grund"
 )
 
 // Spardata är spårens siffror ur data/sparen.json.
 type Spardata struct {
-	FotsparSek      float64 `json:"fotspar_sekunder"`
-	UppsattBrinntid float64 `json:"uppsatt_brinntid"`
+	FotsparSek      float64     `json:"fotspar_sekunder"`
+	UppsattBrinntid float64     `json:"uppsatt_brinntid"`
+	TeckenMax       int         `json:"tecken_max"`
+	Tecken          []Teckentyp `json:"tecken"`
+}
+
+// Teckentyp är ett tecken man kan rista ur data/sparen.json.
+type Teckentyp struct {
+	ID   string `json:"id"`
+	Glyf string `json:"glyf"`
+	Namn string `json:"namn"`
+	Text string `json:"text"`
 }
 
 func (d *Spardata) kontrollera(k *grund.Kontroll) {
@@ -23,6 +35,19 @@ func (d *Spardata) kontrollera(k *grund.Kontroll) {
 	}
 	if d.UppsattBrinntid < 10 || d.UppsattBrinntid > 3600 {
 		k.Fel(fil, "uppsatt_brinntid ska vara 10–3600 (%g)", d.UppsattBrinntid)
+	}
+	if d.TeckenMax < 1 || d.TeckenMax > 500 {
+		k.Fel(fil, "tecken_max ska vara 1–500 (%d)", d.TeckenMax)
+	}
+	sett := map[string]bool{}
+	for _, t := range d.Tecken {
+		if t.ID == "" || sett[t.ID] || strings.ContainsAny(t.ID, ",:") || t.Glyf == "" || t.Namn == "" || t.Text == "" {
+			k.Fel(fil, "tecknet %q saknar id, glyf, namn eller text, eller har samma id som ett annat", t.ID)
+		}
+		sett[t.ID] = true
+	}
+	if len(d.Tecken) == 0 {
+		k.Fel(fil, "inga tecken")
 	}
 }
 
@@ -182,4 +207,172 @@ func (l *lobby) uppsattaNara(v *vandrare) []uppsattvy {
 		}
 	}
 	return ut
+}
+
+// tecken är ett tecken en vandrare har ristat: på muren norr eller väster
+// om rutan hen stod på (Hall är facklaSoder eller facklaOster), eller i
+// golvet (Hall är -1). DX och DY är hållet hen gick senast, för pilen.
+type tecken struct {
+	X    int    `json:"x"`
+	Y    int    `json:"y"`
+	Hall int    `json:"hall"`
+	Typ  string `json:"typ"`
+	Nr   int    `json:"nr"`
+	DX   int    `json:"dx,omitempty"`
+	DY   int    `json:"dy,omitempty"`
+}
+
+func (d *Data) teckentyp(id string) *Teckentyp {
+	for i := range d.Sparen.Tecken {
+		if d.Sparen.Tecken[i].ID == id {
+			return &d.Sparen.Tecken[i]
+		}
+	}
+	return nil
+}
+
+// tolkaRista läser önskemålet r:typ.
+func tolkaRista(o string) (string, bool) {
+	t, ok := strings.CutPrefix(o, "r:")
+	return t, ok && t != "" && !strings.ContainsAny(t, ",:")
+}
+
+// rista ristar ett tecken i muren bredvid vandraren, eller i golvet. Ett
+// nytt tecken på samma ställe ersätter det gamla, och har vandraren
+// ristat för många försvinner hens äldsta.
+func (w *vandring) rista(nr int, v *vandrare, typ string, d *Data) bool {
+	if d.teckentyp(typ) == nil {
+		return false
+	}
+	t := tecken{X: v.X, Y: v.Y, Hall: -1, Typ: typ, Nr: nr, DX: v.X - v.FranX, DY: v.Y - v.FranY}
+	for _, m := range []tecken{{X: v.X, Y: v.Y - 1, Hall: facklaSoder}, {X: v.X - 1, Y: v.Y, Hall: facklaOster}} {
+		if w.djup.Ruta(m.X, m.Y) == rutaVagg {
+			t.X, t.Y, t.Hall = m.X, m.Y, m.Hall
+			break
+		}
+	}
+	egna := 0
+	for i := 0; i < len(w.Tecken); i++ {
+		if w.Tecken[i].X == t.X && w.Tecken[i].Y == t.Y && w.Tecken[i].Hall == t.Hall {
+			w.Tecken = append(w.Tecken[:i], w.Tecken[i+1:]...)
+			i--
+		}
+	}
+	for _, u := range w.Tecken {
+		if u.Nr == nr {
+			egna++
+		}
+	}
+	if egna >= d.Sparen.TeckenMax {
+		for i, u := range w.Tecken {
+			if u.Nr == nr {
+				w.Tecken = append(w.Tecken[:i], w.Tecken[i+1:]...)
+				break
+			}
+		}
+	}
+	w.Tecken = append(w.Tecken, &t)
+	if v.KandaTecken == nil {
+		v.KandaTecken = map[string]bool{}
+	}
+	v.KandaTecken[t.nyckel()] = true
+	return true
+}
+
+func (t *tecken) nyckel() string { return chunkNyckel(t.X, t.Y) + "," + strconv.Itoa(t.Hall) }
+
+// upptackaTecken låter vandrarna se tecknen den andra har ristat, och
+// säger till i loggen första gången.
+func (l *lobby) upptackaTecken() {
+	for nr, v := range l.vand.V {
+		if v.Uppe || v.Dod {
+			continue
+		}
+		for _, t := range l.vand.Tecken {
+			if t.Nr == nr || v.KandaTecken[t.nyckel()] || !v.ser(t.X, t.Y) {
+				continue
+			}
+			if v.KandaTecken == nil {
+				v.KandaTecken = map[string]bool{}
+			}
+			v.KandaTecken[t.nyckel()] = true
+			l.loggaTill(nr, loggrad{Tecken: t.Typ})
+		}
+	}
+}
+
+// teckenvy är ett tecken som sidan ritar.
+type teckenvy struct {
+	X    int    `json:"x"`
+	Y    int    `json:"y"`
+	Hall int    `json:"hall"`
+	Typ  string `json:"typ"`
+	Nr   int    `json:"nr"`
+	DX   int    `json:"dx,omitempty"`
+	DY   int    `json:"dy,omitempty"`
+}
+
+// kandaTecken ger tecknen vandraren känner till i chunkarna nära: sina
+// egna och dem hen har sett.
+func (l *lobby) kandaTecken(v *vandrare) []teckenvy {
+	n := l.vand.djup.n
+	var ut []teckenvy
+	for _, t := range l.vand.Tecken {
+		if abs(golvdiv(t.X, n)-golvdiv(v.X, n)) > chunkRadie || abs(golvdiv(t.Y, n)-golvdiv(v.Y, n)) > chunkRadie {
+			continue
+		}
+		if v.KandaTecken[t.nyckel()] {
+			ut = append(ut, teckenvy{t.X, t.Y, t.Hall, t.Typ, t.Nr, t.DX, t.DY})
+		}
+	}
+	return ut
+}
+
+// laggFackla lägger en fackla ur packningen: till den andra om hen står
+// bredvid och har plats, annars på golvet. En fackla man själv har lagt
+// tar man inte upp genom att gå på den, bara med F.
+func (l *lobby) laggFackla(k *grund.Kvall, nr int, v *vandrare) {
+	if v.Facklor <= 0 {
+		return
+	}
+	for n, w := range l.vand.V {
+		if n == nr || w.Uppe || w.Dod || avstand([2]int{v.X, v.Y}, [2]int{w.X, w.Y}) != 1 || w.Facklor >= l.data.Sikten.FacklorMax {
+			continue
+		}
+		v.Facklor--
+		w.Facklor++
+		namn := func(nr int) string {
+			if p := k.Plats(nr); p != nil {
+				return p.Namn
+			}
+			return ""
+		}
+		l.loggaTill(nr, loggrad{Key: "logg_gav", Vars: []string{"namn", namn(n)}})
+		l.loggaTill(n, loggrad{Key: "logg_fick", Vars: []string{"namn", namn(nr)}})
+		return
+	}
+	v.Facklor--
+	for _, h := range l.vand.Hogar {
+		if h.X == v.X && h.Y == v.Y && h.Lade == nr+1 {
+			h.Facklor++
+			return
+		}
+	}
+	l.vand.Hogar = append(l.vand.Hogar, &hog{X: v.X, Y: v.Y, Facklor: 1, Lade: nr + 1})
+}
+
+// taTillbaka tar upp en fackla man själv har lagt där man står (F).
+func (l *lobby) taTillbaka(nr int, v *vandrare) bool {
+	for i, h := range l.vand.Hogar {
+		if h.X != v.X || h.Y != v.Y || h.Lade != nr+1 || h.Facklor == 0 || v.Facklor >= l.data.Sikten.FacklorMax {
+			continue
+		}
+		h.Facklor--
+		v.Facklor++
+		if h.Facklor == 0 && h.Guld == 0 {
+			l.vand.Hogar = append(l.vand.Hogar[:i], l.vand.Hogar[i+1:]...)
+		}
+		return true
+	}
+	return false
 }

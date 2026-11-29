@@ -81,6 +81,8 @@ type vandrare struct {
 	Nalar  []nal   `json:"nalar,omitempty"`
 	// Spar är vandrarens fotspår, ett per ruta (sparen.go).
 	Spar map[string]fotspar `json:"spar,omitempty"`
+	// KandaTecken är tecknen vandraren har ristat eller sett (sparen.go).
+	KandaTecken map[string]bool `json:"kandaTecken,omitempty"`
 
 	// Fackla är så många takter den tända facklan har kvar, och Facklor
 	// hur många släckta vandraren bär.
@@ -117,8 +119,10 @@ type vandring struct {
 	Utlosta map[string]bool `json:"utlosta,omitempty"`
 	// Uppsatta är facklorna vandrarna har satt upp på murarna (sparen.go).
 	Uppsatta []*uppsatt `json:"uppsatta,omitempty"`
-	nastaID  int
-	djup     *Djup
+	// Tecken är tecknen vandrarna har ristat.
+	Tecken  []*tecken `json:"tecken,omitempty"`
+	nastaID int
+	djup    *Djup
 }
 
 // nyVandring bygger djupet och ställer var och en vid sin ingång.
@@ -278,8 +282,11 @@ func lotta(k *grund.Kvall, mellan [2]float64) float64 {
 // vilken: g (gå åt hall), m (gå till rutan), sta eller upp.
 func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	switch {
-	case o == "sta" || o == "upp" || o == "ta" || o == "tand":
+	case o == "sta" || o == "upp" || o == "ta" || o == "tand" || o == "l":
 		return o, "", ruta, true
+	case strings.HasPrefix(o, "r:"):
+		_, ok := tolkaRista(o)
+		return "r", "", ruta, ok
 	case strings.HasPrefix(o, "nal:"):
 		_, ok := tolkaNal(o)
 		return "nal", "", ruta, ok

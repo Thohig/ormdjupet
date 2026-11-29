@@ -74,6 +74,12 @@ export type Senast = { nr: number; x: number; y: number; takt: number };
 // Sparvy är den andras fotspår på en ruta man ser (sparvy i sparen.go).
 export type Sparvy = { x: number; y: number; nr: number; takt: number; dx: number; dy: number };
 
+// Teckenvy är ett ristat tecken (teckenvy i sparen.go): på muren åt hall,
+// eller i golvet när hall är −1. Teckentyp är ett tecken ur
+// data/sparen.json.
+export type Teckenvy = { x: number; y: number; hall: number; typ: string; nr: number; dx?: number; dy?: number };
+export type Teckentyp = { id: string; glyf: string; namn: string; text: string };
+
 export type Kartlage = {
   chunkSida: number;
   minne: Minne; // det man ser och har sett
@@ -95,6 +101,8 @@ export type Kartlage = {
   senast?: Senast;
   spar?: Sparvy[];
   uppsatta?: Uppsattvy[];
+  tecken?: Teckenvy[];
+  teckenlista?: Teckentyp[];
 };
 
 // Rutornas färger (rutorna i djupet.go). En gömd korsning kommer som vägg.

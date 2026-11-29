@@ -43,6 +43,7 @@ const oppen = (t: string) => golv(t) || t === "%" || t === "=";
 
 // Hållen en fackla vetter åt (djupet.go).
 const SODER = 0;
+const OSTER = 1;
 
 type Sort = "salar" | "grottor";
 type Del = "golv" | "mur" | "murtopp" | "berg";
@@ -170,6 +171,11 @@ export class Karta3d implements Kartvy {
   private uppsattGrupp = new THREE.Group();
   private uppsattNyckel = "";
   private uppsattaLjus: { p: THREE.Vector3; x: number; y: number; hall: number }[] = [];
+  // De ristade tecknen, och texten för det närmaste.
+  private teckenGrupp = new THREE.Group();
+  private teckenNyckel = "";
+  private teckenSkylt: HTMLDivElement | null = null;
+  private teckenStalle: THREE.Vector3 | null = null;
   private material = new Map<string, THREE.Material>();
   private flamma = new THREE.MeshBasicMaterial({ color: K.farger.flamma });
   private skenMaterial = new THREE.SpriteMaterial({ map: sken(), color: K.farger.flamma, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -207,7 +213,7 @@ export class Karta3d implements Kartvy {
 
     this.sol.castShadow = true;
     this.sol.shadow.mapSize.set(1024, 1024);
-    this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp, this.hogGrupp, this.fallGrupp, this.uppsattGrupp);
+    this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp, this.hogGrupp, this.fallGrupp, this.uppsattGrupp, this.teckenGrupp);
     // Fotspåren: två avlånga avtryck, som pekar mot −z innan de vrids.
     const fot = (x: number, z: number) => {
       const g = new THREE.CircleGeometry(0.075, 8);
@@ -728,6 +734,7 @@ export class Karta3d implements Kartvy {
     this.ritaFallor(l);
     this.ritaSpar(l, takt);
     this.ritaUppsatta(l);
+    this.ritaTecken(l, jag);
     for (const [nr, a] of this.aktorer) {
       if (sedda.has(nr)) continue;
       this.scene.remove(a.figur.grupp);
@@ -915,6 +922,92 @@ export class Karta3d implements Kartvy {
     }
   }
 
+  // ritaTecken ritar de ristade tecknen på murarna och i golvet, och
+  // texten för det närmaste när vandraren står inom två rutor.
+  private ritaTecken(l: Kartlage, jag: THREE.Vector3 | null) {
+    const lista = l.tecken ?? [];
+    const nyckel = lista.map((t) => `${t.x},${t.y},${t.hall},${t.typ}`).join(";");
+    if (nyckel !== this.teckenNyckel) {
+      this.teckenNyckel = nyckel;
+      this.teckenGrupp.clear();
+      for (const t of lista) {
+        const typ = l.teckenlista?.find((y) => y.id === t.typ);
+        if (!typ) continue;
+        // Pilen pekar åt hållet vandraren gick: i golvet och på en mur mot
+        // söder som på kartan, på en mur mot öster med norr åt höger.
+        const dx = t.dx ?? 0, dy = t.dy ?? 0;
+        const vinkel = t.hall === OSTER ? Math.atan2(-dx, -dy) : Math.atan2(dy, dx);
+        const m = new THREE.Mesh(geo("tecken", () => new THREE.PlaneGeometry(0.5, 0.5)), this.teckenMaterial(typ.glyf, vinkel, t.typ === "pil"));
+        if (t.hall < 0) {
+          m.rotation.x = -Math.PI / 2;
+          m.position.set(t.x + 0.5, 0.013, t.y + 0.5);
+        } else if (t.hall === SODER) {
+          m.position.set(t.x + 0.5, H * 0.45, t.y + 1.005);
+        } else {
+          m.rotation.y = Math.PI / 2;
+          m.position.set(t.x + 1.005, H * 0.45, t.y + 0.5);
+        }
+        m.userData.text = typ.text;
+        m.userData.ruta = t.hall < 0 ? [t.x, t.y] : t.hall === SODER ? [t.x, t.y + 1] : [t.x + 1, t.y];
+        this.teckenGrupp.add(m);
+      }
+    }
+    // Texten för tecknet närmast vandraren, inom två rutor.
+    let narmast: THREE.Object3D | null = null;
+    let bast = 2.6;
+    for (const m of this.teckenGrupp.children) {
+      const [x, y] = m.userData.ruta as [number, number];
+      m.visible = l.minne.harSett(x, y);
+      if (!jag) continue;
+      const d = Math.hypot(x + 0.5 - jag.x, y + 0.5 - jag.z);
+      if (d < bast) {
+        bast = d;
+        narmast = m;
+      }
+    }
+    if (!narmast) {
+      this.teckenSkylt?.remove();
+      this.teckenSkylt = null;
+      this.teckenStalle = null;
+      return;
+    }
+    if (!this.teckenSkylt) {
+      this.teckenSkylt = document.createElement("div");
+      this.teckenSkylt.className = "skylt tecken";
+      this.skyltar.append(this.teckenSkylt);
+    }
+    this.teckenSkylt.textContent = narmast.userData.text;
+    this.teckenStalle = narmast.position.clone();
+  }
+
+  // teckenMaterial är ett ristat tecken: tecknet mörkt i en ljus ring, som
+  // en ristning i sten. Pilen vrids åt hållet.
+  private teckenMaterial(glyf: string, vinkel: number, vrid: boolean): THREE.Material {
+    const k = "tecken" + glyf + (vrid ? vinkel.toFixed(2) : "");
+    let m = this.material.get(k);
+    if (m) return m;
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d")!;
+    g.translate(64, 64);
+    g.strokeStyle = "rgba(240, 222, 180, .55)";
+    g.lineWidth = 6;
+    g.beginPath();
+    g.arc(0, 0, 54, 0, Math.PI * 2);
+    g.stroke();
+    if (vrid) g.rotate(vinkel);
+    g.fillStyle = "rgba(30, 20, 12, .9)";
+    g.font = "bold 72px Georgia, serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(glyf, 0, 4);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    this.material.set(k, m);
+    return m;
+  }
+
   // ritaUppsatta ritar facklorna vandrarna har satt upp, tända eller
   // utbrunna, när de har ändrats. De tända lyser som väggfacklorna.
   private ritaUppsatta(l: Kartlage) {
@@ -993,6 +1086,13 @@ export class Karta3d implements Kartvy {
       }
       g.traverse((o) => (o.castShadow = true));
       this.hogGrupp.add(g);
+      // Facklor som någon har lagt, eller som den döda bar.
+      for (let i = 0; i < Math.min(3, h.facklor); i++) {
+        const f = this.losFackla(h.x, h.y);
+        f.position.x += (i - 1) * 0.12;
+        f.position.z += (i % 2) * 0.1;
+        this.hogGrupp.add(f);
+      }
     }
   }
 
@@ -1037,6 +1137,10 @@ export class Karta3d implements Kartvy {
 
   private flyttaSkyltar() {
     const r = this.canvas.getBoundingClientRect();
+    if (this.teckenSkylt && this.teckenStalle) {
+      const q = this.kamera.skarmpunkt(this.teckenStalle);
+      this.teckenSkylt.style.transform = `translate(${q.x - r.left}px, ${q.y - r.top - 30}px) translateX(-50%)`;
+    }
     for (const a of this.aktorer.values()) {
       const q = this.kamera.skarmpunkt(a.figur.grupp.position);
       a.skylt.style.transform = `translate(${q.x - r.left}px, ${q.y - r.top + 6}px) translateX(-50%)`;

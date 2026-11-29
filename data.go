@@ -97,7 +97,8 @@ var oversattning = grund.Oversattningsregler{
 	Kod: func(s string) bool {
 		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") ||
 			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden")) ||
-			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id")
+			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id") ||
+			strings.HasPrefix(s, ".sparen.tecken[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].glyf"))
 	},
 	Utan: func(s string) bool { return s == ".namn.fornamn" },
 }

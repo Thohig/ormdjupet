@@ -1,7 +1,52 @@
 {
-  "_om": "Spåren av den andra (sparen.go, docs/sparen.md). fotspar_sekunder är hur länge ett fotspår finns kvar; det bleknar under tiden och syns bara där man ser. uppsatt_brinntid är hur många sekunder en fackla man sätter upp på en mur (F) brinner.",
+  "_om": "Spåren av den andra (sparen.go, docs/sparen.md). fotspar_sekunder är hur länge ett fotspår finns kvar; det bleknar under tiden och syns bara där man ser. uppsatt_brinntid är hur många sekunder en fackla man sätter upp på en mur (F) brinner. tecken är de ristade tecknen (R): ett id, ett glyf som ritas på muren eller golvet, ett namn i listan och texten den andra läser. tecken_max är hur många en vandrare kan rista; det äldsta försvinner.",
   "sparen": {
     "fotspar_sekunder": 180,
-    "uppsatt_brinntid": 360
+    "uppsatt_brinntid": 360,
+    "tecken_max": 40,
+    "tecken": [
+      {
+        "id": "fara",
+        "glyf": "!",
+        "namn": "Fara",
+        "text": "Fara här."
+      },
+      {
+        "id": "skatt",
+        "glyf": "◆",
+        "namn": "Skatt",
+        "text": "Skatt i närheten."
+      },
+      {
+        "id": "pil",
+        "glyf": "➜",
+        "namn": "Pil",
+        "text": "Jag gick åt det här hållet."
+      },
+      {
+        "id": "vanta",
+        "glyf": "⏸",
+        "namn": "Vänta",
+        "text": "Vänta här."
+      },
+      {
+        "id": "hem",
+        "glyf": "⌂",
+        "namn": "Hem",
+        "text": "Jag vände hem."
+      },
+      {
+        "id": "facklor",
+        "glyf": "ψ",
+        "namn": "Facklor",
+        "text": "Mina facklor tar slut."
+      },
+      {
+        "id": "halsning",
+        "glyf": "☼",
+        "namn": "Hälsning",
+        "text": "Jag var här."
+      }
+    ]
   }
 }
