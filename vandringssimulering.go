@@ -31,6 +31,14 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		// över den.
 		vande := map[string]int{}
 		vidRamnan, over, bada := 0, 0, 0
+		// De kortaste vandringarna där de möttes och där de var nära utan
+		// att mötas, för mötesprovet (verktyg/motesprov.mjs).
+		type kortast struct {
+			fro           uint64
+			takter, motet int
+			narmast       int
+		}
+		var medMote, nara *kortast
 		// Per personlighet: hur många, döda, guldet och hur långt de kom.
 		type perPers struct {
 			alla, doda   int
@@ -49,14 +57,20 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 			l := k.Spel().(*lobby)
 			if l.vand.Motet > 0 {
 				motTider = append(motTider, l.vand.Motet/d.Takt.TakterISekunden)
+				if medMote == nil || k.Takt() < medMote.takter {
+					medMote = &kortast{fro: k.Fro.Nu, takter: k.Takt(), motet: l.vand.Motet}
+				}
 			} else if len(l.vand.V) == 2 {
 				// Hur nära de kom varandra när de inte möttes (kronika.go).
 				h, _ := narmast(l.vand.V[0], l.vand.V[1], 1<<30)
 				narmaste = append(narmaste, h.Tal)
+				if h.Tal <= d.Kronikan.NaraRutor && (nara == nil || k.Takt() < nara.takter) {
+					nara = &kortast{fro: k.Fro.Nu, takter: k.Takt(), narmast: h.Tal}
+				}
 			}
 			takter = append(takter, k.Takt())
 			overHar := 0
-			for _, v := range l.vand.V {
+			for _, v := range l.vand.vandrare() {
 				for s, t := range v.AIVande {
 					vande[s] += t
 				}
@@ -122,6 +136,13 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		fmt.Fprintf(ut, "\n%s:\n", mote)
 		fmt.Fprintf(ut, "  Möttes i %d av %d (%.0f %%). Sekunder till mötet: %s.\n", len(motTider), antal, 100*float64(len(motTider))/float64(antal), spann(motTider))
 		fmt.Fprintf(ut, "  När de inte möttes var de som närmast, i rutor: %s.\n", spann(narmaste))
+		sek := func(t int) int { return t / d.Takt.TakterISekunden }
+		if medMote != nil {
+			fmt.Fprintf(ut, "  Kortast med möte: fröet %d, mötet efter %d sekunder och slut efter %d.\n", medMote.fro, sek(medMote.motet), sek(medMote.takter))
+		}
+		if nara != nil {
+			fmt.Fprintf(ut, "  Kortast nära utan möte: fröet %d, %d rutor isär och slut efter %d sekunder.\n", nara.fro, nara.narmast, sek(nara.takter))
+		}
 		fmt.Fprintf(ut, "  Utan att följa spår möttes de i %d av %d (%.0f %%).\n", motesUtan, antal, 100*float64(motesUtan)/float64(antal))
 		fmt.Fprintf(ut, "  AI:n ristade %d tecken, satte upp %d facklor, gav %d och följde spår eller ljud %d gånger.\n", ristade, satteUpp, gav, foljde)
 		fmt.Fprintf(ut, "  Vände hem: för flykt %d gånger, för facklorna %d och längst bort %d.\n", vande["flykt"], vande["facklor"], vande["langst"])

@@ -29,6 +29,12 @@ func TestNarmastOchKorsningen(t *testing.T) {
 	if _, ok := narmast(a, &vandrare{Ingang: [2]int{500, 500}}, 12); ok {
 		t.Fatal("två långt ifrån varandra var nära")
 	}
+	// En som har dött står inte kvar: att b går förbi där a dog är inte
+	// att vara nära varandra.
+	dod := &vandrare{Ingang: [2]int{19, 0}, Dod: true, DogTakt: 3, Vag: [][3]int{{20, 0, 3}}}
+	if h, ok := narmast(dod, b, 12); ok {
+		t.Fatalf("b var nära den döda efter döden: %+v", h)
+	}
 }
 
 func TestKronikanByggsEnGang(t *testing.T) {

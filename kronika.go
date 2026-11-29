@@ -96,7 +96,7 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 		c.Tecken = append(c.Tecken, teckenvy{t.X, t.Y, t.Hall, t.Typ, t.Nr, t.DX, t.DY})
 	}
 	nr := make([]int, 0, len(w.V))
-	for n := range w.V {
+	for n := range w.vandrare() {
 		nr = append(nr, n)
 	}
 	sort.Ints(nr)
@@ -194,14 +194,21 @@ func (v *vandrare) platsVid(takt int) (int, int) {
 }
 
 // narmast ger takten och platsen där två som aldrig möttes var närmast
-// varandra, om det var inom nara rutor.
+// varandra, om det var inom nara rutor. Det räknas bara så länge båda var
+// nere: den som har dött eller gått upp står inte kvar där hen var.
 func narmast(a, b *vandrare, nara int) (kronhandelse, bool) {
-	slutet := 0
-	for _, v := range []*vandrare{a, b} {
-		if n := len(v.Vag); n > 0 {
-			slutet = max(slutet, v.Vag[n-1][2])
+	nere := func(v *vandrare) int {
+		switch {
+		case v.Dod:
+			return v.DogTakt
+		case v.Uppe:
+			return v.UppeTakt
+		case len(v.Vag) > 0:
+			return v.Vag[len(v.Vag)-1][2]
 		}
+		return 0
 	}
+	slutet := min(nere(a), nere(b))
 	bast, bastA := kronhandelse{}, 1<<30
 	for t := 0; t <= slutet; t += 5 {
 		ax, ay := a.platsVid(t)
@@ -241,7 +248,7 @@ func (l *lobby) kronikaChunkar() []chunkvy {
 	sett := map[string]bool{}
 	var ut []chunkvy
 	var nycklar []string
-	for _, v := range w.V {
+	for _, v := range w.vandrare() {
 		for k := range v.Sett {
 			if !sett[k] {
 				sett[k] = true
@@ -258,7 +265,7 @@ func (l *lobby) kronikaChunkar() []chunkvy {
 		var tom vandrare
 		c := l.chunkvy(&tom, cx, cy)
 		c.Sett = bitar(n*n, func(i int) bool {
-			for _, v := range w.V {
+			for _, v := range w.vandrare() {
 				if b := v.Sett[k]; b != nil && b[i/64]&(1<<(i%64)) != 0 {
 					return true
 				}

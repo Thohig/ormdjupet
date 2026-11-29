@@ -47,13 +47,12 @@ const (
 
 // Djupdata är djupets siffror ur data/djupet.json.
 type Djupdata struct {
-	Chunk           int       `json:"chunk"`
-	Portar          [2]int    `json:"portar"`
-	Portbredd       [2]int    `json:"portbredd"`
-	IngangarAvstand [2]int    `json:"ingangar_avstand"`
-	Ingangsrum      int       `json:"ingangsrum"`
-	Salar           Salardata `json:"salar"`
-	LosaFacklor     struct {
+	Chunk       int       `json:"chunk"`
+	Portar      [2]int    `json:"portar"`
+	Portbredd   [2]int    `json:"portbredd"`
+	Ingangsrum  int       `json:"ingangsrum"`
+	Salar       Salardata `json:"salar"`
+	LosaFacklor struct {
 		Bas          float64 `json:"bas"`
 		PerChunkBort float64 `json:"per_chunk_bort"`
 		Hogst        int     `json:"hogst"`
@@ -92,9 +91,10 @@ type Sortvikt struct {
 
 // Motesdata är ett mötesläge.
 type Motesdata struct {
-	PerRader  float64 `json:"per_rader"`
-	Oppen     float64 `json:"oppen"`
-	SakerInom int     `json:"saker_inom"`
+	PerRader        float64 `json:"per_rader"`
+	Oppen           float64 `json:"oppen"`
+	SakerInom       int     `json:"saker_inom"`
+	IngangarAvstand [2]int  `json:"ingangar_avstand"`
 }
 
 // moteslagen är mötesläget i den ordning de visas.
@@ -183,7 +183,7 @@ func nyttDjup(fro uint64, d *Djupdata, mote string) *Djup {
 		ljus: map[[3]int]map[[2]int]bool{}, borta: map[[2]int]bool{}, vaggfacklaRadie: 5,
 	}
 	r := dj.slump(delIngangar)
-	avst := mellan(r, d.IngangarAvstand)
+	avst := mellan(r, m.IngangarAvstand)
 	dj.ingangX = [2]int{-avst / 2, -avst/2 + avst}
 	dj.ramna = dj.ingangX[0] + (avst+1)/2
 	return dj
@@ -699,7 +699,6 @@ func (d *Djupdata) kontrollera(k *grund.Kontroll) {
 	}
 	par("portar", d.Portar, 1, 4)
 	par("portbredd", d.Portbredd, 1, 3)
-	par("ingangar_avstand", d.IngangarAvstand, 2, 40)
 	if d.Ingangsrum < 3 || d.Ingangsrum%2 == 0 || d.Ingangsrum > d.Chunk-6 {
 		k.Fel(fil, "ingangsrum ska vara ett udda tal, 3–%d (%d)", d.Chunk-6, d.Ingangsrum)
 	}
@@ -751,6 +750,7 @@ func (d *Djupdata) kontrollera(k *grund.Kontroll) {
 		if m.SakerInom < 0 || m.SakerInom > 20 {
 			k.Fel(fil, "motet.%s.saker_inom ska vara 0–20 (%d)", namn, m.SakerInom)
 		}
+		par("motet."+namn+".ingangar_avstand", m.IngangarAvstand, 2, 40)
 	}
 	if len(d.Motet) != len(moteslagen) {
 		k.Fel(fil, "motet ska ha precis %v", moteslagen)

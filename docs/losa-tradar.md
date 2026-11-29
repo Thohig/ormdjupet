@@ -181,3 +181,121 @@ Frågor efter bygget:
    finns kvar att vrida på är (a) att mötesläget också styr hur långt
    isär ingångarna ligger (Ofta närmare), (b) färre varelser nära
    ingångarnas rad i Ofta, eller (c) lägre mål för två AI-vandrare.
+
+## Nästa
+
+Förslag på frågorna ovan, inskrivna på användarens begäran
+(2026-11-29). Inget av det är byggt eller mätt än, och det byggs först
+när användaren har sagt ja.
+
+**Svar på frågorna:**
+
+- Fråga 1: målen står kvar (10–20, 35–50 och 60–75 %).
+- Fråga 3: djupet gäller människor också, som det redan är byggt.
+- Fråga 2 och 4: Tjuven behåller de fyra liven och smygandet. Hon ändras
+  inte mer förrän Ormynglet nedan är mätt.
+- Fråga 5: (a) och ynglet nedan, inte (b). (c) bara om målen ändå inte
+  nås.
+
+**1. Mötesläget styr avståndet mellan ingångarna.** `ingangar_avstand`
+flyttas från `djupet` in i varje läge i `motet` (`data/djupet.json`), och
+`nyttDjup` i `djupet.go` läser det från läget:
+
+| Mötesläge | Ingångarna isär |
+| --- | --- |
+| Sällan | 5–8 chunks |
+| Ibland | 4–6 chunks |
+| Ofta | 3–5 chunks |
+
+Det är vad man väntar sig av Ofta, och det rör bara data. Kortare väg ger
+färre varelser på vägen och därmed färre flykter. Kontrollen av
+datafilerna och testet av avståndet i `djupet_test.go` följer med.
+
+**2. Ormynglet blir långsammare** (`steg_sekunder` 0,33 → 0,40 i
+`data/varelser.json`). En vandrare tar ett steg på 0,3 sekunder, så ynglet
+hinner i dag nästan alltid ifatt den som flyr, och nästan alla som dör
+dör på flykt. Ändringen gäller både mötena och Tjuven. Ynglet slår lika
+hårt som förut när det väl hinner fram.
+
+**Inte (b).** Färre varelser nära ingångarnas rad i Ofta skulle låta
+mötesläget styra hur farligt djupet är, och de två valen ska hållas isär.
+
+**(c) om det inte räcker.** Når Ofta ändå inte 60 % sänks målen för två
+AI-vandrare till ungefär 30–45 % (Ibland) och 50–65 % (Ofta). En människa
+som letar möts oftare.
+
+**3. Webbläsarprovet når mötet** (punkt 4 och 5 i [todo.md](todo.md)).
+`-simulera` letar upp ett frö där två AI-vandrare möts tidigt i Ofta, och
+webbläsarprovet startar provläget med det fröet. Då provas mötet, att ge
+en fackla, viskningen och korsningen och närmast i krönikan i
+webbläsaren, utan något särskilt i spelet för provet.
+
+**4. Shaderfelet** (punkt 3 i [todo.md](todo.md)): webbläsarprovet
+stoppar vid varje shaderfel i konsolen, så att det fångas nästa gång det
+syns. Ingen ändring i `stil.ts` förrän felet går att få fram.
+
+**Prova:** `-simulera 60 -ai 2` med fröna 1001 och 2001 före och efter
+varje del, och tabellen ovan uppdateras. Sedan `verktyg/kontroll.sh`,
+robotarna och webbläsarprovet på båda språken. En commit för varje del.
+
+### Byggt i Nästa
+
+**1 och 2** (db82ad9, 8f7c3af). Mötesläget styr avståndet mellan
+ingångarna, och Ormynglet tar ett steg på 0,4 sekunder. Efter mätningen
+blev avstånden Sällan 4–7 (5–8 gav 5–7 % möten med ynglet), Ibland 4–6
+och Ofta 3–4 (3–5 gav 47–55 %). Mätt med `-simulera 60 -ai 2`, fröna 1001
+och 2001:
+
+| Mötesläge | Möttes | Målet | Dog |
+| --- | --- | --- | --- |
+| Sällan | 17–22 % | 10–20 % | 23–28 av 120 |
+| Ibland | 30–40 % | 35–50 % | 21 av 120 |
+| Ofta | 52–60 % | 60–75 % | 17 av 120 |
+
+(Mätt igen efter att samma frö ger samma vandring, se nedan. Siffrorna
+ändras nu bara när något i spelet ändras.)
+
+Alla tre ligger vid målen, och (c) behövdes inte. Ynglet gjorde att färre
+dör, men bara Magikern: hon dog i 31 av 225 (förut 68), Tjuven i 83 av 276
+(förut 93). Skillnaden mellan dem är alltså större nu. Tjuven ändras inte
+utan att användaren säger till.
+
+**4** (abbf93c). three.js skriver shaderfel med `console.error`, som
+webbläsarprovet redan räknar som fynd, så felet hade synts. Provet räknar
+nu också three.js varningar om shaderprogrammen. Inget fynd på svenska
+eller engelska.
+
+**Samma frö ger samma vandring.** Simuleringen gav inte samma resultat två
+gånger med samma frö. Vandrarna ligger i en map (`vandring.V`), och spelet
+gick igenom den direkt, i slumpad ordning, på ett trettiotal ställen. Redan
+i första takten vaknade varelserna i olika ordning och fick olika nummer,
+och sedan gick de i olika ordning. Nu går spelet igenom vandrarna med
+`w.vandrare()`, i platsernas ordning, och `TestSammaFroSammaVandring`
+spelar samma frö fem gånger och jämför varje takt. Simuleringen ger samma
+svar varje gång.
+
+**3: mötesprovet** (`verktyg/motesprov.mjs`). Webbläsarprovet går genom
+skalet och Nostr, och dess vandrare kommer aldrig nära varandra, så
+mötesprovet är ett eget prov med den lokala servern i provläget.
+Simuleringen skriver nu för varje mötesläge den kortaste vandringen där
+de möttes och den kortaste där de var nära utan att mötas. Provet tar de
+två fröna, startar var sin server, trycker Gå ner och tittar med en dator
+och en telefon tills krönikan står där. Servern spelar samma vandring som
+simuleringen. Det provar det stora kortet vid mötet, och mötet,
+korsningen och närmast i krönikan, och letar efter fel och trasiga
+texter som webbläsarprovet. Det tar 10–15 minuter.
+
+Att ge en fackla och viskningen provas inte: AI:n ger sällan, och
+viskningen kräver att någon dör efter mötet. De är provade i
+Go-testerna.
+
+Provet hittade två fel, som är rättade:
+
+- **Närmast räknades efter döden.** Krönikan sa ”Ni var bara 0 rutor
+  ifrån varandra” när den ena gick förbi där den andra hade dött.
+  `narmast` räknar nu bara så länge båda är nere.
+- **”−1 lives”** på engelska. Texten är nu ”Lives −1. You have 3 left.”,
+  eftersom spelet inte har plural i texterna.
+
+På telefonen syns sidans knappar och hjärtan svagt genom krönikan. Det
+är inte nytt.

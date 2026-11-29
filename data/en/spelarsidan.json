@@ -31,7 +31,7 @@
     "kort_uppe_text": "The air is cold and clear, and the night is still.",
     "rad_guld": "+{guld} gold. You carry {bar}.",
     "rad_uppe": "You carried up {guld} gold.",
-    "rad_liv": "−{n} lives. You have {kvar} left.",
+    "rad_liv": "Lives −{n}. You have {kvar} left.",
     "rad_tappade": "It dropped {guld} gold on the floor.",
     "rad_fast": "You are stuck for a while.",
     "rad_langsam": "You walk slower for a while.",

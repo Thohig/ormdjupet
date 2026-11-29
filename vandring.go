@@ -11,6 +11,8 @@ package main
 import (
 	"container/heap"
 	"fmt"
+	"iter"
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -183,6 +185,18 @@ type vandring struct {
 	djup    *Djup
 	// utanSpar stänger av att AI:n följer spår, för simuleringen.
 	utanSpar bool
+}
+
+// vandrare går igenom vandrarna i platsernas ordning. En map går igenom
+// i slumpad ordning, och samma frö ska ge samma vandring.
+func (w *vandring) vandrare() iter.Seq2[int, *vandrare] {
+	return func(yield func(int, *vandrare) bool) {
+		for _, nr := range slices.Sorted(maps.Keys(w.V)) {
+			if !yield(nr, w.V[nr]) {
+				return
+			}
+		}
+	}
 }
 
 // nyVandring bygger djupet och ställer var och en vid sin ingång.
@@ -399,7 +413,7 @@ func (v *vandrare) onska(o string) bool {
 
 // upptagen är sant när en annan vandrare som är nere står på rutan.
 func (w *vandring) upptagen(nr, x, y int) bool {
-	for n, v := range w.V {
+	for n, v := range w.vandrare() {
 		if n != nr && !v.Uppe && !v.Dod && v.X == x && v.Y == y {
 			return true
 		}
@@ -471,7 +485,7 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 // forbi låter vandraren och den som står på (x, y) byta ruta, om den andra
 // också är redo att ta ett steg och vill till vandrarens ruta.
 func (w *vandring) forbi(nr int, v *vandrare, x, y, takt int, d *Data) {
-	for n, o := range w.V {
+	for n, o := range w.vandrare() {
 		if n == nr || o.Uppe || o.Dod || o.X != x || o.Y != y || takt-o.Steg < d.Takt.TakterPerSteg {
 			continue
 		}

@@ -4,19 +4,17 @@ Lösa trådar i det som redan är byggt, sett under bygget och i proven
 (2026-11-29). Det som är nya idéer står i [ideer.md](ideer.md). Det
 viktigaste först.
 
-1. **Mötena i Ibland och Ofta.** Efter [losa-tradar.md](losa-tradar.md)
-   möts två AI-vandrare i 15–18 % (Sällan), 27–30 % (Ibland) och 32–42 %
-   (Ofta), mot målen 10–20, 35–50 och 60–75 %. Utan varelser når Ibland
-   och Ofta 68 %, så det som håller nere dem är striden. Frågorna står i
-   planen.
-2. **Tjuven dör fortfarande lite oftare** än Magikern (ungefär 40 % mot
-   30 % i simuleringen), också med fyra liv och smygandet.
-3. **Ett shaderfel** för ett MeshBasicMaterial syntes en gång i konsolen
+1. **Tjuven dör oftare** än de andra: i 83 av 276 i simuleringen, mot
+   Magikerns 31 av 225, efter att Ormynglet blev långsammare
+   ([losa-tradar.md](losa-tradar.md)).
+2. **Ett shaderfel** för ett MeshBasicMaterial syntes en gång i konsolen
    (`objectNormal` saknas, från skuggningens krok i
    `klient/src/grund/stil.ts`) men gick inte att få fram igen
-   ([pergamentet.md](pergamentet.md)). Webbläsarprovet har inte sett det.
-4. **Korsningen och närmast i krönikan** är provade i Go-testerna men inte
-   i webbläsaren, eftersom webbläsarprovets vandrare inte kommer nära
-   varandra ([slutet.md](slutet.md)).
-5. **Mötet, att ge en fackla och viskningen** är provade i Go-testerna men
-   inte i webbläsaren, av samma skäl ([sparen.md](sparen.md)).
+   ([pergamentet.md](pergamentet.md)). Webbläsarprovet räknar shaderfel och
+   three.js varningar om shaderprogrammen som fynd, men har inte sett det.
+3. **Att ge en fackla och viskningen** är provade i Go-testerna men inte
+   i webbläsaren. Mötesprovet ([losa-tradar.md](losa-tradar.md)) provar
+   mötet och krönikan, men AI:n ger sällan, och viskningen kräver att
+   någon dör efter mötet.
+4. **Krönikan på telefonen** visar sidans knappar och hjärtan svagt
+   genom sig.

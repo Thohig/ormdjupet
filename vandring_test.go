@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"strconv"
 	"testing"
 
@@ -339,5 +340,56 @@ func TestVandringenIBilden(t *testing.T) {
 	v, v2 := vandrareNr(k, l, 0), vandrareNr(k2, l2, 0)
 	if v.X != v2.X || v.Hall != v2.Hall || v.Steg != v2.Steg {
 		t.Fatalf("vandraren följde inte med: %+v och %+v", v, v2)
+	}
+}
+
+// spelaAI spelar en vandring med två AI-vandrare och ger var alla stod
+// efter varje takt.
+func spelaAI(t *testing.T, fro uint64) []string {
+	t.Helper()
+	d := provdata(t, "sv")
+	l := nyLobby(d, 1)
+	l.mote, l.provlage = "ofta", true
+	r := l.regler(0)
+	r.BaraAI, r.UtanKlocka = true, true
+	k := grund.NyKvall(l, r, fro)
+	var ut []string
+	k.Gor(func() {
+		k.SattAI(2)
+		if err := k.StartaOmgang(); err != nil {
+			t.Fatal(err)
+		}
+		for k.Fas() == grund.FasOmgang && !k.Pausad() {
+			k.TaktNu()
+			s := ""
+			for n, v := range l.vand.vandrare() {
+				s += fmt.Sprintf("v%d %d,%d %d; ", n, v.X, v.Y, v.Liv)
+			}
+			for _, e := range l.vand.Varelser {
+				s += fmt.Sprintf("e%d %d,%d %d; ", e.ID, e.X, e.Y, e.Liv)
+			}
+			ut = append(ut, s)
+		}
+	})
+	return ut
+}
+
+// Samma frö ska ge samma vandring. Vandrarna ligger i en map, och den
+// som går igenom den direkt får dem i slumpad ordning, så att till
+// exempel varelserna vaknade i olika ordning.
+func TestSammaFroSammaVandring(t *testing.T) {
+	for fro := uint64(1); fro <= 2; fro++ {
+		a := spelaAI(t, fro)
+		for range 4 {
+			b := spelaAI(t, fro)
+			for i := range min(len(a), len(b)) {
+				if a[i] != b[i] {
+					t.Fatalf("frö %d skiljer sig i takt %d:\n%s\n%s", fro, i, a[i], b[i])
+				}
+			}
+			if len(a) != len(b) {
+				t.Fatalf("frö %d: %d och %d takter", fro, len(a), len(b))
+			}
+		}
 	}
 }

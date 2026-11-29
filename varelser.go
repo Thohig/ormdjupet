@@ -193,7 +193,7 @@ func (w *vandring) vakna(d *Data) {
 	if w.Vakna == nil {
 		w.Vakna = map[string]bool{}
 	}
-	for _, v := range w.V {
+	for _, v := range w.vandrare() {
 		if v.Uppe || v.Dod {
 			continue
 		}
@@ -235,7 +235,7 @@ func (w *vandring) varelseVid(x, y int) *varelse {
 // nara är sant när någon vandrare som är nere är inom två chunks.
 func (w *vandring) nara(e *varelse) bool {
 	n := w.djup.n
-	for _, v := range w.V {
+	for _, v := range w.vandrare() {
 		if v.Uppe || v.Dod {
 			continue
 		}
@@ -276,7 +276,7 @@ func (dj *Djup) fritt(a, b [2]int) bool {
 // (klassens syn_mot) på kortare håll.
 func (w *vandring) serVandrare(e *varelse, t *Varelsetyp, d *Data) int {
 	bast, bastAvst := -1, 1<<30
-	for nr, v := range w.V {
+	for nr, v := range w.vandrare() {
 		if v.Uppe || v.Dod {
 			continue
 		}
@@ -399,7 +399,7 @@ func (l *lobby) syndaVarelser(jag *vandrare, takt int) []varelsevy {
 // loggaSedda säger till var och en, i loggen, första gången den ser en
 // varelse.
 func (l *lobby) loggaSedda() {
-	for nr, v := range l.vand.V {
+	for nr, v := range l.vand.vandrare() {
 		if v.Uppe || v.Dod {
 			continue
 		}

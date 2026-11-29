@@ -285,7 +285,7 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 		}
 		v.Klass = klass
 	} else if l.vand != nil {
-		for nr, w := range l.vand.V {
+		for nr, w := range l.vand.vandrare() {
 			if q := k.Plats(nr); q != nil && q.AI && w.Personlighet != "" {
 				v.Personligheter = append(v.Personligheter, personlighetvy{strconv.Itoa(nr), w.pers(l.data).Namn})
 			}
@@ -500,7 +500,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 			}
 		}
 	}
-	for _, v := range l.vand.V {
+	for _, v := range l.vand.vandrare() {
 		slut = slut && (v.Uppe || v.Dod)
 	}
 	l.loggaSedda()
@@ -626,7 +626,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 		l.serSkickad[kl] = s.nyckel
 		v.Ser = s.vy()
 	}
-	for n, w := range l.vand.V {
+	for n, w := range l.vand.vandrare() {
 		syns := n == nr || w.Uppe || jag.Uppe || jag.Dod || jag.ser(w.X, w.Y)
 		if !syns {
 			if jag.friSikt(w.X, w.Y) && w.radie(l.data) > 1 {
