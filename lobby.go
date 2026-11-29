@@ -7,6 +7,7 @@ package main
 import (
 	"encoding/json"
 	"sort"
+	"strconv"
 	"time"
 
 	"djupet/grund"
@@ -164,6 +165,8 @@ type spelarvy struct {
 	FacklorMax    int         `json:"facklorMax,omitempty"`
 	Radie         int         `json:"radie,omitempty"`    // hur långt den egna facklan lyser
 	KanTa         bool        `json:"kanTa,omitempty"`    // den egna vandraren står framför en väggfackla
+	KanOppna      bool        `json:"kanOppna,omitempty"` // den egna vandraren står vid en kista
+	Oppnar        float64     `json:"oppnar,omitempty"`   // hur långt den har kommit med kistan, 0–1
 	Tittar        *int        `json:"tittar,omitempty"`   // vandraren en åskådare följer
 	Provlage      bool        `json:"provlage,omitempty"` // båda platserna får vara AI-vandrare
 	Sken          [][2]int    `json:"sken,omitempty"`     // facklor man ser på avstånd utan att se den som bär dem
@@ -182,6 +185,7 @@ type chunkvy struct {
 	Facklor [][3]int `json:"facklor"` // x och y i chunken, och hållet (djupet.go)
 	Sett    string   `json:"sett"`    // det vandraren har sett i chunken, en bit per ruta (sikt.go)
 	Losa    [][2]int `json:"losa"`    // släckta facklor på golvet, x och y i chunken
+	Kistor  [][3]int `json:"kistor"`  // kistorna som inte har öppnats: x och y i chunken, och guldet
 }
 
 // chunkRadie är hur många chunks åt varje håll från den egna vandraren
@@ -316,7 +320,10 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		if o, ok := onskan[p.Nr]; ok {
 			switch o {
 			case "ta":
-				l.vand.ta(v, l.data)
+				// F öppnar en kista bredvid, eller tar en väggfackla.
+				if !l.vand.borjaOppna(v, takt, l.data) {
+					l.vand.ta(v, l.data)
+				}
 			case "tand":
 				v.tand(l.data)
 			default:
@@ -326,7 +333,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 				} else {
 					v.Anfaller = 0
 					if v.onska(o) {
-						l.logga("logg_upp", "namn", p.Namn)
+						l.logga("logg_upp", "namn", p.Namn, "guld", strconv.Itoa(v.Guld))
 					}
 				}
 			}
@@ -338,6 +345,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		}
 		v.branna(l.data)
 		v.vila(takt, l.data)
+		l.oppna(p.Nr, v, takt)
 		l.vand.plocka(v, l.data)
 		l.plockaHog(p.Nr, v)
 		l.vand.sikten(v, l.data)
@@ -439,6 +447,10 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	v.Fackla = float64(jag.Fackla) / float64(max(1, l.data.takter(l.data.Sikten.Brinntid)))
 	v.Facklor, v.FacklorMax, v.Radie = jag.Facklor, l.data.Sikten.FacklorMax, jag.radie(l.data)
 	_, v.KanTa = l.vand.vaggfackla(jag)
+	_, _, v.KanOppna = l.vand.kistaNara(jag)
+	if o := jag.Oppnar; o != nil && o.Klar > o.Start {
+		v.Oppnar = float64(takt-o.Start) / float64(o.Klar-o.Start)
+	}
 	s := l.vand.sikten(jag, l.data)
 	if l.serSkickad == nil {
 		l.serSkickad = map[*grund.Klient][4]int{}
@@ -520,7 +532,13 @@ func (l *lobby) nyaChunks(kl *grund.Klient, v *vandrare) []chunkvy {
 					losa = append(losa, f)
 				}
 			}
-			ut = append(ut, chunkvy{x, y, c.Sort, string(rutor), facklor, v.settBitar(dj.n, x, y), losa})
+			kistor := [][3]int{}
+			for _, f := range c.Kistor {
+				if !dj.borta[[2]int{x*dj.n + f[0], y*dj.n + f[1]}] {
+					kistor = append(kistor, f)
+				}
+			}
+			ut = append(ut, chunkvy{x, y, c.Sort, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor})
 		}
 	}
 	return ut

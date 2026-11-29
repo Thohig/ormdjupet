@@ -1,0 +1,12 @@
+{
+  "_om": "Kistorna (skatter.go, docs/varelserna.md). Varje rum i salarna har en kista med chansen kista, som växer med kista_per_chunk_bort för varje chunk från ingångarna, upp till kista_hogst. En kista har guld_bas guld plus guld_per_chunk_bort för varje chunk bort, och lite slump åt båda hållen. Att öppna en tar oppna_sekunder, och man måste stå still bredvid den.",
+  "skatter": {
+    "kista": 0.15,
+    "kista_per_chunk_bort": 0.05,
+    "kista_hogst": 0.6,
+    "guld_bas": 15,
+    "guld_per_chunk_bort": 8,
+    "guld_slump": 0.4,
+    "oppna_sekunder": 3
+  }
+}

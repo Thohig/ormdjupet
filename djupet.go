@@ -112,6 +112,8 @@ type Chunk struct {
 	Losa [][2]int
 	// Varelser är varelserna som vaknar när någon kommer nära.
 	Varelser []ChunkVarelse
+	// Kistor är kistorna i salarnas rum: x och y i chunken, och guldet.
+	Kistor [][3]int
 }
 
 // Hållen en fackla vetter åt. Kameran tittar från sydost, så facklorna
@@ -157,6 +159,8 @@ type Djup struct {
 	// varelser är varelsetyperna som generatorn lägger ut, nil för ett
 	// djup utan varelser (kartverktyget och generatorns tester).
 	varelser *Varelsedata
+	// skatter är kistornas siffror, nil för ett djup utan kistor.
+	skatter *Skattdata
 }
 
 // nyttDjup lägger ut ingångarna och rämnan för fröet. Chunkarna byggs när
@@ -341,6 +345,8 @@ type bygget struct {
 	rutor   []byte
 	r       *rand.Rand
 	facklor [][3]int
+	kistor  [][3]int
+	cx, cy  int
 }
 
 func (b *bygget) satt(x, y int, v byte) {
@@ -423,6 +429,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 		b.rutor[i] = rutaVagg
 	}
 	sorten := dj.sortFor(cx, cy, r)
+	b.cx, b.cy = cx, cy
 
 	// Portarna: rutan på kanten blir golv, och punkten innanför binds ihop
 	// med resten.
@@ -470,7 +477,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 		b.satt(n/2, n/2, rutaTrappa)
 	}
 	return &Chunk{
-		CX: cx, CY: cy, Sort: sorten, Rutor: b.rutor, Facklor: b.facklor,
+		CX: cx, CY: cy, Sort: sorten, Rutor: b.rutor, Facklor: b.facklor, Kistor: b.kistor,
 		Losa: dj.losaFacklor(b, cx, cy), Varelser: dj.lottaVarelser(b, cx, cy),
 	}
 }
@@ -490,7 +497,7 @@ func (dj *Djup) losaFacklor(b *bygget, cx, cy int) [][2]int {
 			break
 		}
 		x, y := 1+b.r.IntN(b.n-2), 1+b.r.IntN(b.n-2)
-		if b.at(x, y) == rutaGolv && !slices.Contains(ut, [2]int{x, y}) {
+		if b.at(x, y) == rutaGolv && !slices.Contains(ut, [2]int{x, y}) && !b.harKista(x, y) {
 			ut = append(ut, [2]int{x, y})
 		}
 	}
@@ -530,17 +537,25 @@ func (dj *Djup) salar(b *bygget, punkter *[][2]int, ingang bool) {
 	}
 	b.bind(*punkter, s.Korridor, s.ExtraKorridorer)
 
+	// Kistorna står i rummen, mot en mur.
+	for i, o := range lagda {
+		if ingang && i == 0 {
+			continue // ingångsrummet har ingen
+		}
+		dj.lagKista(b, o.x, o.y, o.w, o.h)
+	}
+
 	// Facklorna sitter på rummens norra och västra murar, där muren har golv
 	// framför sig, och aldrig två bredvid varandra.
 	for _, o := range lagda {
 		var platser [][3]int
 		for x := o.x; x < o.x+o.w; x++ {
-			if y := o.y - 1; b.at(x, y) == rutaVagg && b.at(x, y+1) == rutaGolv {
+			if y := o.y - 1; b.at(x, y) == rutaVagg && b.at(x, y+1) == rutaGolv && !b.harKista(x, y+1) {
 				platser = append(platser, [3]int{x, y, facklaSoder})
 			}
 		}
 		for y := o.y; y < o.y+o.h; y++ {
-			if x := o.x - 1; b.at(x, y) == rutaVagg && b.at(x+1, y) == rutaGolv {
+			if x := o.x - 1; b.at(x, y) == rutaVagg && b.at(x+1, y) == rutaGolv && !b.harKista(x+1, y) {
 				platser = append(platser, [3]int{x, y, facklaOster})
 			}
 		}

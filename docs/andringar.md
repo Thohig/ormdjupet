@@ -4,6 +4,12 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Varelserna, steg 4: guldet och kistorna.** Salarnas rum har kistor
+  mot en mur, oftare och rikare längre bort (`data/skatter.json`). Man
+  öppnar en med F när man står på eller bredvid den, och står still några
+  sekunder medan den öppnas; Tjuven gör det fortare och får mer,
+  Legoknekten får hälften. Guldet syns bredvid hjärtana, och loggen säger
+  hur mycket var och en tog med sig upp. AI:n öppnar kistor den ser.
 - **Varelserna, steg 2 och 3: varelserna, striden och döden.** De två
   delstegen blev en commit, eftersom en varelse som står i vägen stoppar
   en vandrare tills striden finns. Generatorn lägger ut Ormtornets fem

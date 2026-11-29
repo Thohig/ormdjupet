@@ -29,6 +29,8 @@ type Spelvy = {
   facklor?: number;
   facklorMax?: number;
   kanTa?: boolean;
+  kanOppna?: boolean;
+  oppnar?: number;
   ser?: Siktvy;
   borta?: [number, number][];
   sken?: [number, number][];
@@ -305,7 +307,8 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   $("slutet").hidden = !slut;
   $("tillLobbyn").hidden = !slut || !s.spelledare;
   $("gaUpp").hidden = slut || !paIngangen;
-  $("taFacklan").hidden = slut || !s.kanTa || !!jag?.uppe;
+  $("taFacklan").hidden = slut || !(s.kanTa || s.kanOppna) || !!jag?.uppe || !!jag?.dod || !!s.oppnar;
+  $("taFacklan").textContent = t(s.kanTa ? "ta_facklan" : "oppna_kistan");
 
   // Facklan.
   const fackla = s.fackla ?? 0;
@@ -325,6 +328,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   if (slut) text = "";
   else if (v.pausad) text = t("pausad");
   else if (jag?.dod) text = t("du_ar_dod");
+  else if (s.oppnar) text = t("oppnar") + " " + Math.round(s.oppnar * 100) + " %";
   else if (jag?.uppe) text = t("du_ar_uppe");
   else if (plats?.overtagen) text = t("ai_gar_for_dig");
   else if (paIngangen) text = t("pa_ingangen");

@@ -47,13 +47,15 @@ type vandrare struct {
 	// Striden (strid.go): takten för det senaste slaget, den senaste
 	// striden, när vandraren senast träffades och när hen dog; varelsen
 	// hen anfaller; och guldet hen bär.
-	Slag     int    `json:"slag"`
-	Strid    int    `json:"strid"`
-	Traffad  int    `json:"traffad,omitempty"`
-	DogTakt  int    `json:"dogTakt,omitempty"`
-	Anfaller int    `json:"anfaller,omitempty"`
-	Guld     int    `json:"guld,omitempty"`
-	Ingang   [2]int `json:"ingang"`
+	Slag     int `json:"slag"`
+	Strid    int `json:"strid"`
+	Traffad  int `json:"traffad,omitempty"`
+	DogTakt  int `json:"dogTakt,omitempty"`
+	Anfaller int `json:"anfaller,omitempty"`
+	Guld     int `json:"guld,omitempty"`
+	// Oppnar är kistan vandraren håller på att öppna (skatter.go).
+	Oppnar *oppning `json:"oppnar,omitempty"`
+	Ingang [2]int   `json:"ingang"`
 
 	// AI-kamraten: takten när den väljer en ny ruta; -1 medan den är på
 	// väg. Hem gör den när facklorna inte räcker längre.
@@ -126,6 +128,7 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup = nyttDjup(k.Fro.Nu, &d.Djupet, w.Mote)
 	w.djup.vaggfacklaRadie = d.Sikten.VaggfacklaRadie
 	w.djup.varelser = &d.Varelser
+	w.djup.skatter = &d.Skatter
 	for _, e := range w.Varelser {
 		w.nastaID = max(w.nastaID, e.ID)
 	}
@@ -435,9 +438,19 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 		}
 		return ""
 	}
+	// En kista den håller på att öppna väntar den på, och en kista bredvid
+	// öppnar den.
+	if v.Oppnar != nil {
+		return ""
+	}
+	if _, _, ok := w.kistaNara(v); ok && !v.AIHem {
+		return "ta"
+	}
 	// En väggfackla framför sig tar den när den egna börjar ta slut.
 	if _, ok := w.vaggfackla(v); ok && lag {
-		return "ta"
+		if _, _, kista := w.kistaNara(v); !kista {
+			return "ta"
+		}
 	}
 	if v.Mal != nil {
 		return "" // på väg
@@ -496,9 +509,10 @@ func (w *vandring) dagsAttVanda(v *vandrare, d *Data) bool {
 func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
 	dj := w.djup
 	n := dj.n
-	// Facklorna den har sett, nära.
+	// Facklorna och kistorna den har sett, nära.
 	fram := map[[2]int]bool{}
 	losa := map[[2]int]bool{}
+	kistor := map[[2]int]bool{}
 	cx, cy := golvdiv(v.X, n), golvdiv(v.Y, n)
 	for by := cy - 1; by <= cy+1; by++ {
 		for bx := cx - 1; bx <= cx+1; bx++ {
@@ -515,6 +529,12 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
 					losa[p] = true
 				}
 			}
+			for _, f := range c.Kistor {
+				p := [2]int{bx*n + f[0], by*n + f[1]}
+				if !dj.borta[p] && v.harSett(n, p[0], p[1]) {
+					kistor[p] = true
+				}
+			}
 		}
 	}
 	// Den andras håll: AI:n vet, som en människa, att den andra gick ner
@@ -529,9 +549,9 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
 	start := [2]int{v.X, v.Y}
 	avst := map[[2]int]int{start: 0}
 	ko := [][2]int{start}
-	var kant, fackla, los [2]int
+	var kant, fackla, los, kista [2]int
 	bastKant := 1 << 30
-	harKant, harFackla, harLos := false, false, false
+	harKant, harFackla, harLos, harKista := false, false, false, false
 	for len(ko) > 0 && len(avst) < 3000 {
 		p := ko[0]
 		ko = ko[1:]
@@ -541,6 +561,9 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
 		}
 		if losa[p] && !harLos && v.Facklor < d.Sikten.FacklorMax && s < 40 {
 			los, harLos = p, true
+		}
+		if kistor[p] && !harKista && s < 40 {
+			kista, harKista = p, true
 		}
 		for _, h := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 			q := [2]int{p[0] + h[0], p[1] + h[1]}
@@ -563,6 +586,8 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
 		return fackla, true
 	case harLos:
 		return los, true
+	case harKista:
+		return kista, true
 	case harKant:
 		return kant, true
 	}

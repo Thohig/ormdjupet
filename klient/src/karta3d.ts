@@ -462,6 +462,13 @@ export class Karta3d implements Kartvy {
       facklor.push({ p, x, y: z, grupp: f });
       synliga.push({ x, y: z, o: f });
     }
+    for (const [fx, fy] of c.kistor ?? []) {
+      const x = ox + fx, z = oz + fy;
+      if (borta.has(x + "," + z)) continue;
+      const k = this.kista(x, z);
+      grupp.add(k);
+      synliga.push({ x, y: z, o: k });
+    }
     for (const [fx, fy] of c.losa ?? []) {
       const x = ox + fx, z = oz + fy;
       if (borta.has(x + "," + z)) continue;
@@ -482,6 +489,23 @@ export class Karta3d implements Kartvy {
       this.material.set(namn, m);
     }
     return m;
+  }
+
+  // kista är en kista av trä med järnband, som står på golvet.
+  private kista(x: number, z: number): THREE.Group {
+    const g = new THREE.Group();
+    g.position.set(x + 0.5, 0, z + 0.5);
+    g.rotation.y = ((x * 5 + z * 3) % 4) * (Math.PI / 2);
+    const lada = new THREE.Mesh(geo("kistans låda", () => new THREE.BoxGeometry(0.6, 0.3, 0.4)), this.enkel("kistträ", "#7a5230"));
+    lada.position.y = 0.15;
+    const lock = new THREE.Mesh(geo("kistans lock", () => new THREE.CylinderGeometry(0.2, 0.2, 0.6, 10, 1, false, 0, Math.PI)), this.enkel("kistträ", "#7a5230"));
+    lock.rotation.z = Math.PI / 2;
+    lock.position.y = 0.3;
+    const band = new THREE.Mesh(geo("kistans band", () => new THREE.BoxGeometry(0.62, 0.32, 0.06)), this.enkel("galler", K.farger.galler));
+    band.position.y = 0.16;
+    g.add(lada, lock, band);
+    g.traverse((o) => (o.castShadow = true));
+    return g;
   }
 
   // losFackla är en släckt fackla som ligger på golvet.
