@@ -4,7 +4,7 @@ Status: godkänd 2026-11-29 med förslagen på frågorna.
 
 Det här är del **5b** av steg 5 i [forslag.md](forslag.md); del 5a,
 sikten, står i [sikten.md](sikten.md). Målet är att djupet blir farligt
-och värt att gå ner i: fyra klasser att välja mellan, varelser som jagar i
+och värt att gå ner i: tre klasser att välja mellan, varelser som jagar i
 takten, strid genom att gå mot dem, fällor, guld att ta med sig upp, och
 att dö.
 
@@ -15,7 +15,7 @@ Djupets `data/`.
 
 ## Det som syns när steget är klart
 
-- **Klassvalet i lobbyn:** fyra kort med namn, styrka och svaghet. Var och
+- **Klassvalet i lobbyn:** tre kort med namn, styrka och svaghet. Var och
   en väljer en klass innan ni går ner; AI-kamraten väljer själv. Figuren
   har klassens form och det klassen bär.
 - **Varelserna** syns i facklans sken: Blekkryparen, Ormynglet,
@@ -47,17 +47,18 @@ Djupets `data/`.
 
 ## Klasserna
 
-Fyra av Ormtornets elva, anpassade till realtid (fråga 1). Värdena står i
-`data/klasser.json`; alla börjar med 4 liv.
+Tre klasser (användaren 2026-11-29): Legoknekten och Tjuven från
+Ormtornet, och en ny, Magikern. Värdena står i `data/klasser.json`; alla
+börjar med 4 liv.
 
 | Klass | Styrka | Svaghet |
 | --- | --- | --- |
 | **Legoknekten** | Ett liv extra, slår hårdast och står bäst emot | Hittar bara hälften så mycket guld i kistorna |
 | **Tjuven** | Ser gömda fällor innan hen kliver på dem, öppnar kistor fortare och får en fjärdedel mer guld ur dem | Ett liv mindre och slår svagt |
-| **Lyktbäraren** | Facklan brinner hälften längre och lyser en ruta längre, och mörkret biter inte | Ljuset syns: varelserna ser hen på dubbla avståndet |
-| **Lyssnaren** | Hör varelser genom väggarna inom 12 rutor, som en svag ring där de är | Ser sämre: facklan lyser en ruta kortare |
+| **Magikern** | Slår på avstånd: träffar en varelse som syns inom fyra rutor, med ett tryck på den eller G för den närmaste | Ett liv mindre, svag i närstrid, och längre tid mellan slagen |
 
-Lyssnaren får hela sin förmåga med ljuden i steg 6.
+Magikern har ingen modell i Ormtornet och får en egen: lång kåpa, spetsig
+hatt och en stav med ett ljus i toppen.
 
 ## Varelserna
 
@@ -141,7 +142,7 @@ sett, och vägsökningen gör det också för människor.
 
 | Fil | Innehåll |
 | --- | --- |
-| `data/klasser.json` | De fyra klasserna: namn, text, styrka, svaghet, liv, kraft, försvar, slagets tid och värdena för förmågorna |
+| `data/klasser.json` | De tre klasserna: namn, text, styrka, svaghet, liv, kraft, försvar, slagets tid och värdena för förmågorna |
 | `data/varelser.json` | De fem varelserna: värden, fart, syn, hur de jagar och vandrar, vikter efter avstånd, och texterna när de dyker upp och dör |
 | `data/fallor.json` | De åtta fällorna: effekt, skada, tid, hur gömda de är, och vikter efter avstånd |
 | `data/strid.json` | Träffchansen, mörkrets övertag, vila och liv |
@@ -182,11 +183,8 @@ Varje delsteg blir en commit, och jag stannar när allt är byggt.
 
 ## Frågor och förslag
 
-1. **Vilka fyra klasser?** *Förslag:* Legoknekten, Tjuven, Lyktbäraren och
-   Lyssnaren, som i tabellen. Förslaget nämner Lyktbäraren och Lyssnaren;
-   Legoknekten är den enkla stridsklassen och Tjuven den som söker guld
-   och ser fällor. Örtkvinnan, med drycker som läker, skulle också passa
-   om du hellre vill ha läkning som en klass än som vila.
+1. **Vilka klasser?** *Bestämt 2026-11-29:* Legoknekten, Tjuven och en ny
+   Magiker; tre räcker.
 2. **Guld och kistor nu?** *Förslag:* ja. Utan något att ta med sig upp
    finns ingen anledning att gå djupt, och döden kostar ingenting.
 3. **Läkning.** *Förslag:* vila: ett liv i taget efter 20 sekunder utan

@@ -34,6 +34,7 @@ let redoGanger = 0; // så många gånger roboten har sett sig själv redo
 let gick = false; // har gått och kommit tillbaka en gång
 let varRedo = false;
 let vantarRedo = false; // ett Redo är på väg
+let valdeKlass = false;
 let nerBett = false; // har bett spelledaren ta dem ner
 let vandrade = false; // vandringen tog slut medan roboten var med
 let varUppe = false; // roboten har gått upp
@@ -157,6 +158,16 @@ function tillstand(g, s) {
 }
 
 function lobbyn(g, s) {
+  // Först en klass, av slumpen.
+  if (!s.klass?.[String(g.du)]) {
+    if (!valdeKlass && s.klasser?.length) {
+      valdeKlass = true;
+      const k = s.klasser[Math.floor(Math.random() * s.klasser.length)].id;
+      skriv(`väljer ${k}`);
+      skicka({ t: "klass", klass: k });
+    }
+    return;
+  }
   const redo = s.redo.includes(g.du);
   if (redo && !varRedo) {
     redoGanger++;

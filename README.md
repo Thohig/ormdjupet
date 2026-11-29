@@ -24,7 +24,7 @@ och varje steg har en egen plan i `docs/`. Det här är byggt:
   väggfacklorna lyser upp, minns det man har sett, och facklan brinner
   ner; ett provläge med två AI-vandrare som utforskar.
 
-Nästa steg är resten av steg 5: de fyra klasserna, varelserna, fällorna,
+Nästa steg är resten av steg 5: de tre klasserna, varelserna, fällorna,
 striden och att dö. Vad som är nytt står i
 [docs/andringar.md](docs/andringar.md).
 

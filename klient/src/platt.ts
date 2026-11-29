@@ -23,6 +23,7 @@ export type Chunkvy = {
 
 export type Vandrarvy = {
   nr: number;
+  klass: string;
   x: number;
   y: number;
   franX: number;

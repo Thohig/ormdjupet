@@ -34,6 +34,8 @@ type Spelvy = {
   sken?: [number, number][];
   radie?: number;
   tittar?: number;
+  klasser?: { id: string; namn: string; text: string; styrka: string; svaghet: string }[];
+  klass?: Record<string, string>;
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -208,7 +210,7 @@ $("taTillbaka").onclick = () => {
 
 // prickar ritar en prick för var och en. fylld säger när pricken är fylld:
 // redo i lobbyn.
-function prickar(rot: HTMLElement, platser: PlatsVy[], du: number, fylld: (p: PlatsVy) => boolean) {
+function prickar(rot: HTMLElement, platser: PlatsVy[], du: number, fylld: (p: PlatsVy) => boolean, s?: Spelvy) {
   rot.replaceChildren(
     ...platser.map((p) => {
       const kort = el("div", "prick");
@@ -221,6 +223,8 @@ function prickar(rot: HTMLElement, platser: PlatsVy[], du: number, fylld: (p: Pl
       text.append(el("div", "namn", p.namn));
       const marken: string[] = [];
       if (p.nr === du) marken.push(t("du"));
+      const klass = s?.klasser?.find((c) => c.id === s.klass?.[String(p.nr)]);
+      if (klass) marken.push(klass.namn);
       if (p.ai) marken.push(t("ai"));
       if (p.spelledare) marken.push(t("spelledare"));
       if (!p.ansluten) marken.push(t("borta"));
@@ -315,14 +319,32 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
 
 function ritaLobbyn(v: Vy, s: Spelvy) {
   const redo = new Set(s.redo);
-  prickar($("prickar"), v.platser, v.du, (p) => redo.has(p.nr));
+  prickar($("prickar"), v.platser, v.du, (p) => redo.has(p.nr), s);
+  // Klasserna att välja mellan.
+  const min = s.klass?.[String(v.du)];
+  $("klasser").replaceChildren(
+    ...(s.klasser ?? []).map((c) => {
+      const k = el("button", "klasskort" + (c.id === min ? " vald" : ""));
+      k.dataset.klass = c.id;
+      k.append(el("div", "namn", c.namn), el("div", "svag", c.text));
+      const st = el("div", "rad2");
+      st.append(el("span", "etikett", t("styrka") + ": "), c.styrka);
+      const sv = el("div", "rad2");
+      sv.append(el("span", "etikett", t("svaghet") + ": "), c.svaghet);
+      k.append(st, sv);
+      k.onclick = () => kanal.skicka({ t: "klass", klass: c.id });
+      return k;
+    }),
+  );
+  $<HTMLButtonElement>("redo").disabled = !min;
   const jagRedo = redo.has(v.du);
   $("redo").textContent = t(jagRedo ? "inte_redo" : "redo");
   $("redo").classList.toggle("andra", jagRedo);
   const har = v.platser.filter((p) => p.ansluten).length;
   const vantar = v.platser.filter((p) => p.ansluten && !redo.has(p.nr)).length;
   let text = "";
-  if (s.allaRedo) text = t("alla_redo");
+  if (!min) text = t("valj_forst");
+  else if (s.allaRedo) text = t("alla_redo");
   else if (har < s.minst) text = t("for_fa", { antal: s.minst });
   else if (vantar === 1) text = t("vantar_pa_en");
   else text = t("vantar_pa", { antal: vantar });

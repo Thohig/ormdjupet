@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -48,6 +48,13 @@ type Data struct {
 	Djupet      Djupdata          `json:"djupet"`
 	Kartan      Kartdata          `json:"kartan"`
 	Sikten      Siktdata          `json:"sikten"`
+	Klasser     []Klass           `json:"klasser"`
+	Strid       Striddata         `json:"strid"`
+}
+
+// Striddata är siffrorna för striden ur data/strid.json.
+type Striddata struct {
+	Liv int `json:"liv"`
 }
 
 // Taktdata är takten och rörelsen (vandring.go).
@@ -74,7 +81,10 @@ type Namndata struct {
 
 // oversattning säger vilka fält som inte är texter att översätta.
 var oversattning = grund.Oversattningsregler{
-	Kod:  func(s string) bool { return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") },
+	Kod: func(s string) bool {
+		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") ||
+			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden"))
+	},
 	Utan: func(s string) bool { return s == ".namn.fornamn" },
 }
 
@@ -130,6 +140,12 @@ func laggTill(d, del *Data) {
 	if del.Sikten.Brinntid != 0 {
 		d.Sikten = del.Sikten
 	}
+	if len(del.Klasser) > 0 {
+		d.Klasser = del.Klasser
+	}
+	if del.Strid.Liv != 0 {
+		d.Strid = del.Strid
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -178,6 +194,15 @@ func (d *Data) kontrollera() error {
 	d.Djupet.kontrollera(&k)
 	d.Kartan.kontrollera(&k, d.Spelarsidan)
 	d.Sikten.kontrollera(&k)
+	kontrolleraKlasser(&k, d.Klasser)
+	if d.Strid.Liv < 1 || d.Strid.Liv > 20 {
+		k.Fel("strid.json", "liv ska vara 1–20 (%d)", d.Strid.Liv)
+	}
+	for _, c := range d.Klasser {
+		if d.Strid.Liv+c.Liv < 1 {
+			k.Fel("klasser.json", "%s börjar utan liv", c.ID)
+		}
+	}
 	sett := map[string]bool{}
 	for _, r := range d.Natet.Relaer {
 		if !strings.HasPrefix(r, "wss://") || len(r) < 10 {

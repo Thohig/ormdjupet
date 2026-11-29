@@ -21,7 +21,9 @@ func provvandring(t *testing.T) (*grund.Kvall, *lobby, *provanslutning, *provans
 	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
 	b.skicka(`{"t":"anslut"}`)
 	b.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
+	a.skicka(`{"t":"klass","klass":"legoknekt"}`)
 	a.skicka(`{"t":"redo"}`)
+	b.skicka(`{"t":"klass","klass":"legoknekt"}`)
 	b.skicka(`{"t":"redo"}`)
 	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.AllaRedo })
 	var err error

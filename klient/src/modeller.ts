@@ -138,6 +138,7 @@ interface Form {
 
 const FORM: Record<string, Partial<Form>> = {
   legoknekt: { topp: 0.24, botten: 0.33, kappa: 0.55, axel: 0.28 },
+  magiker: { topp: 0.15, botten: 0.36, nere: 0.03, kappa: 0.45 },
   tjuv: { topp: 0.14, botten: 0.22, nere: 0.5, lut: 0.14, kappa: 0.78, axel: 0.18 },
   ortkvinna: { topp: 0.16, botten: 0.37, nere: 0.1, kappa: 0.42 },
   kartritare: { kappa: 0 },
@@ -312,6 +313,16 @@ export function vandrare(klass: string, farg: string, foremal: string[] = [], kl
       lykta.add(del(geo("lyktram", () => new THREE.BoxGeometry(0.17, 0.22, 0.17)), lam(0x3a3530)));
       lykta.add(new THREE.Mesh(geo("lågan", () => new THREE.BoxGeometry(0.13, 0.16, 0.18)), lysande(kf(0xffd36b))));
       bar.add(lykta);
+      break;
+    }
+    case "magiker": {
+      // En lång kåpa, en spetsig hatt och en stav med ett ljus i toppen.
+      const hattM = lam(kf(0x2c2e5a));
+      const bratte = del(geo("magiker brätte", () => new THREE.CylinderGeometry(0.3, 0.3, 0.03, 12)), hattM, 0, HUVUD + 0.1, 0);
+      const topp = del(geo("magiker topp", () => new THREE.ConeGeometry(0.17, 0.55, 10)), hattM, 0, HUVUD + 0.38, -0.03);
+      topp.rotation.x = -0.15;
+      kropp.add(bratte, topp);
+      stav(1.6, del(geo("magiker ljus", () => new THREE.IcosahedronGeometry(0.08, 1)), lysande(kf(0x9fd0ff))));
       break;
     }
     case "pilgrim":

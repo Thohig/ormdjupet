@@ -152,6 +152,18 @@ body.nere .logg li:nth-last-child(n+6) { display: none; }
 .styrning { right: 14px; top: auto; bottom: 74px; text-align: center; }
 }
 
+/* Klasserna i lobbyn: ett kort för var och en. */
+.klasser { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.klasskort {
+  text-align: left; color: var(--text); background: var(--yta2); border: 1px solid var(--linje);
+  border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.35;
+}
+.klasskort:hover { background: var(--yta2); border-color: var(--guld); }
+.klasskort.vald { border-color: var(--guld2); outline: 2px solid var(--guld); }
+.klasskort .namn { color: var(--guld2); font-size: 16px; margin-bottom: 4px; }
+.klasskort .rad2 { margin-top: 6px; }
+.klasskort .etikett { color: var(--svag); }
+
 .logg { list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--svag); }
 .logg li { padding: 2px 0; }
 .logg li:last-child { color: var(--text); }

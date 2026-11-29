@@ -31,6 +31,9 @@ const sokgrans = 20000
 
 // vandrare är en plats i djupet.
 type vandrare struct {
+	Klass  string  `json:"klass"`
+	Liv    int     `json:"liv"`
+	MaxLiv int     `json:"maxLiv"`
 	X      int     `json:"x"`
 	Y      int     `json:"y"`
 	FranX  int     `json:"franX"` // rutan före det senaste steget
@@ -84,13 +87,17 @@ type vandring struct {
 }
 
 // nyVandring bygger djupet och ställer var och en vid sin ingång.
-func nyVandring(k *grund.Kvall, d *Data, mote string) *vandring {
+func nyVandring(k *grund.Kvall, d *Data, mote string, klass map[int]string) *vandring {
 	w := &vandring{V: map[int]*vandrare{}, Mote: mote}
 	w.byggDjupet(k, d)
 	for _, p := range k.Platser() {
 		g := w.djup.Ingang(p.Nr)
 		// Steg står så långt bak att det första steget kan tas direkt.
-		v := &vandrare{X: g[0], Y: g[1], FranX: g[0], FranY: g[1], Ingang: g, Steg: -d.Takt.TakterPerSteg, Fackla: d.takter(d.Sikten.Brinntid)}
+		c := d.klass(klass[p.Nr])
+		v := &vandrare{
+			Klass: c.ID, Liv: d.Strid.Liv + c.Liv, MaxLiv: d.Strid.Liv + c.Liv,
+			X: g[0], Y: g[1], FranX: g[0], FranY: g[1], Ingang: g, Steg: -d.Takt.TakterPerSteg, Fackla: d.takter(d.Sikten.Brinntid),
+		}
 		w.V[p.Nr] = v
 	}
 	return w

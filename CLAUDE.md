@@ -55,9 +55,10 @@ man startar, provar och bygger.
   är nära vandraren, och kartan fyller hela webbläsarfönstret med loggen,
   korten och knapparna ovanpå, inte i en ruta på sidan. Den platta ytan i
   steg 2 är tillfällig; kartan i steg 4 ska vara så från början.
-- **Färre klasser än i Ormtornet** (användaren 2026-11-29). Förslaget
-  börjar med fyra av Ormtornets elva; fler läggs bara till när användaren
-  ber om det.
+- **Tre genomtänkta klasser hellre än många oklara** (användaren
+  2026-11-29): Legoknekten håller fronten, Tjuven hittar guld och fällor,
+  Magikern slår på avstånd. Varje klass ska ha en tydlig roll och en
+  tydlig svaghet. Fler läggs bara till när användaren ber om det.
 
 ## Grunden
 
@@ -192,5 +193,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   i förslaget: sikten, minnet, facklan som brinner ner och provläget med
   två AI-vandrare. Allt är byggt.
 - [docs/varelserna.md](docs/varelserna.md): steg 5b, resten av steg 5:
-  de fyra klasserna, varelserna, striden, döden, guldet och fällorna.
+  de tre klasserna, varelserna, striden, döden, guldet och fällorna.
   Godkänd; byggs nu.

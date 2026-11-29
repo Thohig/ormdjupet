@@ -21,7 +21,9 @@ type lobby struct {
 	redo map[int]bool // platserna som har tryckt Redo
 	logg []loggrad
 	vand *vandring // vandringen, nil innan den första
-	mote string    // mötesläget nästa vandring får
+	// klass är klassen varje plats har valt i lobbyn (klasser.go).
+	klass map[int]string
+	mote  string // mötesläget nästa vandring får
 	// skickat är chunkarna varje sida har fått, så att de bara skickas en
 	// gång, och serSkickad sikten den senast fick. En sida som ansluter
 	// igen är en ny sida och får allt på nytt.
@@ -79,10 +81,22 @@ func (l *lobby) Meddelande(k *grund.Kvall, kl *grund.Klient, typ string, raw []b
 		return
 	}
 	p := kl.Plats()
-	if typ != "redo" || p == nil || k.Fas() != grund.FasLobby {
+	if p == nil || k.Fas() != grund.FasLobby {
 		return
 	}
-	l.redo[p.Nr] = !l.redo[p.Nr]
+	switch typ {
+	case "redo":
+		if l.klass[p.Nr] == "" {
+			return // först en klass
+		}
+		l.redo[p.Nr] = !l.redo[p.Nr]
+	case "klass":
+		if !l.valjKlass(p.Nr, raw) {
+			return
+		}
+	default:
+		return
+	}
 	k.Sand()
 }
 
@@ -110,12 +124,14 @@ func (l *lobby) allaRedo(k *grund.Kvall) bool {
 
 // spelarvy är Djupets del av det spelarsidan får.
 type spelarvy struct {
-	Sprak      string   `json:"sprak"`
-	Spelledare bool     `json:"spelledare,omitempty"`
-	Redo       []int    `json:"redo"`
-	Minst      int      `json:"minst"`
-	AllaRedo   bool     `json:"allaRedo,omitempty"`
-	Logg       []string `json:"logg"`
+	Sprak      string         `json:"sprak"`
+	Spelledare bool           `json:"spelledare,omitempty"`
+	Redo       []int          `json:"redo"`
+	Minst      int            `json:"minst"`
+	AllaRedo   bool           `json:"allaRedo,omitempty"`
+	Logg       []string       `json:"logg"`
+	Klasser    []klassvy      `json:"klasser"`         // klasserna att välja mellan
+	Klass      map[int]string `json:"klass,omitempty"` // klassen varje plats har valt
 
 	// Under vandringen och i slutet.
 	TakterPerSteg int         `json:"takterPerSteg,omitempty"`
@@ -154,6 +170,7 @@ const chunkRadie = 2
 // glida från rutan före steget.
 type vandrarvy struct {
 	Nr     int    `json:"nr"`
+	Klass  string `json:"klass"`
 	X      int    `json:"x"`
 	Y      int    `json:"y"`
 	FranX  int    `json:"franX"`
@@ -164,7 +181,10 @@ type vandrarvy struct {
 }
 
 func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
-	v := spelarvy{Sprak: l.data.Sprak, Redo: []int{}, Minst: l.min, AllaRedo: l.allaRedo(k), Logg: []string{}, Provlage: l.provlage}
+	v := spelarvy{Sprak: l.data.Sprak, Redo: []int{}, Minst: l.min, AllaRedo: l.allaRedo(k), Logg: []string{}, Provlage: l.provlage, Klass: l.klass}
+	for _, c := range l.data.Klasser {
+		v.Klasser = append(v.Klasser, klassvy{c.ID, c.Namn, c.Text, c.Styrka, c.Svaghet})
+	}
 	for _, r := range l.logg {
 		v.Logg = append(v.Logg, l.data.Text(r.Key, r.Vars...))
 	}
@@ -187,7 +207,16 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 // BorjaOmgang ställer var och en vid sin ingång.
 func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 	l.redo = map[int]bool{}
-	l.vand = nyVandring(k, l.data, l.mote)
+	// AI-kamraten och den som inte har valt får en klass av slumpen.
+	if l.klass == nil {
+		l.klass = map[int]string{}
+	}
+	for _, p := range k.Platser() {
+		if l.klass[p.Nr] == "" {
+			l.klass[p.Nr] = l.data.Klasser[k.Fro.Slump.IntN(len(l.data.Klasser))].ID
+		}
+	}
+	l.vand = nyVandring(k, l.data, l.mote, l.klass)
 	l.skickat = nil
 	l.serSkickad = nil
 	l.logga("logg_gar_ner")
@@ -262,6 +291,7 @@ func (l *lobby) Handelse(_ *grund.Kvall, h grund.Handelse) {
 		l.logga("logg_ny", "namn", namn)
 	case grund.HandelseBort:
 		delete(l.redo, h.Plats.Nr)
+		delete(l.klass, h.Plats.Nr)
 		l.logga("logg_bort", "namn", namn)
 	case grund.HandelseBorta:
 		delete(l.redo, h.Plats.Nr)
@@ -335,7 +365,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr int) {
 			continue
 		}
 		v.Vandrare = append(v.Vandrare, vandrarvy{
-			Nr: n, X: w.X, Y: w.Y, FranX: w.FranX, FranY: w.FranY, Steg: w.Steg, Uppe: w.Uppe, Ingang: w.Ingang,
+			Nr: n, Klass: w.Klass, X: w.X, Y: w.Y, FranX: w.FranX, FranY: w.FranY, Steg: w.Steg, Uppe: w.Uppe, Ingang: w.Ingang,
 		})
 	}
 	sort.Slice(v.Vandrare, func(i, j int) bool { return v.Vandrare[i].Nr < v.Vandrare[j].Nr })
@@ -435,14 +465,15 @@ func (l *lobby) gaNer(k *grund.Kvall) error {
 
 // lobbybild är lobbyns del av ögonblicksbilden (grund/bild.go).
 type lobbybild struct {
-	Redo []int     `json:"redo"`
-	Logg []loggrad `json:"logg"`
-	Vand *vandring `json:"vandring,omitempty"`
-	Mote string    `json:"mote,omitempty"`
+	Redo  []int          `json:"redo"`
+	Logg  []loggrad      `json:"logg"`
+	Vand  *vandring      `json:"vandring,omitempty"`
+	Mote  string         `json:"mote,omitempty"`
+	Klass map[int]string `json:"klass,omitempty"`
 }
 
 func (l *lobby) Bild(*grund.Kvall) (json.RawMessage, error) {
-	b := lobbybild{Redo: []int{}, Logg: l.logg, Vand: l.vand, Mote: l.mote}
+	b := lobbybild{Redo: []int{}, Logg: l.logg, Vand: l.vand, Mote: l.mote, Klass: l.klass}
 	for nr, r := range l.redo {
 		if r {
 			b.Redo = append(b.Redo, nr)
@@ -462,6 +493,7 @@ func (l *lobby) Atersta(k *grund.Kvall, raw json.RawMessage) error {
 	}
 	l.logg = b.Logg
 	l.vand = b.Vand
+	l.klass = b.Klass
 	if b.Mote != "" {
 		l.mote = b.Mote
 	}

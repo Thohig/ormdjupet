@@ -134,11 +134,13 @@ func TestAllaRedo(t *testing.T) {
 	a.skicka(`{"t":"anslut"}`)
 	b.skicka(`{"t":"anslut"}`)
 	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return len(g.Platser) == 2 })
+	a.skicka(`{"t":"klass","klass":"legoknekt"}`)
 	a.skicka(`{"t":"redo"}`)
 	_, s := a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return len(s.Redo) == 1 })
 	if s.AllaRedo {
 		t.Fatal("alla är redo fast en inte har tryckt")
 	}
+	b.skicka(`{"t":"klass","klass":"legoknekt"}`)
 	b.skicka(`{"t":"redo"}`)
 	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.AllaRedo })
 	// Den som går räknas inte, men då är de för få.
@@ -156,6 +158,7 @@ func TestRedoMedAIKamraten(t *testing.T) {
 	go k.Betjana(a, false)
 	a.skicka(`{"t":"anslut"}`)
 	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return len(g.Platser) == 2 && g.Du >= 0 })
+	a.skicka(`{"t":"klass","klass":"legoknekt"}`)
 	a.skicka(`{"t":"redo"}`)
 	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.AllaRedo })
 	// En tredje kommer inte in: AI-kamraten kliver åt sidan.
@@ -250,6 +253,7 @@ func TestLobbynIBilden(t *testing.T) {
 	go k.Betjana(a, true)
 	a.skicka(`{"t":"anslut"}`)
 	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
+	a.skicka(`{"t":"klass","klass":"legoknekt"}`)
 	a.skicka(`{"t":"redo"}`)
 	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return len(s.Redo) == 1 })
 	var bild []byte
@@ -276,4 +280,35 @@ func TestLobbynIBilden(t *testing.T) {
 	if len(l2.redo) != 1 {
 		t.Fatalf("Redo följde inte med: %v", l2.redo)
 	}
+}
+
+func TestKlassForeRedo(t *testing.T) {
+	l := nyLobby(provdata(t, "sv"), 1)
+	k := grund.NyKvall(l, l.regler(30), 1)
+	a := nyAnslutning()
+	go k.Betjana(a, false)
+	a.skicka(`{"t":"anslut"}`)
+	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
+	a.skicka(`{"t":"redo"}`)
+	a.skicka(`{"t":"klass","klass":"finnsinte"}`)
+	a.skicka(`{"t":"puls"}`)
+	if gor(k, func() bool { return l.redo[0] }) {
+		t.Fatal("redo utan klass")
+	}
+	a.skicka(`{"t":"klass","klass":"magiker"}`)
+	a.skicka(`{"t":"redo"}`)
+	a.skicka(`{"t":"puls"}`)
+	if !gor(k, func() bool { return l.redo[0] && l.klass[0] == "magiker" }) {
+		t.Fatal("klassen och Redo gick inte igenom")
+	}
+	var err error
+	k.Gor(func() { err = l.gaNer(k) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := vandrareNr(k, l, 0)
+	if v.Klass != "magiker" || v.MaxLiv != l.data.Strid.Liv-1 || v.Liv != v.MaxLiv {
+		t.Fatalf("vandraren: %s med %d av %d liv", v.Klass, v.Liv, v.MaxLiv)
+	}
+	a.Stang()
 }

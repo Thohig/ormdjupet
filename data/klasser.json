@@ -1,0 +1,50 @@
+{
+  "_om": "Klasserna (klasser.go, docs/varelserna.md). Var och en väljer en i lobbyn. liv läggs till strid.json:s liv, kraft och forsvar avgör träffchansen, och slag_sekunder är hur lång tid ett slag tar att ta om. varden är klassens förmågor; bara de som står här finns.",
+  "klasser": [
+    {
+      "id": "legoknekt",
+      "namn": "Legoknekten",
+      "text": "Har slagits för den som betalar i tjugo år. Bär en bucklig sköld och litar inte på någon.",
+      "styrka": "Ett liv extra, slår hårdast och står bäst emot.",
+      "svaghet": "Hittar bara hälften så mycket guld i kistorna.",
+      "liv": 1,
+      "kraft": 3,
+      "forsvar": 2,
+      "slag_sekunder": 0.9,
+      "varden": {
+        "kistguld": 0.5
+      }
+    },
+    {
+      "id": "tjuv",
+      "namn": "Tjuven",
+      "text": "Lätta fingrar och lätta steg. Har tagit sig in i fler hus än hen har gått ut ur.",
+      "styrka": "Ser gömda fällor innan hen kliver på dem, öppnar kistor fortare och får en fjärdedel mer guld ur dem.",
+      "svaghet": "Ett liv mindre, och slår svagt.",
+      "liv": -1,
+      "kraft": 1,
+      "forsvar": 2,
+      "slag_sekunder": 1.0,
+      "varden": {
+        "ser_fallor": 2,
+        "kistguld": 1.25,
+        "kisttid": 0.5
+      }
+    },
+    {
+      "id": "magiker",
+      "namn": "Magikern",
+      "text": "Har läst böcker som ingen annan vågat öppna. Vet ord som får luften att brinna.",
+      "styrka": "Slår på avstånd: träffar en varelse som syns inom fyra rutor.",
+      "svaghet": "Ett liv mindre, svag i närstrid, och behöver längre tid mellan slagen.",
+      "liv": -1,
+      "kraft": 2,
+      "forsvar": 1,
+      "slag_sekunder": 1.6,
+      "varden": {
+        "avstand": 4,
+        "narstrid": -1
+      }
+    }
+  ]
+}

@@ -4,6 +4,12 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Varelserna, steg 1: klasserna.** Tre klasser (`data/klasser.json`):
+  Legoknekten, Tjuven och Magikern, med liv, kraft, försvar, hur fort de
+  slår och sina förmågor. Var och en väljer klass i lobbyn innan Redo;
+  AI-kamraten får en av slumpen. Figuren har klassens form, och Magikern
+  har fått en egen modell med spetsig hatt och en stav med ljus. Liven
+  börjar på 4 (`data/strid.json`) plus klassens.
 - **Sikten, steg 5: robotarna, webbläsarprovet och dokumentationen.**
   Robotarna kontrollerar att den andra bara kommer när den syns.
   Webbläsarprovet provar sikten och att ta en fackla. Berget ritas med ett

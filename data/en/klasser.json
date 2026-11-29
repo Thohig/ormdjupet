@@ -1,0 +1,26 @@
+{
+  "_om": "The classes, with only the texts. Each is matched to the Swedish one by id.",
+  "klasser": [
+    {
+      "id": "legoknekt",
+      "namn": "The Mercenary",
+      "text": "Has fought for whoever pays for twenty years. Carries a dented shield and trusts no one.",
+      "styrka": "One extra life, hits hardest and withstands the most.",
+      "svaghet": "Finds only half as much gold in chests."
+    },
+    {
+      "id": "tjuv",
+      "namn": "The Thief",
+      "text": "Light fingers and light steps. Has got into more houses than they have walked out of.",
+      "styrka": "Sees hidden traps before stepping on them, opens chests faster and gets a quarter more gold from them.",
+      "svaghet": "One life fewer, and hits weakly."
+    },
+    {
+      "id": "magiker",
+      "namn": "The Mage",
+      "text": "Has read books nobody else dared to open. Knows words that make the air burn.",
+      "styrka": "Strikes from afar: hits a creature in sight within four squares.",
+      "svaghet": "One life fewer, weak up close, and needs longer between strikes."
+    }
+  ]
+}

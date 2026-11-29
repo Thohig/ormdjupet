@@ -219,7 +219,11 @@ await vantaPa("två prickar", () => telefon.page.mainFrame(), () => document.que
 await granska(telefon, telefon.page.mainFrame(), "lobbyn");
 await granska(dator, ramen(dator), "lobbyn");
 
-logga("båda trycker Redo");
+logga("båda väljer klass och trycker Redo");
+await telefon.page.click('.klasskort[data-klass="tjuv"]');
+await ramen(dator).click('.klasskort[data-klass="magiker"]');
+await vantaPa("telefonens klass", () => telefon.page.mainFrame(), () => !!document.querySelector(".klasskort.vald"));
+await vantaPa("spelledarens klass", () => ramen(dator), () => !!document.querySelector(".klasskort.vald"));
 await telefon.page.click("#redo");
 await ramen(dator).click("#redo");
 await vantaPa("Båda är redo", () => telefon.page.mainFrame(), (t) => document.getElementById("redoText").textContent === t, spelartext.alla_redo);

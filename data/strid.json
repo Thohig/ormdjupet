@@ -1,0 +1,6 @@
+{
+  "_om": "Striden (strid.go, docs/varelserna.md). liv är hur många liv en vandrare börjar med; klassens liv läggs till.",
+  "strid": {
+    "liv": 4
+  }
+}

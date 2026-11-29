@@ -115,7 +115,7 @@ class Byggare {
 }
 
 // En figur på kartan: modellen och var den var.
-type Aktor = { figur: M.Figur; skylt: HTMLDivElement; vinkel: number; forra: THREE.Vector3 | null };
+type Aktor = { figur: M.Figur; skylt: HTMLDivElement; vinkel: number; forra: THREE.Vector3 | null; klass: string };
 
 export class Karta3d implements Kartvy {
   private renderer: THREE.WebGLRenderer;
@@ -625,7 +625,7 @@ export class Karta3d implements Kartvy {
       const f = Math.max(0, Math.min(1, (takt - v.steg) / l.takterPerSteg));
       const p = new THREE.Vector3(v.franX + (v.x - v.franX) * f + 0.5, 0, v.franY + (v.y - v.franY) * f + 0.5);
       if (v.nr === l.du) jag = p;
-      this.figur(v.nr, p, f < 1 && (v.x !== v.franX || v.y !== v.franY), t, l.namn.get(v.nr) ?? "", v.nr === l.du);
+      this.figur(v.nr, v.klass, p, f < 1 && (v.x !== v.franX || v.y !== v.franY), t, l.namn.get(v.nr) ?? "", v.nr === l.du);
     }
     for (const [nr, a] of this.aktorer) {
       if (sedda.has(nr)) continue;
@@ -720,18 +720,25 @@ export class Karta3d implements Kartvy {
 
   // figur flyttar vandrarens figur dit den är, vänder den åt det håll den
   // går och låter den gå.
-  private figur(nr: number, p: THREE.Vector3, gar: boolean, t: number, namn: string, egen: boolean) {
+  private figur(nr: number, klass: string, p: THREE.Vector3, gar: boolean, t: number, namn: string, egen: boolean) {
     let a = this.aktorer.get(nr);
+    if (a && a.klass !== klass) {
+      // En ny vandring med en annan klass: en ny figur.
+      this.scene.remove(a.figur.grupp);
+      a.skylt.remove();
+      this.aktorer.delete(nr);
+      a = undefined;
+    }
     if (!a) {
       const farg = platsfarg(nr);
-      const figur = M.miniatyr(M.vandrare("", farg), farg);
+      const figur = M.miniatyr(M.vandrare(klass, farg), farg);
       figur.grupp.traverse((o) => (o.castShadow = true));
       this.scene.add(figur.grupp);
       const skylt = document.createElement("div");
       skylt.className = "skylt" + (egen ? " egen" : "");
       skylt.textContent = namn;
       this.skyltar.append(skylt);
-      a = { figur, skylt, vinkel: Math.PI / 4, forra: null };
+      a = { figur, skylt, vinkel: Math.PI / 4, forra: null, klass };
       this.aktorer.set(nr, a);
     }
     if (a.forra && gar) {
