@@ -1,15 +1,17 @@
 package main
 
-// Vandringen på ytan (docs/takten.md): var och en går ner vid sin ingång
-// och går i realtid, ett steg i taget, åt ett håll eller mot en ruta. Den
-// som står på sin ingång kan gå upp, och vandringen är slut när båda är
-// uppe. Ytan är tillfällig och ersätts av djupet i steg 3.
+// Vandringen i djupet (docs/takten.md, docs/generatorn.md): var och en går
+// ner vid sin ingång och går i realtid, ett steg i taget, åt ett håll
+// eller mot en ruta runt väggarna. Den som står på sin ingång kan gå upp,
+// och vandringen är slut när båda är uppe.
 //
 // Allt räknas i takter. Ett steg tar takter_per_steg takter, och sidan
 // glider från rutan före steget till rutan efter på den tiden.
 
 import (
+	"container/heap"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -20,7 +22,18 @@ import (
 // hallen är de fyra riktningarna, med hur ett steg ändrar rutan.
 var hallen = map[string][2]int{"n": {0, -1}, "o": {1, 0}, "s": {0, 1}, "v": {-1, 0}}
 
-// vandrare är en plats på ytan.
+// langstBort är hur långt bort en ruta i ett önskemål får ligga, i rutor
+// åt varje håll.
+const langstBort = 1 << 20
+
+// sokgrans är hur många rutor sökningen efter en väg högst går igenom.
+const sokgrans = 20000
+
+// aiRackvidd är hur långt från sin ingång AI-kamraten letar efter en ny
+// ruta, i rutor, så att vägen hem aldrig blir för lång att hitta.
+const aiRackvidd = 40
+
+// vandrare är en plats i djupet.
 type vandrare struct {
 	X      int     `json:"x"`
 	Y      int     `json:"y"`
@@ -36,20 +49,29 @@ type vandrare struct {
 	// en ny ruta; -1 medan den är på väg.
 	AIUpp    int `json:"aiUpp,omitempty"`
 	AIVantar int `json:"aiVantar,omitempty"`
+
+	// vag är vägen till målet, som söks en gång och följs steg för steg.
+	// Den sparas inte i bilden; den söks igen när den behövs.
+	vag    [][2]int
+	vagMal [2]int
 }
 
 func (v *vandrare) paIngangen() bool { return [2]int{v.X, v.Y} == v.Ingang }
 
-// vandring är en vandring på ytan.
+// vandring är en vandring i djupet. Djupet själv sparas inte; det byggs
+// igen från fröet och mötesläget.
 type vandring struct {
-	V map[int]*vandrare `json:"v"` // på plats
+	V    map[int]*vandrare `json:"v"` // på plats
+	Mote string            `json:"mote"`
+	djup *Djup
 }
 
-// nyVandring ställer var och en vid sin ingång.
-func nyVandring(k *grund.Kvall, d *Data) *vandring {
-	w := &vandring{V: map[int]*vandrare{}}
+// nyVandring bygger djupet och ställer var och en vid sin ingång.
+func nyVandring(k *grund.Kvall, d *Data, mote string) *vandring {
+	w := &vandring{V: map[int]*vandrare{}, Mote: mote}
+	w.byggDjupet(k, d)
 	for _, p := range k.Platser() {
-		g := d.Ytan.Ingangar[p.Nr%len(d.Ytan.Ingangar)]
+		g := w.djup.Ingang(p.Nr)
 		// Steg står så långt bak att det första steget kan tas direkt.
 		v := &vandrare{X: g[0], Y: g[1], FranX: g[0], FranY: g[1], Ingang: g, Steg: -d.Takt.TakterPerSteg}
 		if p.AI {
@@ -60,6 +82,11 @@ func nyVandring(k *grund.Kvall, d *Data) *vandring {
 	return w
 }
 
+// byggDjupet lägger ut djupet för vandringens frö och mötesläge.
+func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
+	w.djup = nyttDjup(k.Fro.Nu, &d.Djupet, w.Mote)
+}
+
 // lotta ger ett tal mellan de två, med fröets slump.
 func lotta(k *grund.Kvall, mellan [2]float64) float64 {
 	return mellan[0] + k.Fro.Slump.Float64()*(mellan[1]-mellan[0])
@@ -67,7 +94,7 @@ func lotta(k *grund.Kvall, mellan [2]float64) float64 {
 
 // tolkaOnskan läser ett önskemål. Svarar med vad det är och, för en ruta,
 // vilken: g (gå åt hall), m (gå till rutan), sta eller upp.
-func tolkaOnskan(o string, y Ytdata) (typ, hall string, ruta [2]int, ok bool) {
+func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	switch {
 	case o == "sta" || o == "upp":
 		return o, "", ruta, true
@@ -76,13 +103,13 @@ func tolkaOnskan(o string, y Ytdata) (typ, hall string, ruta [2]int, ok bool) {
 		_, ok := hallen[h]
 		return "g", h, ruta, ok
 	case strings.HasPrefix(o, "m:"):
-		x, yy, hittad := strings.Cut(o[2:], ",")
+		x, y, hittad := strings.Cut(o[2:], ",")
 		if !hittad {
 			return "", "", ruta, false
 		}
 		xi, err1 := strconv.Atoi(x)
-		yi, err2 := strconv.Atoi(yy)
-		if err1 != nil || err2 != nil || !y.pa(xi, yi) {
+		yi, err2 := strconv.Atoi(y)
+		if err1 != nil || err2 != nil || abs(xi) > langstBort || abs(yi) > langstBort {
 			return "", "", ruta, false
 		}
 		return "m", "", [2]int{xi, yi}, true
@@ -92,8 +119,8 @@ func tolkaOnskan(o string, y Ytdata) (typ, hall string, ruta [2]int, ok bool) {
 
 // onska tar ett önskemål som redan är kontrollerat. Svarar sant när
 // vandraren gick upp.
-func (v *vandrare) onska(o string, y Ytdata) bool {
-	typ, hall, ruta, _ := tolkaOnskan(o, y)
+func (v *vandrare) onska(o string) bool {
+	typ, hall, ruta, _ := tolkaOnskan(o)
 	switch typ {
 	case "g":
 		v.Hall, v.Mal = hall, nil
@@ -126,27 +153,25 @@ func (w *vandring) upptagen(nr, x, y int) bool {
 }
 
 // nastaRuta ger rutan vandraren vill ta nästa steg till, och om den vill
-// gå. Mot en ruta tas först steget längs den axel där det är längst kvar;
-// är det stängt prövas den andra.
-func (w *vandring) nastaRuta(nr int, v *vandrare, y Ytdata) (int, int, bool) {
+// gå. Mot en ruta är det första steget på den kortaste vägen runt
+// väggarna; finns ingen väg glömmer vandraren målet.
+func (w *vandring) nastaRuta(v *vandrare) (int, int, bool) {
 	if d, ok := hallen[v.Hall]; ok {
 		return v.X + d[0], v.Y + d[1], true
 	}
 	if v.Mal == nil {
 		return 0, 0, false
 	}
-	dx, dy := sign(v.Mal[0]-v.X), sign(v.Mal[1]-v.Y)
-	forst, sedan := [2]int{dx, 0}, [2]int{0, dy}
-	if abs(v.Mal[1]-v.Y) > abs(v.Mal[0]-v.X) {
-		forst, sedan = sedan, forst
-	}
-	for _, d := range [][2]int{forst, sedan} {
-		x, yy := v.X+d[0], v.Y+d[1]
-		if d != [2]int{} && y.pa(x, yy) && !w.upptagen(nr, x, yy) {
-			return x, yy, true
+	har := [2]int{v.X, v.Y}
+	if len(v.vag) == 0 || v.vagMal != *v.Mal || avstand(v.vag[0], har) != 1 || !w.djup.Gangbar(v.vag[0][0], v.vag[0][1]) {
+		vag, ok := w.djup.vagen(har, *v.Mal)
+		if !ok {
+			v.Mal, v.vag = nil, nil
+			return 0, 0, false
 		}
+		v.vag, v.vagMal = vag, *v.Mal
 	}
-	return v.X + forst[0], v.Y + forst[1], true
+	return v.vag[0][0], v.vag[0][1], true
 }
 
 // stega tar ett steg för vandraren om det är dags och rutan är fri.
@@ -154,19 +179,22 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) {
 	if v.Uppe || takt-v.Steg < d.Takt.TakterPerSteg {
 		return
 	}
-	x, y, ska := w.nastaRuta(nr, v, d.Ytan)
-	if !ska || !d.Ytan.pa(x, y) || w.upptagen(nr, x, y) {
+	x, y, ska := w.nastaRuta(v)
+	if !ska || !w.djup.Gangbar(x, y) || w.upptagen(nr, x, y) {
 		return // väntar, som mot en vägg
 	}
 	v.FranX, v.FranY = v.X, v.Y
 	v.X, v.Y = x, y
 	v.Steg = takt
+	if len(v.vag) > 0 && v.vag[0] == [2]int{x, y} {
+		v.vag = v.vag[1:]
+	}
 	if v.Mal != nil && *v.Mal == [2]int{x, y} {
 		v.Mal = nil
 	}
 }
 
-// aiOnskan är AI-kamratens önskemål: en slumpad ruta i taget, en stund
+// aiOnskan är AI-kamratens önskemål: en slumpad golvruta i taget, en stund
 // stilla när den har kommit fram, och tillbaka och upp när tiden är ute.
 // Den som AI:n har tagit över åt en människa stannar och väntar.
 func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
@@ -201,21 +229,85 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 		return ""
 	}
 	v.AIVantar = -1 // nästa gång den inte har något mål har den kommit fram
-	y := d.Ytan
-	return fmt.Sprintf("m:%d,%d", k.Fro.Slump.IntN(y.Bredd), k.Fro.Slump.IntN(y.Hojd))
+	for range 20 {
+		x := v.Ingang[0] - aiRackvidd + k.Fro.Slump.IntN(2*aiRackvidd+1)
+		y := v.Ingang[1] - aiRackvidd + k.Fro.Slump.IntN(2*aiRackvidd+1)
+		if w.djup.Gangbar(x, y) {
+			return fmt.Sprintf("m:%d,%d", x, y)
+		}
+	}
+	return ""
+}
+
+// vagen ger den kortaste vägen från a till b runt väggarna (A*), utan a
+// och med b, och om det finns någon väg inom sökgränsen.
+func (dj *Djup) vagen(a, b [2]int) ([][2]int, bool) {
+	if a == b || !dj.Gangbar(b[0], b[1]) {
+		return nil, false
+	}
+	fran := map[[2]int][2]int{a: a}
+	kostnad := map[[2]int]int{a: 0}
+	ko := &sokko{{a, avstand(a, b)}}
+	ordning := 0
+	for ko.Len() > 0 && ordning < sokgrans {
+		p := heap.Pop(ko).(soknod).p
+		ordning++
+		if p == b {
+			var vag [][2]int
+			for ; p != a; p = fran[p] {
+				vag = append(vag, p)
+			}
+			slices.Reverse(vag)
+			return vag, true
+		}
+		for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			q := [2]int{p[0] + d[0], p[1] + d[1]}
+			if !dj.Gangbar(q[0], q[1]) {
+				continue
+			}
+			ny := kostnad[p] + 1
+			if g, sett := kostnad[q]; sett && g <= ny {
+				continue
+			}
+			kostnad[q], fran[q] = ny, p
+			heap.Push(ko, soknod{q, ny + avstand(q, b)})
+		}
+	}
+	return nil, false
+}
+
+func avstand(a, b [2]int) int { return abs(a[0]-b[0]) + abs(a[1]-b[1]) }
+
+// soknod och sokko är kön i sökningen, med den lägsta uppskattningen först
+// och, vid lika, den som kom först.
+type soknod struct {
+	p [2]int
+	f int
+}
+
+type sokko []soknod
+
+func (s sokko) Len() int { return len(s) }
+func (s sokko) Less(i, j int) bool {
+	if s[i].f != s[j].f {
+		return s[i].f < s[j].f
+	}
+	if s[i].p[1] != s[j].p[1] {
+		return s[i].p[1] < s[j].p[1]
+	}
+	return s[i].p[0] < s[j].p[0]
+}
+func (s sokko) Swap(i, j int) { s[i], s[j] = s[j], s[i] }
+func (s *sokko) Push(x any)   { *s = append(*s, x.(soknod)) }
+func (s *sokko) Pop() any {
+	gammal := *s
+	n := len(gammal)
+	x := gammal[n-1]
+	*s = gammal[:n-1]
+	return x
 }
 
 // sekunder ger en tid från sekunder.
 func sekunder(s float64) time.Duration { return time.Duration(s * float64(time.Second)) }
-
-func sign(n int) int {
-	switch {
-	case n > 0:
-		return 1
-	case n < 0:
-		return -1
-	}
-	return 0
-}
 
 func abs(n int) int { return max(n, -n) }

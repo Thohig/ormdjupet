@@ -9,7 +9,7 @@ import { byttSprak, laddade, laddaTexter, t, tillampa } from "./grund/texter";
 import { el, type Fas, type PlatsVy } from "./grund/vy";
 import { platsfarg } from "./farger";
 
-type Installningar = { ai: number; franvaro: number; sprak: string };
+type Installningar = { ai: number; franvaro: number; sprak: string; mote: string };
 
 type Vardvy = {
   fas: Fas;
@@ -123,13 +123,14 @@ async function sparaInstallningar() {
     ai: Number($<HTMLSelectElement>("ai").value),
     franvaro: Number($<HTMLSelectElement>("franvaro").value),
     sprak: $<HTMLSelectElement>("sprak").value,
+    mote: $<HTMLSelectElement>("mote").value,
   };
   if (await gor("/spelledare/installningar", ny)) {
     $("sparat").textContent = t("sparat");
     setTimeout(() => ($("sparat").textContent = ""), 2000);
   }
 }
-for (const id of ["ai", "franvaro", "sprak"]) $(id).onchange = sparaInstallningar;
+for (const id of ["ai", "franvaro", "sprak", "mote"]) $(id).onchange = sparaInstallningar;
 
 const froFalt = $<HTMLInputElement>("frotNasta");
 froFalt.onfocus = () => (rorFro = true);
@@ -227,6 +228,7 @@ function rita() {
     $<HTMLSelectElement>("ai").value = String(inst.ai);
     $<HTMLSelectElement>("franvaro").value = String(inst.franvaro);
     $<HTMLSelectElement>("sprak").value = inst.sprak;
+    $<HTMLSelectElement>("mote").value = inst.mote;
   }
 
   // Fröet.

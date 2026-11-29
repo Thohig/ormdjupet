@@ -75,7 +75,7 @@ details[open] > summary { margin-bottom: 8px; }
 /* Vandringen: ytan fyller bredden, och slutet står ovanpå den. */
 .vandringen { padding: 10px; }
 .ytram { position: relative; }
-#ytan {
+#karta {
   display: block; width: 100%; height: min(68vh, 640px); border-radius: 8px;
   touch-action: manipulation; cursor: pointer;
 }

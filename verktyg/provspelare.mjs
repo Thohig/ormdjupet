@@ -44,6 +44,15 @@ let bettUpp = false;
 let forra = null; // förra takten roboten såg: takten, rutan och tiden
 let takter = 0; // takter och millisekunder medan roboten var ansluten
 let tid = 0;
+const chunks = new Map(); // "cx,cy" → rutorna, som kvällen har skickat
+
+// rutaVid ger rutan på läget, eller undefined när roboten inte har chunken.
+function rutaVid(x, y, n) {
+  const cx = Math.floor(x / n);
+  const cy = Math.floor(y / n);
+  const c = chunks.get(cx + "," + cy);
+  return c && c[(y - cy * n) * n + (x - cx * n)];
+}
 let ws = null;
 let sistaFas = "";
 const sett = new Set();
@@ -132,6 +141,8 @@ function tillstand(g, s) {
   if (g.du < 0) return;
   if (g.fas === "lobby") lobbyn(g, s);
   if (g.fas === "omgang") vandringen(g, s);
+  // Den som gick upp i sista takten ser det först i slutet.
+  if (g.fas === "slut" && (s.vandrare || []).some((v) => v.nr === g.du && v.uppe)) varUppe = true;
 }
 
 function lobbyn(g, s) {
@@ -165,8 +176,12 @@ function lobbyn(g, s) {
 // och kommer tillbaka, och går till sin ingång och upp när det är dags. Den
 // räknar takterna och ser att den egna pricken aldrig hoppar.
 function vandringen(g, s) {
+  for (const c of s.chunks || []) chunks.set(c.cx + "," + c.cy, c.rutor);
   const jag = (s.vandrare || []).find((v) => v.nr === g.du);
-  if (!jag || !s.ytan) return;
+  if (!jag || !s.chunkSida) return;
+  const ruta = rutaVid(jag.x, jag.y, s.chunkSida);
+  if (ruta === undefined) fel(`har inte djupet där den står, ${jag.x},${jag.y}`);
+  else if (ruta !== "." && ruta !== "<") fel(`står på en vägg (${ruta}) på ${jag.x},${jag.y}`);
   const nu = performance.now();
   if (!nereSedan) {
     nereSedan = nu;
@@ -195,6 +210,7 @@ function vandringen(g, s) {
     gick = true;
     skriv(`går i takt ${g.takt}`);
     forra = null;
+    chunks.clear(); // den som kommer tillbaka får djupet på nytt
     ws.close();
     setTimeout(() => {
       skriv("kommer tillbaka");
@@ -219,7 +235,7 @@ function vandringen(g, s) {
     const r = Math.random();
     let o = "sta";
     if (r < 0.5) o = "g:" + "nosv"[Math.floor(Math.random() * 4)];
-    else if (r < 0.9) o = `m:${Math.floor(Math.random() * s.ytan.bredd)},${Math.floor(Math.random() * s.ytan.hojd)}`;
+    else if (r < 0.9) o = `m:${jag.x + Math.floor(Math.random() * 41) - 20},${jag.y + Math.floor(Math.random() * 41) - 20}`;
     skicka({ t: "onskan", onskan: o });
   }
 }

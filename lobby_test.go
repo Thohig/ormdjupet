@@ -81,8 +81,14 @@ func (a *provanslutning) LasMeddelande() ([]byte, error) {
 	}
 }
 
+// SkrivText lägger meddelandet i kön, och kastar det när kön är full, så
+// att ett test som kör många takter utan att läsa inte stänger
+// anslutningen.
 func (a *provanslutning) SkrivText(b []byte) error {
-	a.ut <- append([]byte(nil), b...)
+	select {
+	case a.ut <- append([]byte(nil), b...):
+	default:
+	}
 	return nil
 }
 

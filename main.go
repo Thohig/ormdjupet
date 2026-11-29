@@ -96,6 +96,7 @@ func main() {
 	}
 
 	l := nyLobby(d, *minst)
+	l.mote = inst.Mote
 	k := grund.NyKvall(l, l.regler(inst.Franvaro), *fro)
 	k.Gor(func() { k.SattAI(inst.AI) })
 

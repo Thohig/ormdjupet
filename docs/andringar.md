@@ -4,6 +4,14 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Generatorn, steg 3: vandringen i djupet.** Den tomma ytan är borta.
+  Vandrarna börjar på sin trappa i ingångsrummet, väggarna stoppar, och
+  ett mål går runt väggarna längs den kortaste vägen (A*), som söks en
+  gång och följs steg för steg. AI-kamraten vandrar till golvrutor nära
+  sin ingång. Varje sida får chunkarna två chunks runt den egna
+  vandraren, var och en en gång, och den platta kartan ritar dem.
+  Mötesläget (Möten: Sällan, Ibland, Ofta) står på värdsidan. Robotarna
+  kontrollerar att de aldrig står på en vägg.
 - **Generatorn, steg 2: generatorn.** `djupet.go` bygger djupet i chunks
   på 32 × 32 rutor från fröet och chunkens läge: portar som grannarna är
   överens om, salar med rum och korridorer, grottor som växer fram ur

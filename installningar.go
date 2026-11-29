@@ -3,7 +3,11 @@ package main
 // Spelledarens inställningar, som sparas till nästa gång: i en fil med den
 // lokala servern, och i webbläsaren när spelet körs i skalet.
 
-import "djupet/grund"
+import (
+	"slices"
+
+	"djupet/grund"
+)
 
 // maxPlatser är antalet platser en kväll har: två vandrare.
 const maxPlatser = 2
@@ -17,9 +21,10 @@ type Installningar struct {
 	AI       int    `json:"ai"`       // AI-kamraten, 0 eller 1
 	Franvaro int    `json:"franvaro"` // sekunder borta innan AI tar över, 0 = aldrig
 	Sprak    string `json:"sprak"`    // "sv" eller "en"
+	Mote     string `json:"mote"`     // mötesläget: sallan, ibland eller ofta
 }
 
-var standard = Installningar{AI: 0, Franvaro: 30, Sprak: grund.Grundsprak}
+var standard = Installningar{AI: 0, Franvaro: 30, Sprak: grund.Grundsprak, Mote: "ibland"}
 
 // normalisera håller värdena inom det spelet klarar av. En plats måste
 // alltid finnas kvar åt en människa.
@@ -33,5 +38,8 @@ func (s Installningar) normalisera() Installningar {
 		s.Franvaro = standard.Franvaro
 	}
 	s.Sprak = sprakEllerSvenska(s.Sprak)
+	if !slices.Contains(moteslagen, s.Mote) {
+		s.Mote = standard.Mote
+	}
 	return s
 }

@@ -1,13 +1,14 @@
-// Ytan: den tillfälliga ytan som vandrarna går på, ritad platt ovanifrån på
-// en canvas (docs/takten.md). Kvällen skickar var vandrarna står efter
-// varje takt, med rutan före det senaste steget och takten då det togs.
-// Här glider pricken från den rutan till den nya på takterna ett steg tar,
-// och kameran följer den egna pricken och glider mjukt efter.
+// Den platta kartan: djupet ritat platt ovanifrån på en canvas
+// (docs/generatorn.md). Kvällen skickar chunkarna nära den egna vandraren
+// en gång var, som en bokstav per ruta, och var vandrarna står efter varje
+// takt, med rutan före det senaste steget och takten då det togs. Här
+// glider pricken från den rutan till den nya på takterna ett steg tar, och
+// kameran följer den egna pricken och glider mjukt efter.
 //
-// Ytan är tillfällig: djupet kommer i steg 3 och kartan i steg 4.
+// Kartan i Ormtornets stil, med three.js, kommer i steg 4.
 import { platsfarg } from "./farger";
 
-export type Ytdata = { bredd: number; hojd: number; ingangar: [number, number][] };
+export type Chunkvy = { cx: number; cy: number; rutor: string };
 
 export type Vandrarvy = {
   nr: number;
@@ -20,8 +21,8 @@ export type Vandrarvy = {
   ingang: [number, number];
 };
 
-export type Ytlage = {
-  ytan: Ytdata;
+export type Kartlage = {
+  chunkSida: number;
   vandrare: Vandrarvy[];
   namn: Map<number, string>;
   du: number;
@@ -31,18 +32,29 @@ export type Ytlage = {
   pausad: boolean;
 };
 
+// Rutornas färger (rutorna i djupet.go). En gömd korsning kommer som vägg.
+const farger: Record<string, string> = {
+  ".": "#2a2533",
+  "<": "#2a2533",
+  "%": "#6b4a2e",
+  "=": "#3e6f9e",
+};
+const vaggFarg = "#0d0b11";
+const vaggKant = "#4a3f52";
+
 // kameransTid är tidskonstanten för kamerans efterglidning, i ms.
 const kameransTid = 160;
 // synligt är ungefär så många rutor som syns tvärs över den kortaste sidan.
 const synligt = 13;
 
-export class Ytan {
+export class PlattKarta {
   private ctx: CanvasRenderingContext2D;
-  private lage: Ytlage | null = null;
+  private lage: Kartlage | null = null;
+  private chunks = new Map<string, string>(); // "cx,cy" → rutorna
   private mottagen = 0; // när lage kom, för att räkna takten mellan tillstånden
   private kamera: { x: number; y: number } | null = null;
   private forraBild = 0;
-  private ruta = 32; // en rutas sida i punkter
+  private storlek = 32; // en rutas sida i punkter
   private igang = false;
 
   constructor(
@@ -57,8 +69,29 @@ export class Ytan {
     });
   }
 
+  // nyaChunks lägger till chunkar som kvällen har skickat.
+  nyaChunks(chunks: Chunkvy[]) {
+    for (const c of chunks) this.chunks.set(c.cx + "," + c.cy, c.rutor);
+  }
+
+  // glom glömmer djupet, när en ny vandring börjar eller sidan ansluter
+  // igen och får chunkarna på nytt.
+  glom() {
+    this.chunks.clear();
+  }
+
+  // ruta ger rutan på läget, eller "" när sidan inte har chunken.
+  private ruta(x: number, y: number): string {
+    const n = this.lage!.chunkSida;
+    const cx = Math.floor(x / n);
+    const cy = Math.floor(y / n);
+    const c = this.chunks.get(cx + "," + cy);
+    if (!c) return "";
+    return c[(y - cy * n) * n + (x - cx * n)];
+  }
+
   // uppdatera tar emot ett nytt tillstånd.
-  uppdatera(lage: Ytlage) {
+  uppdatera(lage: Kartlage) {
     this.lage = lage;
     this.mottagen = performance.now();
     if (!this.igang) {
@@ -94,10 +127,10 @@ export class Ytan {
     if (!this.lage || !this.kamera) return null;
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
-    const x = Math.floor((px - w / 2) / this.ruta + this.kamera.x + 0.5);
-    const y = Math.floor((py - h / 2) / this.ruta + this.kamera.y + 0.5);
-    const { bredd, hojd } = this.lage.ytan;
-    if (x < 0 || y < 0 || x >= bredd || y >= hojd) return null;
+    const x = Math.floor((px - w / 2) / this.storlek + this.kamera.x + 0.5);
+    const y = Math.floor((py - h / 2) / this.storlek + this.kamera.y + 0.5);
+    const r = this.ruta(x, y);
+    if (r !== "." && r !== "<") return null;
     return [x, y];
   }
 
@@ -117,7 +150,7 @@ export class Ytan {
       this.canvas.width = Math.round(w * dpr);
       this.canvas.height = Math.round(h * dpr);
     }
-    this.ruta = Math.max(20, Math.min(56, Math.min(w, h) / synligt));
+    this.storlek = Math.max(20, Math.min(56, Math.min(w, h) / synligt));
     const c = this.ctx;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -130,58 +163,48 @@ export class Ytan {
       this.kamera.x += (mx - this.kamera.x) * a;
       this.kamera.y += (my - this.kamera.y) * a;
     } else if (!this.kamera) {
-      this.kamera = { x: l.ytan.bredd / 2, y: l.ytan.hojd / 2 };
+      return;
     }
     const k = this.kamera!;
-    const r = this.ruta;
+    const r = this.storlek;
     // skarm ger rutans mitt på skärmen.
     const skarm = (x: number, y: number): [number, number] => [w / 2 + (x - k.x) * r, h / 2 + (y - k.y) * r];
 
-    c.fillStyle = "#0d0b11";
+    c.fillStyle = vaggFarg;
     c.fillRect(0, 0, w, h);
 
-    // Golvet och rutorna, bara de som syns.
-    const { bredd, hojd } = l.ytan;
-    const x0 = Math.max(0, Math.floor(k.x - w / 2 / r) - 1);
-    const x1 = Math.min(bredd - 1, Math.ceil(k.x + w / 2 / r) + 1);
-    const y0 = Math.max(0, Math.floor(k.y - h / 2 / r) - 1);
-    const y1 = Math.min(hojd - 1, Math.ceil(k.y + h / 2 / r) + 1);
-    const [gx, gy] = skarm(-0.5, -0.5);
-    c.fillStyle = "#1e1a26";
-    c.fillRect(gx, gy, bredd * r, hojd * r);
-    c.strokeStyle = "#2a2434";
-    c.lineWidth = 1;
-    c.beginPath();
-    for (let x = x0; x <= x1 + 1; x++) {
-      const [sx] = skarm(x - 0.5, 0);
-      c.moveTo(sx, Math.max(0, gy));
-      c.lineTo(sx, Math.min(h, gy + hojd * r));
-    }
-    for (let y = y0; y <= y1 + 1; y++) {
-      const [, sy] = skarm(0, y - 0.5);
-      c.moveTo(Math.max(0, gx), sy);
-      c.lineTo(Math.min(w, gx + bredd * r), sy);
-    }
-    c.stroke();
-    // Kanten runt ytan.
-    c.strokeStyle = "#6b5a3a";
-    c.lineWidth = Math.max(3, r / 6);
-    c.strokeRect(gx, gy, bredd * r, hojd * r);
-
-    // Ingångarna: en trappa ner i ägarens färg.
-    l.ytan.ingangar.forEach((g, i) => {
-      const [sx, sy] = skarm(g[0], g[1]);
-      const agare = l.vandrare.find((v) => v.ingang[0] === g[0] && v.ingang[1] === g[1]);
-      const farg = platsfarg(agare ? agare.nr : i);
-      c.fillStyle = "#0d0b11";
-      c.fillRect(sx - r * 0.42, sy - r * 0.42, r * 0.84, r * 0.84);
-      c.strokeStyle = farg;
-      c.lineWidth = 2;
-      for (let s = 0; s < 3; s++) {
-        const b = r * (0.36 - s * 0.1);
-        c.strokeRect(sx - b, sy - b, b * 2, b * 2);
+    // Rutorna som syns. Golvet fylls, och en vägg som gränsar till golv får
+    // en ljusare kant, så att rummen syns.
+    const x0 = Math.floor(k.x - w / 2 / r) - 1;
+    const x1 = Math.ceil(k.x + w / 2 / r) + 1;
+    const y0 = Math.floor(k.y - h / 2 / r) - 1;
+    const y1 = Math.ceil(k.y + h / 2 / r) + 1;
+    const golv = (t: string) => t === "." || t === "<";
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const t = this.ruta(x, y);
+        if (!t) continue;
+        const [sx, sy] = skarm(x - 0.5, y - 0.5);
+        const f = farger[t];
+        if (f) {
+          c.fillStyle = f;
+          c.fillRect(sx, sy, r + 0.5, r + 0.5);
+        } else if (golv(this.ruta(x + 1, y)) || golv(this.ruta(x - 1, y)) || golv(this.ruta(x, y + 1)) || golv(this.ruta(x, y - 1))) {
+          c.fillStyle = vaggKant;
+          c.fillRect(sx, sy, r + 0.5, r + 0.5);
+        }
+        if (t === "<") {
+          // Trappan upp i ägarens färg.
+          const agare = l.vandrare.find((v) => v.ingang[0] === x && v.ingang[1] === y);
+          c.strokeStyle = agare ? platsfarg(agare.nr) : "#f0d58e";
+          c.lineWidth = 2;
+          for (let s = 0; s < 3; s++) {
+            const b = r * (0.36 - s * 0.1);
+            c.strokeRect(sx + r / 2 - b, sy + r / 2 - b, b * 2, b * 2);
+          }
+        }
       }
-    });
+    }
 
     // Vandrarna, med den egna överst.
     const ordning = [...l.vandrare].filter((v) => !v.uppe).sort((a, b) => Number(a.nr === l.du) - Number(b.nr === l.du));
@@ -189,6 +212,7 @@ export class Ytan {
     c.textBaseline = "top";
     c.font = `${Math.max(11, Math.round(r * 0.32))}px system-ui, sans-serif`;
     for (const v of ordning) {
+      if (!this.ruta(v.x, v.y)) continue; // sidan har inte djupet där
       const [vx, vy] = this.var(v);
       const [sx, sy] = skarm(vx, vy);
       c.beginPath();

@@ -1,5 +1,5 @@
 // Spelarsidan: lobbyn med en prick och ett slumpat namn för var och en av
-// de två och knappen Redo, och vandringen på ytan (ytan.ts), där
+// de två och knappen Redo, och vandringen på den platta kartan (platt.ts), där
 // tangenterna och tryck blir önskemål. Allt kommer från kvällen som
 // tillstånd (lobby.go och vandring.go); sidan ritar bara.
 import "./stil.css";
@@ -9,7 +9,7 @@ import { atgard, oppnaKanal, tillSkalet, type Lage, type Meddelande } from "./gr
 import { byttSprak, forval, laddade, laddaTexter, t } from "./grund/texter";
 import { el, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
-import { Ytan, type Vandrarvy, type Ytdata } from "./ytan";
+import { PlattKarta, type Chunkvy, type Vandrarvy } from "./platt";
 
 // Spelvy är Djupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -19,9 +19,10 @@ type Spelvy = {
   minst: number;
   allaRedo?: boolean;
   logg: string[];
-  ytan?: Ytdata;
   takterPerSteg?: number;
   vandrare?: Vandrarvy[];
+  chunkSida?: number;
+  chunks?: Chunkvy[];
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -35,9 +36,9 @@ let lage: Lage = "ansluter";
 // kan säga att den letar efter spelledaren.
 forval({ sprak: "sv", texter: spelarsidan.spelarsidan });
 
-// Ytan skapas innan kanalen, som kan rita direkt. Ett tryck på en ruta
+// Kartan skapas innan kanalen, som kan rita direkt. Ett tryck på en ruta
 // går dit.
-const ytan = new Ytan($<HTMLCanvasElement>("ytan"), (x, y) => {
+const karta = new PlattKarta($<HTMLCanvasElement>("karta"), (x, y) => {
   if (vy?.fas === "omgang") onska(`m:${x},${y}`);
 });
 
@@ -47,13 +48,18 @@ tillSkalet("skal.html");
 const kanal = oppnaKanal({
   vidMeddelande: (m: Meddelande) => {
     switch (m.t) {
-      case "tillstand":
+      case "tillstand": {
+        const forut = vy?.fas;
         vy = m.grund as Vy;
         spel = m.spel as Spelvy;
+        // En ny vandring har ett nytt djup.
+        if (vy.fas === "omgang" && forut !== "omgang" && forut !== undefined) karta.glom();
+        if (spel.chunks) karta.nyaChunks(spel.chunks);
         if (vy.du >= 0) besked = "";
         byttSprak("spelarsidan", spel.sprak).then((bytt) => bytt && rita());
         rita();
         break;
+      }
       case "pagar":
       case "full":
       case "stangt":
@@ -64,6 +70,8 @@ const kanal = oppnaKanal({
     }
   },
   vidLage: (l) => {
+    // Den som ansluter igen får djupet på nytt.
+    if (l === "ansluten" && lage !== "ansluten") karta.glom();
     lage = l;
     if (l === "ansluten" && besked !== "stangt") besked = "";
     rita();
@@ -166,9 +174,9 @@ function rita() {
   const harPlats = !!vy && vy.du >= 0 && besked !== "annanflik" && besked !== "stangt";
   $("tillVard").hidden = !spel?.spelledare;
   $("lobbyn").hidden = !harPlats || vy!.fas !== "lobby";
-  const iVandring = harPlats && vy!.fas !== "lobby" && !!spel?.ytan;
+  const iVandring = harPlats && vy!.fas !== "lobby" && !!spel?.chunkSida;
   $("vandringen").hidden = !iVandring;
-  if (!iVandring) ytan.stanna();
+  if (!iVandring) karta.stanna();
   $("loggen").hidden = !spel || spel.logg.length === 0;
   if (spel) $("logg").replaceChildren(...spel.logg.map((r) => el("li", "", r)));
   if (!vy || !spel || !harPlats) return;
@@ -179,8 +187,8 @@ function rita() {
 
 function ritaVandringen(v: Vy, s: Spelvy) {
   const vandrare = s.vandrare ?? [];
-  ytan.uppdatera({
-    ytan: s.ytan!, vandrare, du: v.du, takt: v.takt ?? 0, taktMs: v.taktMs,
+  karta.uppdatera({
+    chunkSida: s.chunkSida!, vandrare, du: v.du, takt: v.takt ?? 0, taktMs: v.taktMs,
     takterPerSteg: s.takterPerSteg ?? 1, pausad: !!v.pausad || v.fas !== "omgang",
     namn: new Map(v.platser.map((p) => [p.nr, p.namn])),
   });

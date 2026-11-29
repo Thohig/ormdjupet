@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "ytan.json", "djupet.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -45,7 +45,6 @@ type Data struct {
 	Namn        Namndata          `json:"namn"`
 	Natet       Natet             `json:"natet"`
 	Takt        Taktdata          `json:"takt"`
-	Ytan        Ytdata            `json:"ytan"`
 	Djupet      Djupdata          `json:"djupet"`
 }
 
@@ -59,16 +58,6 @@ type Taktdata struct {
 
 // takt ger en takts längd.
 func (t Taktdata) takt() time.Duration { return time.Second / time.Duration(t.TakterISekunden) }
-
-// Ytdata är den tillfälliga ytan som vandrarna går på (vandring.go).
-type Ytdata struct {
-	Bredd    int      `json:"bredd"`
-	Hojd     int      `json:"hojd"`
-	Ingangar [][2]int `json:"ingangar"`
-}
-
-// pa är sant när rutan ligger på ytan.
-func (y Ytdata) pa(x, yy int) bool { return x >= 0 && yy >= 0 && x < y.Bredd && yy < y.Hojd }
 
 // Natet är reläerna som skalet och spelarna hittar varandra genom. Go
 // läser dem bara för att kontrollera dem; sidorna har dem inbyggda.
@@ -131,9 +120,6 @@ func laggTill(d, del *Data) {
 	if del.Takt.TakterISekunden != 0 {
 		d.Takt = del.Takt
 	}
-	if del.Ytan.Bredd != 0 {
-		d.Ytan = del.Ytan
-	}
 	if del.Djupet.Chunk != 0 {
 		d.Djupet = del.Djupet
 	}
@@ -180,23 +166,6 @@ func (d *Data) kontrollera() error {
 	}{{"ai_nere_sekunder", t.AINere}, {"ai_vantar_sekunder", t.AIVantar}} {
 		if sp.v[0] < 0 || sp.v[1] < sp.v[0] || sp.v[1] > 3600 {
 			k.Fel("takt.json", "%s ska vara två tal från lägst till högst, 0–3600 (%v)", sp.namn, sp.v)
-		}
-	}
-	y := d.Ytan
-	if y.Bredd < 4 || y.Hojd < 4 || y.Bredd > 256 || y.Hojd > 256 {
-		k.Fel("ytan.json", "bredd och hojd ska vara 4–256 (%d × %d)", y.Bredd, y.Hojd)
-	}
-	if len(y.Ingangar) != maxPlatser {
-		k.Fel("ytan.json", "det ska finnas en ingång för varje plats, %d (%d)", maxPlatser, len(y.Ingangar))
-	}
-	for i, g := range y.Ingangar {
-		if !y.pa(g[0], g[1]) {
-			k.Fel("ytan.json", "ingång %d, %v, ligger inte på ytan", i+1, g)
-		}
-		for _, h := range y.Ingangar[:i] {
-			if h == g {
-				k.Fel("ytan.json", "två ingångar ligger på %v", g)
-			}
 		}
 	}
 	d.Djupet.kontrollera(&k)

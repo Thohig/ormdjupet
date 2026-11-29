@@ -206,6 +206,7 @@ func (v *vard) installningar(w http.ResponseWriter, r *http.Request) {
 		v.inst = ny
 		v.k.SattFranvaro(time.Duration(ny.Franvaro) * time.Second)
 		v.k.SattAI(ny.AI)
+		v.l.mote = ny.Mote
 		v.k.Sand()
 	})
 	if inteNu {

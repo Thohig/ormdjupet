@@ -2,7 +2,7 @@ package main
 
 // Lobbyn: Djupet som spel ovanpå grunden (grund.Spel). I lobbyn har var
 // och en av de två en prick och ett slumpat namn och trycker Redo, och
-// spelledaren tar er ner. Vandringen på ytan står i vandring.go.
+// spelledaren tar er ner. Vandringen i djupet står i vandring.go.
 
 import (
 	"encoding/json"
@@ -20,6 +20,10 @@ type lobby struct {
 	redo map[int]bool // platserna som har tryckt Redo
 	logg []loggrad
 	vand *vandring // vandringen, nil innan den första
+	mote string    // mötesläget nästa vandring får
+	// skickat är chunkarna varje plats har fått, så att de bara skickas
+	// en gång. Det börjar om när sidan kommer tillbaka.
+	skickat map[int]map[[2]int]bool
 }
 
 // loggrad är en rad i loggen: nyckeln och värdena, så att raden skrivs
@@ -30,7 +34,7 @@ type loggrad struct {
 }
 
 func nyLobby(d *Data, min int) *lobby {
-	return &lobby{data: d, min: max(1, min), redo: map[int]bool{}}
+	return &lobby{data: d, min: max(1, min), redo: map[int]bool{}, mote: standard.Mote}
 }
 
 // regler ger kvällens regler. franvaro är sekunder innan AI:n tar över en
@@ -91,10 +95,23 @@ type spelarvy struct {
 	Logg       []string `json:"logg"`
 
 	// Under vandringen och i slutet.
-	Ytan          *Ytdata     `json:"ytan,omitempty"`
 	TakterPerSteg int         `json:"takterPerSteg,omitempty"`
 	Vandrare      []vandrarvy `json:"vandrare,omitempty"`
+	ChunkSida     int         `json:"chunkSida,omitempty"` // rutor längs en chunks sida
+	Chunks        []chunkvy   `json:"chunks,omitempty"`    // de nya chunkarna nära den egna vandraren
 }
+
+// chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
+// (rutorna i djupet.go). En gömd korsning skickas som vägg.
+type chunkvy struct {
+	CX    int    `json:"cx"`
+	CY    int    `json:"cy"`
+	Rutor string `json:"rutor"`
+}
+
+// chunkRadie är hur många chunks åt varje håll från den egna vandraren
+// som sidan får.
+const chunkRadie = 2
 
 // vandrarvy är det sidan behöver för att rita en vandrare och låta den
 // glida från rutan före steget.
@@ -123,8 +140,11 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 		v.Spelledare = p.Spelledare()
 	}
 	if k.Fas() != grund.FasLobby && l.vand != nil {
-		v.Ytan = &l.data.Ytan
 		v.TakterPerSteg = l.data.Takt.TakterPerSteg
+		v.ChunkSida = l.vand.djup.n
+		if p != nil {
+			v.Chunks = l.nyaChunks(p)
+		}
 		for _, q := range k.Platser() {
 			if w := l.vand.V[q.Nr]; w != nil {
 				v.Vandrare = append(v.Vandrare, vandrarvy{
@@ -139,7 +159,8 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 // BorjaOmgang ställer var och en vid sin ingång.
 func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 	l.redo = map[int]bool{}
-	l.vand = nyVandring(k, l.data)
+	l.vand = nyVandring(k, l.data, l.mote)
+	l.skickat = nil
 	l.logga("logg_gar_ner")
 }
 
@@ -157,7 +178,7 @@ func (l *lobby) ArKvar(_ *grund.Kvall, p *grund.Plats) bool {
 }
 
 func (l *lobby) GiltigOnskan(_ *grund.Kvall, _ *grund.Plats, onskan string) bool {
-	_, _, _, ok := tolkaOnskan(onskan, l.data.Ytan)
+	_, _, _, ok := tolkaOnskan(onskan)
 	return ok
 }
 
@@ -175,7 +196,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		if v == nil {
 			continue
 		}
-		if o, ok := onskan[p.Nr]; ok && !v.Uppe && v.onska(o, l.data.Ytan) {
+		if o, ok := onskan[p.Nr]; ok && !v.Uppe && v.onska(o) {
 			l.logga("logg_upp", "namn", p.Namn)
 		}
 		l.vand.stega(p.Nr, v, takt, l.data)
@@ -199,14 +220,51 @@ func (l *lobby) Handelse(_ *grund.Kvall, h grund.Handelse) {
 		delete(l.redo, h.Plats.Nr)
 		l.logga("logg_borta", "namn", namn)
 	case grund.HandelseTillbaka:
+		delete(l.skickat, h.Plats.Nr)
 		l.logga("logg_tillbaka", "namn", namn)
 	case grund.HandelseOvertagen:
 		l.logga("logg_overtagen", "namn", namn)
 	case grund.HandelseAterfick:
 		l.logga("logg_aterfick", "namn", namn)
 	case grund.HandelseAnnanFlik:
+		delete(l.skickat, h.Plats.Nr)
 		l.logga("logg_annanflik", "namn", namn)
 	}
+}
+
+// nyaChunks ger chunkarna nära platsens vandrare som sidan inte har fått.
+func (l *lobby) nyaChunks(p *grund.Plats) []chunkvy {
+	v := l.vandrare(p)
+	if v == nil || p.Klient() == nil {
+		return nil
+	}
+	if l.skickat == nil {
+		l.skickat = map[int]map[[2]int]bool{}
+	}
+	har := l.skickat[p.Nr]
+	if har == nil {
+		har = map[[2]int]bool{}
+		l.skickat[p.Nr] = har
+	}
+	dj := l.vand.djup
+	cx, cy := golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)
+	var ut []chunkvy
+	for y := cy - chunkRadie; y <= cy+chunkRadie; y++ {
+		for x := cx - chunkRadie; x <= cx+chunkRadie; x++ {
+			if har[[2]int{x, y}] {
+				continue
+			}
+			har[[2]int{x, y}] = true
+			rutor := []byte(string(dj.Chunk(x, y).Rutor))
+			for i, r := range rutor {
+				if r == rutaDold {
+					rutor[i] = rutaVagg
+				}
+			}
+			ut = append(ut, chunkvy{x, y, string(rutor)})
+		}
+	}
+	return ut
 }
 
 // tillLobbyn tar kvällen från slutet till lobbyn. Anropas med låset taget.
@@ -243,10 +301,11 @@ type lobbybild struct {
 	Redo []int     `json:"redo"`
 	Logg []loggrad `json:"logg"`
 	Vand *vandring `json:"vandring,omitempty"`
+	Mote string    `json:"mote,omitempty"`
 }
 
 func (l *lobby) Bild(*grund.Kvall) (json.RawMessage, error) {
-	b := lobbybild{Redo: []int{}, Logg: l.logg, Vand: l.vand}
+	b := lobbybild{Redo: []int{}, Logg: l.logg, Vand: l.vand, Mote: l.mote}
 	for nr, r := range l.redo {
 		if r {
 			b.Redo = append(b.Redo, nr)
@@ -255,7 +314,7 @@ func (l *lobby) Bild(*grund.Kvall) (json.RawMessage, error) {
 	return json.Marshal(b)
 }
 
-func (l *lobby) Atersta(_ *grund.Kvall, raw json.RawMessage) error {
+func (l *lobby) Atersta(k *grund.Kvall, raw json.RawMessage) error {
 	var b lobbybild
 	if err := json.Unmarshal(raw, &b); err != nil {
 		return err
@@ -266,5 +325,11 @@ func (l *lobby) Atersta(_ *grund.Kvall, raw json.RawMessage) error {
 	}
 	l.logg = b.Logg
 	l.vand = b.Vand
+	if b.Mote != "" {
+		l.mote = b.Mote
+	}
+	if l.vand != nil {
+		l.vand.byggDjupet(k, l.data)
+	}
 	return nil
 }

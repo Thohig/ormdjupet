@@ -80,10 +80,10 @@ func TestGaNerKraverAttBadaArRedo(t *testing.T) {
 
 func TestVandrarnaBorjarVidSinIngang(t *testing.T) {
 	k, l, _, _ := provvandring(t)
-	y := l.data.Ytan
 	for nr := range 2 {
 		v := vandrareNr(k, l, nr)
-		if [2]int{v.X, v.Y} != y.Ingangar[nr] || v.Ingang != y.Ingangar[nr] {
+		g := l.vand.djup.Ingang(nr)
+		if [2]int{v.X, v.Y} != g || v.Ingang != g || l.vand.djup.Ruta(g[0], g[1]) != rutaTrappa {
 			t.Fatalf("vandrare %d står på %d,%d", nr, v.X, v.Y)
 		}
 	}
@@ -92,53 +92,101 @@ func TestVandrarnaBorjarVidSinIngang(t *testing.T) {
 func TestAttGaAtEttHall(t *testing.T) {
 	k, l, a, _ := provvandring(t)
 	start := vandrareNr(k, l, 0)
-	onska(t, a, k, "g:o")
+	onska(t, a, k, "g:n") // ingångsrummet har plats åt alla håll
 	tps := l.data.Takt.TakterPerSteg
 	takter(k, 1)
 	v := vandrareNr(k, l, 0)
-	if v.X != start.X+1 || v.FranX != start.X {
-		t.Fatalf("första steget kom inte direkt: %d (från %d)", v.X, v.FranX)
+	if v.Y != start.Y-1 || v.FranY != start.Y {
+		t.Fatalf("första steget kom inte direkt: %d (från %d)", v.Y, v.FranY)
 	}
 	takter(k, tps-1)
-	if vandrareNr(k, l, 0).X != start.X+1 {
+	if vandrareNr(k, l, 0).Y != start.Y-1 {
 		t.Fatal("ett steg kom för tidigt")
 	}
 	takter(k, 1)
-	if vandrareNr(k, l, 0).X != start.X+2 {
+	if vandrareNr(k, l, 0).Y != start.Y-2 {
 		t.Fatal("andra steget kom inte efter takter_per_steg")
 	}
 	onska(t, a, k, "sta")
 	takter(k, 3*tps)
-	if vandrareNr(k, l, 0).X != start.X+2 {
+	if vandrareNr(k, l, 0).Y != start.Y-2 {
 		t.Fatal("vandraren stannade inte")
 	}
 }
 
-func TestKantenStopparVandraren(t *testing.T) {
+func TestVaggenStopparVandraren(t *testing.T) {
 	k, l, a, _ := provvandring(t)
-	onska(t, a, k, "g:n")
-	takter(k, 40*l.data.Takt.TakterPerSteg)
-	if v := vandrareNr(k, l, 0); v.Y != 0 {
-		t.Fatalf("vandraren står på rad %d, inte vid kanten", v.Y)
+	for _, h := range []string{"v", "s", "o", "n"} {
+		onska(t, a, k, "g:"+h)
+		takter(k, 300*l.data.Takt.TakterPerSteg)
+		v := vandrareNr(k, l, 0)
+		d := hallen[h]
+		if !l.vand.djup.Gangbar(v.X, v.Y) {
+			t.Fatalf("vandraren står på en vägg, %d,%d", v.X, v.Y)
+		}
+		if l.vand.djup.Gangbar(v.X+d[0], v.Y+d[1]) {
+			t.Fatalf("vandraren stannade åt %s fast det går att gå vidare", h)
+		}
 	}
 }
 
-func TestAttGaTillEnRuta(t *testing.T) {
+// golvruta ger en golvruta i chunken som ligger minst minst rutor från p.
+func golvruta(dj *Djup, cx, cy int, p [2]int, minst int) [2]int {
+	n := dj.n
+	for y := range n {
+		for x := range n {
+			q := [2]int{cx*n + x, cy*n + y}
+			if dj.Ruta(q[0], q[1]) == rutaGolv && avstand(p, q) >= minst {
+				if _, ok := dj.vagen(p, q); ok {
+					return q
+				}
+			}
+		}
+	}
+	return p
+}
+
+func TestAttGaTillEnRutaRuntVaggarna(t *testing.T) {
 	k, l, a, _ := provvandring(t)
-	onska(t, a, k, "m:7,4")
-	takter(k, 20*l.data.Takt.TakterPerSteg)
 	v := vandrareNr(k, l, 0)
-	if v.X != 7 || v.Y != 4 || v.Mal != nil {
-		t.Fatalf("vandraren står på %d,%d med målet %v", v.X, v.Y, v.Mal)
+	dj := l.vand.djup
+	mal := golvruta(dj, golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n), [2]int{v.X, v.Y}, 12)
+	onska(t, a, k, "m:"+itoa(mal[0])+","+itoa(mal[1]))
+	vag, _ := dj.vagen([2]int{v.X, v.Y}, mal)
+	for range len(vag) * l.data.Takt.TakterPerSteg {
+		takter(k, 1)
+		w := vandrareNr(k, l, 0)
+		if !dj.Gangbar(w.X, w.Y) {
+			t.Fatalf("vandraren gick genom en vägg till %d,%d", w.X, w.Y)
+		}
+	}
+	w := vandrareNr(k, l, 0)
+	if [2]int{w.X, w.Y} != mal || w.Mal != nil {
+		t.Fatalf("vandraren står på %d,%d, inte %v", w.X, w.Y, mal)
+	}
+}
+
+func TestMalUtanVagGlomms(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	onska(t, a, k, "m:900000,900000")
+	takter(k, 5)
+	if v := vandrareNr(k, l, 0); v.Mal != nil || v.Steg > 0 {
+		t.Fatal("vandraren försökte gå till en ruta den inte når")
 	}
 }
 
 func TestTvaVandrarePaSammaRuta(t *testing.T) {
 	k, l, a, b := provvandring(t)
-	// Båda går mot samma ruta; den som kommer först står där.
-	onska(t, a, k, "m:15,15")
-	onska(t, b, k, "m:15,15")
-	takter(k, 60*l.data.Takt.TakterPerSteg)
+	// b ställs i a:s ingångsrum, och båda går mot samma ruta.
+	g := l.vand.djup.Ingang(0)
+	k.Gor(func() {
+		w := l.vand.V[1]
+		w.X, w.Y = g[0]+2, g[1]+2
+	})
+	mal := "m:" + itoa(g[0]-2) + "," + itoa(g[1]-2)
+	onska(t, a, k, mal)
+	onska(t, b, k, mal)
+	takter(k, 30*l.data.Takt.TakterPerSteg)
 	va, vb := vandrareNr(k, l, 0), vandrareNr(k, l, 1)
 	if va.X == vb.X && va.Y == vb.Y {
 		t.Fatalf("båda står på %d,%d", va.X, va.Y)
@@ -146,16 +194,33 @@ func TestTvaVandrarePaSammaRuta(t *testing.T) {
 }
 
 func TestOgiltigaOnskemal(t *testing.T) {
-	y := provdata(t, "sv").Ytan
-	for _, o := range []string{"", "g:x", "m:", "m:1", "m:-1,2", "m:99,1", "hoppa", "upp ", "m:a,b"} {
-		if _, _, _, ok := tolkaOnskan(o, y); ok {
+	for _, o := range []string{"", "g:x", "m:", "m:1", "m:99999999,1", "hoppa", "upp ", "m:a,b"} {
+		if _, _, _, ok := tolkaOnskan(o); ok {
 			t.Errorf("%q gick igenom", o)
 		}
 	}
-	for _, o := range []string{"g:n", "g:v", "m:0,0", "m:31,31", "sta", "upp"} {
-		if _, _, _, ok := tolkaOnskan(o, y); !ok {
+	for _, o := range []string{"g:n", "g:v", "m:0,0", "m:-31,310", "sta", "upp"} {
+		if _, _, _, ok := tolkaOnskan(o); !ok {
 			t.Errorf("%q gick inte igenom", o)
 		}
+	}
+}
+
+func TestChunkarnaSkickasEnGang(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	_, s := a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return len(s.Chunks) > 0 })
+	if len(s.Chunks) != (2*chunkRadie+1)*(2*chunkRadie+1) || s.ChunkSida != l.data.Djupet.Chunk {
+		t.Fatalf("%d chunks med sidan %d", len(s.Chunks), s.ChunkSida)
+	}
+	for _, c := range s.Chunks {
+		if len(c.Rutor) != s.ChunkSida*s.ChunkSida {
+			t.Fatalf("chunk %d,%d har %d rutor", c.CX, c.CY, len(c.Rutor))
+		}
+	}
+	takter(k, 2)
+	_, s = a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Takt >= 2 })
+	if len(s.Chunks) != 0 {
+		t.Fatalf("%d chunks skickades igen", len(s.Chunks))
 	}
 }
 
@@ -168,12 +233,15 @@ func TestGaUppOchSlutet(t *testing.T) {
 	}
 	onska(t, b, k, "g:n")
 	takter(k, 2*l.data.Takt.TakterPerSteg)
+	if w := vandrareNr(k, l, 1); w.paIngangen() {
+		t.Fatal("b gick inte från sin ingång")
+	}
 	onska(t, b, k, "upp") // inte på ingången
 	takter(k, 1)
 	if vandrareNr(k, l, 1).Uppe {
 		t.Fatal("b gick upp utan att stå på sin ingång")
 	}
-	g := l.data.Ytan.Ingangar[1]
+	g := l.vand.djup.Ingang(1)
 	onska(t, b, k, "m:"+itoa(g[0])+","+itoa(g[1]))
 	takter(k, 5*l.data.Takt.TakterPerSteg)
 	onska(t, b, k, "upp")
