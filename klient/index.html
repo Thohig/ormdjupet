@@ -30,20 +30,20 @@
     <button id="gaNer" data-t="ga_ner" style="margin-top:12px" hidden></button>
   </section>
 
+  <!-- Vandringen: kartan fyller hela fönstret, och loggen, raden med Gå
+       upp och styrningen ligger ovanpå. -->
   <section id="vandringen" class="vandringen" hidden>
-    <div class="ytram">
-      <canvas id="karta"></canvas>
-      <div id="slutet" class="slutet" hidden>
-        <h2 data-t="slut_rubrik"></h2>
-        <p class="svag" data-t="slut_text"></p>
-        <button id="tillLobbyn" data-t="till_lobbyn" hidden></button>
-      </div>
-    </div>
-    <div class="rad" style="margin-top:10px">
+    <canvas id="karta"></canvas>
+    <p id="styrning" class="styrning"></p>
+    <div id="kartrad" class="kartrad" hidden>
       <button id="gaUpp" data-t="ga_upp" hidden></button>
-      <span id="vandringText" class="svag"></span>
+      <span id="vandringText"></span>
     </div>
-    <p id="styrning" class="svag" style="margin-top:8px"></p>
+    <div id="slutet" class="slutet" hidden>
+      <h2 data-t="slut_rubrik"></h2>
+      <p class="svag" data-t="slut_text"></p>
+      <button id="tillLobbyn" data-t="till_lobbyn" hidden></button>
+    </div>
   </section>
 
   <section id="besked" hidden>

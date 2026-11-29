@@ -34,13 +34,13 @@ export type Kartlage = {
 
 // Rutornas färger (rutorna i djupet.go). En gömd korsning kommer som vägg.
 const farger: Record<string, string> = {
-  ".": "#2a2533",
-  "<": "#2a2533",
+  ".": "#3a3446",
+  "<": "#3a3446",
   "%": "#6b4a2e",
   "=": "#3e6f9e",
 };
 const vaggFarg = "#0d0b11";
-const vaggKant = "#4a3f52";
+const vaggKant = "#1f1a27";
 
 // kameransTid är tidskonstanten för kamerans efterglidning, i ms.
 const kameransTid = 160;

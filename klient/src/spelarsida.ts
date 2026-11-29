@@ -176,6 +176,7 @@ function rita() {
   $("lobbyn").hidden = !harPlats || vy!.fas !== "lobby";
   const iVandring = harPlats && vy!.fas !== "lobby" && !!spel?.chunkSida;
   $("vandringen").hidden = !iVandring;
+  document.body.classList.toggle("nere", iVandring);
   if (!iVandring) karta.stanna();
   $("loggen").hidden = !spel || spel.logg.length === 0;
   if (spel) $("logg").replaceChildren(...spel.logg.map((r) => el("li", "", r)));
@@ -206,6 +207,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   else if (plats?.overtagen) text = t("ai_gar_for_dig");
   else if (paIngangen) text = t("pa_ingangen");
   $("vandringText").textContent = text;
+  $("kartrad").hidden = !text && $("gaUpp").hidden;
   $("styrning").textContent = slut ? "" : t(matchMedia("(pointer: coarse)").matches ? "styrning_tryck" : "styrning");
 }
 

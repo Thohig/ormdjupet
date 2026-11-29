@@ -1,6 +1,6 @@
 # Generatorn
 
-Status: förslag 2026-11-29, väntar på godkännande. Inget är byggt.
+Status: godkänd 2026-11-29 med förslagen på frågorna. Allt i Stegen är byggt 2026-11-29.
 
 Det här är steg 3 i [forslag.md](forslag.md), Generatorn. Målet är att
 den tomma ytan blir ett djup som aldrig tar slut: chunks på 32 × 32 rutor
@@ -158,17 +158,32 @@ farligare och rikare längre bort.
 
 ## Stegen
 
-Varje delsteg blir en commit, och jag stannar när allt är byggt.
+Varje delsteg är en commit, och jag stannar när allt är byggt.
 
-1. **En slump per chunk i grunden.** `Fro.Delslump` med test.
+1. **En slump per chunk i grunden.** `Fro.Delslump` med test. Byggt
+   2026-11-29, med `grund.Delslump(fro, …)` för kartverktyget, som inte
+   har någon kväll.
 2. **Generatorn.** `djupet.go`: chunks, portar, salar, grottor,
    ingångarna, rämnan och korsningarna, med `data/djupet.json`, testerna,
    `-karta` och `-simulera`. *Prova:* `go run . -karta karta.png` och
-   `go run . -simulera 500`.
+   `go run . -simulera 500`. Byggt 2026-11-29. Den första kartbilden
+   blev mest korridorer med små rum, så portarna blev 1–2 per kant och
+   rummen större (5–11 × 4–9). Med 200 frön och Ibland finns alltid en väg
+   mellan ingångarna, 270–630 rutor lång, och en öppen korsning högst 4
+   rader bort; 38 % av rutorna är golv, 35 % av chunkarna grottor, och en
+   chunk tar runt 50 µs att bygga.
 3. **Vandringen i djupet.** Väggarna, vägen runt dem, AI-kamraten,
-   chunkarna till sidorna och mötesläget på värdsidan.
+   chunkarna till sidorna och mötesläget på värdsidan. Byggt 2026-11-29.
+   Vägen till ett mål söks en gång (A*, högst 20 000 rutor) och följs steg
+   för steg, och söks igen om den bryts. AI-kamraten väljer rutor inom 40
+   rutor från sin ingång, så att vägen hem alltid går att hitta.
 4. **Den platta kartan i hela fönstret,** robotarna, webbläsarprovet och
-   dokumentationen. *Prova:* `./starta.sh` och två flikar.
+   dokumentationen. *Prova:* `./starta.sh` och två flikar. Byggt
+   2026-11-29. Under vandringen fyller kartan fönstret, med loggens
+   senaste rader, Gå upp och styrningen ovanpå och Värdsidan uppe till
+   höger. Webbläsarprovet ser att kartan fyller fönstret på dator och
+   telefon, går uppåt med piltangenten och två rutor åt höger med ett
+   tryck, och går hem runt väggarna. Inga fynd på båda språken.
 
 ## Frågor och förslag
 

@@ -113,12 +113,23 @@ senare steg fylls i när stegen byggs.
   emot mellan takterna: gå åt ett håll (`g:n`), gå till en ruta
   (`m:x,y`), stanna (`sta`) och gå upp (`upp`). Ett **steg** tar tre
   takter (`data/takt.json`), och pricken **glider** mellan rutorna.
-- **ytan** (`vandring.go`, `klient/src/ytan.ts`): den tillfälliga tomma
-  ytan som vandrarna går på tills djupet finns, med en **ingång** för var
-  och en. **Gå ner** tar båda dit från lobbyn; **gå upp** gör man på sin
-  egen ingång, och vandringen är slut när båda är uppe.
-- **djupet**: världen, i **chunks** på 32 × 32 **rutor**, genererad från
-  fröet och chunkens läge. Kommer i steg 3.
+- **djupet** (`djupet.go`): världen, i **chunks** på 32 × 32 **rutor**,
+  byggd från fröet och chunkens läge (`grund.Delslump`). Varje kant mellan
+  två chunks har **portar** som båda är överens om. En chunk är **salar**
+  (rum och korridorer) eller **grottor**. Varje vandrare har en **ingång**,
+  en trappa mitt i sitt **ingångsrum**, 6–10 chunks från den andra.
+  **Gå ner** tar båda dit från lobbyn; **gå upp** gör man på sin egen
+  ingång, och vandringen är slut när båda är uppe.
+- **rämnan** och **korsningarna**: rämnan går mellan ingångarna, oändligt
+  långt norrut och söderut, och går bara att korsa vid en korsning. En
+  korsning är **öppen**, **rasad**, **låst** från andra sidan eller
+  **gömd**; bara de öppna går att gå igenom än. **Mötesläget** (Möten på
+  värdsidan: Sällan, Ibland, Ofta) styr hur ofta de finns och är öppna.
+- **den platta kartan** (`klient/src/platt.ts`): djupet ritat platt
+  ovanifrån i hela fönstret, tills kartan snett ovanifrån kommer i steg 4.
+  Sidan får chunkarna två chunks runt den egna vandraren, var och en en
+  gång. `go run . -karta` ritar djupet som en bild och `-simulera` mäter
+  det.
 - **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
   samma vandring.
 - **tillståndet i fliken** eller **bilden**: en ögonblicksbild av
@@ -145,4 +156,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   byggt.
 - [docs/generatorn.md](docs/generatorn.md): steg 3 i förslaget, djupet i
   chunks från fröet, ingångarna, rämnan och korsningarna, med en platt
-  karta och simulering. Väntar på godkännande.
+  karta och simulering. Allt är byggt. Nästa steg är kartan snett
+  ovanifrån; skriv en plan och vänta på godkännande.

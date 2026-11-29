@@ -4,6 +4,10 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Generatorn, steg 4: kartan i hela fönstret.** Under vandringen fyller
+  den platta kartan hela fönstret, med loggens senaste rader, Gå upp och
+  styrningen ovanpå. Webbläsarprovet går i djupet på dator och telefon,
+  och README beskriver generatorn, `-karta` och `-simulera`.
 - **Generatorn, steg 3: vandringen i djupet.** Den tomma ytan är borta.
   Vandrarna börjar på sin trappa i ingångsrummet, väggarna stoppar, och
   ett mål går runt väggarna längs den kortaste vägen (A*), som söks en

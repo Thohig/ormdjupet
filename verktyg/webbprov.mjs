@@ -241,28 +241,42 @@ const startDator = (await vandrarna(ramen(dator))).jag;
 const startTelefon = (await vandrarna(telefon.page.mainFrame())).jag;
 await bild("nere");
 
-// Ytan är lika bred som hög; vandrarna går mot mitten, där det finns plats.
-const bredd = await ramen(dator).evaluate(() => window.djupet.spel().ytan.bredd);
-const mot = startDator.x < bredd / 2 ? 1 : -1;
-logga("spelledaren går mot mitten med piltangenten");
-await ramen(dator).locator("h1").click(); // ramen får tangenterna, utan att trycka på ytan
-const tangent = mot > 0 ? "ArrowRight" : "ArrowLeft";
-await dator.page.keyboard.down(tangent);
+// Kartan fyller hela fönstret.
+for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.page.mainFrame()]]) {
+  const m = await fran().evaluate(() => {
+    const r = document.getElementById("karta").getBoundingClientRect();
+    return { w: r.width, h: r.height, fw: innerWidth, fh: innerHeight };
+  });
+  if (Math.abs(m.w - m.fw) > 1 || Math.abs(m.h - m.fh) > 1) fynna(w.namn, `kartan är ${m.w} × ${m.h} i ett fönster på ${m.fw} × ${m.fh}`);
+}
+
+// Vandrarna börjar mitt i ingångsrummet, som har plats åt alla håll.
+logga("spelledaren går uppåt med piltangenten");
+// Ramen får tangenterna med ett klick på den egna pricken mitt på kartan,
+// som inte flyttar någon.
+const mitt = await ramen(dator).evaluate(() => document.getElementById("karta").getBoundingClientRect().toJSON());
+await ramen(dator).locator("#karta").click({ position: { x: mitt.width / 2, y: mitt.height / 2 } });
+await dator.page.keyboard.down("ArrowUp");
 await vanta(1500);
-await dator.page.keyboard.up(tangent);
+await dator.page.keyboard.up("ArrowUp");
 await vanta(500);
 const efterTangent = (await vandrarna(ramen(dator))).jag;
-if (!((efterTangent.x - startDator.x) * mot > 2)) fynna("spelledaren", `gick inte med ${tangent}: från ${startDator.x} till ${efterTangent.x}`);
+if (!(startDator.y - efterTangent.y >= 3)) fynna("spelledaren", `gick inte uppåt: från ${startDator.y} till ${efterTangent.y}`);
 await vanta(600);
-if ((await vandrarna(ramen(dator))).jag.x !== efterTangent.x) fynna("spelledaren", "stannade inte när tangenten släpptes");
+if ((await vandrarna(ramen(dator))).jag.y !== efterTangent.y) fynna("spelledaren", "stannade inte när tangenten släpptes");
 
-logga("telefonen trycker på en ruta");
-const ruta = await telefon.page.evaluate(() => document.getElementById("ytan").getBoundingClientRect().toJSON());
-const motT = startTelefon.x < bredd / 2 ? 0.8 : 0.2;
-await telefon.page.touchscreen.tap(ruta.x + ruta.width * motT, ruta.y + ruta.height * motT);
-await vanta(2500);
+logga("telefonen trycker på en ruta två rutor till höger");
+const tryck = await telefon.page.evaluate(() => {
+  const r = document.getElementById("karta").getBoundingClientRect();
+  const storlek = Math.max(20, Math.min(56, Math.min(r.width, r.height) / 13));
+  return { x: r.x + r.width / 2 + 2 * storlek, y: r.y + r.height / 2 };
+});
+await telefon.page.touchscreen.tap(tryck.x, tryck.y);
+await vanta(2000);
 const efterTryck = (await vandrarna(telefon.page.mainFrame())).jag;
-if (efterTryck.x === startTelefon.x && efterTryck.y === startTelefon.y) fynna("telefonen", "gick inte när den tryckte på en ruta");
+if (efterTryck.x !== startTelefon.x + 2 || efterTryck.y !== startTelefon.y) {
+  fynna("telefonen", `gick till ${efterTryck.x},${efterTryck.y} och inte två rutor till höger om ${startTelefon.x},${startTelefon.y}`);
+}
 
 // Båda ser samma sak om varandra.
 const sedd = await vantaPa("telefonen ser spelledaren där hen står", () => telefon.page.mainFrame(),
@@ -270,7 +284,7 @@ const sedd = await vantaPa("telefonen ser spelledaren där hen står", () => tel
   { x: efterTangent.x, y: efterTangent.y });
 if (sedd) logga("telefonen ser spelledaren gå");
 
-// Hur lång tid en bildruta tar på telefonen, medan ytan ritas.
+// Hur lång tid en bildruta tar på telefonen, medan kartan ritas.
 const ms = await telefon.page.evaluate(() => new Promise((klar) => {
   let n = 0;
   const start = performance.now();

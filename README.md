@@ -11,12 +11,16 @@ och varje steg har en egen plan i `docs/`. Det här är byggt:
 - grunden ([grunden.md](docs/grunden.md)): skalet, länken över WebRTC,
   lobbyn med två platser, AI-kamraten, värdsidan och kvällen som finns kvar
   efter en omladdning,
-- och takten ([takten.md](docs/takten.md)): kvällen avgör världen tio
-  gånger i sekunden, och var och en går i realtid på en tom yta, ner vid
-  sin ingång och upp igen.
+- takten ([takten.md](docs/takten.md)): kvällen avgör världen tio
+  gånger i sekunden, och var och en går i realtid, ner vid sin ingång och
+  upp igen,
+- och generatorn ([generatorn.md](docs/generatorn.md)): djupet i chunks
+  från fröet, med rum, korridorer och grottor, två ingångar långt isär och
+  en rämna mellan dem som bara går att korsa vid korsningarna. Det ritas
+  platt på en karta som fyller fönstret.
 
-Nästa steg är generatorn, som bygger djupet i chunks från fröet. Vad som
-är nytt står i [docs/andringar.md](docs/andringar.md).
+Nästa steg är kartan snett ovanifrån med three.js. Vad som är nytt står i
+[docs/andringar.md](docs/andringar.md).
 
 Djupet är inspirerat av två tidigare projekt, Ormtornet och Balen.
 
@@ -43,12 +47,14 @@ webbläsare, får tillbaka sin plats. Med `-ai 1` tar AI-kamraten den andra
 platsen.
 
 När båda är redo trycker spelledaren Gå ner, i lobbyn eller på värdsidan.
-Nere går man med piltangenterna eller WASD så länge de hålls, eller till
-en ruta med ett tryck; Esc stannar. På sin egen ingång går man upp med
+Var och en börjar i sitt ingångsrum, 6–10 chunks från den andra. Nere går
+man med piltangenterna eller WASD så länge de hålls, eller till en ruta
+med ett tryck, runt väggarna; Esc stannar. På sin egen ingång går man upp med
 Gå upp eller U, och när båda är uppe är vandringen slut. Tappar någon
 anslutningen tar AI:n över efter så många sekunder som står under
 Frånvarande vandrare och låter vandraren stå kvar; är ingen människa
-ansluten står allt still.
+ansluten står allt still. Möten på värdsidan (Sällan, Ibland, Ofta) säger
+hur ofta rämnan mellan er går att korsa.
 
 ### Flaggor
 
@@ -65,6 +71,12 @@ ansluten står allt still.
   inte spara)
 - `-kontrollera` kontrollerar datafilerna och översättningen och avslutar
 - `-oppna` öppnar värdsidan i webbläsaren
+- `-karta karta.png` ritar djupet runt ingångarna för fröet (`-fro`) som
+  en bild och avslutar; `-mote` väljer mötesläget (`sallan`, `ibland`,
+  `ofta`) och `-rader` hur många chunkrader åt varje håll
+- `-simulera 500` bygger djupet för så många frön från `-fro` och skriver
+  hur långt det är mellan ingångarna och till närmaste öppna korsning, hur
+  mycket som är golv och hur lång tid en chunk tar (se Simulera)
 
 AI-kamraten och språket gäller bara den här gången när de anges som
 flaggor; annars gäller det som är sparat från värdsidan.
@@ -103,6 +115,23 @@ samma flik.
 - Inställningarna sparas i spelledarens webbläsare.
 
 ## Prova
+
+### Simulera
+
+För att se vad siffrorna i `data/djupet.json` ger, utan att spela:
+
+```bash
+go run . -karta karta.png -fro 4711
+```
+
+```bash
+go run . -simulera 500 -fro 1 -mote ibland
+```
+
+Kartbilden har tre bildpunkter per ruta: salarnas golv är grått, grottornas
+grönaktigt, trapporna gula och rämnan ett rött streck, och en rasad, låst
+och gömd korsning brun, blå och lila. Simuleringen bygger djupet för
+fröna i följd, så samma kommando ger samma resultat.
 
 ### Kontrollerna
 
@@ -192,7 +221,9 @@ svenska texten saknar.
 - `namn.json` förnamnen och tillnamnen som vandrarna får
 - `takt.json` takterna i sekunden, hur många takter ett steg tar och hur
   AI-kamraten vandrar
-- `ytan.json` den tillfälliga ytan och ingångarna, tills djupet finns
+- `djupet.json` djupet: chunkarnas storlek, portarna mellan dem, salarna
+  och grottorna, hur ofta de kommer efter avståndet från ingångarna,
+  ingångarnas avstånd och mötesläget
 - `natet.json` Nostr-reläerna; byt ut ett som slutar svara
 
 ## Struktur
@@ -204,8 +235,11 @@ svenska texten saknar.
   websocketen
 - `main.go` den lokala servern och flaggorna
 - `lobby.go` lobbyn, Djupet ovanpå grunden
-- `vandring.go` vandringen på ytan: önskemålen, stegen, att gå upp och
-  AI-kamraten
+- `djupet.go` generatorn: chunkarna, portarna, salarna, grottorna,
+  ingångarna, rämnan och korsningarna, med `kartbild.go` (`-karta`) och
+  `djupsimulering.go` (`-simulera`)
+- `vandring.go` vandringen i djupet: önskemålen, stegen, vägen runt
+  väggarna, att gå upp och AI-kamraten
 - `vard.go` värdsidans adresser
 - `data.go`, `namn.go`, `installningar.go` datafilerna, namnen och
   spelledarens inställningar
@@ -214,8 +248,8 @@ svenska texten saknar.
   - `klient/src/grund/` grunden i TypeScript: texterna, vägen till
     kvällen, skalet, workern, WebRTC, ljudet, och kameran och stilen för
     kartan som kommer
-  - `index.html` och `src/spelarsida.ts` spelarsidan, och `src/ytan.ts`
-    ytan som vandringen ritas på
+  - `index.html` och `src/spelarsida.ts` spelarsidan, och `src/platt.ts`
+    den platta kartan som vandringen ritas på
   - `vardsida.html` och `src/vardsida.ts` värdsidan
 - `wasm.go` Djupet i skalet, byggt till WebAssembly
   - `grund/wasm/` bryggan mellan workern och kvällen
