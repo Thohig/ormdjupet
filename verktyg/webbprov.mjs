@@ -119,6 +119,12 @@ async function webblasare(namn, opt) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => fynna(namn, `skriptfel: ${e.message}`));
   page.on("console", (m) => {
+    // three.js skriver shaderfel som fel, och det som kompilatorn bara
+    // varnar för i programmet som en varning. Båda är fynd.
+    if (m.type() === "warning" && m.text().startsWith("THREE.WebGLProgram")) {
+      fynna(namn, `konsolen: ${m.text()}`);
+      return;
+    }
     if (m.type() !== "error") return;
     // Ett Nostr-relä som inte svarar är andras och inget fel i spelet,
     // men det ska synas så att det kan bytas ut i data/natet.json.

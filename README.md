@@ -339,7 +339,8 @@ vandringen så att båda är kvar och takten fortsätter, att båda kan gå
 till sin ingång och upp och tillbaka till lobbyn, att telefonen får
 tillbaka sin plats när den laddar om, och Stäng kvällen. Det letar efter
 
-- fel i skripten och i konsolen, och filer som inte går att hämta,
+- fel i skripten och i konsolen, varningar från three.js om
+  shaderprogrammen, och filer som inte går att hämta,
 - trasiga texter på sidan (samma regler som robotarna) och `[nycklar]`
   som saknar text,
 - och en sida som är bredare än skärmen.
