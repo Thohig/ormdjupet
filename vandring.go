@@ -42,7 +42,18 @@ type vandrare struct {
 	Hall   string  `json:"hall,omitempty"` // går åt det här hållet tills något annat önskas
 	Mal    *[2]int `json:"mal,omitempty"`  // går mot den här rutan
 	Uppe   bool    `json:"uppe,omitempty"`
-	Ingang [2]int  `json:"ingang"`
+	Dod    bool    `json:"dod,omitempty"`
+
+	// Striden (strid.go): takten för det senaste slaget, den senaste
+	// striden, när vandraren senast träffades och när hen dog; varelsen
+	// hen anfaller; och guldet hen bär.
+	Slag     int    `json:"slag"`
+	Strid    int    `json:"strid"`
+	Traffad  int    `json:"traffad,omitempty"`
+	DogTakt  int    `json:"dogTakt,omitempty"`
+	Anfaller int    `json:"anfaller,omitempty"`
+	Guld     int    `json:"guld,omitempty"`
+	Ingang   [2]int `json:"ingang"`
 
 	// AI-kamraten: takten när den väljer en ny ruta; -1 medan den är på
 	// väg. Hem gör den när facklorna inte räcker längre.
@@ -83,7 +94,14 @@ type vandring struct {
 	Borta [][2]int `json:"borta,omitempty"`
 	// Motet är takten då vandrarna först såg varandra, 0 innan.
 	Motet int `json:"motet,omitempty"`
-	djup  *Djup
+	// Varelser är varelserna som har vaknat, Vakna chunkarna vars varelser
+	// har vaknat, och NastaID numret nästa varelse får.
+	Varelser []*varelse      `json:"varelser,omitempty"`
+	Vakna    map[string]bool `json:"vakna,omitempty"`
+	// Hogar är guld och packningar som ligger på golvet (strid.go).
+	Hogar   []*hog `json:"hogar,omitempty"`
+	nastaID int
+	djup    *Djup
 }
 
 // nyVandring bygger djupet och ställer var och en vid sin ingång.
@@ -95,7 +113,7 @@ func nyVandring(k *grund.Kvall, d *Data, mote string, klass map[int]string) *van
 		// Steg står så långt bak att det första steget kan tas direkt.
 		c := d.klass(klass[p.Nr])
 		v := &vandrare{
-			Klass: c.ID, Liv: d.Strid.Liv + c.Liv, MaxLiv: d.Strid.Liv + c.Liv,
+			Klass: c.ID, Liv: d.Strid.Liv + c.Liv, MaxLiv: d.Strid.Liv + c.Liv, Slag: -1000,
 			X: g[0], Y: g[1], FranX: g[0], FranY: g[1], Ingang: g, Steg: -d.Takt.TakterPerSteg, Fackla: d.takter(d.Sikten.Brinntid),
 		}
 		w.V[p.Nr] = v
@@ -107,6 +125,10 @@ func nyVandring(k *grund.Kvall, d *Data, mote string, klass map[int]string) *van
 func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup = nyttDjup(k.Fro.Nu, &d.Djupet, w.Mote)
 	w.djup.vaggfacklaRadie = d.Sikten.VaggfacklaRadie
+	w.djup.varelser = &d.Varelser
+	for _, e := range w.Varelser {
+		w.nastaID = max(w.nastaID, e.ID)
+	}
 	for _, p := range w.Borta {
 		w.djup.borta[p] = true
 	}
@@ -231,6 +253,9 @@ func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	switch {
 	case o == "sta" || o == "upp" || o == "ta" || o == "tand":
 		return o, "", ruta, true
+	case strings.HasPrefix(o, "a:"):
+		_, ok := tolkaAnfall(o)
+		return "a", "", ruta, ok
 	case strings.HasPrefix(o, "g:"):
 		h := o[2:]
 		_, ok := hallen[h]
@@ -278,7 +303,7 @@ func (v *vandrare) onska(o string) bool {
 // upptagen är sant när en annan vandrare som är nere står på rutan.
 func (w *vandring) upptagen(nr, x, y int) bool {
 	for n, v := range w.V {
-		if n != nr && !v.Uppe && v.X == x && v.Y == y {
+		if n != nr && !v.Uppe && !v.Dod && v.X == x && v.Y == y {
 			return true
 		}
 	}
@@ -316,29 +341,34 @@ func (w *vandring) nastaRuta(v *vandrare) (int, int, bool) {
 	return v.vag[0][0], v.vag[0][1], true
 }
 
-// stega tar ett steg för vandraren om det är dags och rutan är fri.
-func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) {
-	if v.Uppe || takt-v.Steg < d.Takt.TakterPerSteg {
-		return
+// stega tar ett steg för vandraren om det är dags och rutan är fri. Står
+// en varelse där svarar den med varelsen, som vandraren då anfaller.
+func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
+	if v.Uppe || v.Dod || takt-v.Steg < d.Takt.TakterPerSteg {
+		return nil
 	}
 	x, y, ska := w.nastaRuta(v)
 	if !ska || !w.djup.Gangbar(x, y) {
-		return // väntar, som mot en vägg
+		return nil // väntar, som mot en vägg
+	}
+	if e := w.varelseVid(x, y); e != nil {
+		return e
 	}
 	if w.upptagen(nr, x, y) {
 		// Två som möts ansikte mot ansikte tränger sig förbi varandra och
 		// byter ruta; annars väntar den här.
 		w.forbi(nr, v, x, y, takt, d)
-		return
+		return nil
 	}
 	w.flytta(v, x, y, takt)
+	return nil
 }
 
 // forbi låter vandraren och den som står på (x, y) byta ruta, om den andra
 // också är redo att ta ett steg och vill till vandrarens ruta.
 func (w *vandring) forbi(nr int, v *vandrare, x, y, takt int, d *Data) {
 	for n, o := range w.V {
-		if n == nr || o.Uppe || o.X != x || o.Y != y || takt-o.Steg < d.Takt.TakterPerSteg {
+		if n == nr || o.Uppe || o.Dod || o.X != x || o.Y != y || takt-o.Steg < d.Takt.TakterPerSteg {
 			continue
 		}
 		ox, oy, ska := w.nastaRuta(o)
@@ -371,7 +401,7 @@ func (w *vandring) flytta(v *vandrare, x, y, takt int) {
 // Den som AI:n har tagit över åt en människa stannar och väntar.
 func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	v := w.V[p.Nr]
-	if v == nil || v.Uppe {
+	if v == nil || v.Uppe || v.Dod {
 		return ""
 	}
 	if !p.AI {
@@ -383,10 +413,18 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	full := d.takter(d.Sikten.Brinntid)
 	lag := float64(v.Fackla) < d.Sikten.AITaFackla*float64(full)
 
-	// Hem när facklorna inte räcker längre.
-	if !v.AIHem && w.dagsAttVanda(v, d) {
+	// Hem när facklorna inte räcker längre, eller liven börjar ta slut.
+	if !v.AIHem && (w.dagsAttVanda(v, d) || v.Liv <= max(1, v.MaxLiv/2)) {
 		v.AIHem = true
 		v.Mal = nil
+	}
+	// En varelse som jagar AI:n, eller som står bredvid, anfaller den;
+	// Magikern också på avstånd.
+	if id := w.aiMotstandare(p.Nr, v, d, v.AIHem); id != 0 {
+		if v.Anfaller != id {
+			return fmt.Sprintf("a:%d", id)
+		}
+		return ""
 	}
 	if v.AIHem {
 		if v.paIngangen() {
@@ -417,6 +455,28 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 		return fmt.Sprintf("m:%d,%d", mal[0], mal[1])
 	}
 	return ""
+}
+
+// aiMotstandare ger varelsen AI:n ska anfalla: den närmaste som syns och
+// jagar den, eller står bredvid, eller för Magikern finns inom räckhåll.
+// På väg hem slår den bara mot den som står bredvid, eller på avstånd.
+func (w *vandring) aiMotstandare(nr int, v *vandrare, d *Data, hem bool) int {
+	rackvidd := int(d.klass(v.Klass).varde("avstand", 1))
+	jaktAvst := 6
+	if hem {
+		jaktAvst = 1
+	}
+	bast, bastAvst := 0, 1<<30
+	for _, e := range w.Varelser {
+		if e.Liv <= 0 || !v.ser(e.X, e.Y) {
+			continue
+		}
+		a := avstand([2]int{v.X, v.Y}, [2]int{e.X, e.Y})
+		if (e.Jagar == nr && a <= jaktAvst || a <= rackvidd) && a < bastAvst {
+			bast, bastAvst = e.ID, a
+		}
+	}
+	return bast
 }
 
 // dagsAttVanda är sant när det som är kvar av facklorna, med marginal,

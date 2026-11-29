@@ -19,8 +19,8 @@
       "id": "magiker",
       "namn": "The Mage",
       "text": "Has read books nobody else dared to open. Knows words that make the air burn.",
-      "styrka": "Strikes from afar: hits a creature in sight within four squares.",
-      "svaghet": "One life fewer, weak up close, and needs longer between strikes."
+      "styrka": "Strikes from afar: hits a creature in sight within five squares.",
+      "svaghet": "One life fewer, and weak up close."
     }
   ]
 }

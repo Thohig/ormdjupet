@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -50,11 +50,21 @@ type Data struct {
 	Sikten      Siktdata          `json:"sikten"`
 	Klasser     []Klass           `json:"klasser"`
 	Strid       Striddata         `json:"strid"`
+	Varelser    Varelsedata       `json:"varelser"`
 }
 
-// Striddata är siffrorna för striden ur data/strid.json.
+// Striddata är siffrorna för striden ur data/strid.json (strid.go).
 type Striddata struct {
-	Liv int `json:"liv"`
+	Liv   int `json:"liv"`
+	Traff struct {
+		Bas     float64 `json:"bas"`
+		PerSteg float64 `json:"per_steg"`
+		Min     float64 `json:"min"`
+		Max     float64 `json:"max"`
+	} `json:"traff"`
+	MorkerKraft int     `json:"morker_kraft"`
+	VilaSek     float64 `json:"vila_sekunder"`
+	FallSek     float64 `json:"fall_sekunder"`
 }
 
 // Taktdata är takten och rörelsen (vandring.go).
@@ -83,7 +93,8 @@ type Namndata struct {
 var oversattning = grund.Oversattningsregler{
 	Kod: func(s string) bool {
 		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") ||
-			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden"))
+			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden")) ||
+			strings.HasPrefix(s, ".varelser.typer[") && strings.HasSuffix(s, "].id")
 	},
 	Utan: func(s string) bool { return s == ".namn.fornamn" },
 }
@@ -146,6 +157,9 @@ func laggTill(d, del *Data) {
 	if del.Strid.Liv != 0 {
 		d.Strid = del.Strid
 	}
+	if len(del.Varelser.Typer) > 0 {
+		d.Varelser = del.Varelser
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -195,8 +209,15 @@ func (d *Data) kontrollera() error {
 	d.Kartan.kontrollera(&k, d.Spelarsidan)
 	d.Sikten.kontrollera(&k)
 	kontrolleraKlasser(&k, d.Klasser)
+	d.Varelser.kontrollera(&k)
 	if d.Strid.Liv < 1 || d.Strid.Liv > 20 {
 		k.Fel("strid.json", "liv ska vara 1–20 (%d)", d.Strid.Liv)
+	}
+	if t := d.Strid.Traff; t.Min < 0 || t.Max > 100 || t.Min > t.Max || t.Bas < t.Min || t.Bas > t.Max {
+		k.Fel("strid.json", "traff: min ≤ bas ≤ max, inom 0–100")
+	}
+	if d.Strid.VilaSek < 1 || d.Strid.FallSek < 0 || d.Strid.MorkerKraft < 0 {
+		k.Fel("strid.json", "vila_sekunder minst 1, fall_sekunder och morker_kraft 0 eller mer")
 	}
 	for _, c := range d.Klasser {
 		if d.Strid.Liv+c.Liv < 1 {

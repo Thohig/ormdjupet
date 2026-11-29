@@ -4,6 +4,18 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Varelserna, steg 2 och 3: varelserna, striden och döden.** De två
+  delstegen blev en commit, eftersom en varelse som står i vägen stoppar
+  en vandrare tills striden finns. Generatorn lägger ut Ormtornets fem
+  varelser per chunk, fler och farligare längre bort
+  (`data/varelser.json`). De vaknar när någon kommer inom två chunks,
+  jagar den de ser och ger upp 14 rutor hemifrån, och skickas bara när de
+  syns. Man anfaller genom att gå mot en varelse, med ett tryck på den
+  eller G; Magikern också på avstånd. Varelserna slår tillbaka, mörkret
+  ger dem ett övertag, och vila ger tillbaka liv (`data/strid.json`). Den
+  som dör faller, och packningen blir liggande; varelser tappar guld.
+  Loggen har rader som bara den ena vandraren ser. Simuleringen räknar
+  döda och guld per klass.
 - **Varelserna, steg 1: klasserna.** Tre klasser (`data/klasser.json`):
   Legoknekten, Tjuven och Magikern, med liv, kraft, försvar, hur fort de
   slår och sina förmågor. Var och en väljer klass i lobbyn innan Redo;

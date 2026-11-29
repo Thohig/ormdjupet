@@ -21,9 +21,34 @@ export type Chunkvy = {
   losa: [number, number][]; // släckta facklor på golvet
 };
 
+// Varelsevy är en varelse man ser (varelsevy i varelser.go).
+export type Varelsevy = {
+  id: number;
+  typ: string;
+  x: number;
+  y: number;
+  franX: number;
+  franY: number;
+  steg: number;
+  tps: number; // takter per steg
+  liv: number;
+  max: number;
+  slag: number;
+  traffad: number;
+};
+
+// Hog är guld eller en död vandrares packning på golvet (hog i strid.go).
+export type Hog = { x: number; y: number; guld: number; facklor: number; dod?: number };
+
 export type Vandrarvy = {
   nr: number;
   klass: string;
+  liv: number;
+  maxLiv: number;
+  dod?: boolean;
+  dogTakt?: number;
+  slag: number;
+  traffad?: number;
   x: number;
   y: number;
   franX: number;
@@ -39,6 +64,8 @@ export type Kartlage = {
   borta: Set<string>; // "x,y" för facklorna som har tagits
   sken: [number, number][]; // facklor man ser på avstånd utan att se den som bär dem
   fackla: number; // hur mycket som är kvar av den egna facklan, 0–1
+  varelser: Varelsevy[];
+  hogar: Hog[];
   radie: number; // hur långt den egna facklan lyser
   vandrare: Vandrarvy[];
   namn: Map<number, string>;
@@ -234,8 +261,19 @@ export class PlattKarta implements Kartvy {
     }
     c.globalAlpha = 1;
 
+    // Varelserna man ser, som röda prickar.
+    for (const e of l.varelser) {
+      if (e.liv <= 0) continue;
+      const p = Math.max(0, Math.min(1, (this.taktNu() - e.steg) / e.tps));
+      const [sx, sy] = skarm(e.franX + (e.x - e.franX) * p, e.franY + (e.y - e.franY) * p);
+      c.beginPath();
+      c.arc(sx, sy, r * 0.26, 0, Math.PI * 2);
+      c.fillStyle = "#c4483a";
+      c.fill();
+    }
+
     // Vandrarna, med den egna överst.
-    const ordning = [...l.vandrare].filter((v) => !v.uppe).sort((a, b) => Number(a.nr === l.du) - Number(b.nr === l.du));
+    const ordning = [...l.vandrare].filter((v) => !v.uppe && !v.dod).sort((a, b) => Number(a.nr === l.du) - Number(b.nr === l.du));
     c.textAlign = "center";
     c.textBaseline = "top";
     c.font = `${Math.max(11, Math.round(r * 0.32))}px system-ui, sans-serif`;

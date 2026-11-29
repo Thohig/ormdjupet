@@ -110,6 +110,8 @@ type Chunk struct {
 	Facklor [][3]int
 	// Losa är de släckta facklorna på golvet: x och y i chunken.
 	Losa [][2]int
+	// Varelser är varelserna som vaknar när någon kommer nära.
+	Varelser []ChunkVarelse
 }
 
 // Hållen en fackla vetter åt. Kameran tittar från sydost, så facklorna
@@ -152,6 +154,9 @@ type Djup struct {
 	// som står i upplystaFor.
 	upplysta    map[[2]int]bool
 	upplystaFor int
+	// varelser är varelsetyperna som generatorn lägger ut, nil för ett
+	// djup utan varelser (kartverktyget och generatorns tester).
+	varelser *Varelsedata
 }
 
 // nyttDjup lägger ut ingångarna och rämnan för fröet. Chunkarna byggs när
@@ -464,7 +469,10 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	if ingang {
 		b.satt(n/2, n/2, rutaTrappa)
 	}
-	return &Chunk{CX: cx, CY: cy, Sort: sorten, Rutor: b.rutor, Facklor: b.facklor, Losa: dj.losaFacklor(b, cx, cy)}
+	return &Chunk{
+		CX: cx, CY: cy, Sort: sorten, Rutor: b.rutor, Facklor: b.facklor,
+		Losa: dj.losaFacklor(b, cx, cy), Varelser: dj.lottaVarelser(b, cx, cy),
+	}
 }
 
 // losaFacklor lägger släckta facklor på golvet, fler längre från

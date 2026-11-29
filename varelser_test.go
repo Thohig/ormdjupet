@@ -1,0 +1,90 @@
+package main
+
+import (
+	"testing"
+)
+
+func TestVarelserFlerLangreBort(t *testing.T) {
+	d := provdata(t, "sv")
+	nara, langt := 0, 0
+	for fro := uint64(1); fro <= 10; fro++ {
+		dj := nyttDjup(fro, &d.Djupet, "ibland")
+		dj.varelser = &d.Varelser
+		for _, x := range []int{dj.ingangX[0], dj.ingangX[0] - 1} {
+			nara += len(dj.Chunk(x, 0).Varelser)
+		}
+		langt += len(dj.Chunk(dj.ingangX[0]-8, 6).Varelser) + len(dj.Chunk(dj.ingangX[0]-8, -6).Varelser)
+		if len(dj.Chunk(dj.ingangX[0], 0).Varelser) != 0 {
+			t.Fatal("varelser i ingångens chunk")
+		}
+	}
+	if langt <= nara {
+		t.Fatalf("%d varelser nära och %d långt bort", nara, langt)
+	}
+}
+
+// vidVandraren väcker varelserna, flyttar den första till en ruta nära
+// vandraren och ger den.
+func vidVandraren(t *testing.T, l *lobby, nr, dx int) *varelse {
+	t.Helper()
+	w := l.vand
+	v := w.V[nr]
+	if !w.djup.Gangbar(v.X+dx, v.Y) {
+		t.Skip("ingen golvruta där med det här fröet")
+	}
+	w.Varelser = append(w.Varelser, &varelse{ID: 999, Typ: "krypare", X: v.X + dx, Y: v.Y, FranX: v.X + dx, FranY: v.Y, Liv: 2, Hem: [2]int{v.X + dx, v.Y}, Jagar: -1, Steg: -1000, Slag: -1000})
+	return w.Varelser[len(w.Varelser)-1]
+}
+
+func TestVarelsenJagarDenDenSer(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	var e *varelse
+	k.Gor(func() {
+		for _, typ := range l.data.Varelser.Typer {
+			if typ.ID == "krypare" {
+				typ.Jagar = 1
+			}
+		}
+		e = vidVandraren(t, l, 0, 3)
+	})
+	// Jagar är en chans per takt; med många takter jagar den.
+	for range 200 {
+		takter(k, 1)
+		if gor(k, func() bool { return e.Jagar == 0 }) {
+			break
+		}
+	}
+	if gor(k, func() int { return e.Jagar }) != 0 {
+		t.Fatal("varelsen jagar inte vandraren den ser")
+	}
+	takter(k, 40)
+	v := vandrareNr(k, l, 0)
+	if a := gor(k, func() int { return avstand([2]int{e.X, e.Y}, [2]int{v.X, v.Y}) }); a != 1 {
+		t.Fatalf("varelsen står %d rutor bort, inte bredvid", a)
+	}
+}
+
+func TestVarelsenSkickasBaraNarDenSyns(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	var syns, syns2 int
+	k.Gor(func() {
+		e := vidVandraren(t, l, 0, 2)
+		l.vand.V[0].sikt = nil
+		l.vand.sikten(l.vand.V[0], l.data)
+		syns = len(l.syndaVarelser(l.vand.V[0], 0))
+		e.X += 200 // långt bort
+		syns2 = len(l.syndaVarelser(l.vand.V[0], 0))
+	})
+	if syns == 0 || syns2 != 0 {
+		t.Fatalf("varelsen syntes %d gånger nära och %d långt bort", syns, syns2)
+	}
+}
+
+func TestVarelsernaVaknarNara(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	takter(k, 1)
+	n := gor(k, func() int { return len(l.vand.Vakna) })
+	if n != 2*(2*chunkRadie+1)*(2*chunkRadie+1) {
+		t.Fatalf("%d chunkar har vaknat", n)
+	}
+}

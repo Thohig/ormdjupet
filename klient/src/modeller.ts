@@ -451,3 +451,382 @@ function fastPa(kropp: THREE.Group, id: string, bredd = 0): void {
   }
 }
 
+
+// ---- Varelserna ----
+
+// ut ger ett mjukt slut på en rörelse: f från 0 till 1.
+function ut(f: number): number {
+  return 1 - Math.pow(1 - Math.min(1, Math.max(0, f)), 3);
+}
+
+// varelse bygger varelsen typ, i färgen farg (modell.farg i monster.json)
+// eller sin egen.
+export function varelse(typ: string, farg?: string): Figur | null {
+  switch (typ) {
+    case "krypare":
+      return krypare(farg);
+    case "yngel":
+      return yngel(farg);
+    case "fjallvakt":
+      return fjallvakt(farg);
+    case "gallgast":
+      return gallgast(farg);
+    case "benvaktare":
+      return benvaktare(farg);
+  }
+  return null;
+}
+
+// Blekkryparen: något blekt och mångbent, utan ögon.
+function krypare(farg?: string): Figur {
+  const g = new THREE.Group();
+  const blek = lam(farg || 0xd8d0bf);
+  const kropp = del(geo("kryparkropp", () => new THREE.SphereGeometry(0.5, 10, 6)), blek, 0, 0.26, 0);
+  kropp.scale.set(0.75, 0.38, 1);
+  g.add(kropp);
+  const huvud = del(geo("kryparhuvud", () => new THREE.SphereGeometry(0.2, 8, 6)), blek, 0, 0.24, 0.5);
+  huvud.scale.set(1, 0.65, 1);
+  g.add(huvud);
+  const ben: { b: THREE.Mesh; i: number; s: number }[] = [];
+  [-1, 1].forEach((s) => {
+    for (let i = 0; i < 3; i++) {
+      const b = del(hangande("kryparben", 0.035, 0.03, 0.56, 4), blek, s * 0.3, 0.32, -0.28 + i * 0.27);
+      b.rotation.z = s * 0.95;
+      g.add(b);
+      ben.push({ b, i, s });
+    }
+  });
+  return {
+    grupp: g,
+    steg(t, gar) {
+      const fart = gar ? 50 : 90;
+      ben.forEach(({ b, i, s }) => (b.rotation.x = Math.sin(t / fart + i * 1.6 + (s > 0 ? Math.PI : 0)) * 0.25));
+    },
+    // Den sjunker ihop och viker in benen över sig.
+    dor(f) {
+      const e = ut(f);
+      kropp.position.y = 0.26 - 0.15 * e;
+      huvud.position.y = 0.24 - 0.14 * e;
+      ben.forEach(({ b, s }) => {
+        b.position.y = 0.32 - 0.15 * e;
+        b.rotation.x = 0;
+        b.rotation.z = s * (0.95 + 1.7 * e);
+      });
+    },
+  };
+}
+
+// Ormynglet: långt som en man, rest ur dammet.
+function yngel(farg?: string): Figur {
+  const g = new THREE.Group();
+  const fjall = lam(farg || 0x6d8040);
+  const kurva = new THREE.CatmullRomCurve3(
+    [[0, 0.09, -0.75], [0.38, 0.09, -0.38], [0, 0.1, 0], [-0.32, 0.12, 0.25], [-0.12, 0.45, 0.42], [0.04, 0.85, 0.32], [0.1, 1.06, 0.16]].map(
+      ([x, y, z]) => new THREE.Vector3(x, y, z),
+    ),
+  );
+  const kropp = new THREE.Group();
+  g.add(kropp);
+  kropp.add(del(geo("yngel", () => new THREE.TubeGeometry(kurva, 48, 0.1, 7)), fjall));
+  const huvud = new THREE.Group();
+  huvud.position.set(0.1, 1.1, 0.2);
+  const h = del(geo("yngelhuvud", () => new THREE.SphereGeometry(0.16, 8, 6)), fjall);
+  h.scale.set(1, 0.72, 1.45);
+  huvud.add(h);
+  [-1, 1].forEach((s) => huvud.add(del(geo("öga", () => new THREE.SphereGeometry(0.035, 6, 4)), lysande(0xffcc33), s * 0.09, 0.05, 0.14)));
+  kropp.add(huvud);
+  return {
+    grupp: g,
+    steg(t) {
+      kropp.rotation.y = Math.sin(t / 650) * 0.25;
+      huvud.position.y = 1.1 + Math.sin(t / 400) * 0.04;
+    },
+    // Den sjunker ner i dammet och huvudet faller fram.
+    dor(f) {
+      const e = ut(f);
+      kropp.scale.y = 1 - 0.8 * e;
+      huvud.rotation.x = 1.1 * e;
+    },
+  };
+}
+
+// Fjällvakten: en gestalt i rustning av fjäll, med en sköld framför sig.
+function fjallvakt(farg?: string): Figur {
+  const g = new THREE.Group();
+  const bas = new THREE.Color(farg || 0x62897f);
+  const fjall = lam(bas), mork = lam(bas.clone().multiplyScalar(0.64)), metall = lam(METALL);
+  const ben = [-0.14, 0.14].map((x) => {
+    const b = del(hangande("vaktben", 0.1, 0.09, 0.55), mork, x, 0.55, 0);
+    g.add(b);
+    return b;
+  });
+  const kropp = new THREE.Group();
+  g.add(kropp);
+  kropp.add(del(geo("vakttorso", () => new THREE.CylinderGeometry(0.26, 0.34, 0.8, 8)), fjall, 0, 0.95, 0));
+  // Fjällen: rader av små plattor på bröstet.
+  for (let r = 0; r < 3; r++) {
+    for (let i = 0; i < 4; i++) {
+      const p = del(geo("fjäll", () => new THREE.ConeGeometry(0.07, 0.1, 4)), mork, -0.15 + i * 0.1 + (r % 2) * 0.05, 1.18 - r * 0.15, 0.27 - r * 0.012);
+      p.rotation.x = Math.PI;
+      kropp.add(p);
+    }
+  }
+  kropp.add(del(geo("vakthjälm", () => new THREE.CylinderGeometry(0.17, 0.2, 0.3, 8)), metall, 0, 1.52, 0));
+  kropp.add(del(geo("vaktkam", () => new THREE.BoxGeometry(0.04, 0.12, 0.34)), fjall, 0, 1.72, 0));
+  [-1, 1].forEach((s) => kropp.add(new THREE.Mesh(geo("vaktöga", () => new THREE.BoxGeometry(0.06, 0.03, 0.02)), lysande(0xffcc44)).translateX(s * 0.07).translateY(1.53).translateZ(0.2)));
+  const skold = del(geo("vaktsköld", () => new THREE.BoxGeometry(0.62, 0.86, 0.07)), mork, -0.05, 0.92, 0.42);
+  kropp.add(skold);
+  const spjut = del(geo("spjut", () => new THREE.CylinderGeometry(0.025, 0.025, 2.0, 5)), lam(TRA), 0.4, 1.0, 0.15);
+  kropp.add(spjut);
+  const udd = del(geo("udd", () => new THREE.ConeGeometry(0.06, 0.22, 5)), metall, 0.4, 2.1, 0.15);
+  kropp.add(udd);
+  return {
+    grupp: g,
+    steg(t, gar) {
+      const s = gar ? Math.sin(t / 140) : 0;
+      ben[0].rotation.x = s * 0.45;
+      ben[1].rotation.x = -s * 0.45;
+      kropp.position.y = gar ? Math.abs(s) * 0.03 : 0;
+      skold.position.z = 0.42 + Math.sin(t / 900) * 0.02;
+    },
+    // Den faller baklänges, och skölden glider av och blir liggande
+    // bredvid den på golvet.
+    dor(f) {
+      const e = ut(f);
+      g.rotation.x = -e * Math.PI * 0.47;
+      g.position.y = e * 0.25;
+      skold.position.set(-0.05 - 0.55 * e, 0.92, 0.42 - 0.64 * e);
+      skold.rotation.z = 0.4 * e;
+    },
+  };
+}
+
+// Gallgasten: en grönaktig skepnad i trasor, som glider fram.
+function gallgast(farg?: string): Figur {
+  const g = new THREE.Group();
+  const kropp = new THREE.Group();
+  g.add(kropp);
+  const dimma = lam(farg || 0x8ac77f, { opacity: 0.72, emissive: 0x1a3a18 });
+  let egen: THREE.Material | null = null;
+  kropp.add(del(geo("gastkåpa", () => new THREE.ConeGeometry(0.42, 1.25, 9, 1, true)), dimma, 0, 0.72, 0));
+  kropp.add(del(geo("gasthuvud", () => new THREE.IcosahedronGeometry(0.18, 1)), dimma, 0, 1.45, 0));
+  [-1, 1].forEach((s) => kropp.add(new THREE.Mesh(geo("gastöga", () => new THREE.SphereGeometry(0.035, 6, 4)), lysande(0xd8ffb0)).translateX(s * 0.07).translateY(1.47).translateZ(0.15)));
+  const armar = [-1, 1].map((s) => {
+    const a = del(hangande("gastarm", 0.05, 0.03, 0.55, 5), dimma, s * 0.24, 1.15, 0.05);
+    a.rotation.x = -0.9;
+    kropp.add(a);
+    return a;
+  });
+  // Trasor som hänger från kåpans kant.
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    const t = del(geo("trasa", () => new THREE.PlaneGeometry(0.16, 0.3)), dimma, Math.sin(a) * 0.4, 0.02, Math.cos(a) * 0.4);
+    t.rotation.y = a;
+    kropp.add(t);
+  }
+  return {
+    grupp: g,
+    steg(t) {
+      kropp.position.y = 0.12 + Math.sin(t / 500) * 0.07;
+      armar.forEach((a, i) => (a.rotation.x = -0.9 + Math.sin(t / 420 + i) * 0.12));
+    },
+    // Den stiger och bleknar bort. Den får ett eget material, så att inte
+    // alla skepnader bleknar.
+    dor(f) {
+      if (!egen) {
+        egen = dimma.clone();
+        kropp.traverse((o) => {
+          if (o instanceof THREE.Mesh && o.material === dimma) o.material = egen;
+        });
+      }
+      const e = ut(f);
+      kropp.position.y = 0.12 + e * 0.9;
+      egen.opacity = 0.72 * (1 - e);
+      kropp.traverse((o) => {
+        if (o instanceof THREE.Mesh && o.material !== egen) o.visible = e < 0.5;
+      });
+    },
+  };
+}
+
+// Benväktaren: byggd av böjda, vita ben, som revben från samma djur.
+function benvaktare(farg?: string): Figur {
+  const g = new THREE.Group();
+  const ben = lam(farg || 0xe8e0cc);
+  const kropp = new THREE.Group();
+  g.add(kropp);
+  let fore: { o: THREE.Object3D; p: THREE.Vector3; r: THREE.Euler }[] | null = null;
+  for (let i = 0; i < 8; i++) kropp.add(del(geo("kota", () => new THREE.IcosahedronGeometry(0.065, 0)), ben, 0, 0.55 + i * 0.12, -0.08));
+  for (let i = 0; i < 4; i++) {
+    const r = 0.26 - i * 0.02;
+    const rev = del(geo("revben" + i, () => new THREE.TorusGeometry(r, 0.025, 4, 12, Math.PI * 1.3)), ben, 0, 0.85 + i * 0.13, -0.08);
+    rev.rotation.set(Math.PI / 2, 0, Math.PI * 0.5 - Math.PI * 0.65);
+    kropp.add(rev);
+  }
+  const skalle = del(geo("skalle", () => new THREE.IcosahedronGeometry(0.17, 1)), ben, 0, 1.58, 0);
+  skalle.scale.set(1, 1.05, 1.2);
+  kropp.add(skalle);
+  kropp.add(del(geo("käke", () => new THREE.BoxGeometry(0.18, 0.06, 0.16)), ben, 0, 1.44, 0.05));
+  [-1, 1].forEach((s) => kropp.add(new THREE.Mesh(geo("benöga", () => new THREE.SphereGeometry(0.035, 6, 4)), lysande(0xff7a5a)).translateX(s * 0.07).translateY(1.6).translateZ(0.17)));
+  const armar = [-1, 1].map((s) => {
+    const a = del(hangande("benarm", 0.035, 0.025, 0.75, 5), ben, s * 0.3, 1.28, 0);
+    a.rotation.z = s * 0.25;
+    kropp.add(a);
+    return a;
+  });
+  const lar = [-0.12, 0.12].map((x) => {
+    const b = del(hangande("benlår", 0.04, 0.035, 0.56, 5), ben, x, 0.56, 0);
+    g.add(b);
+    return b;
+  });
+  return {
+    grupp: g,
+    steg(t, gar) {
+      const s = gar ? Math.sin(t / 130) : 0;
+      lar[0].rotation.x = s * 0.5;
+      lar[1].rotation.x = -s * 0.5;
+      kropp.rotation.z = Math.sin(t / 800) * 0.04;
+      armar.forEach((a, i) => (a.rotation.x = -0.3 + Math.sin(t / 600 + i * 2) * 0.15));
+    },
+    // Den rasar ihop till en hög ben. De högre benen faller lite senare.
+    dor(f) {
+      if (!fore) fore = [...kropp.children, ...lar].map((o) => ({ o, p: o.position.clone(), r: o.rotation.clone() }));
+      kropp.rotation.z = 0;
+      fore.forEach(({ o, p, r }, i) => {
+        const e = ut(f * 1.4 - (p.y / 1.7) * 0.4);
+        const v = i * 2.39;
+        o.position.set(p.x + Math.cos(v) * 0.22 * e, p.y + (0.06 + (i % 3) * 0.04 - p.y) * e, p.z + Math.sin(v) * 0.22 * e);
+        o.rotation.set(r.x + (Math.PI / 2) * e, r.y + v * e, r.z + 0.6 * Math.sin(v) * e);
+      });
+    },
+  };
+}
+
+// ---- Fällorna ----
+
+// falla bygger fällan id (id i data/fallor.json) som den ser ut när den
+// har slagit till, med mitten i origo. En fälla utan modell visas med sitt
+// tecken i krita (se karta.ts).
+export function falla(id: string): THREE.Group | null {
+  const g = new THREE.Group();
+  const jarn = lam(0x4a4744);
+  const hal = lam(0x060504);
+  const sten = lam(0x6e665a);
+  switch (id) {
+    case "fallgaller": {
+      // Ett galler av spetsiga järnstänger som har rasat ner.
+      [-1, 1].forEach((s) => g.add(del(geo("gallerstolpe", () => new THREE.BoxGeometry(0.09, 1.15, 0.09)), jarn, s * 0.62, 0.575, 0)));
+      g.add(del(geo("galleroverstang", () => new THREE.BoxGeometry(1.33, 0.09, 0.09)), jarn, 0, 1.12, 0));
+      g.add(del(geo("gallertvarstang", () => new THREE.BoxGeometry(1.25, 0.05, 0.05)), jarn, 0, 0.55, 0));
+      for (let i = 0; i < 6; i++) {
+        const x = -0.45 + i * 0.18;
+        g.add(del(geo("gallerstang", () => new THREE.CylinderGeometry(0.025, 0.025, 1.0, 5)), jarn, x, 0.6, 0));
+        const spets = del(geo("gallerspets", () => new THREE.ConeGeometry(0.04, 0.12, 5)), jarn, x, 0.06, 0);
+        spets.rotation.x = Math.PI;
+        g.add(spets);
+      }
+      break;
+    }
+    case "rasande_golv": {
+      // Ett hål i golvet, med lösa plattor runt kanten.
+      g.add(del(geo("hal", () => new THREE.CylinderGeometry(0.62, 0.62, 0.02, 18)), hal, 0, 0.012, 0));
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.05 + 0.3;
+        const p = del(geo("platta", () => new THREE.BoxGeometry(0.34, 0.07, 0.26)), sten, Math.cos(a) * 0.72, 0.05, Math.sin(a) * 0.72);
+        p.rotation.set(0.25 * Math.sin(i * 2.1), a, 0.3 * Math.cos(i * 1.7));
+        g.add(p);
+      }
+      break;
+    }
+    case "roterande": {
+      // En stor kvarnsten i golvet som har vridit sig.
+      g.add(del(geo("kvarnsten", () => new THREE.CylinderGeometry(0.8, 0.82, 0.08, 22)), lam(0x7d756a), 0, 0.04, 0));
+      g.add(del(geo("kvarnnav", () => new THREE.CylinderGeometry(0.13, 0.13, 0.14, 10)), jarn, 0, 0.08, 0));
+      for (let i = 0; i < 6; i++) {
+        const r = del(geo("kvarnranna", () => new THREE.BoxGeometry(0.62, 0.02, 0.05)), hal, 0, 0.085, 0);
+        r.rotation.y = (i * Math.PI) / 3;
+        r.translateX(0.42);
+        g.add(r);
+      }
+      break;
+    }
+    case "pilar": {
+      // Benvita pilar som sitter i golvet.
+      const ben = lam(0xe8e0cc);
+      [[-0.35, -0.2, 0.3, 0.2], [0.25, -0.35, -0.4, 0.1], [0.1, 0.3, 0.2, -0.3], [-0.4, 0.35, -0.2, -0.2], [0.45, 0.15, 0.35, 0.25]].forEach(([x, z, rx, rz]) => {
+        const pil = new THREE.Group();
+        pil.add(del(geo("pilskaft", () => new THREE.CylinderGeometry(0.018, 0.018, 0.55, 5)), ben, 0, 0.27, 0));
+        pil.add(del(geo("pilfjader", () => new THREE.BoxGeometry(0.1, 0.12, 0.01)), lam(0x8a2a22), 0, 0.5, 0));
+        pil.position.set(x, 0, z);
+        pil.rotation.set(rx, 0, rz);
+        g.add(pil);
+      });
+      break;
+    }
+    case "dimma": {
+      // Gulgrön dimma som ligger kvar över golvet.
+      const dimma = lam(0xa8cf5a, { emissive: 0x1e2a08, opacity: 0.38 });
+      [[0, 0.22, 0, 0.55], [0.4, 0.18, 0.25, 0.4], [-0.35, 0.16, -0.2, 0.42], [0.1, 0.32, -0.35, 0.33]].forEach(([x, y, z, r]) => {
+        const m = new THREE.Mesh(geo("dimboll", () => new THREE.IcosahedronGeometry(1, 1)), dimma);
+        m.scale.set(r, r * 0.45, r);
+        m.position.set(x, y, z);
+        g.add(m);
+      });
+      break;
+    }
+    case "ormgrop": {
+      // En grop full av små ormar.
+      g.add(del(geo("hal", () => new THREE.CylinderGeometry(0.62, 0.62, 0.02, 18)), hal, 0, 0.012, 0));
+      const orm = lam(0x5a7a34);
+      for (let i = 0; i < 5; i++) {
+        const o = del(geo("smaorm", () => new THREE.TorusGeometry(0.13, 0.028, 4, 10, Math.PI * 1.5)), orm, Math.cos(i * 1.3) * 0.35, 0.04, Math.sin(i * 1.3) * 0.32);
+        o.rotation.set(Math.PI / 2, 0, i * 1.1);
+        g.add(o);
+      }
+      break;
+    }
+    case "skinn": {
+      // Ett ömsat ormskinn, blekt och genomskinligt.
+      const skinn = lam(0xd8d2b8, { opacity: 0.7 });
+      const s = del(geo("ormskinn", () => new THREE.TorusGeometry(0.45, 0.1, 6, 18, Math.PI * 1.6)), skinn, 0, 0.06, 0);
+      s.rotation.x = Math.PI / 2;
+      s.scale.set(1, 1, 0.5);
+      g.add(s);
+      break;
+    }
+    case "klocka": {
+      // En klocka i en ställning av trä.
+      const tra = lam(TRA);
+      [-1, 1].forEach((s) => g.add(del(geo("klockstolpe", () => new THREE.BoxGeometry(0.09, 1.45, 0.09)), tra, s * 0.5, 0.72, 0)));
+      g.add(del(geo("klockbjalke", () => new THREE.BoxGeometry(1.15, 0.1, 0.12)), tra, 0, 1.45, 0));
+      g.add(del(geo("klocka", () => new THREE.CylinderGeometry(0.12, 0.34, 0.45, 14)), lam(0xb0803a), 0, 1.15, 0));
+      g.add(del(geo("kolv", () => new THREE.SphereGeometry(0.07, 8, 6)), jarn, 0, 0.9, 0));
+      break;
+    }
+    case "morker": {
+      // Svart rök som har släckt ljuset.
+      const rok = lam(0x0a0908, { opacity: 0.72 });
+      [[0, 0.3, 0, 0.45], [0.3, 0.55, 0.15, 0.32], [-0.25, 0.5, -0.1, 0.35], [0.05, 0.8, -0.05, 0.25]].forEach(([x, y, z, r]) => {
+        const m = new THREE.Mesh(geo("rokboll", () => new THREE.IcosahedronGeometry(1, 1)), rok);
+        m.scale.setScalar(r);
+        m.position.set(x, y, z);
+        g.add(m);
+      });
+      break;
+    }
+    case "eko": {
+      // Ringar i golvet, som ljudet som sprider sig.
+      const ring = lam(0xc8c0b0, { opacity: 0.6 });
+      [0.3, 0.55, 0.8].forEach((r, i) => {
+        const m = new THREE.Mesh(geo("ekoring" + i, () => new THREE.TorusGeometry(r, 0.025, 4, 28)), ring);
+        m.rotation.x = Math.PI / 2;
+        m.position.y = 0.03;
+        g.add(m);
+      });
+      break;
+    }
+    default:
+      return null;
+  }
+  return g;
+}

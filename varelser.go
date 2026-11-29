@@ -1,0 +1,428 @@
+package main
+
+// Varelserna (docs/varelserna.md): generatorn lägger ut dem per chunk, fler
+// och farligare längre från ingångarna. En chunks varelser vaknar första
+// gången en vandrare kommer inom två chunks, och sedan finns de i
+// vandringen och sparas i bilden. En varelse som ser en vandrare jagar
+// henom; annars vandrar den ibland runt där den vaknade. Varelser längre
+// än två chunks från alla vandrare står stilla.
+
+import (
+	"math/rand/v2"
+
+	"djupet/grund"
+)
+
+// Varelsetyp är en sorts varelse ur data/varelser.json.
+type Varelsetyp struct {
+	ID       string     `json:"id"`
+	Namn     string     `json:"namn"`
+	Kort     string     `json:"kort"`
+	Liv      int        `json:"liv"`
+	Skada    int        `json:"skada"`
+	Kraft    int        `json:"kraft"`
+	Forsvar  int        `json:"forsvar"`
+	Guld     int        `json:"guld"`
+	StegSek  float64    `json:"steg_sekunder"`
+	SlagSek  float64    `json:"slag_sekunder"`
+	Syn      int        `json:"syn"`
+	Jagar    float64    `json:"jagar"`
+	Vandrar  float64    `json:"vandrar"`
+	Vikter   []Avstvikt `json:"vikter"`
+	DykerUpp []string   `json:"dyker_upp"`
+	Dor      []string   `json:"dor"`
+}
+
+// Avstvikt är hur ofta något lottas från Fran chunks från ingången.
+type Avstvikt struct {
+	Fran int     `json:"fran"`
+	Vikt float64 `json:"vikt"`
+}
+
+// Varelsedata är varelserna ur data/varelser.json.
+type Varelsedata struct {
+	PerChunk struct {
+		Bas          float64 `json:"bas"`
+		PerChunkBort float64 `json:"per_chunk_bort"`
+		Hogst        int     `json:"hogst"`
+	} `json:"per_chunk"`
+	Typer []Varelsetyp `json:"typer"`
+}
+
+func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
+	const fil = "varelser.json"
+	if p := d.PerChunk; p.Bas < 0 || p.PerChunkBort < 0 || p.Hogst < 0 || p.Hogst > 20 {
+		k.Fel(fil, "per_chunk: bas och per_chunk_bort ska vara 0 eller mer, hogst 0–20")
+	}
+	if len(d.Typer) == 0 {
+		k.Fel(fil, "inga typer")
+	}
+	sett := map[string]bool{}
+	for _, t := range d.Typer {
+		if t.ID == "" || sett[t.ID] {
+			k.Fel(fil, "en typ saknar id eller har samma som en annan (%q)", t.ID)
+		}
+		sett[t.ID] = true
+		if t.Liv < 1 || t.Skada < 0 || t.Kraft < 0 || t.Forsvar < 0 || t.Guld < 0 {
+			k.Fel(fil, "%s: liv ska vara minst 1 och skada, kraft, forsvar och guld 0 eller mer", t.ID)
+		}
+		if t.StegSek < 0.1 || t.SlagSek < 0.2 || t.Syn < 1 || t.Syn > 30 {
+			k.Fel(fil, "%s: steg_sekunder minst 0,1, slag_sekunder minst 0,2 och syn 1–30", t.ID)
+		}
+		if t.Jagar < 0 || t.Jagar > 1 || t.Vandrar < 0 || t.Vandrar > 1 {
+			k.Fel(fil, "%s: jagar och vandrar ska vara 0–1", t.ID)
+		}
+		if len(t.Vikter) == 0 || len(t.DykerUpp) == 0 || len(t.Dor) == 0 {
+			k.Fel(fil, "%s saknar vikter, dyker_upp eller dor", t.ID)
+		}
+		for i, v := range t.Vikter {
+			if v.Vikt < 0 || i > 0 && v.Fran <= t.Vikter[i-1].Fran {
+				k.Fel(fil, "%s: vikterna ska ha fran i ordning och vikt 0 eller mer", t.ID)
+			}
+		}
+	}
+}
+
+// typ ger varelsetypen med id, eller nil.
+func (d *Data) varelsetyp(id string) *Varelsetyp {
+	for i := range d.Varelser.Typer {
+		if d.Varelser.Typer[i].ID == id {
+			return &d.Varelser.Typer[i]
+		}
+	}
+	return nil
+}
+
+// ChunkVarelse är en varelse som generatorn har lagt i en chunk.
+type ChunkVarelse struct {
+	Typ  string
+	X, Y int // i chunken
+}
+
+// lottaVarelser lägger ut varelserna i en chunk, inte i ingångschunkarna.
+func (dj *Djup) lottaVarelser(b *bygget, cx, cy int) []ChunkVarelse {
+	d := dj.varelser
+	a := dj.Avstand(cx, cy)
+	if d == nil || a == 0 {
+		return nil
+	}
+	p := d.PerChunk
+	snitt := p.Bas + p.PerChunkBort*float64(a)
+	antal := min(p.Hogst, int(snitt))
+	if b.r.Float64() < snitt-float64(int(snitt)) {
+		antal = min(p.Hogst, antal+1)
+	}
+	var ut []ChunkVarelse
+	for range antal {
+		typ := lottaTyp(d.Typer, a, b.r)
+		if typ == "" {
+			break
+		}
+		for range 20 {
+			x, y := 1+b.r.IntN(b.n-2), 1+b.r.IntN(b.n-2)
+			if b.at(x, y) == rutaGolv {
+				ut = append(ut, ChunkVarelse{typ, x, y})
+				break
+			}
+		}
+	}
+	return ut
+}
+
+// lottaTyp lottar en typ med vikterna för avståndet a.
+func lottaTyp(typer []Varelsetyp, a int, r *rand.Rand) string {
+	vikt := func(t Varelsetyp) float64 {
+		v := 0.0
+		for _, w := range t.Vikter {
+			if a >= w.Fran {
+				v = w.Vikt
+			}
+		}
+		return v
+	}
+	summa := 0.0
+	for _, t := range typer {
+		summa += vikt(t)
+	}
+	if summa <= 0 {
+		return ""
+	}
+	x := r.Float64() * summa
+	for _, t := range typer {
+		x -= vikt(t)
+		if x < 0 {
+			return t.ID
+		}
+	}
+	return typer[len(typer)-1].ID
+}
+
+// varelse är en varelse som har vaknat.
+type varelse struct {
+	ID    int    `json:"id"`
+	Typ   string `json:"typ"`
+	X     int    `json:"x"`
+	Y     int    `json:"y"`
+	FranX int    `json:"franX"`
+	FranY int    `json:"franY"`
+	Steg  int    `json:"steg"`
+	Slag  int    `json:"slag"` // takten då den senast slog
+	Liv   int    `json:"liv"`
+	Hem   [2]int `json:"hem"` // där den vaknade
+	// Traffad är takten då den senast träffades, och Dog då den dog.
+	Traffad int `json:"traffad,omitempty"`
+	Dog     int `json:"dog,omitempty"`
+	// Jagar är vandraren den jagar, -1 när den inte jagar, och Mal rutan
+	// den är på väg till.
+	Jagar int     `json:"jagar"`
+	Mal   *[2]int `json:"mal,omitempty"`
+	// Sedd är de vandrare som har sett den, så att loggen bara säger till
+	// första gången.
+	Sedd map[int]bool `json:"sedd,omitempty"`
+}
+
+// vakna väcker varelserna i chunkarna nära vandrarna som inte har vaknat.
+func (w *vandring) vakna(d *Data) {
+	dj := w.djup
+	if w.Vakna == nil {
+		w.Vakna = map[string]bool{}
+	}
+	for _, v := range w.V {
+		if v.Uppe || v.Dod {
+			continue
+		}
+		cx, cy := golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)
+		for y := cy - chunkRadie; y <= cy+chunkRadie; y++ {
+			for x := cx - chunkRadie; x <= cx+chunkRadie; x++ {
+				k := chunkNyckel(x, y)
+				if w.Vakna[k] {
+					continue
+				}
+				w.Vakna[k] = true
+				for _, cv := range dj.Chunk(x, y).Varelser {
+					t := d.varelsetyp(cv.Typ)
+					if t == nil {
+						continue
+					}
+					w.nastaID++
+					p := [2]int{x*dj.n + cv.X, y*dj.n + cv.Y}
+					w.Varelser = append(w.Varelser, &varelse{
+						ID: w.nastaID, Typ: t.ID, X: p[0], Y: p[1], FranX: p[0], FranY: p[1],
+						Liv: t.Liv, Hem: p, Jagar: -1, Steg: -1000, Slag: -1000,
+					})
+				}
+			}
+		}
+	}
+}
+
+// varelseVid ger den levande varelsen på rutan, eller nil.
+func (w *vandring) varelseVid(x, y int) *varelse {
+	for _, e := range w.Varelser {
+		if e.Liv > 0 && e.X == x && e.Y == y {
+			return e
+		}
+	}
+	return nil
+}
+
+// nara är sant när någon vandrare som är nere är inom två chunks.
+func (w *vandring) nara(e *varelse) bool {
+	n := w.djup.n
+	for _, v := range w.V {
+		if v.Uppe || v.Dod {
+			continue
+		}
+		if max(abs(golvdiv(v.X, n)-golvdiv(e.X, n)), abs(golvdiv(v.Y, n)-golvdiv(e.Y, n))) <= chunkRadie {
+			return true
+		}
+	}
+	return false
+}
+
+// fritt är sant när inget skymmer linjen mellan a och b.
+func (dj *Djup) fritt(a, b [2]int) bool {
+	x0, y0, x1, y1 := a[0], a[1], b[0], b[1]
+	dx, dy := abs(x1-x0), -abs(y1-y0)
+	sx, sy := sign(x1-x0), sign(y1-y0)
+	fel := dx + dy
+	for {
+		if [2]int{x0, y0} != a && [2]int{x0, y0} != b && skymmer(dj.Ruta(x0, y0)) {
+			return false
+		}
+		if x0 == x1 && y0 == y1 {
+			return true
+		}
+		e2 := 2 * fel
+		if e2 >= dy {
+			fel += dy
+			x0 += sx
+		}
+		if e2 <= dx {
+			fel += dx
+			y0 += sy
+		}
+	}
+}
+
+// serVandrare ger den närmaste vandraren varelsen ser, eller -1. En
+// vandrare utan tänd fackla syns bara på nära håll.
+func (w *vandring) serVandrare(e *varelse, t *Varelsetyp) int {
+	bast, bastAvst := -1, 1<<30
+	for nr, v := range w.V {
+		if v.Uppe || v.Dod {
+			continue
+		}
+		syn := t.Syn
+		if v.Fackla <= 0 {
+			syn = min(syn, 2)
+		}
+		a := avstand([2]int{e.X, e.Y}, [2]int{v.X, v.Y})
+		if a <= syn && a < bastAvst && w.djup.fritt([2]int{e.X, e.Y}, [2]int{v.X, v.Y}) {
+			bast, bastAvst = nr, a
+		}
+	}
+	return bast
+}
+
+// koppel är hur långt från där den vaknade en varelse jagar, i rutor.
+const koppel = 14
+
+// varelsernasTakt låter varelserna nära vandrarna se, jaga och vandra.
+func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
+	takt := k.Takt()
+	for _, e := range w.Varelser {
+		if e.Liv <= 0 || !w.nara(e) {
+			continue
+		}
+		t := d.varelsetyp(e.Typ)
+		if t == nil {
+			continue
+		}
+		// Långt hemifrån ger den upp jakten och går tillbaka.
+		if e.Jagar >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) > koppel {
+			e.Jagar, e.Mal = -1, &[2]int{e.Hem[0], e.Hem[1]}
+		}
+		// Ser den någon, jagar den kanske; den som redan jagar fortsätter.
+		if nr := w.serVandrare(e, t); nr >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) <= koppel {
+			if e.Jagar == nr || e.Jagar < 0 && k.Fro.Slump.Float64() < t.Jagar/float64(d.Takt.TakterISekunden) {
+				e.Jagar = nr
+			}
+			if e.Jagar == nr {
+				v := w.V[nr]
+				e.Mal = &[2]int{v.X, v.Y}
+			}
+		} else if e.Jagar >= 0 && e.Mal == nil {
+			e.Jagar = -1 // tappade bort den och kom fram dit den sågs sist
+		}
+		// Annars vandrar den ibland runt där den vaknade.
+		if e.Jagar < 0 && e.Mal == nil && k.Fro.Slump.Float64() < t.Vandrar/float64(5*d.Takt.TakterISekunden) {
+			for range 10 {
+				x, y := e.Hem[0]-4+k.Fro.Slump.IntN(9), e.Hem[1]-4+k.Fro.Slump.IntN(9)
+				if w.djup.Gangbar(x, y) {
+					e.Mal = &[2]int{x, y}
+					break
+				}
+			}
+		}
+		w.stegaVarelse(e, t, takt, d)
+	}
+}
+
+// stegaVarelse tar ett steg mot målet, om det är dags och rutan är fri.
+// Bredvid den den jagar stannar den.
+func (w *vandring) stegaVarelse(e *varelse, t *Varelsetyp, takt int, d *Data) {
+	if e.Mal == nil || takt-e.Steg < d.takter(t.StegSek) {
+		return
+	}
+	har := [2]int{e.X, e.Y}
+	if e.Jagar >= 0 && avstand(har, *e.Mal) <= 1 {
+		return
+	}
+	if har == *e.Mal {
+		e.Mal = nil
+		return
+	}
+	vag, ok := w.djup.vagen(har, *e.Mal)
+	if !ok || len(vag) == 0 {
+		e.Mal = nil
+		return
+	}
+	x, y := vag[0][0], vag[0][1]
+	if w.upptagen(-1, x, y) || w.varelseVid(x, y) != nil {
+		return
+	}
+	e.FranX, e.FranY = e.X, e.Y
+	e.X, e.Y = x, y
+	e.Steg = takt
+	if [2]int{x, y} == *e.Mal && e.Jagar < 0 {
+		e.Mal = nil
+	}
+}
+
+// varelsevy är en varelse som sidan ritar.
+type varelsevy struct {
+	ID    int    `json:"id"`
+	Typ   string `json:"typ"`
+	X     int    `json:"x"`
+	Y     int    `json:"y"`
+	FranX int    `json:"franX"`
+	FranY int    `json:"franY"`
+	Steg  int    `json:"steg"`
+	Tps   int    `json:"tps"` // takter per steg
+	Liv   int    `json:"liv"`
+	Max   int    `json:"max"`
+	Slag  int    `json:"slag"`
+	Traff int    `json:"traffad"`
+}
+
+// syndaVarelser ger varelserna vandraren ser.
+func (l *lobby) syndaVarelser(jag *vandrare, takt int) []varelsevy {
+	var ut []varelsevy
+	for _, e := range l.vand.Varelser {
+		// En död varelse syns en stund, så att den hinner falla.
+		if e.Liv <= 0 && takt-e.Dog > l.data.takter(l.data.Strid.FallSek) || !jag.ser(e.X, e.Y) {
+			continue
+		}
+		if t := l.data.varelsetyp(e.Typ); t != nil {
+			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.data.takter(t.StegSek), e.Liv, t.Liv, e.Slag, e.Traffad})
+		}
+	}
+	return ut
+}
+
+// loggaSedda säger till var och en, i loggen, första gången den ser en
+// varelse.
+func (l *lobby) loggaSedda() {
+	for nr, v := range l.vand.V {
+		if v.Uppe || v.Dod {
+			continue
+		}
+		for _, e := range l.vand.Varelser {
+			if e.Liv <= 0 || e.Sedd[nr] || !v.ser(e.X, e.Y) {
+				continue
+			}
+			if e.Sedd == nil {
+				e.Sedd = map[int]bool{}
+			}
+			e.Sedd[nr] = true
+			l.loggaTill(nr, loggrad{Varelse: e.Typ, Text: "dyker_upp", Nr: e.ID})
+		}
+	}
+}
+
+// varelseText ger en rad om en varelse ur data/varelser.json.
+func (d *Data) varelseText(typ, slag string, nr int) string {
+	t := d.varelsetyp(typ)
+	if t == nil {
+		return ""
+	}
+	rader := t.DykerUpp
+	if slag == "dor" {
+		rader = t.Dor
+	}
+	if len(rader) == 0 {
+		return ""
+	}
+	return rader[nr%len(rader)]
+}

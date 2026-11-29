@@ -19,8 +19,9 @@ import (
 func simuleraVandringar(d *Data, antal int, fro uint64, ut io.Writer) error {
 	fmt.Fprintf(ut, "%d vandringar per mötesläge från fröet %d, två AI-vandrare.\n", antal, fro)
 	for _, mote := range moteslagen {
-		var motTider, langst, facklor, takter []int
-		morker, borjan := 0, time.Now()
+		var motTider, langst, facklor, takter, guld []int
+		morker, doda, borjan := 0, 0, time.Now()
+		dodaKlass, allaKlass := map[string]int{}, map[string]int{}
 		nytt := func() grund.Spel {
 			l := nyLobby(d, 1)
 			l.mote, l.provlage = mote, true
@@ -40,6 +41,13 @@ func simuleraVandringar(d *Data, antal int, fro uint64, ut io.Writer) error {
 				if v.Morker {
 					morker++
 				}
+				allaKlass[v.Klass]++
+				if v.Dod {
+					doda++
+					dodaKlass[v.Klass]++
+				} else {
+					guld = append(guld, v.Guld)
+				}
 			}
 		})
 		if err != nil {
@@ -50,6 +58,11 @@ func simuleraVandringar(d *Data, antal int, fro uint64, ut io.Writer) error {
 		fmt.Fprintf(ut, "  Längst från ingången, i rutor: %s.\n", spann(langst))
 		fmt.Fprintf(ut, "  Väggfacklor tagna per vandrare: %s.\n", spann(facklor))
 		fmt.Fprintf(ut, "  Gick i mörker: %d av %d vandrare.\n", morker, 2*antal)
+		fmt.Fprintf(ut, "  Dog: %d av %d vandrare.", doda, 2*antal)
+		for _, c := range d.Klasser {
+			fmt.Fprintf(ut, " %s %d av %d.", c.Namn, dodaKlass[c.ID], allaKlass[c.ID])
+		}
+		fmt.Fprintf(ut, "\n  Guld upp per vandrare som gick upp: %s.\n", spann(guld))
 		fmt.Fprintf(ut, "  Vandringens längd i sekunder: %s. Tog %s att simulera.\n", spann(sekunderAv(takter, d)), time.Since(borjan).Round(time.Millisecond))
 	}
 	return nil

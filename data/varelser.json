@@ -1,0 +1,183 @@
+{
+  "_om": "Varelserna (varelser.go, docs/varelserna.md). Generatorn lägger ut dem per chunk, fler och farligare längre från ingångarna: per_chunk säger hur många i snitt, och varje typs vikter hur ofta den lottas från så många chunks bort. En varelse ser en vandrare inom syn rutor med fri sikt (högst 2 när vandrarens fackla har slocknat), och jagar då med chansen jagar; annars vandrar den ibland (vandrar är chansen var femte sekund). steg_sekunder och slag_sekunder är hur lång tid ett steg och ett slag tar. guld tappar den när den dör. dyker_upp och dor är raderna i loggen.",
+  "varelser": {
+    "per_chunk": {
+      "bas": 0.3,
+      "per_chunk_bort": 0.15,
+      "hogst": 4
+    },
+    "typer": [
+      {
+        "id": "krypare",
+        "namn": "Blekkryparen",
+        "kort": "något blekt och mångbent",
+        "liv": 2,
+        "skada": 1,
+        "kraft": 1,
+        "forsvar": 0,
+        "guld": 10,
+        "steg_sekunder": 0.45,
+        "slag_sekunder": 1.2,
+        "syn": 6,
+        "jagar": 0.25,
+        "vandrar": 0.35,
+        "vikter": [
+          {
+            "fran": 1,
+            "vikt": 3
+          },
+          {
+            "fran": 5,
+            "vikt": 2
+          },
+          {
+            "fran": 9,
+            "vikt": 1
+          }
+        ],
+        "dyker_upp": [
+          "Något blekt och mångbent kryper fram ur en springa. Det har inga ögon, men det vänder sig mot dig.",
+          "Något blekt lösgör sig från väggen, där det legat så tätt att du trodde det var en del av stenen."
+        ],
+        "dor": [
+          "Det bleka mångbenta krullar ihop sig och blir stilla. Under det ligger några mynt."
+        ]
+      },
+      {
+        "id": "yngel",
+        "namn": "Ormynglet",
+        "kort": "något långt och väsande",
+        "liv": 3,
+        "skada": 1,
+        "kraft": 2,
+        "forsvar": 0,
+        "guld": 15,
+        "steg_sekunder": 0.33,
+        "slag_sekunder": 0.9,
+        "syn": 7,
+        "jagar": 0.75,
+        "vandrar": 0.3,
+        "vikter": [
+          {
+            "fran": 1,
+            "vikt": 3
+          },
+          {
+            "fran": 5,
+            "vikt": 3
+          }
+        ],
+        "dyker_upp": [
+          "En orm, lång som en man, reser sig ur en hög av damm. Den väser och slår genast.",
+          "En ung, glänsande orm ligger hoprullad i hörnet. Den har redan sett dig."
+        ],
+        "dor": [
+          "Den långa ormen slingrar sig en sista gång och ligger sedan stilla. I magen på den glimmar guld."
+        ]
+      },
+      {
+        "id": "fjallvakt",
+        "namn": "Fjällvakten",
+        "kort": "en gestalt i fjällrustning",
+        "liv": 4,
+        "skada": 2,
+        "kraft": 1,
+        "forsvar": 2,
+        "guld": 30,
+        "steg_sekunder": 0.6,
+        "slag_sekunder": 1.5,
+        "syn": 5,
+        "jagar": 0.4,
+        "vandrar": 0.15,
+        "vikter": [
+          {
+            "fran": 1,
+            "vikt": 0
+          },
+          {
+            "fran": 3,
+            "vikt": 2
+          }
+        ],
+        "dyker_upp": [
+          "En gestalt i rustning av överlappande fjäll kliver fram. Den håller en sköld framför sig och väntar.",
+          "En gestalt i fjällrustning står orörlig mitt i rummet. Rustningen ser vuxen ut snarare än smidd."
+        ],
+        "dor": [
+          "Gestalten faller ihop. Rustningen är tom, som ett ömsat skinn. Mynt rasslar ur den."
+        ]
+      },
+      {
+        "id": "gallgast",
+        "namn": "Gallgasten",
+        "kort": "en grönaktig skepnad",
+        "liv": 2,
+        "skada": 2,
+        "kraft": 2,
+        "forsvar": 0,
+        "guld": 20,
+        "steg_sekunder": 0.4,
+        "slag_sekunder": 1.0,
+        "syn": 8,
+        "jagar": 0.8,
+        "vandrar": 0.4,
+        "vikter": [
+          {
+            "fran": 1,
+            "vikt": 0
+          },
+          {
+            "fran": 3,
+            "vikt": 1
+          },
+          {
+            "fran": 6,
+            "vikt": 2
+          }
+        ],
+        "dyker_upp": [
+          "En grönaktig skepnad glider fram. Den bär en äventyrares kläder, men de hänger i trasor och är blekta, som om de legat i syra.",
+          "Något stiger upp ur golvet, grönaktigt och genomskinligt. Det tittar på din väska, som om det minns hur det var att bära en."
+        ],
+        "dor": [
+          "Skepnaden löses upp i en bitter dimma. Kvar ligger det guld den aldrig fick med sig ut."
+        ]
+      },
+      {
+        "id": "benvaktare",
+        "namn": "Benväktaren",
+        "kort": "ett väsen av vita ben",
+        "liv": 5,
+        "skada": 2,
+        "kraft": 2,
+        "forsvar": 2,
+        "guld": 40,
+        "steg_sekunder": 0.7,
+        "slag_sekunder": 1.4,
+        "syn": 5,
+        "jagar": 0.5,
+        "vandrar": 0.05,
+        "vikter": [
+          {
+            "fran": 1,
+            "vikt": 0
+          },
+          {
+            "fran": 5,
+            "vikt": 1
+          },
+          {
+            "fran": 9,
+            "vikt": 2
+          }
+        ],
+        "dyker_upp": [
+          "Ett väsen byggt av böjda, vita ben reser sig. Benen är alla lika, som revben från ett och samma djur."
+        ],
+        "dor": [
+          "Väsendet rasar ihop till en hög med revben. Mellan dem ligger guld."
+        ]
+      }
+    ]
+  }
+}

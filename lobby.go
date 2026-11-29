@@ -39,8 +39,16 @@ type lobby struct {
 // loggrad är en rad i loggen: nyckeln och värdena, så att raden skrivs
 // på kvällens språk när den skickas, också efter ett språkbyte.
 type loggrad struct {
-	Key  string   `json:"key"`
+	Key  string   `json:"key,omitempty"`
 	Vars []string `json:"vars,omitempty"`
+	// Till är platsens nummer plus ett för en rad som bara den vandraren
+	// ser, och 0 för en rad som alla ser.
+	Till int `json:"till,omitempty"`
+	// Varelse och Text är en rad ur data/varelser.json (dyker_upp eller
+	// dor), och Nr vilken av raderna.
+	Varelse string `json:"varelse,omitempty"`
+	Text    string `json:"text,omitempty"`
+	Nr      int    `json:"nr,omitempty"`
 }
 
 func nyLobby(d *Data, min int) *lobby {
@@ -58,7 +66,18 @@ func (l *lobby) regler(franvaro int) grund.Regler {
 }
 
 func (l *lobby) logga(key string, vars ...string) {
-	l.logg = append(l.logg, loggrad{key, vars})
+	l.loggaRad(loggrad{Key: key, Vars: vars})
+}
+
+// loggaTill lägger till en rad som bara vandraren på plats nr ser.
+func (l *lobby) loggaTill(nr int, r loggrad) {
+	r.Till = nr + 1
+	l.loggaRad(r)
+}
+
+// loggaRad lägger till en rad och glömmer de äldsta.
+func (l *lobby) loggaRad(r loggrad) {
+	l.logg = append(l.logg, r)
 	if len(l.logg) > loggrader {
 		l.logg = l.logg[len(l.logg)-loggrader:]
 	}
@@ -148,6 +167,9 @@ type spelarvy struct {
 	Tittar        *int        `json:"tittar,omitempty"`   // vandraren en åskådare följer
 	Provlage      bool        `json:"provlage,omitempty"` // båda platserna får vara AI-vandrare
 	Sken          [][2]int    `json:"sken,omitempty"`     // facklor man ser på avstånd utan att se den som bär dem
+	Varelser      []varelsevy `json:"varelser,omitempty"` // varelserna man ser
+	Guld          int         `json:"guld"`               // guldet den egna vandraren bär
+	Hogar         []hog       `json:"hogar,omitempty"`    // guld och packningar man ser
 }
 
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
@@ -178,6 +200,14 @@ type vandrarvy struct {
 	Steg   int    `json:"steg"`
 	Uppe   bool   `json:"uppe,omitempty"`
 	Ingang [2]int `json:"ingang"`
+	// Striden: liven, om och när vandraren dog, och när hen senast slog
+	// och träffades, så att sidan kan visa det.
+	Liv     int  `json:"liv"`
+	MaxLiv  int  `json:"maxLiv"`
+	Dod     bool `json:"dod,omitempty"`
+	DogTakt int  `json:"dogTakt,omitempty"`
+	Slag    int  `json:"slag"`
+	Traffad int  `json:"traffad,omitempty"`
 }
 
 func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
@@ -186,7 +216,14 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 		v.Klasser = append(v.Klasser, klassvy{c.ID, c.Namn, c.Text, c.Styrka, c.Svaghet})
 	}
 	for _, r := range l.logg {
-		v.Logg = append(v.Logg, l.data.Text(r.Key, r.Vars...))
+		if r.Till != 0 && (p == nil || r.Till != p.Nr+1) {
+			continue
+		}
+		if r.Varelse != "" {
+			v.Logg = append(v.Logg, l.data.varelseText(r.Varelse, r.Text, r.Nr))
+		} else {
+			v.Logg = append(v.Logg, l.data.Text(r.Key, r.Vars...))
+		}
 	}
 	for _, q := range k.Platser() {
 		if l.arRedo(q) {
@@ -232,7 +269,26 @@ func (l *lobby) vandrare(p *grund.Plats) *vandrare {
 
 func (l *lobby) ArKvar(_ *grund.Kvall, p *grund.Plats) bool {
 	v := l.vandrare(p)
-	return v != nil && !v.Uppe
+	return v != nil && !v.Uppe && !v.Dod
+}
+
+// forfolj håller fast vid varelsen vandraren anfaller: Magikern slår på
+// avstånd när den är inom räckhåll, och annars går vandraren mot den, så
+// att steget mot den blir ett slag.
+func (l *lobby) forfolj(k *grund.Kvall, nr int, v *vandrare) {
+	if v.Anfaller == 0 {
+		return
+	}
+	e := l.vand.varelseMedID(v.Anfaller)
+	if e == nil || e.Liv <= 0 || !v.ser(e.X, e.Y) {
+		v.Anfaller = 0
+		return
+	}
+	if l.avstandsAnfall(k, nr, v, e.ID) {
+		v.Mal = nil
+		return
+	}
+	v.Mal = &[2]int{e.X, e.Y}
 }
 
 func (l *lobby) GiltigOnskan(_ *grund.Kvall, _ *grund.Plats, onskan string) bool {
@@ -254,26 +310,51 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		if v == nil {
 			continue
 		}
-		if o, ok := onskan[p.Nr]; ok && !v.Uppe {
+		if v.Uppe || v.Dod {
+			continue
+		}
+		if o, ok := onskan[p.Nr]; ok {
 			switch o {
 			case "ta":
 				l.vand.ta(v, l.data)
 			case "tand":
 				v.tand(l.data)
 			default:
-				if v.onska(o) {
-					l.logga("logg_upp", "namn", p.Namn)
+				if id, ok := tolkaAnfall(o); ok {
+					v.Anfaller = id
+					v.Hall = ""
+				} else {
+					v.Anfaller = 0
+					if v.onska(o) {
+						l.logga("logg_upp", "namn", p.Namn)
+					}
 				}
 			}
 		}
-		l.vand.stega(p.Nr, v, takt, l.data)
-		if !v.Uppe {
-			v.branna(l.data)
-			l.vand.plocka(v, l.data)
-			l.vand.sikten(v, l.data)
+		l.forfolj(k, p.Nr, v)
+		// Ett steg mot en varelse är ett slag.
+		if e := l.vand.stega(p.Nr, v, takt, l.data); e != nil {
+			l.anfall(k, p.Nr, v, e, true)
 		}
-		slut = slut && v.Uppe
+		v.branna(l.data)
+		v.vila(takt, l.data)
+		l.vand.plocka(v, l.data)
+		l.plockaHog(p.Nr, v)
+		l.vand.sikten(v, l.data)
 	}
+	l.vand.vakna(l.data)
+	l.vand.varelsernasTakt(k, l.data)
+	for _, e := range l.vand.Varelser {
+		if e.Liv > 0 && l.vand.nara(e) {
+			if t := l.data.varelsetyp(e.Typ); t != nil {
+				l.varelsenSlar(k, e, t)
+			}
+		}
+	}
+	for _, v := range l.vand.V {
+		slut = slut && (v.Uppe || v.Dod)
+	}
+	l.loggaSedda()
 	l.kollaMotet(k)
 	if takt%600 == 0 {
 		l.glomStangda()
@@ -316,10 +397,13 @@ func (l *lobby) TillstandFor(k *grund.Kvall, kl *grund.Klient) any {
 		return v
 	}
 	if p != nil {
-		l.sikt(&v, kl, p.Nr)
+		l.sikt(&v, kl, p.Nr, k.Takt())
 	} else if nr, ok := l.tittar[kl]; ok && l.provlage {
+		// Åskådaren ser loggen för vandraren den följer.
+		v = l.Tillstand(k, k.Plats(nr)).(spelarvy)
+		v.Spelledare = false
 		v.Tittar = &nr
-		l.sikt(&v, kl, nr)
+		l.sikt(&v, kl, nr, k.Takt())
 	}
 	return v
 }
@@ -338,13 +422,20 @@ func (l *lobby) glomStangda() {
 // sikt lägger det platsens vandrare ser i vyn: chunkarna den inte har
 // fått, sikten när den har ändrats, den andra bara när den syns, och
 // skenet från den andras fackla när den syns på avstånd.
-func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr int) {
+func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	jag := l.vand.V[nr]
 	if jag == nil {
 		return
 	}
 	v.Chunks = l.nyaChunks(kl, jag)
 	v.Borta = l.vand.Borta
+	v.Varelser = l.syndaVarelser(jag, takt)
+	v.Guld = jag.Guld
+	for _, h := range l.vand.Hogar {
+		if jag.ser(h.X, h.Y) {
+			v.Hogar = append(v.Hogar, *h)
+		}
+	}
 	v.Fackla = float64(jag.Fackla) / float64(max(1, l.data.takter(l.data.Sikten.Brinntid)))
 	v.Facklor, v.FacklorMax, v.Radie = jag.Facklor, l.data.Sikten.FacklorMax, jag.radie(l.data)
 	_, v.KanTa = l.vand.vaggfackla(jag)
@@ -357,7 +448,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr int) {
 		v.Ser = s.vy()
 	}
 	for n, w := range l.vand.V {
-		syns := n == nr || w.Uppe || jag.Uppe || jag.ser(w.X, w.Y)
+		syns := n == nr || w.Uppe || jag.Uppe || jag.Dod || jag.ser(w.X, w.Y)
 		if !syns {
 			if jag.friSikt(w.X, w.Y) && w.radie(l.data) > 1 {
 				v.Sken = append(v.Sken, [2]int{w.X, w.Y})
@@ -366,6 +457,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr int) {
 		}
 		v.Vandrare = append(v.Vandrare, vandrarvy{
 			Nr: n, Klass: w.Klass, X: w.X, Y: w.Y, FranX: w.FranX, FranY: w.FranY, Steg: w.Steg, Uppe: w.Uppe, Ingang: w.Ingang,
+			Liv: w.Liv, MaxLiv: w.MaxLiv, Dod: w.Dod, DogTakt: w.DogTakt, Slag: w.Slag, Traffad: w.Traffad,
 		})
 	}
 	sort.Slice(v.Vandrare, func(i, j int) bool { return v.Vandrare[i].Nr < v.Vandrare[j].Nr })
@@ -381,7 +473,7 @@ func (l *lobby) kollaMotet(k *grund.Kvall) {
 			if a == b {
 				continue
 			}
-			if a.Uppe || b.Uppe || !a.ser(b.X, b.Y) || !b.ser(a.X, a.Y) {
+			if a.Uppe || b.Uppe || a.Dod || b.Dod || !a.ser(b.X, b.Y) || !b.ser(a.X, a.Y) {
 				return
 			}
 		}

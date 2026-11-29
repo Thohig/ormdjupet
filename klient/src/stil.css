@@ -110,6 +110,13 @@ details[open] > summary { margin-bottom: 8px; }
   position: absolute; left: 14px; top: 14px; z-index: 3; display: flex; align-items: center; gap: 8px;
   font-size: 13px; text-shadow: 0 1px 3px #000;
 }
+.status {
+  position: absolute; left: 14px; top: 36px; z-index: 3; display: flex; align-items: center; gap: 12px;
+  font-size: 15px; text-shadow: 0 1px 3px #000;
+}
+.hjarta { color: #d8483c; margin-right: 2px; }
+.hjarta.tomt { color: #4a3a3e; }
+.guldet { color: var(--guld2); font-size: 13px; }
 .matare {
   display: inline-block; width: 120px; height: 8px; border: 1px solid var(--linje); border-radius: 4px;
   background: rgba(13, 11, 17, .72); overflow: hidden;
@@ -143,6 +150,13 @@ body.nere .logg li:nth-last-child(n+6) { display: none; }
   position: absolute; left: 14px; top: 14px; z-index: 3; display: flex; align-items: center; gap: 8px;
   font-size: 13px; text-shadow: 0 1px 3px #000;
 }
+.status {
+  position: absolute; left: 14px; top: 36px; z-index: 3; display: flex; align-items: center; gap: 12px;
+  font-size: 15px; text-shadow: 0 1px 3px #000;
+}
+.hjarta { color: #d8483c; margin-right: 2px; }
+.hjarta.tomt { color: #4a3a3e; }
+.guldet { color: var(--guld2); font-size: 13px; }
 .matare {
   display: inline-block; width: 120px; height: 8px; border: 1px solid var(--linje); border-radius: 4px;
   background: rgba(13, 11, 17, .72); overflow: hidden;

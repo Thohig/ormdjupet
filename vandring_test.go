@@ -301,8 +301,8 @@ func TestAIKamraterGarNerOchUpp(t *testing.T) {
 					t.Fatalf("%d vandrare", len(l.vand.V))
 				}
 				for nr, v := range l.vand.V {
-					if !v.Uppe {
-						t.Fatalf("AI-kamrat %d gick inte upp", nr)
+					if !v.Uppe && !v.Dod {
+						t.Fatalf("AI-kamrat %d varken gick upp eller dog", nr)
 					}
 				}
 				ut = append(ut, itoa(k.Takt()))

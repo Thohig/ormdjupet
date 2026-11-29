@@ -153,6 +153,9 @@ export class Karta3d implements Kartvy {
   private siktCentrum = ""; // chunken mitt i siktbilden
   private bortaAntal = 0;
   private skenGrupp = new THREE.Group(); // skenet från den andras fackla på avstånd
+  private varelser = new Map<number, { figur: M.Figur; vinkel: number; forra: THREE.Vector3 | null; dog: number | null }>();
+  private hogGrupp = new THREE.Group(); // guld och packningar på golvet
+  private hogNyckel = "";
   private material = new Map<string, THREE.Material>();
   private flamma = new THREE.MeshBasicMaterial({ color: K.farger.flamma });
   private skenMaterial = new THREE.SpriteMaterial({ map: sken(), color: K.farger.flamma, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -190,7 +193,7 @@ export class Karta3d implements Kartvy {
 
     this.sol.castShadow = true;
     this.sol.shadow.mapSize.set(1024, 1024);
-    this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp);
+    this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp, this.hogGrupp);
     const antal = this.smal.matches ? Math.ceil(K.ljuskallor / 2) : K.ljuskallor;
     for (let i = 0; i < antal; i++) {
       const l = new THREE.PointLight(0xffa64a, 0, K.fackla_radie, 1.6);
@@ -626,7 +629,15 @@ export class Karta3d implements Kartvy {
       const p = new THREE.Vector3(v.franX + (v.x - v.franX) * f + 0.5, 0, v.franY + (v.y - v.franY) * f + 0.5);
       if (v.nr === l.du) jag = p;
       this.figur(v.nr, v.klass, p, f < 1 && (v.x !== v.franX || v.y !== v.franY), t, l.namn.get(v.nr) ?? "", v.nr === l.du);
+      const a = this.aktorer.get(v.nr)!;
+      this.strid(a.figur, a.vinkel, takt, v.slag, v.traffad ?? -1e9, l.taktMs);
+      // Den döda faller framåt och ligger kvar.
+      const modell = a.figur.grupp.userData.modell as THREE.Group | undefined;
+      if (modell) modell.rotation.x = v.dod ? (Math.PI / 2.2) * Math.min(1, (takt - (v.dogTakt ?? takt)) / 6) : 0;
+      a.skylt.style.opacity = v.dod ? "0.5" : "1";
     }
+    this.ritaVarelser(l, takt, t);
+    this.ritaHogar(l);
     for (const [nr, a] of this.aktorer) {
       if (sedda.has(nr)) continue;
       this.scene.remove(a.figur.grupp);
@@ -716,6 +727,103 @@ export class Karta3d implements Kartvy {
 
     this.renderer.render(this.scene, this.kamera.cam);
     this.flyttaSkyltar();
+  }
+
+  // strid låter en figur luta sig mot det den slår, en kort stund efter
+  // slaget, och rycka till när den har träffats.
+  private strid(f: M.Figur, vinkel: number, takt: number, slag: number, traffad: number, taktMs: number) {
+    const modell = (f.grupp.userData.modell as THREE.Group | undefined) ?? f.grupp;
+    const ds = takt - slag;
+    const fram = ds >= 0 && ds < 3 ? Math.sin((ds / 3) * Math.PI) * 0.22 : 0;
+    // Modellen vrids med gruppen, så framåt är +z.
+    modell.position.z = fram;
+    void vinkel;
+    const dt = takt - traffad;
+    const ryck = dt >= 0 && dt < 2.5 ? Math.sin((dt / 2.5) * Math.PI * 3) * 0.06 : 0;
+    modell.position.x = ryck;
+    void taktMs;
+  }
+
+  // ritaVarelser flyttar varelserna man ser, låter dem slå, rycka till och
+  // falla, och tar bort de som inte syns längre.
+  private ritaVarelser(l: Kartlage, takt: number, t: number) {
+    const sedda = new Set<number>();
+    for (const e of l.varelser) {
+      sedda.add(e.id);
+      let v = this.varelser.get(e.id);
+      if (!v) {
+        const f = M.varelse(e.typ) ?? M.vandrare("", "#c4483a");
+        const figur = M.miniatyr(f, 0x7a2418);
+        figur.grupp.traverse((o) => (o.castShadow = true));
+        this.scene.add(figur.grupp);
+        v = { figur, vinkel: 0, forra: null, dog: null };
+        this.varelser.set(e.id, v);
+      }
+      const f = Math.max(0, Math.min(1, (takt - e.steg) / e.tps));
+      const p = new THREE.Vector3(e.franX + (e.x - e.franX) * f + 0.5, 0, e.franY + (e.y - e.franY) * f + 0.5);
+      const gar = f < 1 && (e.x !== e.franX || e.y !== e.franY);
+      // Den vänder sig åt det håll den går, eller mot vandraren den slår.
+      let mal: THREE.Vector3 | null = null;
+      if (gar && v.forra) mal = p.clone().sub(v.forra);
+      else {
+        const narmast = l.vandrare.filter((w) => !w.uppe && !w.dod).sort((a, b) => Math.abs(a.x - e.x) + Math.abs(a.y - e.y) - (Math.abs(b.x - e.x) + Math.abs(b.y - e.y)))[0];
+        if (narmast && Math.abs(narmast.x - e.x) + Math.abs(narmast.y - e.y) <= 2) mal = new THREE.Vector3(narmast.x + 0.5 - p.x, 0, narmast.y + 0.5 - p.z);
+      }
+      if (mal && mal.lengthSq() > 1e-6) {
+        let d = Math.atan2(mal.x, mal.z) - v.vinkel;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        v.vinkel += d * 0.25;
+      }
+      v.forra = p.clone();
+      v.figur.grupp.position.copy(p);
+      v.figur.grupp.rotation.y = v.vinkel;
+      if (e.liv <= 0) {
+        // Varelsen faller på sitt eget sätt, eller framåt.
+        if (v.dog === null) v.dog = t;
+        const fall = Math.min(1, (t - v.dog) / 900);
+        if (v.figur.dor) v.figur.dor(fall);
+        else {
+          const modell = v.figur.grupp.userData.modell as THREE.Group | undefined;
+          if (modell) modell.rotation.x = (Math.PI / 2.2) * fall;
+        }
+      } else {
+        v.figur.steg(t, gar);
+        this.strid(v.figur, v.vinkel, takt, e.slag, e.traffad, l.taktMs);
+      }
+    }
+    for (const [id, v] of this.varelser) {
+      if (sedda.has(id)) continue;
+      this.scene.remove(v.figur.grupp);
+      this.varelser.delete(id);
+    }
+  }
+
+  // ritaHogar ritar guldet och packningarna man ser, när de har ändrats.
+  private ritaHogar(l: Kartlage) {
+    const nyckel = l.hogar.map((h) => `${h.x},${h.y},${h.guld},${h.facklor}`).join(";");
+    if (nyckel === this.hogNyckel) return;
+    this.hogNyckel = nyckel;
+    this.hogGrupp.clear();
+    for (const h of l.hogar) {
+      const g = new THREE.Group();
+      g.position.set(h.x + 0.5, 0, h.y + 0.5);
+      if (h.dod) {
+        const packe = new THREE.Mesh(geo("packning", () => new THREE.BoxGeometry(0.42, 0.26, 0.32)), this.enkel("packning", "#6a4a2a"));
+        packe.position.y = 0.13;
+        packe.rotation.y = 0.5;
+        g.add(packe);
+      }
+      if (h.guld > 0) {
+        const mynt = this.enkel("guld", "#e8b84a");
+        for (let i = 0; i < Math.min(6, 1 + Math.floor(h.guld / 10)); i++) {
+          const m = new THREE.Mesh(geo("mynt", () => new THREE.CylinderGeometry(0.09, 0.09, 0.03, 10)), mynt);
+          m.position.set(Math.sin(i * 2.4) * 0.14, 0.02 + (i % 3) * 0.03, Math.cos(i * 2.4) * 0.14);
+          g.add(m);
+        }
+      }
+      g.traverse((o) => (o.castShadow = true));
+      this.hogGrupp.add(g);
+    }
   }
 
   // figur flyttar vandrarens figur dit den är, vänder den åt det håll den

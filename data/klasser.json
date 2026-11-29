@@ -35,15 +35,15 @@
       "id": "magiker",
       "namn": "Magikern",
       "text": "Har läst böcker som ingen annan vågat öppna. Vet ord som får luften att brinna.",
-      "styrka": "Slår på avstånd: träffar en varelse som syns inom fyra rutor.",
-      "svaghet": "Ett liv mindre, svag i närstrid, och behöver längre tid mellan slagen.",
+      "styrka": "Slår på avstånd: träffar en varelse som syns inom fem rutor.",
+      "svaghet": "Ett liv mindre, och svag i närstrid.",
       "liv": -1,
-      "kraft": 2,
+      "kraft": 3,
       "forsvar": 1,
-      "slag_sekunder": 1.6,
+      "slag_sekunder": 1.0,
       "varden": {
-        "avstand": 4,
-        "narstrid": -1
+        "avstand": 5,
+        "narstrid": -2
       }
     }
   ]

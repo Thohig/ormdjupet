@@ -9,7 +9,7 @@ import { atgard, oppnaKanal, tillSkalet, type Lage, type Meddelande } from "./gr
 import { byttSprak, forval, laddade, laddaTexter, t } from "./grund/texter";
 import { el, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
-import { PlattKarta, type Chunkvy, type Kartvy, type Vandrarvy } from "./platt";
+import { PlattKarta, type Chunkvy, type Hog, type Kartvy, type Vandrarvy, type Varelsevy } from "./platt";
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 
@@ -34,6 +34,9 @@ type Spelvy = {
   sken?: [number, number][];
   radie?: number;
   tittar?: number;
+  varelser?: Varelsevy[];
+  hogar?: Hog[];
+  guld?: number;
   klasser?: { id: string; namn: string; text: string; styrka: string; svaghet: string }[];
   klass?: Record<string, string>;
 };
@@ -59,9 +62,23 @@ function harWebGL(): boolean {
     return false;
   }
 }
+// Ett tryck på en varelse anfaller den; annars går vandraren dit.
 const tryck = (x: number, y: number) => {
-  if (vy?.fas === "omgang") onska(`m:${x},${y}`);
+  if (vy?.fas !== "omgang") return;
+  const e = spel?.varelser?.find((v) => v.liv > 0 && v.x === x && v.y === y);
+  onska(e ? `a:${e.id}` : `m:${x},${y}`);
 };
+
+// anfallNarmast anfaller den närmaste varelsen man ser (G).
+function anfallNarmast() {
+  const d = vy?.du ?? -1;
+  const jag = spel?.vandrare?.find((v) => v.nr === d);
+  if (!jag) return;
+  const e = (spel?.varelser ?? [])
+    .filter((v) => v.liv > 0)
+    .sort((a, b) => Math.abs(a.x - jag.x) + Math.abs(a.y - jag.y) - (Math.abs(b.x - jag.x) + Math.abs(b.y - jag.y)))[0];
+  if (e) onska(`a:${e.id}`);
+}
 // Kartan snett ovanifrån när det går, annars den platta. Den skapas innan
 // kanalen, som kan rita direkt.
 const minne = new Minne();
@@ -179,6 +196,8 @@ window.addEventListener("keydown", (e) => {
     onska("sta");
   } else if (e.key === "u" || e.key === "U") {
     onska("upp");
+  } else if (e.key === "g" || e.key === "G") {
+    anfallNarmast();
   } else if (e.key === "f" || e.key === "F") {
     onska("ta");
   } else if (e.key === "t" || e.key === "T") {
@@ -278,7 +297,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     takterPerSteg: s.takterPerSteg ?? 1, pausad: !!v.pausad || v.fas !== "omgang",
     namn: new Map(v.platser.map((p) => [p.nr, p.namn])),
     minne, borta: new Set((s.borta ?? []).map(([x, y]) => x + "," + y)), sken: s.sken ?? [],
-    fackla: s.fackla ?? 0, radie: s.radie ?? 1,
+    fackla: s.fackla ?? 0, radie: s.radie ?? 1, varelser: s.varelser ?? [], hogar: s.hogar ?? [],
   });
   const jag = vandrare.find((w) => w.nr === v.du);
   const slut = v.fas === "slut";
@@ -290,15 +309,22 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
 
   // Facklan.
   const fackla = s.fackla ?? 0;
-  $("facklan").hidden = slut || !jag || !!jag.uppe;
+  $("facklan").hidden = slut || !jag || !!jag.uppe || !!jag.dod;
   $("facklanKvar").style.width = Math.round(fackla * 100) + "%";
   $("facklanKvar").parentElement!.classList.toggle("lag", fackla < 0.25);
   $("facklorKvar").textContent = t("i_packningen", { n: s.facklor ?? 0 });
+  // Liven som hjärtan, och guldet.
+  const liv = jag?.liv ?? 0;
+  $("hjartan").replaceChildren(
+    ...Array.from({ length: jag?.maxLiv ?? 0 }, (_, i) => el("span", i < liv ? "hjarta" : "hjarta tomt", "♥")),
+  );
+  $("guldet").textContent = t("guld", { guld: s.guld ?? 0 });
   $("tandNy").hidden = !(s.facklor ?? 0);
   const plats = v.platser.find((p) => p.nr === v.du);
   let text = "";
   if (slut) text = "";
   else if (v.pausad) text = t("pausad");
+  else if (jag?.dod) text = t("du_ar_dod");
   else if (jag?.uppe) text = t("du_ar_uppe");
   else if (plats?.overtagen) text = t("ai_gar_for_dig");
   else if (paIngangen) text = t("pa_ingangen");
