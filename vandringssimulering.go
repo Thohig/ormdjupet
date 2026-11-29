@@ -56,7 +56,7 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 			}
 			takter = append(takter, k.Takt())
 			overHar := 0
-			for _, v := range l.vand.V {
+			for _, v := range l.vand.vandrare() {
 				for s, t := range v.AIVande {
 					vande[s] += t
 				}

@@ -248,13 +248,16 @@ och 2001:
 
 | Mötesläge | Möttes | Målet | Dog |
 | --- | --- | --- | --- |
-| Sällan | 18–22 % | 10–20 % | 24–31 av 120 |
-| Ibland | 32–38 % | 35–50 % | 22–23 av 120 |
-| Ofta | 55–62 % | 60–75 % | 14–17 av 120 |
+| Sällan | 17–22 % | 10–20 % | 23–28 av 120 |
+| Ibland | 30–40 % | 35–50 % | 21 av 120 |
+| Ofta | 52–60 % | 60–75 % | 17 av 120 |
+
+(Mätt igen efter att samma frö ger samma vandring, se nedan. Siffrorna
+ändras nu bara när något i spelet ändras.)
 
 Alla tre ligger vid målen, och (c) behövdes inte. Ynglet gjorde att färre
-dör, men bara Magikern: hon dog i 30 av 225 (förut 68), Tjuven i 93 av 276
-som förut. Skillnaden mellan dem är alltså större nu. Tjuven ändras inte
+dör, men bara Magikern: hon dog i 31 av 225 (förut 68), Tjuven i 83 av 276
+(förut 93). Skillnaden mellan dem är alltså större nu. Tjuven ändras inte
 utan att användaren säger till.
 
 **4** (abbf93c). three.js skriver shaderfel med `console.error`, som
@@ -262,13 +265,13 @@ webbläsarprovet redan räknar som fynd, så felet hade synts. Provet räknar
 nu också three.js varningar om shaderprogrammen. Inget fynd på svenska
 eller engelska.
 
-**3 väntar.** Simuleringen ger inte samma resultat två gånger med samma
-frö när den kör fler än en vandring (`-simulera 2 -ai 2 -fro 2001` gav
-två olika svar på tre körningar), men en vandring för sig ger samma svar
-varje gång. Orsaken är inte hittad: antingen följer något med från en
-vandring till nästa, eller så beror något på ordningen i en map, som
-vandrarna i `vandring.V`, som spelet går igenom på ett trettiotal ställen.
-Ett frö som
-möts tidigt i simuleringen möts då inte säkert i webbläsaren, så det
-behöver rättas först. Det gör också mätningarna brusigare än de behöver
-vara.
+**Samma frö ger samma vandring.** Simuleringen gav inte samma resultat två
+gånger med samma frö. Vandrarna ligger i en map (`vandring.V`), och spelet
+gick igenom den direkt, i slumpad ordning, på ett trettiotal ställen. Redan
+i första takten vaknade varelserna i olika ordning och fick olika nummer,
+och sedan gick de i olika ordning. Nu går spelet igenom vandrarna med
+`w.vandrare()`, i platsernas ordning, och `TestSammaFroSammaVandring`
+spelar samma frö fem gånger och jämför varje takt. Simuleringen ger samma
+svar varje gång.
+
+**3** kan byggas nu, med ett frö som möts tidigt i simuleringen.

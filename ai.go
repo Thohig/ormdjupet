@@ -168,7 +168,7 @@ func (w *vandring) aiTeckenOchMote(k *grund.Kvall, nr int, v *vandrare, d *Data)
 		return ""
 	}
 	if takt < v.aiFoljaTill {
-		for n, a := range w.V {
+		for n, a := range w.vandrare() {
 			if n == nr || a.Uppe || a.Dod {
 				continue
 			}

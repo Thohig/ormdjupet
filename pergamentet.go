@@ -78,11 +78,11 @@ func (v *vandrare) sattNal(n nal, d *Data) {
 
 // minnasAndra låter varje vandrare minnas var hen senast såg den andra.
 func (w *vandring) minnasAndra(takt int) {
-	for nr, v := range w.V {
+	for nr, v := range w.vandrare() {
 		if v.Uppe || v.Dod {
 			continue
 		}
-		for n, a := range w.V {
+		for n, a := range w.vandrare() {
 			if n != nr && !a.Uppe && v.ser(a.X, a.Y) {
 				v.Senast = &senast{n, a.X, a.Y, takt}
 			}

@@ -97,7 +97,7 @@ func (w *vandring) glomSpar(takt int, d *Data) {
 		return
 	}
 	grans := d.takter(d.Sparen.FotsparSek)
-	for _, v := range w.V {
+	for _, v := range w.vandrare() {
 		for k, f := range v.Spar {
 			if takt-f.Takt >= grans {
 				delete(v.Spar, k)
@@ -123,7 +123,7 @@ func (l *lobby) syndaSpar(jag *vandrare, nr, takt int) []sparvy {
 	}
 	grans := l.data.takter(l.data.Sparen.FotsparSek)
 	var ut []sparvy
-	for n, w := range l.vand.V {
+	for n, w := range l.vand.vandrare() {
 		if n == nr {
 			continue
 		}
@@ -307,7 +307,7 @@ func (t *tecken) nyckel() string { return chunkNyckel(t.X, t.Y) + "," + strconv.
 // upptackaTecken låter vandrarna se tecknen den andra har ristat, och
 // säger till i loggen första gången.
 func (l *lobby) upptackaTecken() {
-	for nr, v := range l.vand.V {
+	for nr, v := range l.vand.vandrare() {
 		if v.Uppe || v.Dod {
 			continue
 		}
@@ -361,7 +361,7 @@ func (l *lobby) laggFackla(k *grund.Kvall, nr int, v *vandrare) {
 	if v.Facklor <= 0 {
 		return
 	}
-	for n, w := range l.vand.V {
+	for n, w := range l.vand.vandrare() {
 		if n == nr || w.Uppe || w.Dod || avstand([2]int{v.X, v.Y}, [2]int{w.X, w.Y}) != 1 || w.Facklor >= l.data.Sikten.FacklorMax {
 			continue
 		}
@@ -458,7 +458,7 @@ func (l *lobby) hor(k *grund.Kvall, sort string, x, y, kalla int) {
 	d := l.data.Sparen
 	rackvidd := d.Ljud[sort]
 	takt := k.Takt()
-	for nr, v := range l.vand.V {
+	for nr, v := range l.vand.vandrare() {
 		if nr == kalla || v.Uppe || v.Dod || v.ser(x, y) {
 			continue
 		}
@@ -501,8 +501,8 @@ func (l *lobby) kollaMotet(k *grund.Kvall) {
 		return
 	}
 	ser := true
-	for _, a := range w.V {
-		for _, b := range w.V {
+	for _, a := range w.vandrare() {
+		for _, b := range w.vandrare() {
 			if a != b && (a.Uppe || b.Uppe || a.Dod || b.Dod || !a.ser(b.X, b.Y)) {
 				ser = false
 			}
@@ -512,7 +512,7 @@ func (l *lobby) kollaMotet(k *grund.Kvall) {
 		if w.Motet == 0 {
 			w.Motet = k.Takt()
 			l.logga("logg_mote")
-			for _, v := range w.V {
+			for _, v := range w.vandrare() {
 				l.kortUr(v, "motet")
 			}
 		} else {
@@ -520,7 +520,7 @@ func (l *lobby) kollaMotet(k *grund.Kvall) {
 		}
 		w.avrita(k.Takt())
 		// AI-vandrarna följer med en stund (ai.go).
-		for nr, v := range w.V {
+		for nr, v := range w.vandrare() {
 			if q := k.Plats(nr); q != nil && q.AI {
 				v.aiFoljaTill = k.Takt() + l.data.takter(v.pers(l.data).FoljaMedSek)
 			}
@@ -531,8 +531,8 @@ func (l *lobby) kollaMotet(k *grund.Kvall) {
 
 // avrita låter var och en rita av det den andra har utforskat.
 func (w *vandring) avrita(takt int) {
-	for _, a := range w.V {
-		for _, b := range w.V {
+	for _, a := range w.vandrare() {
+		for _, b := range w.vandrare() {
 			if a == b {
 				continue
 			}
@@ -585,7 +585,7 @@ func (v *vandrare) allaAvritade(n int) []avritatvy {
 
 // tillsammans är sant när någon annan som lever står inom tre rutor.
 func (w *vandring) tillsammans(v *vandrare) bool {
-	for _, a := range w.V {
+	for _, a := range w.vandrare() {
 		if a != v && !a.Uppe && !a.Dod && avstand([2]int{a.X, a.Y}, [2]int{v.X, v.Y}) <= 3 {
 			return true
 		}
@@ -596,11 +596,11 @@ func (w *vandring) tillsammans(v *vandrare) bool {
 // viskningar ger den som når en död vandrare en sista rad, byggd av det
 // som hände: vad som dödade henom och åt vilket håll hen var på väg.
 func (l *lobby) viskningar(k *grund.Kvall) {
-	for nr, a := range l.vand.V {
+	for nr, a := range l.vand.vandrare() {
 		if a.Uppe || a.Dod {
 			continue
 		}
-		for n, b := range l.vand.V {
+		for n, b := range l.vand.vandrare() {
 			if n == nr || !b.Dod || a.Viskat[n] || avstand([2]int{a.X, a.Y}, [2]int{b.X, b.Y}) > 1 {
 				continue
 			}
@@ -647,7 +647,7 @@ func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool
 		return "r:" + r
 	}
 	// En fackla till den andra bredvid, som har färre.
-	for n, a := range w.V {
+	for n, a := range w.vandrare() {
 		if n != nr && !a.Uppe && !a.Dod && avstand([2]int{v.X, v.Y}, [2]int{a.X, a.Y}) == 1 &&
 			v.Facklor >= 2 && a.Facklor < v.Facklor-1 && a.Facklor < d.Sikten.FacklorMax {
 			v.AIGav++
@@ -689,7 +689,7 @@ func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool
 	grans := d.takter(d.Sparen.FotsparSek)
 	bast, bastTakt := [2]int{}, v.aiSpar
 	var bastHall [2]int
-	for n, a := range w.V {
+	for n, a := range w.vandrare() {
 		if n == nr {
 			continue
 		}
@@ -745,12 +745,12 @@ func (w *vandring) korsning(v *vandrare) bool {
 // varannan minut.
 func (l *lobby) sagSpar(takt int) {
 	grans := l.data.takter(l.data.Sparen.FotsparSek)
-	for nr, v := range l.vand.V {
+	for nr, v := range l.vand.vandrare() {
 		if v.Uppe || v.Dod || v.sparKort > 0 && takt-v.sparKort < l.data.takter(120) {
 			continue
 		}
 	andra:
-		for n, a := range l.vand.V {
+		for n, a := range l.vand.vandrare() {
 			if n == nr {
 				continue
 			}
