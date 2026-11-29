@@ -50,9 +50,12 @@ man startar, provar och bygger.
   JavaScript och ingen stor fil med allt.
 - Undvik långa rader med upprepade tecken i kod och utdata. Bygg ramar och
   mätare med fast bredd i kod.
-- Allt provas med en lokal server tills vidare. GitHub, Pages och TURN
-  väntar (Senare i [docs/grunden.md](docs/grunden.md)); fråga innan du
-  börjar på något av det.
+- Repot är publikt på <https://github.com/Thohig/ormdjupet>, och spelet
+  läggs ut på <https://thohig.github.io/ormdjupet/> av GitHub Actions vid
+  varje push till `main` (användaren 2026-11-29). Fråga innan du pushar,
+  eftersom det syns utåt direkt. Allt provas först med en lokal server.
+  TURN väntar (Senare i [docs/grunden.md](docs/grunden.md)); fråga innan
+  du börjar på det.
 - **Samarbete med egna belöningar.** Var och en har sin egen packning och
   sitt eget djup. Mötet ska vara en lättnad och spåren av den andra
   hoppfulla, inte hotfulla.
@@ -265,5 +268,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   tecknen, följer med vid mötet och känns som en person. Allt är byggt.
 - [docs/slutet.md](docs/slutet.md): steg 9 i förslaget, det sista:
   krönikan med båda vägarna (A), och GitHub och Pages (B), som börjar
-  först när användaren har sagt ja och namnet är bestämt. A är byggd; B
-  väntar.
+  först när användaren har sagt ja och namnet är bestämt. Allt är byggt,
+  och spelet ligger ute.

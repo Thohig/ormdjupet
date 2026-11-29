@@ -1,4 +1,4 @@
-// Webbläsarprovet: bygger Djupet som en sida och provar hela kedjan i
+// Webbläsarprovet: bygger Ormdjupet som en sida och provar hela kedjan i
 // Chromium, med spelledaren på en dator och den andra på en telefon som
 // kommer med länken över WebRTC. Det letar efter det som
 // robotarna inte ser: fel i skripten och konsolen, filer som inte går att
@@ -21,9 +21,11 @@
 //
 // Det tar en bild av varje fas i båda webbläsarna.
 //
-//   node verktyg/webbprov.mjs [mapp] [sv|en]
+//   node verktyg/webbprov.mjs [mapp] [sv|en] [adress]
 //
-// Mappen (förval webbprov/) får bilderna och rapport.txt. Provet slutar med
+// Mappen (förval webbprov/) får bilderna och rapport.txt. Med en adress,
+// som https://thohig.github.io/ormdjupet/, provas sidan där i stället för
+// att byggas och lämnas ut här. Provet slutar med
 // 1 om något hittades. Kräver Node 22, Go, internet (för Nostr-reläerna) och
 // Playwright med Chromium (npm install i klient/, sedan
 // npx playwright install chromium).
@@ -38,6 +40,7 @@ import { kontrollera } from "./textkontroll.mjs";
 const rot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mapp = path.resolve(process.argv[2] || "webbprov");
 const sprak = process.argv[3] === "en" ? "en" : "sv";
+const adress = (process.argv[4] || "").replace(/\/$/, "");
 const sidmapp = path.join(mapp, "sida");
 
 let playwright;
@@ -80,9 +83,12 @@ const lasTexter = (fil, falt) => {
 };
 const spelartext = lasTexter("spelarsidan.json", "spelarsidan");
 
-// Sidan byggs och lämnas ut av en liten server här, som Pages gör.
-logga("bygger sidan …");
-execFileSync(path.join(rot, "verktyg", "bygg-sida.sh"), [sidmapp], { cwd: rot, stdio: "inherit" });
+// Sidan byggs och lämnas ut av en liten server här, som Pages gör, om
+// ingen adress är angiven.
+if (!adress) {
+  logga("bygger sidan …");
+  execFileSync(path.join(rot, "verktyg", "bygg-sida.sh"), [sidmapp], { cwd: rot, stdio: "inherit" });
+}
 const typer = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json" };
 const server = http.createServer((req, res) => {
   const vag = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -94,8 +100,8 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { "Content-Type": typer[path.extname(fil)] || "application/octet-stream", "Cache-Control": "no-store" });
   fs.createReadStream(fil).pipe(res);
 });
-await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const bas = `http://127.0.0.1:${server.address().port}`;
+if (!adress) await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const bas = adress || `http://127.0.0.1:${server.address().port}`;
 logga(`sidan finns på ${bas}`);
 
 const browser = await chromium.launch();

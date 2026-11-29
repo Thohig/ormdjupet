@@ -4,9 +4,11 @@ Nyast först.
 
 ## 2026-11-29
 
-- **GitHub och Pages förberett.** Arbetsflödena `kontroll.yml` och
-  `sida.yml` är skrivna, och README säger var spelet spelas. Repot är
-  inte skapat än.
+- **Ormdjupet ligger ute** på <https://thohig.github.io/ormdjupet/>, från
+  det publika repot <https://github.com/Thohig/ormdjupet>. GitHub Actions
+  kör kontrollerna och lägger ut sidan vid varje push till `main`.
+  Webbläsarprovet kan prova en adress, och gick igenom mot Pages på båda
+  språken.
 - **Spelet heter Ormdjupet.** Titlarna, sidhuvudet, värdsidan, skalet,
   utskrifterna, README och CLAUDE.md säger Ormdjupet på båda språken.
   Spelledarens inställningar sparas nu i

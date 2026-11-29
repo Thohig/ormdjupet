@@ -344,7 +344,14 @@ Ett Nostr-relä som inte svarar står på en rad som börjar med `OBS`; det
 räknas inte som ett fynd, men reläet bör bytas ut i `data/natet.json`.
 Provet tar en bild av varje fas i båda webbläsarna och skriver allt till
 `rapport.txt` i mappen (`webbprov/` om ingen anges; den checkas inte in).
-Med `en` spelas det på engelska. Det slutar med 1 om något hittades och
+Med `en` spelas det på engelska. Med en adress efter språket provas sidan
+där i stället, till exempel på Pages:
+
+```bash
+node verktyg/webbprov.mjs webbprov sv https://thohig.github.io/ormdjupet/
+```
+
+Det slutar med 1 om något hittades och
 tar runt en minut. Det kräver internet för reläerna, och Playwright
 med Chromium:
 

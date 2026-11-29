@@ -1,6 +1,6 @@
 # Slutet: krönikan och GitHub Pages
 
-Status: A godkänd 2026-11-29 med förslagen på frågorna och byggd. B förbereds lokalt (användaren 2026-11-29: ”Ja, förbered B”); repot skapas och pushas först efter ett ja till det.
+Status: allt är byggt. A godkänd 2026-11-29 med förslagen på frågorna; B förberedd och utlagd samma dag (användaren: ”Ja, förbered B” och ”Ja, lägg ut”).
 
 Det här är steg **9**, det sista i [forslag.md](forslag.md): ”krönikan
 med båda vägarna, och GitHub Pages”. Det har två delar som inte hänger
@@ -127,16 +127,20 @@ bestämt (fråga 6), eftersom repot, adressen och sidans titel bär namnet.
 - **TURN** väntar fortfarande. Utan den kommer vissa mobil- och jobbnät
   inte fram, som i Ormtornet; README säger det.
 
-### Förberett
+### Så blev det
 
-- `.github/workflows/kontroll.yml` och `.github/workflows/sida.yml` är
-  skrivna och committade, och README har adressen
-  <https://thohig.github.io/ormdjupet/> och hur man spelar därifrån.
-- Kvar, och det som syns utåt: skapa repot `Thohig/ormdjupet` som publikt,
-  pusha `main`, slå på Pages med GitHub Actions som källa, och köra
-  webbläsarprovet mot adressen. Före första push: om raden med ett namn
-  överst i `docs/forslag.md` ska bort, och om `.claude/launch.json` ska
-  följa med.
+- **Repot** <https://github.com/Thohig/ormdjupet> är publikt, och
+  spelet ligger på <https://thohig.github.io/ormdjupet/>. Båda
+  arbetsflödena gick igenom första gången (Kontroll på 1 min 20 s, Sida
+  på 57 s).
+- **Webbläsarprovet** tar en adress som tredje argument och provade hela
+  kedjan mot Pages på båda språken utan fynd: skalet, länken över
+  reläerna, en vandring, omladdningen och krönikan.
+- **Reläet** `wss://relay.primal.net/` svarade inte under provet, och de
+  andra räckte. Det bör bytas ut i `data/natet.json`.
+- **Raden med ett namn** överst i `docs/forslag.md` och
+  `.claude/launch.json` följde med, eftersom inget annat sades före
+  första push.
 
 ## Frågor och förslag
 
