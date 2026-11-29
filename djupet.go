@@ -10,6 +10,7 @@ package main
 
 import (
 	"math/rand/v2"
+	"slices"
 	"sort"
 
 	"djupet/grund"
@@ -46,16 +47,21 @@ const (
 
 // Djupdata är djupets siffror ur data/djupet.json.
 type Djupdata struct {
-	Chunk           int                  `json:"chunk"`
-	Portar          [2]int               `json:"portar"`
-	Portbredd       [2]int               `json:"portbredd"`
-	IngangarAvstand [2]int               `json:"ingangar_avstand"`
-	Ingangsrum      int                  `json:"ingangsrum"`
-	Salar           Salardata            `json:"salar"`
-	Grottor         Grottdata            `json:"grottor"`
-	Vikter          []Sortvikt           `json:"vikter"`
-	Motet           map[string]Motesdata `json:"motet"`
-	Stangda         map[string]float64   `json:"stangda"`
+	Chunk           int       `json:"chunk"`
+	Portar          [2]int    `json:"portar"`
+	Portbredd       [2]int    `json:"portbredd"`
+	IngangarAvstand [2]int    `json:"ingangar_avstand"`
+	Ingangsrum      int       `json:"ingangsrum"`
+	Salar           Salardata `json:"salar"`
+	LosaFacklor     struct {
+		Bas          float64 `json:"bas"`
+		PerChunkBort float64 `json:"per_chunk_bort"`
+		Hogst        int     `json:"hogst"`
+	} `json:"losa_facklor"`
+	Grottor Grottdata            `json:"grottor"`
+	Vikter  []Sortvikt           `json:"vikter"`
+	Motet   map[string]Motesdata `json:"motet"`
+	Stangda map[string]float64   `json:"stangda"`
 }
 
 // Salardata är siffrorna för salar: hur många rum, hur stora, och
@@ -102,6 +108,8 @@ type Chunk struct {
 	// Facklor är facklorna på murarna: x och y i chunken, och åt vilket
 	// håll de vetter (facklaSoder eller facklaOster), mot kameran.
 	Facklor [][3]int
+	// Losa är de släckta facklorna på golvet: x och y i chunken.
+	Losa [][2]int
 }
 
 // Hållen en fackla vetter åt. Kameran tittar från sydost, så facklorna
@@ -452,7 +460,29 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	if ingang {
 		b.satt(n/2, n/2, rutaTrappa)
 	}
-	return &Chunk{CX: cx, CY: cy, Sort: sorten, Rutor: b.rutor, Facklor: b.facklor}
+	return &Chunk{CX: cx, CY: cy, Sort: sorten, Rutor: b.rutor, Facklor: b.facklor, Losa: dj.losaFacklor(b, cx, cy)}
+}
+
+// losaFacklor lägger släckta facklor på golvet, fler längre från
+// ingångarna.
+func (dj *Djup) losaFacklor(b *bygget, cx, cy int) [][2]int {
+	l := dj.d.LosaFacklor
+	snitt := l.Bas + l.PerChunkBort*float64(dj.Avstand(cx, cy))
+	antal := min(l.Hogst, int(snitt))
+	if b.r.Float64() < snitt-float64(int(snitt)) {
+		antal = min(l.Hogst, antal+1)
+	}
+	var ut [][2]int
+	for range antal * 20 {
+		if len(ut) == antal {
+			break
+		}
+		x, y := 1+b.r.IntN(b.n-2), 1+b.r.IntN(b.n-2)
+		if b.at(x, y) == rutaGolv && !slices.Contains(ut, [2]int{x, y}) {
+			ut = append(ut, [2]int{x, y})
+		}
+	}
+	return ut
 }
 
 // salar lägger ut rum och binder ihop dem och portarna med korridorer.
@@ -643,6 +673,9 @@ func (d *Djupdata) kontrollera(k *grund.Kontroll) {
 	par("salar.hojd", s.Hojd, 2, d.Chunk/2)
 	par("salar.korridor", s.Korridor, 1, 3)
 	par("salar.facklor", s.Facklor, 0, 6)
+	if l := d.LosaFacklor; l.Bas < 0 || l.PerChunkBort < 0 || l.Hogst < 0 || l.Hogst > 10 {
+		k.Fel(fil, "losa_facklor: bas och per_chunk_bort ska vara 0 eller mer, hogst 0–10")
+	}
 	if s.ExtraKorridorer < 0 || s.ExtraKorridorer > 5 {
 		k.Fel(fil, "salar.extra_korridorer ska vara 0–5 (%g)", s.ExtraKorridorer)
 	}

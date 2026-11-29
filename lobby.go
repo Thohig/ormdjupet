@@ -104,7 +104,13 @@ type spelarvy struct {
 	ChunkSida     int         `json:"chunkSida,omitempty"` // rutor längs en chunks sida
 	Chunks        []chunkvy   `json:"chunks,omitempty"`    // de nya chunkarna nära den egna vandraren
 	Ser           *siktvy     `json:"ser,omitempty"`       // det den egna vandraren ser, när det har ändrats
-	Sken          [][2]int    `json:"sken,omitempty"`      // facklor man ser på avstånd utan att se den som bär dem
+	Borta         [][2]int    `json:"borta,omitempty"`     // facklorna som har tagits, på sina rutor
+	Fackla        float64     `json:"fackla"`              // hur mycket som är kvar av den egna facklan, 0–1
+	Facklor       int         `json:"facklor"`             // släckta facklor i packningen
+	FacklorMax    int         `json:"facklorMax,omitempty"`
+	Radie         int         `json:"radie,omitempty"` // hur långt den egna facklan lyser
+	KanTa         bool        `json:"kanTa,omitempty"` // den egna vandraren står framför en väggfackla
+	Sken          [][2]int    `json:"sken,omitempty"`  // facklor man ser på avstånd utan att se den som bär dem
 }
 
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
@@ -116,6 +122,7 @@ type chunkvy struct {
 	Rutor   string   `json:"rutor"`
 	Facklor [][3]int `json:"facklor"` // x och y i chunken, och hållet (djupet.go)
 	Sett    string   `json:"sett"`    // det vandraren har sett i chunken, en bit per ruta (sikt.go)
+	Losa    [][2]int `json:"losa"`    // släckta facklor på golvet, x och y i chunken
 }
 
 // chunkRadie är hur många chunks åt varje håll från den egna vandraren
@@ -199,11 +206,22 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		if v == nil {
 			continue
 		}
-		if o, ok := onskan[p.Nr]; ok && !v.Uppe && v.onska(o) {
-			l.logga("logg_upp", "namn", p.Namn)
+		if o, ok := onskan[p.Nr]; ok && !v.Uppe {
+			switch o {
+			case "ta":
+				l.vand.ta(v, l.data)
+			case "tand":
+				v.tand(l.data)
+			default:
+				if v.onska(o) {
+					l.logga("logg_upp", "namn", p.Namn)
+				}
+			}
 		}
 		l.vand.stega(p.Nr, v, takt, l.data)
 		if !v.Uppe {
+			v.branna(l.data)
+			l.vand.plocka(v, l.data)
 			l.vand.sikten(v, l.data)
 		}
 		slut = slut && v.Uppe
@@ -250,6 +268,10 @@ func (l *lobby) sikt(v *spelarvy, p *grund.Plats) {
 		return
 	}
 	v.Chunks = l.nyaChunks(p)
+	v.Borta = l.vand.Borta
+	v.Fackla = float64(jag.Fackla) / float64(max(1, l.data.takter(l.data.Sikten.Brinntid)))
+	v.Facklor, v.FacklorMax, v.Radie = jag.Facklor, l.data.Sikten.FacklorMax, jag.radie(l.data)
+	_, v.KanTa = l.vand.vaggfackla(jag)
 	s := l.vand.sikten(jag, l.data)
 	if l.serSkickad == nil {
 		l.serSkickad = map[int][4]int{}
@@ -322,11 +344,19 @@ func (l *lobby) nyaChunks(p *grund.Plats) []chunkvy {
 					rutor[i] = rutaVagg
 				}
 			}
-			facklor := c.Facklor
-			if facklor == nil {
-				facklor = [][3]int{}
+			facklor := [][3]int{}
+			for _, f := range c.Facklor {
+				if !dj.borta[[2]int{x*dj.n + f[0], y*dj.n + f[1]}] {
+					facklor = append(facklor, f)
+				}
 			}
-			ut = append(ut, chunkvy{x, y, c.Sort, string(rutor), facklor, v.settBitar(dj.n, x, y)})
+			losa := [][2]int{}
+			for _, f := range c.Losa {
+				if !dj.borta[[2]int{x*dj.n + f[0], y*dj.n + f[1]}] {
+					losa = append(losa, f)
+				}
+			}
+			ut = append(ut, chunkvy{x, y, c.Sort, string(rutor), facklor, v.settBitar(dj.n, x, y), losa})
 		}
 	}
 	return ut

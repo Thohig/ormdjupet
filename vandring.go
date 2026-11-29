@@ -53,6 +53,11 @@ type vandrare struct {
 	// Sett är det vandraren har sett, en bitmask per chunk (sikt.go).
 	Sett map[string][]uint64 `json:"sett,omitempty"`
 
+	// Fackla är så många takter den tända facklan har kvar, och Facklor
+	// hur många släckta vandraren bär.
+	Fackla  int `json:"fackla"`
+	Facklor int `json:"facklor"`
+
 	// vag är vägen till målet, som söks en gång och följs steg för steg,
 	// och sikt det vandraren ser. De sparas inte i bilden; de räknas igen
 	// när de behövs.
@@ -68,6 +73,9 @@ func (v *vandrare) paIngangen() bool { return [2]int{v.X, v.Y} == v.Ingang }
 type vandring struct {
 	V    map[int]*vandrare `json:"v"` // på plats
 	Mote string            `json:"mote"`
+	// Borta är facklorna som har tagits från väggarna eller golvet, på
+	// sina rutor i djupet. Det är det enda i djupet som ändras än.
+	Borta [][2]int `json:"borta,omitempty"`
 	// Motet är takten då vandrarna först såg varandra, 0 innan.
 	Motet int `json:"motet,omitempty"`
 	djup  *Djup
@@ -80,7 +88,7 @@ func nyVandring(k *grund.Kvall, d *Data, mote string) *vandring {
 	for _, p := range k.Platser() {
 		g := w.djup.Ingang(p.Nr)
 		// Steg står så långt bak att det första steget kan tas direkt.
-		v := &vandrare{X: g[0], Y: g[1], FranX: g[0], FranY: g[1], Ingang: g, Steg: -d.Takt.TakterPerSteg}
+		v := &vandrare{X: g[0], Y: g[1], FranX: g[0], FranY: g[1], Ingang: g, Steg: -d.Takt.TakterPerSteg, Fackla: d.takter(d.Sikten.Brinntid)}
 		if p.AI {
 			v.AIUpp = k.Takter(sekunder(lotta(k, d.Takt.AINere)))
 		}
@@ -93,6 +101,92 @@ func nyVandring(k *grund.Kvall, d *Data, mote string) *vandring {
 func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup = nyttDjup(k.Fro.Nu, &d.Djupet, w.Mote)
 	w.djup.vaggfacklaRadie = d.Sikten.VaggfacklaRadie
+	for _, p := range w.Borta {
+		w.djup.borta[p] = true
+	}
+}
+
+// takter räknar om sekunder till takter med takten i data/takt.json.
+func (d *Data) takter(s float64) int { return int(s*float64(d.Takt.TakterISekunden) + 0.5) }
+
+// branna låter facklan brinna en takt. När den slocknar tänds nästa ur
+// packningen.
+func (v *vandrare) branna(d *Data) {
+	if v.Fackla > 0 {
+		v.Fackla--
+	}
+	if v.Fackla == 0 && v.Facklor > 0 {
+		v.Facklor--
+		v.Fackla = d.takter(d.Sikten.Brinntid)
+	}
+}
+
+// tand tänder en ny fackla ur packningen; den gamla kastas.
+func (v *vandrare) tand(d *Data) {
+	if v.Facklor > 0 {
+		v.Facklor--
+		v.Fackla = d.takter(d.Sikten.Brinntid)
+	}
+}
+
+// vaggfackla ger väggfacklan vandraren står framför, om det finns någon
+// som sitter kvar: rutan den sitter på.
+func (w *vandring) vaggfackla(v *vandrare) ([2]int, bool) {
+	dj := w.djup
+	n := dj.n
+	cx, cy := golvdiv(v.X, n), golvdiv(v.Y, n)
+	for by := cy - 1; by <= cy+1; by++ {
+		for bx := cx - 1; bx <= cx+1; bx++ {
+			for _, f := range dj.Chunk(bx, by).Facklor {
+				p := [2]int{bx*n + f[0], by*n + f[1]}
+				if facklansRuta(p[0], p[1], f[2]) == [2]int{v.X, v.Y} && !dj.borta[p] {
+					return p, true
+				}
+			}
+		}
+	}
+	return [2]int{}, false
+}
+
+// taBort tar en fackla ur djupet, för båda.
+func (w *vandring) taBort(p [2]int, vagg bool) {
+	w.djup.borta[p] = true
+	w.Borta = append(w.Borta, p)
+	if vagg {
+		w.djup.ljusversion++
+	}
+}
+
+// ta tar väggfacklan vandraren står framför: den egna facklan blir full,
+// och väggen blir mörk.
+func (w *vandring) ta(v *vandrare, d *Data) bool {
+	p, ok := w.vaggfackla(v)
+	if !ok {
+		return false
+	}
+	w.taBort(p, true)
+	v.Fackla = d.takter(d.Sikten.Brinntid)
+	return true
+}
+
+// plocka tar upp en släckt fackla där vandraren står, om packningen har
+// plats.
+func (w *vandring) plocka(v *vandrare, d *Data) bool {
+	if v.Facklor >= d.Sikten.FacklorMax {
+		return false
+	}
+	dj := w.djup
+	n := dj.n
+	cx, cy := golvdiv(v.X, n), golvdiv(v.Y, n)
+	for _, l := range dj.Chunk(cx, cy).Losa {
+		p := [2]int{cx*n + l[0], cy*n + l[1]}
+		if p == [2]int{v.X, v.Y} && !dj.borta[p] {
+			w.taBort(p, false)
+			v.Facklor++
+			return true
+		}
+	}
+	return false
 }
 
 // sikten ger det vandraren ser, och räknar det om det behövs.
@@ -101,8 +195,20 @@ func (w *vandring) sikten(v *vandrare, d *Data) *sikt {
 	return v.sikt
 }
 
-// radie är hur långt vandrarens fackla lyser.
-func (v *vandrare) radie(d *Data) int { return d.Sikten.Radie }
+// radie är hur långt vandrarens fackla lyser: hela radien tills den börjar
+// slockna, sedan mindre och mindre, och när den har slocknat bara det
+// närmaste.
+func (v *vandrare) radie(d *Data) int {
+	s := d.Sikten
+	if v.Fackla <= 0 {
+		return s.RadieSlocknad
+	}
+	sista := d.takter(s.SlocknarSista)
+	if v.Fackla >= sista || sista == 0 {
+		return s.Radie
+	}
+	return s.RadieSlocknande + ((s.Radie-s.RadieSlocknande)*v.Fackla+sista-1)/sista
+}
 
 // lotta ger ett tal mellan de två, med fröets slump.
 func lotta(k *grund.Kvall, mellan [2]float64) float64 {
@@ -113,7 +219,7 @@ func lotta(k *grund.Kvall, mellan [2]float64) float64 {
 // vilken: g (gå åt hall), m (gå till rutan), sta eller upp.
 func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	switch {
-	case o == "sta" || o == "upp":
+	case o == "sta" || o == "upp" || o == "ta" || o == "tand":
 		return o, "", ruta, true
 	case strings.HasPrefix(o, "g:"):
 		h := o[2:]

@@ -24,6 +24,10 @@ type Spelvy = {
   vandrare?: Vandrarvy[];
   chunkSida?: number;
   chunks?: Chunkvy[];
+  fackla?: number;
+  facklor?: number;
+  facklorMax?: number;
+  kanTa?: boolean;
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -118,6 +122,8 @@ $("tillLobbyn").onclick = () => atgard("/spelledare/lobby").catch(() => {});
 // Önskemålen till kvällen.
 const onska = (onskan: string) => kanal.skicka({ t: "onskan", onskan });
 $("gaUpp").onclick = () => onska("upp");
+$("taFacklan").onclick = () => onska("ta");
+$("tandNy").onclick = () => onska("tand");
 
 // Tangenterna: piltangenterna och WASD går så länge de hålls. Hålls flera
 // gäller den senaste, och släpps den gäller den som hölls innan.
@@ -141,6 +147,10 @@ window.addEventListener("keydown", (e) => {
     onska("sta");
   } else if (e.key === "u" || e.key === "U") {
     onska("upp");
+  } else if (e.key === "f" || e.key === "F") {
+    onska("ta");
+  } else if (e.key === "t" || e.key === "T") {
+    onska("tand");
   } else if (e.key === "z" || e.key === "Z") {
     karta3d?.byt(0);
   } else if (e.key === "+") {
@@ -238,6 +248,15 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   $("slutet").hidden = !slut;
   $("tillLobbyn").hidden = !slut || !s.spelledare;
   $("gaUpp").hidden = slut || !paIngangen;
+  $("taFacklan").hidden = slut || !s.kanTa || !!jag?.uppe;
+
+  // Facklan.
+  const fackla = s.fackla ?? 0;
+  $("facklan").hidden = slut || !jag || !!jag.uppe;
+  $("facklanKvar").style.width = Math.round(fackla * 100) + "%";
+  $("facklanKvar").parentElement!.classList.toggle("lag", fackla < 0.25);
+  $("facklorKvar").textContent = t("i_packningen", { n: s.facklor ?? 0 });
+  $("tandNy").hidden = !(s.facklor ?? 0);
   const plats = v.platser.find((p) => p.nr === v.du);
   let text = "";
   if (slut) text = "";
@@ -245,8 +264,9 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   else if (jag?.uppe) text = t("du_ar_uppe");
   else if (plats?.overtagen) text = t("ai_gar_for_dig");
   else if (paIngangen) text = t("pa_ingangen");
+  else if (fackla <= 0) text = t("slocknad");
   $("vandringText").textContent = text;
-  $("kartrad").hidden = !text && $("gaUpp").hidden;
+  $("kartrad").hidden = !text && $("gaUpp").hidden && $("taFacklan").hidden;
   $("styrning").textContent = slut ? "" : t(matchMedia("(pointer: coarse)").matches ? "styrning_tryck" : "styrning");
 }
 

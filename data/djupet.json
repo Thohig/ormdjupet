@@ -18,6 +18,8 @@
       "_facklor": "Facklor per rum, på rummets norra och västra murar, som vetter mot kameran.",
       "facklor": [1, 3]
     },
+    "_losa_facklor": "Släckta facklor på golvet att hitta: så många per chunk i snitt nära ingångarna (bas), så mycket fler för varje chunk längre bort (per_chunk_bort), och högst så många i en chunk.",
+    "losa_facklor": { "bas": 0.3, "per_chunk_bort": 0.12, "hogst": 2 },
     "grottor": {
       "vagg_fran_borjan": 0.46,
       "varv": 5,

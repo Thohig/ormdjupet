@@ -4,6 +4,13 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Sikten, steg 2: facklan.** Facklan brinner i sex minuter, och den
+  sista och en halv minuten krymper skenet; utan fackla ser man bara det
+  närmaste. Man tar en väggfackla med F eller knappen när man står framför
+  den, och då blir väggen mörk för båda. Generatorn lägger släckta facklor
+  på golvet, fler längre bort; den som går på en tar upp den, högst tre,
+  och nästa tänds när den tända slocknar, eller med T. De tagna facklorna
+  sparas i bilden. Mätaren står uppe till vänster.
 - **Sikten, steg 1: sikten i Go.** `sikt.go` räknar vad varje vandrare
   ser med skuggkastning på rutnätet: rutor med fri sikt inom facklans
   radie, och rutor som en väggfackla lyser upp, högst 24 rutor bort
