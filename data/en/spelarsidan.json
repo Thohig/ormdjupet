@@ -1,5 +1,7 @@
 {
   "spelarsidan": {
+    "kronika_sek": "{n} s",
+    "kronika_min": "{n} min",
     "kort_motet": "You have met",
     "kort_motet_text": "You have copied each other's maps.",
     "kort_fotspar": "Fresh footprints",

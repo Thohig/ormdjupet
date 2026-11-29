@@ -1,6 +1,8 @@
 {
   "_om": "Spelarsidans texter (klient/index.html, klient/src/spelarsida.ts) och raderna i loggen som kvällen skickar dit (logg_*), på nyckel. Sidan visar dem med t(\"nyckel\") och data-t=\"nyckel\" (klient/src/grund/texter.ts). {namn} och liknande fylls i.",
   "spelarsidan": {
+    "kronika_sek": "{n} s",
+    "kronika_min": "{n} min",
     "kort_motet": "Ni har mötts",
     "kort_motet_text": "Ni har ritat av varandras kartor.",
     "kort_fotspar": "Färska fotspår",
