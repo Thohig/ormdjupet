@@ -1,23 +1,74 @@
 {
-  "_om": "Spelkorten (spelkort.go, klient/src/spelkort.ts, docs/spelkorten.md). Ett kort kommer när något ändrar en vandrare. ordning är sorterna efter hur viktiga de är; det viktigaste står först i raden. visa_sekunder är hur länge ett kort står, extra_sekunder hur mycket längre för varje kort till i raden, och samla_sekunder hur nära kort ska komma för att hamna i samma rad. motiv är bilderna sidan kan rita (klient/src/kortbilder.ts). kort är korten som inte kommer från en varelse, en fälla eller en klass: sorten och motivet; rubriken och texten står i spelarsidan.json som kort_<id> och kort_<id>_text.",
+  "_om": "Spelkorten (spelkort.go, klient/src/spelkort.ts, docs/spelkorten.md). Ett kort kommer när något ändrar en vandrare. ordning är sorterna efter hur viktiga de är; det viktigaste står först i raden. visa_sekunder är hur länge ett kort står, extra_sekunder hur mycket längre för varje kort till i raden, och samla_sekunder hur nära kort ska komma för att hamna i samma rad. motiv är bilderna sidan kan rita (klient/src/kortbilder.ts). kort är korten som inte kommer från en varelse, en fälla eller en klass: sorten och motivet; rubriken och texten står i spelarsidan.json som kort_<id> och kort_<id>_text. stor säger att kortet står stort mitt på kartan.",
   "spelkort": {
-    "ordning": ["doden", "motet", "uppe", "striden", "fallan", "varelsen", "guldet", "facklan", "sparen"],
+    "ordning": [
+      "doden",
+      "motet",
+      "uppe",
+      "striden",
+      "fallan",
+      "varelsen",
+      "guldet",
+      "facklan",
+      "sparen"
+    ],
     "visa_sekunder": 5,
     "extra_sekunder": 2,
     "samla_sekunder": 2,
     "motiv": [
-      "fackla", "slocknad",
-      "fallgaller", "rasande_golv", "pilar", "dimma", "ormgrop", "skinn", "klocka", "morker",
-      "krypare", "yngel", "fjallvakt", "gallgast", "benvaktare",
-      "guld", "kista", "packning", "dod", "ut",
-      "legoknekt", "tjuv", "magiker",
-      "fotspar", "uppsatt", "tecken", "ljud", "viskning", "motet", "fick_fackla"
+      "fackla",
+      "slocknad",
+      "fallgaller",
+      "rasande_golv",
+      "pilar",
+      "dimma",
+      "ormgrop",
+      "skinn",
+      "klocka",
+      "morker",
+      "krypare",
+      "yngel",
+      "fjallvakt",
+      "gallgast",
+      "benvaktare",
+      "guld",
+      "kista",
+      "packning",
+      "dod",
+      "ut",
+      "legoknekt",
+      "tjuv",
+      "magiker",
+      "fotspar",
+      "uppsatt",
+      "tecken",
+      "ljud",
+      "viskning",
+      "motet",
+      "fick_fackla"
     ],
     "kort": {
-      "fackla_tagen": { "slag": "facklan", "bild": "fackla" },
-      "fackla_hittad": { "slag": "facklan", "bild": "fackla" },
-      "fackla_ny": { "slag": "facklan", "bild": "fackla" },
-      "slocknad": { "slag": "facklan", "bild": "slocknad" }
+      "fackla_tagen": {
+        "slag": "facklan",
+        "bild": "fackla"
+      },
+      "fackla_hittad": {
+        "slag": "facklan",
+        "bild": "fackla"
+      },
+      "fackla_ny": {
+        "slag": "facklan",
+        "bild": "fackla"
+      },
+      "slocknad": {
+        "slag": "facklan",
+        "bild": "slocknad"
+      },
+      "doden": {
+        "slag": "doden",
+        "bild": "dod",
+        "stor": true
+      }
     }
   }
 }

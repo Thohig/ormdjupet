@@ -66,6 +66,11 @@ func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse, narstrid
 	if e.Liv <= 0 {
 		l.vand.dor(e, takt, t)
 		l.loggaTill(nr, loggrad{Varelse: e.Typ, Text: "dor", Nr: e.ID})
+		var rader []kortrad
+		if t.Guld > 0 {
+			rader = append(rader, kortrad{l.data.Text("rad_tappade", "guld", strconv.Itoa(t.Guld)), "gold"})
+		}
+		l.kortVarelse(v, e, "striden", true, l.data.varelseText(e.Typ, "dor", e.ID), rader...)
 	}
 }
 
@@ -137,6 +142,9 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	}
 	v.Liv -= t.Skada
 	v.Traffad = takt
+	if v.Liv > 0 {
+		l.kortVarelse(v, e, "striden", false, "", l.radLiv(v, t.Skada))
+	}
 	if v.Liv <= 0 {
 		l.vandrarenDor(k, e.Jagar, v, "v:"+e.Typ)
 	} else if v.Liv == 1 {
@@ -170,6 +178,7 @@ func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare, orsak string) 
 	if p := k.Plats(nr); p != nil {
 		l.logga("logg_dog", "namn", p.Namn)
 	}
+	l.kortUr(v, "doden", kortrad{l.data.Text("rad_doden"), "dim"})
 }
 
 // vila ger tillbaka ett liv till den som inte har stridit på en stund,

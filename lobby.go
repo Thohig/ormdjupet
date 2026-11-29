@@ -418,7 +418,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		}
 		l.plockaHog(p.Nr, v)
 		l.vand.sikten(v, l.data)
-		l.vand.upptacka(v, l.data)
+		l.vand.upptacka(v, l.data, l)
 		l.utlos(k, p.Nr, v)
 	}
 	l.vand.minnasAndra(takt)

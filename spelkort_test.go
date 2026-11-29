@@ -62,3 +62,21 @@ func TestKortenHarEttTak(t *testing.T) {
 		t.Fatal("storForsta")
 	}
 }
+
+func TestKortForStridOchDod(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	k.Gor(func() {
+		v := l.vand.V[0]
+		e := &varelse{ID: 7, Typ: "krypare", X: v.X + 1, Y: v.Y, Liv: 1, Jagar: -1}
+		l.vand.Varelser = append(l.vand.Varelser, e)
+		l.kortVarelse(v, e, "striden", false, "", l.radLiv(v, 1))
+		l.vandrarenDor(k, 0, v, "v:krypare")
+	})
+	kort := kortAv(k, l, 0)
+	if len(kort) != 2 || kort[0].Slag != "striden" || kort[0].Rubrik == "" || !kort[1].Stor || kort[1].Slag != "doden" {
+		t.Fatalf("korten blev %+v", kort)
+	}
+	if kort[0].Rubrik[0] < 'A' || kort[0].Rubrik[0] > 'Z' {
+		t.Fatalf("rubriken börjar inte med stor bokstav: %q", kort[0].Rubrik)
+	}
+}

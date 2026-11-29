@@ -411,6 +411,7 @@ func (l *lobby) loggaSedda() {
 			}
 			e.Sedd[nr] = true
 			l.loggaTill(nr, loggrad{Varelse: e.Typ, Text: "dyker_upp", Nr: e.ID})
+			l.kortVarelse(v, e, "varelsen", false, l.data.varelseText(e.Typ, "dyker_upp", e.ID))
 		}
 	}
 }

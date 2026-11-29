@@ -27,6 +27,7 @@ type Kortdata struct {
 type Kortdef struct {
 	Slag string `json:"slag"`
 	Bild string `json:"bild"`
+	Stor bool   `json:"stor,omitempty"` // stort mitt på kartan
 }
 
 func (d *Data) kontrolleraKorten(k *grund.Kontroll) {
@@ -124,7 +125,7 @@ func (l *lobby) kortUr(v *vandrare, id string, rader ...kortrad) {
 	if t, ok := l.data.Spelarsidan[kortNyckel(id)+"_text"]; ok {
 		text = t
 	}
-	l.laggKort(v, spelkort{Slag: def.Slag, Bild: def.Bild, Rubrik: l.data.Text(kortNyckel(id)), Text: text, Rader: rader})
+	l.laggKort(v, spelkort{Slag: def.Slag, Bild: def.Bild, Rubrik: l.data.Text(kortNyckel(id)), Text: text, Rader: rader, Stor: def.Stor})
 }
 
 // radFacklor är raden om facklorna i packningen.
@@ -153,4 +154,32 @@ func toUpper(r rune) rune {
 		return r - 32
 	}
 	return r
+}
+
+// motivFor ger motivet för innehåll i data/: fältet bild, annars id:t.
+func motivFor(bild, id string) string {
+	if bild != "" {
+		return bild
+	}
+	return id
+}
+
+// radLiv är raden om liven man förlorade.
+func (l *lobby) radLiv(v *vandrare, forlorade int) kortrad {
+	return kortrad{l.data.Text("rad_liv", "n", strconv.Itoa(forlorade), "kvar", strconv.Itoa(max(0, v.Liv))), "varn"}
+}
+
+// kortVarelse är kortet när en varelse dyker upp, träffar en eller faller.
+func (l *lobby) kortVarelse(v *vandrare, e *varelse, slag string, fallen bool, text string, rader ...kortrad) {
+	t := l.data.varelsetyp(e.Typ)
+	if t == nil {
+		return
+	}
+	l.laggKort(v, spelkort{Slag: slag, Bild: motivFor(t.Bild, t.ID), Rubrik: t.Kort, Text: text, Rader: rader, Fallen: fallen})
+}
+
+// kortFalla är kortet när en fälla slår till, eller nedtonat när man
+// upptäcker en gömd.
+func (l *lobby) kortFalla(v *vandrare, t *Fallatyp, svag bool, text string, rader ...kortrad) {
+	l.laggKort(v, spelkort{Slag: "fallan", Bild: motivFor(t.Bild, t.ID), Rubrik: t.Kort, Text: text, Rader: rader, Svag: svag})
 }

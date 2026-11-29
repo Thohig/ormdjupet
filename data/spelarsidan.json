@@ -1,6 +1,16 @@
 {
   "_om": "Spelarsidans texter (klient/index.html, klient/src/spelarsida.ts) och raderna i loggen som kvällen skickar dit (logg_*), på nyckel. Sidan visar dem med t(\"nyckel\") och data-t=\"nyckel\" (klient/src/grund/texter.ts). {namn} och liknande fylls i.",
   "spelarsidan": {
+    "rad_liv": "−{n} liv. Du har {kvar} kvar.",
+    "rad_tappade": "Den tappade {guld} guld på golvet.",
+    "rad_fast": "Du sitter fast en stund.",
+    "rad_langsam": "Du går långsammare en stund.",
+    "rad_slack": "Facklan slocknade.",
+    "rad_larm": "Varelserna runt omkring vaknar.",
+    "kort_falla_upptackt": "Du ser den innan du kliver på den.",
+    "kort_doden": "Du dör",
+    "kort_doden_text": "Din vandring slutar här.",
+    "rad_doden": "Guldet och facklorna blir liggande där du föll.",
     "kort_fackla_tagen": "En fackla från väggen",
     "kort_fackla_tagen_text": "Den egna brinner som ny.",
     "kort_fackla_hittad": "En fackla på golvet",

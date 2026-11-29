@@ -1,5 +1,15 @@
 {
   "spelarsidan": {
+    "rad_liv": "−{n} lives. You have {kvar} left.",
+    "rad_tappade": "It dropped {guld} gold on the floor.",
+    "rad_fast": "You are stuck for a while.",
+    "rad_langsam": "You walk slower for a while.",
+    "rad_slack": "The torch went out.",
+    "rad_larm": "The creatures around wake up.",
+    "kort_falla_upptackt": "You see it before you step on it.",
+    "kort_doden": "You die",
+    "kort_doden_text": "Your wandering ends here.",
+    "rad_doden": "The gold and the torches stay where you fell.",
     "kort_fackla_tagen": "A torch from the wall",
     "kort_fackla_tagen_text": "Your own burns as if new.",
     "kort_fackla_hittad": "A torch on the floor",

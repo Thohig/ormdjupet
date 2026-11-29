@@ -152,7 +152,7 @@ func (dj *Djup) fallaVid(x, y int) (ChunkFalla, bool) {
 
 // upptacka låter vandraren upptäcka fällorna runt sig: de synliga inom
 // facklans radie, de gömda bredvid, och för den som ser fällor längre.
-func (w *vandring) upptacka(v *vandrare, d *Data) {
+func (w *vandring) upptacka(v *vandrare, d *Data, l *lobby) {
 	dj := w.djup
 	n := dj.n
 	radie := v.radie(d)
@@ -165,11 +165,15 @@ func (w *vandring) upptacka(v *vandrare, d *Data) {
 				dx, dy := x-v.X, y-v.Y
 				nara := max(abs(dx), abs(dy))
 				synlig := !f.Gomd && dx*dx+dy*dy <= radie*radie && v.ser(x, y) || nara <= serGomda && v.ser(x, y)
-				if synlig {
+				if synlig && !v.Kanda[chunkNyckel(x, y)] {
 					if v.Kanda == nil {
 						v.Kanda = map[string]bool{}
 					}
 					v.Kanda[chunkNyckel(x, y)] = true
+					// En gömd fälla man upptäcker blir ett nedtonat kort.
+					if t := d.fallatyp(f.Typ); f.Gomd && t != nil && l != nil {
+						l.kortFalla(v, t, true, d.Text("kort_falla_upptackt"))
+					}
 				}
 			}
 		}
@@ -206,6 +210,19 @@ func (l *lobby) utlos(k *grund.Kvall, nr int, v *vandrare) {
 		l.hor(k, "falla", v.X, v.Y, nr)
 	}
 	l.loggaTill(nr, loggrad{Falla: t.ID, Nr: takt})
+	var rader []kortrad
+	if t.Skada > 0 {
+		rader = append(rader, l.radLiv(&vandrare{Liv: v.Liv - t.Skada}, t.Skada))
+	}
+	for _, r := range []struct {
+		pa  bool
+		key string
+	}{{t.FastSek > 0, "rad_fast"}, {t.LangsSek > 0, "rad_langsam"}, {t.Slack, "rad_slack"}, {t.Larm, "rad_larm"}} {
+		if r.pa {
+			rader = append(rader, kortrad{l.data.Text(r.key), "varn"})
+		}
+	}
+	l.kortFalla(v, t, false, l.data.fallaText(t.ID, takt), rader...)
 	v.Hall, v.Mal, v.vag = "", nil, nil
 	if t.FastSek > 0 {
 		v.FastTill = takt + l.data.takter(t.FastSek)

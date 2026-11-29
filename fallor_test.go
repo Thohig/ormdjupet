@@ -47,7 +47,7 @@ func TestGomdFallaSynsForstBredvid(t *testing.T) {
 	var p [2]int
 	k.Gor(func() {
 		p = ritadFalla(t, l, "pilar", 2, true)
-		l.vand.upptacka(l.vand.V[0], l.data)
+		l.vand.upptacka(l.vand.V[0], l.data, nil)
 	})
 	if gor(k, func() bool { return l.vand.V[0].Kanda[chunkNyckel(p[0], p[1])] }) {
 		t.Fatal("en gömd fälla två rutor bort syntes")
@@ -55,7 +55,7 @@ func TestGomdFallaSynsForstBredvid(t *testing.T) {
 	// Tjuven ser den på två rutors håll.
 	k.Gor(func() {
 		l.vand.V[0].Klass = "tjuv"
-		l.vand.upptacka(l.vand.V[0], l.data)
+		l.vand.upptacka(l.vand.V[0], l.data, nil)
 	})
 	if !gor(k, func() bool { return l.vand.V[0].Kanda[chunkNyckel(p[0], p[1])] }) {
 		t.Fatal("Tjuven såg inte den gömda fällan")
@@ -67,7 +67,7 @@ func TestVagenGarRuntKandaFallor(t *testing.T) {
 	var p [2]int
 	k.Gor(func() {
 		p = ritadFalla(t, l, "pilar", 1, false)
-		l.vand.upptacka(l.vand.V[0], l.data)
+		l.vand.upptacka(l.vand.V[0], l.data, nil)
 	})
 	liv := vandrareNr(k, l, 0).Liv
 	v := vandrareNr(k, l, 0)
