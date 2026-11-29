@@ -1,0 +1,396 @@
+package grund
+
+// Kvällen: allt som händer så länge skalet (eller den lokala servern) är
+// öppet. Den håller platserna, vilka sidor som är anslutna, omgångens
+// rundor, fröet och AI som tar över en frånvarande spelare. Spelet kopplas
+// in genom Spel och vet själv vad ett drag gör.
+//
+// Allt i en kväll sker med låset taget. Gor tar låset; metoderna som spelet
+// anropar från sina egna anrop (de i Spel) förutsätter att det redan är
+// taget.
+
+import (
+	"crypto/rand"
+	"encoding/base32"
+	"errors"
+	"strings"
+	"sync"
+	"time"
+)
+
+// Fas är var kvällen står.
+type Fas string
+
+const (
+	FasLobby  Fas = "lobby"  // innan en omgång; platser kommer och går
+	FasOmgang Fas = "omgang" // en omgång pågår, runda för runda
+	FasSlut   Fas = "slut"   // omgången är slut; nästa kan börja
+)
+
+// Spel är det kvällen behöver av spelet. Alla anrop sker med låset taget,
+// så spelet får anropa kvällens metoder direkt men inte Gor.
+type Spel interface {
+	// NyttNamn ger ett namn till en ny plats.
+	NyttNamn(k *Kvall) string
+	// Meddelande tar hand om ett meddelande från en sida som grunden inte
+	// känner till. raw är hela meddelandet.
+	Meddelande(k *Kvall, kl *Klient, typ string, raw []byte)
+	// Tillstand är det som platsen p ser av spelet. p är nil för en sida
+	// utan plats.
+	Tillstand(k *Kvall, p *Plats) any
+	// BorjaOmgang körs när en omgång börjar, efter att fröet är satt.
+	BorjaOmgang(k *Kvall)
+	// ArKvar säger om platsen fortfarande är med i omgången och ska välja
+	// drag. Den som har tagit sig ut eller är utkastad är inte kvar.
+	ArKvar(k *Kvall, p *Plats) bool
+	// GiltigtDrag säger om p får välja drag just nu.
+	GiltigtDrag(k *Kvall, p *Plats, drag string) bool
+	// AIDrag väljer ett drag åt en plats som AI:n spelar.
+	AIDrag(k *Kvall, p *Plats) string
+	// Avgor avgör rundan. drag har ett drag för varje plats som är kvar,
+	// tomt för den som inte valde något. Svarar sant när omgången är slut.
+	Avgor(k *Kvall, drag map[int]string) bool
+	// Handelse säger att något har hänt med en plats, så att spelet kan
+	// berätta det.
+	Handelse(k *Kvall, h Handelse)
+}
+
+// Regler är det kvällen behöver veta från början.
+type Regler struct {
+	MaxPlatser int           // högst så många platser, förval 8
+	Franvaro   int           // rundor innan AI tar över; 0 = aldrig
+	Turtid     time.Duration // längsta tid för en runda; 0 = ingen gräns
+	// MinstaRunda är den kortaste tid en runda står, även när alla har valt.
+	// Med bara AI-spelare går omgången annars på ett ögonblick. 0 i
+	// simuleringen och testerna.
+	MinstaRunda time.Duration
+}
+
+// Kvall är kvällen.
+type Kvall struct {
+	mu       sync.Mutex
+	spel     Spel
+	regler   Regler
+	Fro      *Fro
+	platser  []*Plats // nil är en ledig plats
+	klienter map[*Klient]bool
+	aiAntal  int // så många AI-spelare som spelledaren vill ha
+	stangd   bool
+	omgang   omgangsdata
+	sparing  sparing // ögonblicksbilden som sparas när något ändras (bild.go)
+}
+
+// NyKvall ger en kväll i lobbyn. fro är den första omgångens frö, 0 för
+// ett slumpat.
+func NyKvall(spel Spel, r Regler, fro uint64) *Kvall {
+	if r.MaxPlatser <= 0 {
+		r.MaxPlatser = 8
+	}
+	k := &Kvall{
+		spel:     spel,
+		regler:   r,
+		Fro:      NyttFro(fro),
+		platser:  make([]*Plats, r.MaxPlatser),
+		klienter: map[*Klient]bool{},
+	}
+	k.omgang.fas = FasLobby
+	return k
+}
+
+// Gor kör f med låset taget.
+func (k *Kvall) Gor(f func()) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	f()
+}
+
+// Regler ger kvällens regler.
+func (k *Kvall) Regler() Regler { return k.regler }
+
+// SattFranvaro ändrar hur många rundor det tar innan AI:n tar över.
+func (k *Kvall) SattFranvaro(rundor int) { k.regler.Franvaro = max(0, rundor) }
+
+// SattTurtid ändrar den längsta tiden för en runda, från nästa runda.
+func (k *Kvall) SattTurtid(d time.Duration) { k.regler.Turtid = max(0, d) }
+
+// Plats är en av kvällens platser, som en människa eller en AI-spelare
+// sitter på.
+type Plats struct {
+	Nr   int    // 0 till MaxPlatser-1
+	Namn string // slumpat av spelet
+	// AI är sant för en AI-spelare, som datorn spelar från början.
+	AI bool
+	// Overtagen är sant när AI:n spelar åt en människa som har gått eller
+	// står still.
+	Overtagen bool
+
+	// varSpelledare är sant när sidan som senast satt här var
+	// spelledarens. Den platsen står kvar när en omgång börjar, även om
+	// spelledaren är på värdsidan just då.
+	varSpelledare bool
+	nyckel        string  // platsnyckeln; bara den spelarens webbläsare har den
+	klient        *Klient // sidan som sitter här, nil när den är borta
+	bortaRunda    int     // rundan människan gick, 0 när hen är här
+	stilla        int     // rundor i rad utan eget drag
+}
+
+// Ansluten är sant när en sida sitter på platsen.
+func (p *Plats) Ansluten() bool { return p.klient != nil }
+
+// Klient är sidan som sitter på platsen, eller nil.
+func (p *Plats) Klient() *Klient { return p.klient }
+
+// Spelledare är sant när sidan på platsen kommer från spelledarens dator.
+func (p *Plats) Spelledare() bool { return p.klient != nil && p.klient.Lokal }
+
+// AIStyr är sant när datorn väljer platsens drag.
+func (p *Plats) AIStyr() bool { return p.AI || p.Overtagen }
+
+// Platser ger alla platser som någon sitter på, i ordning.
+func (k *Kvall) Platser() []*Plats {
+	var ut []*Plats
+	for _, p := range k.platser {
+		if p != nil {
+			ut = append(ut, p)
+		}
+	}
+	return ut
+}
+
+// Plats ger platsen nr, eller nil.
+func (k *Kvall) Plats(nr int) *Plats {
+	if nr < 0 || nr >= len(k.platser) {
+		return nil
+	}
+	return k.platser[nr]
+}
+
+// Manniskor räknar platserna med människor, anslutna och inte.
+func (k *Kvall) Manniskor() (anslutna, borta int) {
+	for _, p := range k.Platser() {
+		switch {
+		case p.AI:
+		case p.Ansluten():
+			anslutna++
+		default:
+			borta++
+		}
+	}
+	return
+}
+
+// HandelseTyp är vad som har hänt med en plats.
+type HandelseTyp string
+
+const (
+	HandelseNy        HandelseTyp = "ny"        // en ny plats
+	HandelseBort      HandelseTyp = "bort"      // platsen är borta ur kvällen
+	HandelseBorta     HandelseTyp = "borta"     // människan har gått
+	HandelseTillbaka  HandelseTyp = "tillbaka"  // människan är tillbaka
+	HandelseOvertagen HandelseTyp = "overtagen" // AI:n spelar åt människan
+	HandelseAterfick  HandelseTyp = "aterfick"  // människan spelar själv igen
+	HandelseAnnanFlik HandelseTyp = "annanflik" // en annan flik tog platsen
+)
+
+// Handelse är något som har hänt med en plats.
+type Handelse struct {
+	Typ   HandelseTyp
+	Plats *Plats
+}
+
+func (k *Kvall) handelse(t HandelseTyp, p *Plats) {
+	k.spel.Handelse(k, Handelse{Typ: t, Plats: p})
+}
+
+// nyNyckel ger en slumpad platsnyckel.
+func nyNyckel() string {
+	b := make([]byte, 15)
+	rand.Read(b)
+	return strings.ToLower(base32.StdEncoding.EncodeToString(b))
+}
+
+// anslut sätter sidan på en plats. Har sidan en platsnyckel som hör till
+// en plats får den tillbaka platsen. Är nyckeln flikens egen (egen) tar
+// den platsen även om en annan anslutning sitter där, eftersom det är
+// samma flik som har laddats om eller tappat anslutningen; den nyaste
+// vinner. En lånad nyckel, från en annan flik i samma webbläsare, ger bara
+// platsen när ingen sitter där, så att två flikar blir två spelare.
+// Annars får sidan en ny plats om det går.
+func (k *Kvall) anslut(kl *Klient, nyckel string, egen bool) {
+	if kl.plats != nil {
+		return
+	}
+	if p := k.platsMedNyckel(nyckel); p != nil && (egen || !p.Ansluten()) {
+		k.tillbaka(kl, p)
+		return
+	}
+	if k.omgang.fas == FasOmgang {
+		kl.Skicka(map[string]string{"t": "pagar"})
+		k.skickaTill(kl)
+		return
+	}
+	nr := k.ledigPlats()
+	if nr < 0 {
+		kl.Skicka(map[string]string{"t": "full"})
+		k.skickaTill(kl)
+		return
+	}
+	p := &Plats{Nr: nr, Namn: k.spel.NyttNamn(k), nyckel: nyNyckel(), klient: kl, varSpelledare: kl.Lokal}
+	k.platser[nr] = p
+	kl.plats = p
+	kl.Skicka(map[string]any{"t": "plats", "nr": p.Nr, "nyckel": p.nyckel})
+	k.handelse(HandelseNy, p)
+	k.Sand()
+}
+
+func (k *Kvall) platsMedNyckel(nyckel string) *Plats {
+	if nyckel == "" {
+		return nil
+	}
+	for _, p := range k.Platser() {
+		if !p.AI && p.nyckel == nyckel {
+			return p
+		}
+	}
+	return nil
+}
+
+// tillbaka ger sidan tillbaka sin plats.
+func (k *Kvall) tillbaka(kl *Klient, p *Plats) {
+	if gammal := p.klient; gammal != nil && gammal != kl {
+		gammal.plats = nil
+		gammal.Skicka(map[string]string{"t": "annanflik"})
+		k.handelse(HandelseAnnanFlik, p)
+	}
+	varBorta := p.klient == nil
+	p.klient, kl.plats = kl, p
+	p.varSpelledare = kl.Lokal
+	p.bortaRunda, p.stilla = 0, 0
+	kl.Skicka(map[string]any{"t": "plats", "nr": p.Nr, "nyckel": p.nyckel})
+	if p.Overtagen {
+		p.Overtagen = false
+		k.handelse(HandelseAterfick, p)
+	} else if varBorta {
+		k.handelse(HandelseTillbaka, p)
+	}
+	k.kollaPaus()
+	k.Sand()
+}
+
+// ledigPlats ger en ledig plats för en ny människa. Är alla upptagna får
+// en människa som har gått, eller sist en AI-spelare, kliva åt sidan.
+// Svarar -1 när det inte går.
+func (k *Kvall) ledigPlats() int {
+	for i, p := range k.platser {
+		if p == nil {
+			return i
+		}
+	}
+	for i, p := range k.platser {
+		if !p.AI && !p.Ansluten() {
+			k.taBort(i)
+			return i
+		}
+	}
+	for i := len(k.platser) - 1; i >= 0; i-- {
+		if k.platser[i].AI {
+			k.taBort(i)
+			return i
+		}
+	}
+	return -1
+}
+
+func (k *Kvall) taBort(nr int) {
+	p := k.platser[nr]
+	if p == nil {
+		return
+	}
+	k.platser[nr] = nil
+	if p.klient != nil {
+		p.klient.plats = nil
+	}
+	k.handelse(HandelseBort, p)
+}
+
+// lamna körs när en sida stänger. Platsen står kvar, så att samma
+// webbläsare kan komma tillbaka till den.
+func (k *Kvall) lamna(kl *Klient) {
+	p := kl.plats
+	if p == nil || p.klient != kl {
+		return
+	}
+	p.klient, kl.plats = nil, nil
+	if k.omgang.fas == FasOmgang {
+		p.bortaRunda = max(1, k.omgang.runda)
+	}
+	k.handelse(HandelseBorta, p)
+	k.kollaPaus()
+	k.Sand()
+}
+
+// rensaBorta tar bort människor som har gått och inte kommit tillbaka.
+// Körs när en omgång börjar och när kvällen går till lobbyn. Spelledarens
+// plats står kvar, eftersom spelledaren ofta är på värdsidan när omgången
+// startar; AI:n tar över tills hen går in själv igen.
+func (k *Kvall) rensaBorta() {
+	for i, p := range k.platser {
+		if p != nil && !p.AI && !p.Ansluten() && !p.varSpelledare {
+			k.taBort(i)
+		}
+	}
+}
+
+// AIAntal är så många AI-spelare som spelledaren vill ha.
+func (k *Kvall) AIAntal() int { return k.aiAntal }
+
+// SattAI sätter hur många AI-spelare som ska vara med. De kommer och går
+// direkt i lobbyn och i slutet; under en omgång gäller det från nästa.
+func (k *Kvall) SattAI(n int) {
+	k.aiAntal = max(0, min(len(k.platser)-1, n))
+	if k.omgang.fas != FasOmgang {
+		k.fyllAI()
+		k.Sand()
+	}
+}
+
+// fyllAI lägger till eller tar bort AI-spelare tills de är så många som
+// spelledaren vill, så långt platserna räcker.
+func (k *Kvall) fyllAI() {
+	ai := 0
+	for _, p := range k.Platser() {
+		if p.AI {
+			ai++
+		}
+	}
+	for i := len(k.platser) - 1; i >= 0 && ai > k.aiAntal; i-- {
+		if p := k.platser[i]; p != nil && p.AI {
+			k.taBort(i)
+			ai--
+		}
+	}
+	for i := 0; i < len(k.platser) && ai < k.aiAntal; i++ {
+		if k.platser[i] == nil {
+			p := &Plats{Nr: i, Namn: k.spel.NyttNamn(k), AI: true}
+			k.platser[i] = p
+			k.handelse(HandelseNy, p)
+			ai++
+		}
+	}
+}
+
+// Stang säger till alla sidor att kvällen är slut. De slutar då försöka
+// ansluta på nytt.
+func (k *Kvall) Stang() {
+	k.stangd = true
+	k.stoppaKlockan()
+	for kl := range k.klienter {
+		kl.Skicka(map[string]string{"t": "stangt"})
+	}
+}
+
+// Stangd är sant när kvällen är stängd.
+func (k *Kvall) Stangd() bool { return k.stangd }
+
+// ErrInteNu: det går inte i den här fasen.
+var ErrInteNu = errors.New("det går inte just nu")

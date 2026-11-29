@@ -4,6 +4,15 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Grunden, steg 2: grunden.** `grund/` och `klient/src/grund/` är
+  kopierade med sina tester: kvällen med platserna och platsnyckeln,
+  rundorna, övertagandet och pausen, fröet, simuleringen, datafilerna med
+  språk och kontroll, inställningarna, ögonblicksbilden, den lokala
+  servern med websocketen och bryggan till WebAssembly, och i
+  TypeScript skalet, workern, WebRTC, vägen till kvällen, texterna,
+  kameran, stilen och ljudet. Modulen heter `djupet/grund`, och inget i
+  grunden hänvisar längre till de tidigare projekten. Rundorna ersätts
+  av takten i steg 2 i förslaget.
 - **Grunden, steg 1: repot.** `go.mod` med paketet `grund/`, klienten i
   `klient/` med Vite och TypeScript och en tom spelarsida, MIT-licensen
   med licenstexterna för Three.js, Trystero och noble-secp256k1 i
