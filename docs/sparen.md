@@ -1,6 +1,6 @@
 # Spåren av den andra
 
-Status: förslag, väntar på godkännande.
+Status: godkänd 2026-11-29 med förslagen på frågorna. Allt är byggt.
 
 Det här är steg **6** i [forslag.md](forslag.md). Målet är det förslaget
 kallar det mesta av känslan: man vet att den andra har varit här, men
@@ -176,6 +176,28 @@ Varje delsteg blir en commit, och jag stannar när allt är byggt.
 5. **Mötet och viskningen:** texten på skärmen, att ge, att rita av
    kartorna, vila tillsammans och den dödas sista rad.
 6. **AI:n, simuleringen, robotarna, webbläsarprovet och dokumentationen.**
+
+## Så blev det
+
+- **Fotspåren** skickas varje takt där man ser, inte bara när de har
+  ändrats; de är få.
+- **Uppsatta facklor** sitter på muren norr eller väster om vandraren, där
+  kartan kan visa dem. F gör i tur och ordning: öppnar en kista, tar en
+  väggfackla, tar tillbaka en fackla man själv har lagt, och sätter upp
+  en. En uppsatt fackla går inte att ta.
+- **Tecknen** ristas i muren norr eller väster om vandraren, annars i
+  golvet. Den andra får ett tecken först när hen har sett det, och loggen
+  säger vad det står. Högst `tecken_max` per vandrare.
+- **Skriket** hörs när någon har ett liv kvar efter en träff.
+- **AI:n** ristar Fara eller Hem när den vänder, sätter upp en fackla i en
+  korsning som inte är upplyst (högst en i minuten), ger en fackla till
+  den andra bredvid, och följer färska fotspår och ljudet av strid högst
+  var tredje sekund och högst 30 gånger per vandring. Utan gränsen följde
+  två AI-vandrare varandras spår i en ring i stället för att gå hem.
+- **Simuleringen** (`-simulera 40 -ai 2 -fro 1`): mötena är fortfarande
+  sällsynta, 0, 2 och 8 % i Sällan, Ibland och Ofta, mot 0, 5 och 5 % när
+  AI:n inte följer spår. Spåren gör alltså liten skillnad för hur ofta två
+  AI-vandrare möts; det styrs mest av korsningarna.
 
 ## Frågor och förslag
 

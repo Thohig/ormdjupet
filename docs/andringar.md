@@ -4,6 +4,13 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Spåren av den andra, steg 6** (docs/sparen.md). Fotspår i den
+  andras färg som bleknar, facklor man sätter upp på muren (F), tomma
+  fästen, öppna kistor och fallna varelser som ligger kvar, sju ristade
+  tecken (R), facklor man lägger eller ger (L), ljud genom väggarna med
+  väderstreck och avstånd, ”Ni har mötts” och kartorna som ritas av,
+  vila tillsammans, och den dödas viskning. AI:n lämnar och följer spår,
+  och simuleringen jämför mötena med och utan det.
 - **Webbläsarprovet väntar på telefonens plats** efter att skalet laddats
   om, så att ett långsamt relä inte ger ett fynd. Förnamnet Åsa blev Ylva,
   eftersom förnamnen inte översätts och en svensk bokstav syns på

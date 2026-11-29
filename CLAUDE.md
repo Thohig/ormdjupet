@@ -183,6 +183,14 @@ senare steg fylls i när stegen byggs.
   eller ett tryck på minikartan. Det visar också var man **senast såg**
   den andra. **Nålarna** (`nal:x,y,typ`) sätts med ett långt tryck eller
   högerklick och är bara ens egna. Kameran har inte längre nivån Allt.
+- **spåren** (`sparen.go`, `data/sparen.json`): **fotspåren** i den andras
+  färg, som bleknar; **uppsatta facklor** (F vid en tom mur); **tomma
+  fästen**, öppna kistor och fallna varelser som ligger kvar; **tecknen**
+  man ristar med R (`r:typ`); facklor man **lägger** eller **ger** med L
+  (`l`); **ljuden genom väggarna**; och den dödas **viskning**.
+- **mötet**: när båda ser varandra. Första gången står det stort på
+  skärmen, och vid varje möte **ritar** de **av** varandras kartor till
+  pergamentet. Två som står nära varandra **vilar tillsammans**, fortare.
 - **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
   samma vandring.
 - **tillståndet i fliken** eller **bilden**: en ögonblicksbild av
@@ -224,4 +232,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   byggt.
 - [docs/sparen.md](docs/sparen.md): steg 6 i förslaget, spåren av den
   andra: fotspåren, det som blir kvar, facklor på väggen, tecknen, ljuden
-  genom väggarna, viskningen och mötet med kartorna som ritas av. Förslag; väntar på godkännande.
+  genom väggarna, viskningen och mötet med kartorna som ritas av. Allt är
+  byggt.
