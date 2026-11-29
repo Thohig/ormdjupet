@@ -1,5 +1,10 @@
 {
   "spelarsidan": {
+    "logg_mote_igen": "You see each other again.",
+    "motet_rubrik": "You have met",
+    "motet_text": "You have copied each other's maps.",
+    "viskning": "{namn} lies here. They whisper: “{orsak} … I was heading {hall} …”",
+    "viskning_tyst": "{namn} lies here, silent. They were heading {hall}.",
     "ljud_strid": "Fighting can be heard, {avstand} to the {hall}.",
     "ljud_skrik": "A scream can be heard, {avstand} to the {hall}.",
     "ljud_falla": "Something strikes with a crash, {avstand} to the {hall}.",

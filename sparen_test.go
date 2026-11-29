@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 
 	"djupet/grund"
@@ -262,5 +263,87 @@ func TestLjudGenomVaggarna(t *testing.T) {
 		if h := vaderstreck(f.dx, f.dy); h != f.hall {
 			t.Errorf("%d,%d gav %q, inte %q", f.dx, f.dy, h, f.hall)
 		}
+	}
+}
+
+func TestMotetOchAvritningen(t *testing.T) {
+	k, l, a, b := provvandring(t)
+	takter(k, 1)
+	if gor(k, func() int { return l.vand.Motet }) != 0 {
+		t.Fatal("de möttes från början")
+	}
+	// De står bredvid varandra vid den förstas ingång.
+	k.Gor(func() {
+		v, w := l.vand.V[0], l.vand.V[1]
+		q, _, _ := golvBredvid(l.vand.djup, [2]int{v.X, v.Y})
+		w.X, w.Y, w.FranX, w.FranY = q[0], q[1], q[0], q[1]
+	})
+	takter(k, 1)
+	w := vandrareNr(k, l, 1)
+	if gor(k, func() int { return l.vand.Motet }) == 0 || len(w.Avritat) == 0 {
+		t.Fatal("mötet märktes inte, eller kartorna ritades inte av")
+	}
+	tn := gor(k, func() int { return k.Takt() })
+	_, s := b.vanta(t, func(gv grund.Vy, _ spelarvy) bool { return gv.Takt >= tn })
+	if s.Motet == 0 || len(s.Avritat) == 0 {
+		t.Fatalf("sidan fick inte mötet eller det avritade: %d, %d", s.Motet, len(s.Avritat))
+	}
+	takter(k, 1)
+	_, s = b.vanta(t, func(gv grund.Vy, _ spelarvy) bool { return gv.Takt >= tn+1 })
+	if len(s.Avritat) != 0 {
+		t.Fatal("det avritade skickades igen")
+	}
+	_ = a
+	// Nära varandra vilar man fortare.
+	d := l.data
+	v := &vandrare{Liv: 1, MaxLiv: 3}
+	halva := d.takter(d.Strid.VilaSek * d.Sparen.VilaTillsammans)
+	v.vila(halva, d, false)
+	if v.Liv != 1 {
+		t.Fatal("ensam vilade man på halva tiden")
+	}
+	v.vila(halva, d, true)
+	if v.Liv != 2 {
+		t.Fatal("tillsammans vilade man inte fortare")
+	}
+}
+
+func TestViskningen(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	_ = a
+	k.Gor(func() {
+		v, w := l.vand.V[0], l.vand.V[1]
+		w.X, w.Y, w.FranX, w.FranY = v.X+1, v.Y, v.X, v.Y
+		l.vandrarenDor(k, 1, w, "v:krypare")
+	})
+	takter(k, 1)
+	rad := gor(k, func() loggrad {
+		for i := len(l.logg) - 1; i >= 0; i-- {
+			if l.logg[i].Viskning > 0 {
+				return l.logg[i]
+			}
+		}
+		return loggrad{}
+	})
+	if rad.Viskning != 2 || rad.Till != 1 || rad.Orsak != "v:krypare" || rad.Hall != "o" {
+		t.Fatalf("viskningen blev %+v", rad)
+	}
+	text := l.data.viskText("Ylva", rad)
+	if !strings.Contains(text, l.data.varelsetyp("krypare").Namn) || !strings.Contains(text, "Ylva") {
+		t.Fatalf("viskningen sa %q", text)
+	}
+	// Den hörs bara en gång.
+	takter(k, 3)
+	n := gor(k, func() int {
+		n := 0
+		for _, r := range l.logg {
+			if r.Viskning > 0 {
+				n++
+			}
+		}
+		return n
+	})
+	if n != 1 {
+		t.Fatalf("%d viskningar", n)
 	}
 }

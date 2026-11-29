@@ -152,6 +152,14 @@ details[open] > summary { margin-bottom: 8px; }
   width: min(640px, calc(100vw - 28px)); text-align: center;
   font-size: 13px; color: var(--svag); pointer-events: none;
 }
+/* Mötet står stort en stund för båda. */
+.motet {
+  position: absolute; left: 50%; top: 28%; transform: translateX(-50%); z-index: 4; text-align: center;
+  pointer-events: none; text-shadow: 0 2px 8px #000, 0 0 18px #000; animation: motet 6s ease-out forwards;
+}
+.motet h2 { font-size: 34px; margin: 0; color: var(--guld2); }
+.motet p { margin: 6px 0 0; }
+@keyframes motet { 0% { opacity: 0; } 10% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
 .slutet {
   position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 8px; text-align: center; background: rgba(13, 11, 17, .78);

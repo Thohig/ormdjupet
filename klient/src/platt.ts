@@ -18,6 +18,7 @@ export type Chunkvy = {
   rutor: string;
   facklor: [number, number, number][];
   sett: string; // det man har sett i chunken, en bit per ruta i base64
+  avritat?: string; // det man har ritat av från den andra, likadant
   losa: [number, number][]; // släckta facklor på golvet
   kistor: [number, number, number][]; // kistorna: x och y i chunken, och guldet; de öppnade står i borta
 };
@@ -103,6 +104,7 @@ export type Kartlage = {
   uppsatta?: Uppsattvy[];
   tecken?: Teckenvy[];
   teckenlista?: Teckentyp[];
+  andra?: number; // den andras plats, för färgen på det avritade
 };
 
 // Rutornas färger (rutorna i djupet.go). En gömd korsning kommer som vägg.

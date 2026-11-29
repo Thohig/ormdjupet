@@ -83,6 +83,16 @@ type vandrare struct {
 	Spar map[string]fotspar `json:"spar,omitempty"`
 	// KandaTecken är tecknen vandraren har ristat eller sett (sparen.go).
 	KandaTecken map[string]bool `json:"kandaTecken,omitempty"`
+	// Avritat är det vandraren har ritat av från den andras karta vid
+	// mötena, och AvritadVid takten för det senaste; Viskat de döda hen har
+	// nått (sparen.go).
+	Avritat    map[string][]uint64 `json:"avritat,omitempty"`
+	AvritadVid int                 `json:"avritadVid,omitempty"`
+	Viskat     map[int]bool        `json:"viskat,omitempty"`
+	// DogAv är vad som dödade vandraren (v:varelse eller f:fälla), och
+	// DogHall åt vilket håll hen var på väg.
+	DogAv   string `json:"dogAv,omitempty"`
+	DogHall string `json:"dogHall,omitempty"`
 
 	// Fackla är så många takter den tända facklan har kvar, och Facklor
 	// hur många släckta vandraren bär.
@@ -111,8 +121,10 @@ type vandring struct {
 	// Borta är facklorna som har tagits från väggarna eller golvet, på
 	// sina rutor i djupet. Det är det enda i djupet som ändras än.
 	Borta [][2]int `json:"borta,omitempty"`
-	// Motet är takten då vandrarna först såg varandra, 0 innan.
-	Motet int `json:"motet,omitempty"`
+	// Motet är takten då vandrarna först såg varandra, 0 innan, och MotsNu
+	// sant medan de ser varandra (sparen.go).
+	Motet  int  `json:"motet,omitempty"`
+	MotsNu bool `json:"motsNu,omitempty"`
 	// Varelser är varelserna som har vaknat, Vakna chunkarna vars varelser
 	// har vaknat, och NastaID numret nästa varelse får.
 	Varelser []*varelse      `json:"varelser,omitempty"`

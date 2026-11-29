@@ -105,9 +105,19 @@ export class Minikartan {
     const m = l.minne;
     for (let y = jag.y - R; y <= jag.y + R; y++) {
       for (let x = jag.x - R; x <= jag.x + R; x++) {
-        if (!m.harSett(x, y)) continue;
         const t = m.ruta(x, y);
         if (!t) continue;
+        if (!m.harSett(x, y)) {
+          // Det man har ritat av från den andra, svagt i hens färg.
+          if (golv(t) && l.andra !== undefined && m.harAvritat(x, y)) {
+            const [sx, sy] = skarm(x - 0.5, y - 0.5);
+            c.globalAlpha = 0.45;
+            c.fillStyle = platsfarg(l.andra);
+            c.fillRect(sx, sy, r + 0.4, r + 0.4);
+            c.globalAlpha = 1;
+          }
+          continue;
+        }
         let f = "";
         if (golv(t)) f = m.serNu(x, y) ? F.golv : F.minne;
         else if (t === "%") f = F.ras;

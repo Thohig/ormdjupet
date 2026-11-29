@@ -1,6 +1,11 @@
 {
   "_om": "Spelarsidans texter (klient/index.html, klient/src/spelarsida.ts) och raderna i loggen som kvällen skickar dit (logg_*), på nyckel. Sidan visar dem med t(\"nyckel\") och data-t=\"nyckel\" (klient/src/grund/texter.ts). {namn} och liknande fylls i.",
   "spelarsidan": {
+    "logg_mote_igen": "Ni ser varandra igen.",
+    "motet_rubrik": "Ni har mötts",
+    "motet_text": "Ni har ritat av varandras kartor.",
+    "viskning": "{namn} ligger här. Hen viskar: ”{orsak} … jag var på väg mot {hall} …”",
+    "viskning_tyst": "{namn} ligger här, tyst. Hen var på väg mot {hall}.",
     "ljud_strid": "Strid hörs, {avstand} åt {hall}.",
     "ljud_skrik": "Ett skrik hörs, {avstand} åt {hall}.",
     "ljud_falla": "Något slår till med ett brak, {avstand} åt {hall}.",

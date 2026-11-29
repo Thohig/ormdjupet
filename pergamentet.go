@@ -90,14 +90,18 @@ func (w *vandring) minnasAndra(takt int) {
 	}
 }
 
-// utforskadeChunkar ger chunkarna vandraren har sett något i, de närmaste
-// först.
+// utforskadeChunkar ger chunkarna vandraren har sett något i eller ritat
+// av från den andra (sparen.go), de närmaste först.
 func (v *vandrare) utforskadeChunkar(n int) [][2]int {
 	cx, cy := golvdiv(v.X, n), golvdiv(v.Y, n)
 	var ut [][2]int
-	for k := range v.Sett {
-		if x, y, ok := tolkaChunkNyckel(k); ok {
-			ut = append(ut, [2]int{x, y})
+	sett := map[string]bool{}
+	for _, m := range []map[string][]uint64{v.Sett, v.Avritat} {
+		for k := range m {
+			if x, y, ok := tolkaChunkNyckel(k); ok && !sett[k] {
+				sett[k] = true
+				ut = append(ut, [2]int{x, y})
+			}
 		}
 	}
 	sort.Slice(ut, func(i, j int) bool {

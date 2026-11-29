@@ -37,6 +37,8 @@ type Spelvy = {
   tecken?: Teckenvy[];
   teckenlista?: Teckentyp[];
   ljud?: Ljudvy[];
+  motet?: number;
+  avritat?: { cx: number; cy: number; bitar: string }[];
   uppsatta?: Uppsattvy[];
   oppnar?: number;
   ser?: Siktvy;
@@ -154,6 +156,7 @@ const kanal = oppnaKanal({
           karta.nyaChunks(spel.chunks);
         }
         if (spel.ser) minne.nyttSer(spel.ser, spel.chunkSida ?? 32);
+        if (spel.avritat) minne.nyttAvritat(spel.avritat, spel.chunkSida ?? 32);
         if (vy.fas === "omgang") ljuden.nya(spel.ljud ?? []);
         if (vy.du >= 0) besked = "";
         byttSprak("spelarsidan", spel.sprak).then((bytt) => bytt && rita());
@@ -370,6 +373,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     minne, borta: new Set((s.borta ?? []).map(([x, y]) => x + "," + y)), sken: s.sken ?? [],
     fackla: s.fackla ?? 0, radie: s.radie ?? 1, varelser: s.varelser ?? [], hogar: s.hogar ?? [], fallor: s.fallor ?? [],
     nalar: s.nalar ?? [], senast: s.senast, spar: s.spar ?? [], uppsatta: s.uppsatta ?? [], tecken: s.tecken ?? [], teckenlista: s.teckenlista ?? [],
+    andra: v.platser.find((p) => p.nr !== v.du)?.nr,
   };
   karta.uppdatera(lage);
   minikartan.uppdatera(lage);
@@ -378,6 +382,9 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   const slut = v.fas === "slut";
   const paIngangen = !!jag && !jag.uppe && jag.x === jag.ingang[0] && jag.y === jag.ingang[1];
   $("slutet").hidden = !slut;
+  // Mötet står stort i sex sekunder.
+  const motet = !!s.motet && (v.takt ?? 0) - s.motet < 6000 / v.taktMs;
+  if ($("motet").hidden === motet) $("motet").hidden = !motet;
   $("tillLobbyn").hidden = !slut || !s.spelledare;
   $("gaUpp").hidden = slut || !paIngangen;
   $("taFacklan").hidden = slut || !(s.kanTa || s.kanOppna || s.kanSatta) || !!jag?.uppe || !!jag?.dod || !!s.oppnar;

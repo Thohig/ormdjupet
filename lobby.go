@@ -28,8 +28,10 @@ type lobby struct {
 	// skickat är chunkarna varje sida har fått, så att de bara skickas en
 	// gång, och serSkickad sikten den senast fick. En sida som ansluter
 	// igen är en ny sida och får allt på nytt.
-	skickat    map[*grund.Klient]map[[2]int]bool
-	serSkickad map[*grund.Klient][4]int
+	skickat map[*grund.Klient]map[[2]int]bool
+	// avritatSkickad är när varje sida senast fick det avritade.
+	avritatSkickad map[*grund.Klient]int
+	serSkickad     map[*grund.Klient][4]int
 
 	// provlage är sant när båda platserna får vara AI-vandrare (-ai 2), och
 	// tittar är vandraren varje åskådare följer.
@@ -58,6 +60,10 @@ type loggrad struct {
 	Ljud string `json:"ljud,omitempty"`
 	Hall string `json:"hall,omitempty"`
 	Avst string `json:"avst,omitempty"`
+	// Viskning är den dödas plats plus ett, och Orsak vad som dödade henom
+	// (sparen.go).
+	Viskning int    `json:"viskning,omitempty"`
+	Orsak    string `json:"orsak,omitempty"`
 }
 
 func nyLobby(d *Data, min int) *lobby {
@@ -186,6 +192,8 @@ type spelarvy struct {
 	Tecken        []teckenvy  `json:"tecken,omitempty"`   // tecknen man har ristat eller sett, nära
 	Teckenlista   []Teckentyp `json:"teckenlista,omitempty"`
 	Ljud          []ljudvy    `json:"ljud,omitempty"`     // de senaste ljuden genom väggarna
+	Motet         int         `json:"motet,omitempty"`    // takten då vandrarna först möttes
+	Avritat       []avritatvy `json:"avritat,omitempty"`  // det man har ritat av vid mötena, när det har ändrats
 	Varelser      []varelsevy `json:"varelser,omitempty"` // varelserna man ser
 	Guld          int         `json:"guld"`               // guldet den egna vandraren bär
 	Hogar         []hog       `json:"hogar,omitempty"`    // guld och packningar man ser
@@ -199,10 +207,11 @@ type chunkvy struct {
 	CY      int      `json:"cy"`
 	Sort    string   `json:"sort"`
 	Rutor   string   `json:"rutor"`
-	Facklor [][3]int `json:"facklor"` // x och y i chunken, och hållet (djupet.go); de tagna står i borta
-	Sett    string   `json:"sett"`    // det vandraren har sett i chunken, en bit per ruta (sikt.go)
-	Losa    [][2]int `json:"losa"`    // släckta facklor på golvet, x och y i chunken
-	Kistor  [][3]int `json:"kistor"`  // kistorna: x och y i chunken, och guldet; de öppnade står i borta
+	Facklor [][3]int `json:"facklor"`           // x och y i chunken, och hållet (djupet.go); de tagna står i borta
+	Sett    string   `json:"sett"`              // det vandraren har sett i chunken, en bit per ruta (sikt.go)
+	Losa    [][2]int `json:"losa"`              // släckta facklor på golvet, x och y i chunken
+	Kistor  [][3]int `json:"kistor"`            // kistorna: x och y i chunken, och guldet; de öppnade står i borta
+	Avritat string   `json:"avritat,omitempty"` // det man har ritat av vid mötena (sparen.go)
 }
 
 // chunkRadie är hur många chunks åt varje håll från den egna vandraren
@@ -245,6 +254,12 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 			v.Logg = append(v.Logg, l.data.varelseText(r.Varelse, r.Text, r.Nr))
 		} else if r.Falla != "" {
 			v.Logg = append(v.Logg, l.data.fallaText(r.Falla, r.Nr))
+		} else if r.Viskning > 0 {
+			namn := ""
+			if q := k.Plats(r.Viskning - 1); q != nil {
+				namn = q.Namn
+			}
+			v.Logg = append(v.Logg, l.data.viskText(namn, r))
 		} else if r.Ljud != "" {
 			v.Logg = append(v.Logg, l.data.ljudText(r))
 		} else if r.Tecken != "" {
@@ -381,7 +396,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 			l.anfall(k, p.Nr, v, e, true)
 		}
 		v.branna(l.data)
-		v.vila(takt, l.data)
+		v.vila(takt, l.data, l.vand.tillsammans(v))
 		l.oppna(p.Nr, v, takt)
 		l.vand.plocka(v, l.data)
 		l.plockaHog(p.Nr, v)
@@ -393,6 +408,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 	l.vand.glomSpar(takt, l.data)
 	l.vand.slocknaUppsatta(takt)
 	l.upptackaTecken()
+	l.viskningar()
 	l.vand.vakna(l.data)
 	l.vand.varelsernasTakt(k, l.data)
 	for _, e := range l.vand.Varelser {
@@ -485,6 +501,14 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	v.Uppsatta = l.uppsattaNara(jag)
 	v.Tecken = l.kandaTecken(jag)
 	v.Ljud = jag.ljud
+	v.Motet = l.vand.Motet
+	if l.avritatSkickad == nil {
+		l.avritatSkickad = map[*grund.Klient]int{}
+	}
+	if jag.AvritadVid > 0 && l.avritatSkickad[kl] != jag.AvritadVid {
+		l.avritatSkickad[kl] = jag.AvritadVid
+		v.Avritat = jag.allaAvritade(l.vand.djup.n)
+	}
 	if !jag.Uppe && !jag.Dod && !v.KanTa && !v.KanOppna && jag.Facklor > 0 {
 		_, v.KanSatta = l.vand.murForFackla(jag)
 	}
@@ -525,25 +549,6 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 		})
 	}
 	sort.Slice(v.Vandrare, func(i, j int) bool { return v.Vandrare[i].Nr < v.Vandrare[j].Nr })
-}
-
-// kollaMotet säger till första gången vandrarna ser varandra.
-func (l *lobby) kollaMotet(k *grund.Kvall) {
-	if l.vand.Motet > 0 || len(l.vand.V) < 2 {
-		return
-	}
-	for _, a := range l.vand.V {
-		for _, b := range l.vand.V {
-			if a == b {
-				continue
-			}
-			if a.Uppe || b.Uppe || a.Dod || b.Dod || !a.ser(b.X, b.Y) || !b.ser(a.X, a.Y) {
-				return
-			}
-		}
-	}
-	l.vand.Motet = k.Takt()
-	l.logga("logg_mote")
 }
 
 // nyaChunks ger chunkarna nära platsens vandrare som sidan inte har fått.
@@ -602,7 +607,7 @@ func (l *lobby) chunkvy(v *vandrare, x, y int) chunkvy {
 	}
 	// Alla kistor, också de öppnade, som sidan känner igen på borta.
 	kistor := append([][3]int{}, c.Kistor...)
-	return chunkvy{x, y, c.Sort, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor}
+	return chunkvy{x, y, c.Sort, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, v.avritatBitar(dj.n, x, y)}
 }
 
 // tillLobbyn tar kvällen från slutet till lobbyn. Anropas med låset taget.

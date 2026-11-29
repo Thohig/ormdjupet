@@ -270,39 +270,48 @@ export class Pergamentet {
     g.clearRect(0, 0, canvas.width, canvas.height);
     const m = l.minne;
     const ox = c.cx * n, oy = c.cy * n;
-    // Golvet som en svag lavering.
+    // Golvet som en svag lavering, och det man har ritat av från den andra
+    // blekare.
+    const avritat = (x: number, y: number) => !m.harSett(x, y) && m.harAvritat(x, y);
     g.fillStyle = F.golv;
     for (let y = 0; y < n; y++) {
       for (let x = 0; x < n; x++) {
-        if (!m.harSett(ox + x, oy + y)) continue;
+        const sett = m.harSett(ox + x, oy + y);
+        if (!sett && !m.harAvritat(ox + x, oy + y)) continue;
         const t = c.rutor[y * n + x];
+        g.globalAlpha = sett ? 1 : 0.55;
         if (golv(t)) g.fillRect(x * PPR, y * PPR, PPR, PPR);
       }
     }
-    // Murarna som darriga streck där golv möter något annat.
-    g.strokeStyle = F.black;
+    g.globalAlpha = 1;
+    // Murarna som darriga streck där golv möter något annat, i bläck där
+    // man har sett och i den andras färg där man har ritat av.
     g.lineWidth = 1.3;
     g.lineCap = "round";
-    g.beginPath();
-    const streck = (x0: number, y0: number, x1: number, y1: number) => {
-      const d = P.darr * PPR;
-      const mx = (x0 + x1) / 2 + (hash(ox * PPR + x0 + x1, oy * PPR + y0 + y1, 1) - 0.5) * 2 * d;
-      const my = (y0 + y1) / 2 + (hash(ox * PPR + x0 + x1, oy * PPR + y0 + y1, 2) - 0.5) * 2 * d;
-      g.moveTo(x0, y0);
-      g.quadraticCurveTo(mx, my, x1, y1);
-    };
-    for (let y = 0; y < n; y++) {
-      for (let x = 0; x < n; x++) {
-        const gx = ox + x, gy = oy + y;
-        if (!m.harSett(gx, gy) || !golv(c.rutor[y * n + x])) continue;
-        const px = x * PPR, py = y * PPR;
-        if (!golv(m.ruta(gx, gy - 1))) streck(px, py, px + PPR, py);
-        if (!golv(m.ruta(gx, gy + 1))) streck(px, py + PPR, px + PPR, py + PPR);
-        if (!golv(m.ruta(gx - 1, gy))) streck(px, py, px, py + PPR);
-        if (!golv(m.ruta(gx + 1, gy))) streck(px + PPR, py, px + PPR, py + PPR);
+    const andra = l.andra !== undefined ? platsfarg(l.andra) : F.black;
+    for (const egen of [true, false]) {
+      g.strokeStyle = egen ? F.black : andra;
+      g.beginPath();
+      const streck = (x0: number, y0: number, x1: number, y1: number) => {
+        const d = P.darr * PPR;
+        const mx = (x0 + x1) / 2 + (hash(ox * PPR + x0 + x1, oy * PPR + y0 + y1, 1) - 0.5) * 2 * d;
+        const my = (y0 + y1) / 2 + (hash(ox * PPR + x0 + x1, oy * PPR + y0 + y1, 2) - 0.5) * 2 * d;
+        g.moveTo(x0, y0);
+        g.quadraticCurveTo(mx, my, x1, y1);
+      };
+      for (let y = 0; y < n; y++) {
+        for (let x = 0; x < n; x++) {
+          const gx = ox + x, gy = oy + y;
+          if ((egen ? !m.harSett(gx, gy) : !avritat(gx, gy)) || !golv(c.rutor[y * n + x])) continue;
+          const px = x * PPR, py = y * PPR;
+          if (!golv(m.ruta(gx, gy - 1))) streck(px, py, px + PPR, py);
+          if (!golv(m.ruta(gx, gy + 1))) streck(px, py + PPR, px + PPR, py + PPR);
+          if (!golv(m.ruta(gx - 1, gy))) streck(px, py, px, py + PPR);
+          if (!golv(m.ruta(gx + 1, gy))) streck(px + PPR, py, px + PPR, py + PPR);
+        }
       }
+      g.stroke();
     }
-    g.stroke();
     // Rämnans rasade och låsta korsningar, och trapporna.
     for (let y = 0; y < n; y++) {
       for (let x = 0; x < n; x++) {

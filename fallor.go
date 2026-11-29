@@ -227,7 +227,7 @@ func (l *lobby) utlos(k *grund.Kvall, nr int, v *vandrare) {
 		v.Liv -= t.Skada
 		v.Traffad, v.Strid = takt, takt
 		if v.Liv <= 0 {
-			l.vandrarenDor(k, nr, v)
+			l.vandrarenDor(k, nr, v, "f:"+t.ID)
 		}
 	}
 }

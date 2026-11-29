@@ -90,11 +90,11 @@ func TestVandrarenDorOchPackningenLigger(t *testing.T) {
 func TestVila(t *testing.T) {
 	d := provdata(t, "sv")
 	v := &vandrare{Liv: 2, MaxLiv: 4}
-	v.vila(d.takter(d.Strid.VilaSek)-1, d)
+	v.vila(d.takter(d.Strid.VilaSek)-1, d, false)
 	if v.Liv != 2 {
 		t.Fatal("vilan kom för tidigt")
 	}
-	v.vila(d.takter(d.Strid.VilaSek), d)
+	v.vila(d.takter(d.Strid.VilaSek), d, false)
 	if v.Liv != 3 {
 		t.Fatal("vilan gav inget liv")
 	}

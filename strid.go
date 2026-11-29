@@ -138,14 +138,21 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	v.Liv -= t.Skada
 	v.Traffad = takt
 	if v.Liv <= 0 {
-		l.vandrarenDor(k, e.Jagar, v)
+		l.vandrarenDor(k, e.Jagar, v, "v:"+e.Typ)
 	} else if v.Liv == 1 {
 		l.hor(k, "skrik", v.X, v.Y, e.Jagar)
 	}
 }
 
 // vandrarenDor gör vandraren död: hen faller, och packningen blir liggande.
-func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare) {
+func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare, orsak string) {
+	// Hållet hen var på väg åt, eller bort från ingången, till viskningen.
+	v.DogAv = orsak
+	dx, dy := v.X-v.FranX, v.Y-v.FranY
+	if dx == 0 && dy == 0 {
+		dx, dy = v.X-v.Ingang[0], v.Y-v.Ingang[1]
+	}
+	v.DogHall = vaderstreck(dx, dy)
 	v.Liv, v.Dod = 0, true
 	v.Hall, v.Mal, v.vag = "", nil, nil
 	v.FranX, v.FranY = v.X, v.Y
@@ -165,9 +172,14 @@ func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare) {
 	}
 }
 
-// vila ger tillbaka ett liv till den som inte har stridit på en stund.
-func (v *vandrare) vila(takt int, d *Data) {
-	if v.Liv < v.MaxLiv && takt-v.Strid >= d.takter(d.Strid.VilaSek) {
+// vila ger tillbaka ett liv till den som inte har stridit på en stund,
+// fortare för två som står nära varandra.
+func (v *vandrare) vila(takt int, d *Data, tillsammans bool) {
+	sek := d.Strid.VilaSek
+	if tillsammans {
+		sek *= d.Sparen.VilaTillsammans
+	}
+	if v.Liv < v.MaxLiv && takt-v.Strid >= d.takter(sek) {
 		v.Liv++
 		v.Strid = takt
 	}

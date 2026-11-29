@@ -20,6 +20,7 @@ type Spardata struct {
 	TeckenMax       int            `json:"tecken_max"`
 	Tecken          []Teckentyp    `json:"tecken"`
 	Ljud            map[string]int `json:"ljud"`
+	VilaTillsammans float64        `json:"vila_tillsammans"`
 	LjudVarSek      float64        `json:"ljud_var_sekunder"`
 }
 
@@ -63,6 +64,9 @@ func (d *Spardata) kontrollera(k *grund.Kontroll) {
 	}
 	if len(d.Ljud) != len(ljudsorter) {
 		k.Fel(fil, "ljud ska ha precis %v", ljudsorter)
+	}
+	if d.VilaTillsammans <= 0 || d.VilaTillsammans > 1 {
+		k.Fel(fil, "vila_tillsammans ska vara över 0 och högst 1 (%g)", d.VilaTillsammans)
 	}
 	if d.LjudVarSek < 0 || d.LjudVarSek > 120 {
 		k.Fel(fil, "ljud_var_sekunder ska vara 0–120 (%g)", d.LjudVarSek)
@@ -479,4 +483,133 @@ func (l *lobby) hor(k *grund.Kvall, sort string, x, y, kalla int) {
 			v.ljud = v.ljud[len(v.ljud)-6:]
 		}
 	}
+}
+
+// kollaMotet ser när vandrarna börjar se varandra. Första gången står det
+// stort på skärmen och i loggen; senare möten får en rad. Vid varje möte
+// ritar de av varandras kartor.
+func (l *lobby) kollaMotet(k *grund.Kvall) {
+	w := l.vand
+	if len(w.V) < 2 {
+		return
+	}
+	ser := true
+	for _, a := range w.V {
+		for _, b := range w.V {
+			if a != b && (a.Uppe || b.Uppe || a.Dod || b.Dod || !a.ser(b.X, b.Y)) {
+				ser = false
+			}
+		}
+	}
+	if ser && !w.MotsNu {
+		if w.Motet == 0 {
+			w.Motet = k.Takt()
+			l.logga("logg_mote")
+		} else {
+			l.logga("logg_mote_igen")
+		}
+		w.avrita(k.Takt())
+	}
+	w.MotsNu = ser
+}
+
+// avrita låter var och en rita av det den andra har utforskat.
+func (w *vandring) avrita(takt int) {
+	for _, a := range w.V {
+		for _, b := range w.V {
+			if a == b {
+				continue
+			}
+			if a.Avritat == nil {
+				a.Avritat = map[string][]uint64{}
+			}
+			for k, bitar := range b.Sett {
+				har := a.Avritat[k]
+				if har == nil {
+					har = make([]uint64, len(bitar))
+				}
+				for i := range bitar {
+					har[i] |= bitar[i]
+				}
+				a.Avritat[k] = har
+			}
+			a.AvritadVid = takt
+		}
+	}
+}
+
+// avritatvy är det avritade i en chunk, en bit per ruta i base64.
+type avritatvy struct {
+	CX    int    `json:"cx"`
+	CY    int    `json:"cy"`
+	Bitar string `json:"bitar"`
+}
+
+// avritatBitar ger det avritade i chunken som base64, eller "".
+func (v *vandrare) avritatBitar(n, cx, cy int) string {
+	b := v.Avritat[chunkNyckel(cx, cy)]
+	if b == nil {
+		return ""
+	}
+	return bitar(n*n, func(i int) bool { return b[i/64]&(1<<(i%64)) != 0 })
+}
+
+// allaAvritade ger allt det avritade, till en sida som inte har fått det
+// sedan det senaste mötet.
+func (v *vandrare) allaAvritade(n int) []avritatvy {
+	var ut []avritatvy
+	for k := range v.Avritat {
+		if x, y, ok := tolkaChunkNyckel(k); ok {
+			ut = append(ut, avritatvy{x, y, v.avritatBitar(n, x, y)})
+		}
+	}
+	sort.Slice(ut, func(i, j int) bool { return ut[i].CY < ut[j].CY || ut[i].CY == ut[j].CY && ut[i].CX < ut[j].CX })
+	return ut
+}
+
+// tillsammans är sant när någon annan som lever står inom tre rutor.
+func (w *vandring) tillsammans(v *vandrare) bool {
+	for _, a := range w.V {
+		if a != v && !a.Uppe && !a.Dod && avstand([2]int{a.X, a.Y}, [2]int{v.X, v.Y}) <= 3 {
+			return true
+		}
+	}
+	return false
+}
+
+// viskningar ger den som når en död vandrare en sista rad, byggd av det
+// som hände: vad som dödade henom och åt vilket håll hen var på väg.
+func (l *lobby) viskningar() {
+	for nr, a := range l.vand.V {
+		if a.Uppe || a.Dod {
+			continue
+		}
+		for n, b := range l.vand.V {
+			if n == nr || !b.Dod || a.Viskat[n] || avstand([2]int{a.X, a.Y}, [2]int{b.X, b.Y}) > 1 {
+				continue
+			}
+			if a.Viskat == nil {
+				a.Viskat = map[int]bool{}
+			}
+			a.Viskat[n] = true
+			l.loggaTill(nr, loggrad{Viskning: n + 1, Orsak: b.DogAv, Hall: b.DogHall})
+		}
+	}
+}
+
+// viskText ger raden den döda viskar.
+func (d *Data) viskText(namn string, r loggrad) string {
+	orsak := ""
+	if typ, id, ok := strings.Cut(r.Orsak, ":"); ok {
+		if t := d.varelsetyp(id); typ == "v" && t != nil {
+			orsak = t.Namn
+		} else if f := d.fallatyp(id); typ == "f" && f != nil {
+			orsak = f.Namn
+		}
+	}
+	hall := "hall_" + r.Hall
+	if orsak == "" {
+		return d.Text("viskning_tyst", "namn", namn, "hall", d.Text(hall))
+	}
+	return d.Text("viskning", "namn", namn, "orsak", orsak, "hall", d.Text(hall))
 }
