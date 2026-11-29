@@ -4,6 +4,19 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Sikten, steg 4: provläget och AI:n som utforskar.** `-ai 2` med den
+  lokala servern låter båda platserna vara AI-vandrare (`Regler.BaraAI` i
+  grunden, där en människa då inte kan ta en AI:s plats). Värdsidan har
+  Titta, som öppnar spelarsidan som åskådare (`?titta=0`) med den
+  vandrarens sikt och en knapp för att följa den andra; grunden har fått
+  åskådare utan plats och `KlientTillstand`, så att spelet kan skriva ett
+  tillstånd per sida. AI:n utforskar kanten av det den har sett, med en
+  dragning bort från sin ingång och åt den andras håll, tar facklor och
+  vänder hem när facklorna inte räcker eller när den har kommit 220
+  rutor bort. Två vandrare som möts i en smal gång tränger sig förbi
+  varandra, och ett mål för långt bort för vägsökningen går man mot.
+  `go run . -simulera 200 -ai 2` spelar vandringar i varje mötesläge och
+  skriver hur ofta de möts.
 - **Sikten, steg 3: sikten på kartan.** Kartan ritar bara det man ser i
   ljuset; det man har sett finns kvar som ett mörkt, avfärgat minne, och
   det okända är svart (en siktbild bredvid ljusbilden, `klient/src/minne.ts`).

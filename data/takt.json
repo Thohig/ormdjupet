@@ -3,8 +3,7 @@
   "takt": {
     "takter_i_sekunden": 10,
     "takter_per_steg": 3,
-    "_ai": "AI-kamraten: hur länge den är nere innan den går tillbaka och upp, och hur länge den står still när den har kommit fram innan den väljer en ny ruta. Båda i sekunder, som ett lägsta och ett högsta värde som lottas mellan.",
-    "ai_nere_sekunder": [45, 90],
-    "ai_vantar_sekunder": [0.5, 2.5]
+    "_ai": "AI-kamraten: hur länge den står still när den har kommit fram innan den väljer en ny ruta, i sekunder, som ett lägsta och ett högsta värde som lottas mellan. När den vänder hem står i sikten.json.",
+    "ai_vantar_sekunder": [0.2, 1.2]
   }
 }

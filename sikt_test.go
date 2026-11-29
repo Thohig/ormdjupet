@@ -117,7 +117,7 @@ func TestDenAndraSynsBaraNarHenSyns(t *testing.T) {
 	var v spelarvy
 	k.Gor(func() {
 		l.serSkickad = nil // sidan har redan fått sikten; här frågar testet själv
-		v = l.Tillstand(k, k.Plats(0)).(spelarvy)
+		v = l.TillstandFor(k, k.Plats(0).Klient()).(spelarvy)
 	})
 	if len(v.Vandrare) != 1 || v.Vandrare[0].Nr != 0 {
 		t.Fatalf("a får %d vandrare", len(v.Vandrare))
@@ -132,7 +132,7 @@ func TestDenAndraSynsBaraNarHenSyns(t *testing.T) {
 		b.X, b.Y = g[0]+1, g[1]
 	})
 	takter(k, 1)
-	k.Gor(func() { v = l.Tillstand(k, k.Plats(0)).(spelarvy) })
+	k.Gor(func() { v = l.TillstandFor(k, k.Plats(0).Klient()).(spelarvy) })
 	if len(v.Vandrare) != 2 {
 		t.Fatalf("a ser inte b bredvid sig: %d vandrare", len(v.Vandrare))
 	}
@@ -145,9 +145,9 @@ func TestSiktenSkickasBaraNarDenAndras(t *testing.T) {
 	k, l, _, _ := provvandring(t)
 	takter(k, 1)
 	var v spelarvy
-	k.Gor(func() { l.Tillstand(k, k.Plats(0)) })
+	k.Gor(func() { l.TillstandFor(k, k.Plats(0).Klient()) })
 	takter(k, 1)
-	k.Gor(func() { v = l.Tillstand(k, k.Plats(0)).(spelarvy) })
+	k.Gor(func() { v = l.TillstandFor(k, k.Plats(0).Klient()).(spelarvy) })
 	if v.Ser != nil {
 		t.Fatal("sikten skickades igen fast den inte har ändrats")
 	}

@@ -54,7 +54,6 @@ type Data struct {
 type Taktdata struct {
 	TakterISekunden int        `json:"takter_i_sekunden"`
 	TakterPerSteg   int        `json:"takter_per_steg"`
-	AINere          [2]float64 `json:"ai_nere_sekunder"`
 	AIVantar        [2]float64 `json:"ai_vantar_sekunder"`
 }
 
@@ -171,7 +170,7 @@ func (d *Data) kontrollera() error {
 	for _, sp := range []struct {
 		namn string
 		v    [2]float64
-	}{{"ai_nere_sekunder", t.AINere}, {"ai_vantar_sekunder", t.AIVantar}} {
+	}{{"ai_vantar_sekunder", t.AIVantar}} {
 		if sp.v[0] < 0 || sp.v[1] < sp.v[0] || sp.v[1] > 3600 {
 			k.Fel("takt.json", "%s ska vara två tal från lägst till högst, 0–3600 (%v)", sp.namn, sp.v)
 		}

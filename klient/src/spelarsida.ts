@@ -33,6 +33,7 @@ type Spelvy = {
   borta?: [number, number][];
   sken?: [number, number][];
   radie?: number;
+  tittar?: number;
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -88,7 +89,13 @@ $("zoomUt").onclick = () => karta3d?.byt(1);
 // Spelledaren som öppnar sidan utan länk kommer till skalet.
 tillSkalet("skal.html");
 
+// En åskådare i provläget (?titta=0) tar ingen plats och följer en
+// AI-vandrare (docs/sikten.md).
+const tittaParam = new URLSearchParams(location.search).get("titta");
+let tittar = tittaParam === null ? -1 : Number(tittaParam) || 0;
+
 const kanal = oppnaKanal({
+  titta: tittar >= 0,
   vidMeddelande: (m: Meddelande) => {
     switch (m.t) {
       case "tillstand": {
@@ -120,6 +127,7 @@ const kanal = oppnaKanal({
     }
   },
   vidLage: (l) => {
+    if (l === "ansluten" && tittar >= 0) setTimeout(() => kanal.skicka({ t: "titta", nr: tittar }), 0);
     // Den som ansluter igen får djupet på nytt.
     if (l === "ansluten" && lage !== "ansluten") {
       karta.glom();
@@ -138,6 +146,12 @@ $("tillLobbyn").onclick = () => atgard("/spelledare/lobby").catch(() => {});
 // Önskemålen till kvällen.
 const onska = (onskan: string) => kanal.skicka({ t: "onskan", onskan });
 $("gaUpp").onclick = () => onska("upp");
+$("folj").onclick = () => {
+  tittar = tittar === 0 ? 1 : 0;
+  karta.glom();
+  minne.glom();
+  kanal.skicka({ t: "titta", nr: tittar });
+};
 $("taFacklan").onclick = () => onska("ta");
 $("tandNy").onclick = () => onska("tand");
 
@@ -236,7 +250,7 @@ function rita() {
   $("beskedText").textContent = beskedText;
   $("taTillbaka").hidden = besked !== "annanflik";
 
-  const harPlats = !!vy && vy.du >= 0 && besked !== "annanflik" && besked !== "stangt";
+  const harPlats = !!vy && (vy.du >= 0 || spel?.tittar !== undefined) && besked !== "annanflik" && besked !== "stangt";
   $("tillVard").hidden = !spel?.spelledare;
   $("lobbyn").hidden = !harPlats || vy!.fas !== "lobby";
   const iVandring = harPlats && vy!.fas !== "lobby" && !!spel?.chunkSida;
@@ -251,7 +265,9 @@ function rita() {
   else if (iVandring) ritaVandringen(vy, spel);
 }
 
-function ritaVandringen(v: Vy, s: Spelvy) {
+function ritaVandringen(vv: Vy, s: Spelvy) {
+  // Åskådaren ser det vandraren den följer ser, som om den vore sin egen.
+  const v = vv.du >= 0 ? vv : { ...vv, du: s.tittar ?? -1 };
   const vandrare = s.vandrare ?? [];
   karta.uppdatera({
     chunkSida: s.chunkSida!, vandrare, du: v.du, takt: v.takt ?? 0, taktMs: v.taktMs,
@@ -284,8 +300,17 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   else if (paIngangen) text = t("pa_ingangen");
   else if (fackla <= 0) text = t("slocknad");
   $("vandringText").textContent = text;
-  $("kartrad").hidden = !text && $("gaUpp").hidden && $("taFacklan").hidden;
-  $("styrning").textContent = slut ? "" : t(matchMedia("(pointer: coarse)").matches ? "styrning_tryck" : "styrning");
+  // Åskådaren kan följa den andra.
+  const andra = v.platser.find((p) => p.nr !== v.du);
+  $("folj").hidden = vv.du >= 0 || !andra;
+  if (andra) $("folj").textContent = t("folj", { namn: andra.namn });
+  if (vv.du < 0) {
+    const jagNamn = v.platser.find((p) => p.nr === v.du)?.namn ?? "";
+    text = t("tittar_pa", { namn: jagNamn }) + (text ? " " + text : "");
+    $("vandringText").textContent = text;
+  }
+  $("kartrad").hidden = !text && $("gaUpp").hidden && $("taFacklan").hidden && $("folj").hidden;
+  $("styrning").textContent = slut || vv.du < 0 ? "" : t(matchMedia("(pointer: coarse)").matches ? "styrning_tryck" : "styrning");
 }
 
 function ritaLobbyn(v: Vy, s: Spelvy) {

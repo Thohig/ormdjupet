@@ -22,12 +22,16 @@ type lobby struct {
 	logg []loggrad
 	vand *vandring // vandringen, nil innan den första
 	mote string    // mötesläget nästa vandring får
-	// skickat är chunkarna varje plats har fått, så att de bara skickas
-	// en gång. Det börjar om när sidan kommer tillbaka.
-	skickat map[int]map[[2]int]bool
-	// serSkickad är sikten varje plats senast fick, så att den bara
-	// skickas när den har ändrats.
-	serSkickad map[int][4]int
+	// skickat är chunkarna varje sida har fått, så att de bara skickas en
+	// gång, och serSkickad sikten den senast fick. En sida som ansluter
+	// igen är en ny sida och får allt på nytt.
+	skickat    map[*grund.Klient]map[[2]int]bool
+	serSkickad map[*grund.Klient][4]int
+
+	// provlage är sant när båda platserna får vara AI-vandrare (-ai 2), och
+	// tittar är vandraren varje åskådare följer.
+	provlage bool
+	tittar   map[*grund.Klient]int
 }
 
 // loggrad är en rad i loggen: nyckeln och värdena, så att raden skrivs
@@ -58,7 +62,22 @@ func (l *lobby) logga(key string, vars ...string) {
 	}
 }
 
-func (l *lobby) Meddelande(k *grund.Kvall, kl *grund.Klient, typ string, _ []byte) {
+func (l *lobby) Meddelande(k *grund.Kvall, kl *grund.Klient, typ string, raw []byte) {
+	if typ == "titta" && l.provlage && kl.Plats() == nil {
+		var m struct {
+			Nr int `json:"nr"`
+		}
+		if json.Unmarshal(raw, &m) == nil {
+			if l.tittar == nil {
+				l.tittar = map[*grund.Klient]int{}
+			}
+			l.tittar[kl] = m.Nr
+			delete(l.skickat, kl)
+			delete(l.serSkickad, kl)
+			k.Sand()
+		}
+		return
+	}
 	p := kl.Plats()
 	if typ != "redo" || p == nil || k.Fas() != grund.FasLobby {
 		return
@@ -86,7 +105,7 @@ func (l *lobby) allaRedo(k *grund.Kvall) bool {
 			manniskor++
 		}
 	}
-	return manniskor > 0 && antal >= l.min
+	return (manniskor > 0 || l.provlage) && antal >= l.min
 }
 
 // spelarvy är Djupets del av det spelarsidan får.
@@ -108,9 +127,11 @@ type spelarvy struct {
 	Fackla        float64     `json:"fackla"`              // hur mycket som är kvar av den egna facklan, 0–1
 	Facklor       int         `json:"facklor"`             // släckta facklor i packningen
 	FacklorMax    int         `json:"facklorMax,omitempty"`
-	Radie         int         `json:"radie,omitempty"` // hur långt den egna facklan lyser
-	KanTa         bool        `json:"kanTa,omitempty"` // den egna vandraren står framför en väggfackla
-	Sken          [][2]int    `json:"sken,omitempty"`  // facklor man ser på avstånd utan att se den som bär dem
+	Radie         int         `json:"radie,omitempty"`    // hur långt den egna facklan lyser
+	KanTa         bool        `json:"kanTa,omitempty"`    // den egna vandraren står framför en väggfackla
+	Tittar        *int        `json:"tittar,omitempty"`   // vandraren en åskådare följer
+	Provlage      bool        `json:"provlage,omitempty"` // båda platserna får vara AI-vandrare
+	Sken          [][2]int    `json:"sken,omitempty"`     // facklor man ser på avstånd utan att se den som bär dem
 }
 
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
@@ -143,7 +164,7 @@ type vandrarvy struct {
 }
 
 func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
-	v := spelarvy{Sprak: l.data.Sprak, Redo: []int{}, Minst: l.min, AllaRedo: l.allaRedo(k), Logg: []string{}}
+	v := spelarvy{Sprak: l.data.Sprak, Redo: []int{}, Minst: l.min, AllaRedo: l.allaRedo(k), Logg: []string{}, Provlage: l.provlage}
 	for _, r := range l.logg {
 		v.Logg = append(v.Logg, l.data.Text(r.Key, r.Vars...))
 	}
@@ -158,9 +179,7 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 	if k.Fas() != grund.FasLobby && l.vand != nil {
 		v.TakterPerSteg = l.data.Takt.TakterPerSteg
 		v.ChunkSida = l.vand.djup.n
-		if p != nil {
-			l.sikt(&v, p)
-		}
+
 	}
 	return v
 }
@@ -227,6 +246,9 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		slut = slut && v.Uppe
 	}
 	l.kollaMotet(k)
+	if takt%600 == 0 {
+		l.glomStangda()
+	}
 	if slut {
 		l.logga("logg_slut")
 	}
@@ -245,43 +267,67 @@ func (l *lobby) Handelse(_ *grund.Kvall, h grund.Handelse) {
 		delete(l.redo, h.Plats.Nr)
 		l.logga("logg_borta", "namn", namn)
 	case grund.HandelseTillbaka:
-		delete(l.skickat, h.Plats.Nr)
-		delete(l.serSkickad, h.Plats.Nr)
 		l.logga("logg_tillbaka", "namn", namn)
 	case grund.HandelseOvertagen:
 		l.logga("logg_overtagen", "namn", namn)
 	case grund.HandelseAterfick:
 		l.logga("logg_aterfick", "namn", namn)
 	case grund.HandelseAnnanFlik:
-		delete(l.skickat, h.Plats.Nr)
-		delete(l.serSkickad, h.Plats.Nr)
 		l.logga("logg_annanflik", "namn", namn)
+	}
+}
+
+// TillstandFor är det sidan kl ser: det platsen ser, eller för en
+// åskådare i provläget det vandraren den följer ser.
+func (l *lobby) TillstandFor(k *grund.Kvall, kl *grund.Klient) any {
+	p := kl.Plats()
+	v := l.Tillstand(k, p).(spelarvy)
+	if k.Fas() == grund.FasLobby || l.vand == nil {
+		return v
+	}
+	if p != nil {
+		l.sikt(&v, kl, p.Nr)
+	} else if nr, ok := l.tittar[kl]; ok && l.provlage {
+		v.Tittar = &nr
+		l.sikt(&v, kl, nr)
+	}
+	return v
+}
+
+// glomStangda glömmer det som skickats till sidor som har stängt.
+func (l *lobby) glomStangda() {
+	for kl := range l.skickat {
+		if kl.Borta() {
+			delete(l.skickat, kl)
+			delete(l.serSkickad, kl)
+			delete(l.tittar, kl)
+		}
 	}
 }
 
 // sikt lägger det platsens vandrare ser i vyn: chunkarna den inte har
 // fått, sikten när den har ändrats, den andra bara när den syns, och
 // skenet från den andras fackla när den syns på avstånd.
-func (l *lobby) sikt(v *spelarvy, p *grund.Plats) {
-	jag := l.vandrare(p)
+func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr int) {
+	jag := l.vand.V[nr]
 	if jag == nil {
 		return
 	}
-	v.Chunks = l.nyaChunks(p)
+	v.Chunks = l.nyaChunks(kl, jag)
 	v.Borta = l.vand.Borta
 	v.Fackla = float64(jag.Fackla) / float64(max(1, l.data.takter(l.data.Sikten.Brinntid)))
 	v.Facklor, v.FacklorMax, v.Radie = jag.Facklor, l.data.Sikten.FacklorMax, jag.radie(l.data)
 	_, v.KanTa = l.vand.vaggfackla(jag)
 	s := l.vand.sikten(jag, l.data)
 	if l.serSkickad == nil {
-		l.serSkickad = map[int][4]int{}
+		l.serSkickad = map[*grund.Klient][4]int{}
 	}
-	if !jag.Uppe && l.serSkickad[p.Nr] != s.nyckel {
-		l.serSkickad[p.Nr] = s.nyckel
+	if !jag.Uppe && l.serSkickad[kl] != s.nyckel {
+		l.serSkickad[kl] = s.nyckel
 		v.Ser = s.vy()
 	}
-	for nr, w := range l.vand.V {
-		syns := nr == p.Nr || w.Uppe || jag.Uppe || jag.ser(w.X, w.Y)
+	for n, w := range l.vand.V {
+		syns := n == nr || w.Uppe || jag.Uppe || jag.ser(w.X, w.Y)
 		if !syns {
 			if jag.friSikt(w.X, w.Y) && w.radie(l.data) > 1 {
 				v.Sken = append(v.Sken, [2]int{w.X, w.Y})
@@ -289,7 +335,7 @@ func (l *lobby) sikt(v *spelarvy, p *grund.Plats) {
 			continue
 		}
 		v.Vandrare = append(v.Vandrare, vandrarvy{
-			Nr: nr, X: w.X, Y: w.Y, FranX: w.FranX, FranY: w.FranY, Steg: w.Steg, Uppe: w.Uppe, Ingang: w.Ingang,
+			Nr: n, X: w.X, Y: w.Y, FranX: w.FranX, FranY: w.FranY, Steg: w.Steg, Uppe: w.Uppe, Ingang: w.Ingang,
 		})
 	}
 	sort.Slice(v.Vandrare, func(i, j int) bool { return v.Vandrare[i].Nr < v.Vandrare[j].Nr })
@@ -315,18 +361,14 @@ func (l *lobby) kollaMotet(k *grund.Kvall) {
 }
 
 // nyaChunks ger chunkarna nära platsens vandrare som sidan inte har fått.
-func (l *lobby) nyaChunks(p *grund.Plats) []chunkvy {
-	v := l.vandrare(p)
-	if v == nil || p.Klient() == nil {
-		return nil
-	}
+func (l *lobby) nyaChunks(kl *grund.Klient, v *vandrare) []chunkvy {
 	if l.skickat == nil {
-		l.skickat = map[int]map[[2]int]bool{}
+		l.skickat = map[*grund.Klient]map[[2]int]bool{}
 	}
-	har := l.skickat[p.Nr]
+	har := l.skickat[kl]
 	if har == nil {
 		har = map[[2]int]bool{}
-		l.skickat[p.Nr] = har
+		l.skickat[kl] = har
 	}
 	dj := l.vand.djup
 	cx, cy := golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)

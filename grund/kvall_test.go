@@ -228,3 +228,38 @@ func TestSpelledarensPlatsStarKvar(t *testing.T) {
 		t.Fatal("spelledaren fick inte tillbaka sin plats")
 	}
 }
+
+func TestBaraAI(t *testing.T) {
+	k, _ := provkvall(t, Regler{MaxPlatser: 2})
+	k.Gor(func() { k.SattAI(2) })
+	if n := len(gor(k, k.Platser)); n != 1 {
+		t.Fatalf("%d platser utan BaraAI, ville ha 1", n)
+	}
+	k2, _ := provkvall(t, Regler{MaxPlatser: 2, BaraAI: true})
+	k2.Gor(func() { k2.SattAI(2) })
+	if n := len(gor(k2, k2.Platser)); n != 2 {
+		t.Fatalf("%d platser med BaraAI, ville ha 2", n)
+	}
+}
+
+func TestAskadarenTarIngenPlats(t *testing.T) {
+	k, _ := provkvall(t, Regler{})
+	k.Gor(func() { k.SattAI(1) })
+	a := ny(t, k, false)
+	a.skicka(`{"t":"anslut","titta":true}`)
+	if a.plats() != nil || len(gor(k, k.Platser)) != 1 {
+		t.Fatal("åskådaren fick en plats")
+	}
+	if a.senaste("tillstand") == nil {
+		t.Fatal("åskådaren fick inget tillstånd")
+	}
+}
+
+func TestBaraAIStarKvar(t *testing.T) {
+	k, _ := provkvall(t, Regler{MaxPlatser: 2, BaraAI: true})
+	k.Gor(func() { k.SattAI(2) })
+	a := ny(t, k, false).anslut("")
+	if a.plats() != nil || a.senaste("full") == nil {
+		t.Fatal("en människa tog en AI-spelares plats med BaraAI")
+	}
+}

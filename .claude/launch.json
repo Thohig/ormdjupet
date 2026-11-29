@@ -4,14 +4,38 @@
     {
       "name": "djupet",
       "runtimeExecutable": "go",
-      "runtimeArgs": ["run", ".", "-addr", "0.0.0.0:8091", "-installningar", ""],
+      "runtimeArgs": [
+        "run",
+        ".",
+        "-addr",
+        "0.0.0.0:8091",
+        "-installningar",
+        ""
+      ],
       "port": 8091
     },
     {
       "name": "sida",
       "runtimeExecutable": "verktyg/servera.sh",
-      "runtimeArgs": ["8000"],
+      "runtimeArgs": [
+        "8000"
+      ],
       "port": 8000
+    },
+    {
+      "name": "provlage",
+      "runtimeExecutable": "go",
+      "runtimeArgs": [
+        "run",
+        ".",
+        "-addr",
+        "0.0.0.0:8092",
+        "-installningar",
+        "",
+        "-ai",
+        "2"
+      ],
+      "port": 8092
     }
   ]
 }

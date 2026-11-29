@@ -24,6 +24,7 @@ type Vardvy = {
   adresser: string[];
   stangd: boolean;
   sida: boolean; // kvällen körs i skalet, och spelarna kommer med länken
+  provlage?: boolean; // båda platserna är AI-vandrare, och värdsidan kan titta
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -213,6 +214,12 @@ function rita() {
       else status = t("status_nere");
       if (p.spelledare) status = (status ? status + " · " : "") + t("status_spelledare");
       li.append(el("span", "status", status));
+      if (v.provlage && v.fas === "omgang") {
+        const lank = el("a", "knapp andra liten", t("titta"));
+        lank.href = "./?titta=" + p.nr;
+        lank.target = "_blank";
+        li.append(lank);
+      }
       if (v.fas === "omgang" && !p.ai && !p.ansluten && !p.overtagen && !p.uppe) {
         const knapp = el("button", "andra liten", t("ta_over"));
         knapp.onclick = () => gor("/spelledare/taover", { nr: p.nr });

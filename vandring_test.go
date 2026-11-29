@@ -166,12 +166,32 @@ func TestAttGaTillEnRutaRuntVaggarna(t *testing.T) {
 	}
 }
 
-func TestMalUtanVagGlomms(t *testing.T) {
+func TestMalLangtBortGarMot(t *testing.T) {
 	k, l, a, _ := provvandring(t)
-	onska(t, a, k, "m:900000,900000")
-	takter(k, 5)
-	if v := vandrareNr(k, l, 0); v.Mal != nil || v.Steg > 0 {
-		t.Fatal("vandraren försökte gå till en ruta den inte når")
+	start := vandrareNr(k, l, 0)
+	// Ett mål långt bort, på golv: vandraren går ditåt så långt det går.
+	var mal [2]int
+	k.Gor(func() {
+		dj := l.vand.djup
+		mal = golvruta(dj, golvdiv(start.X, dj.n)+12, golvdiv(start.Y, dj.n), [2]int{start.X, start.Y}, 0)
+	})
+	onska(t, a, k, "m:"+itoa(mal[0])+","+itoa(mal[1]))
+	takter(k, 60*l.data.Takt.TakterPerSteg)
+	v := vandrareNr(k, l, 0)
+	if avstand([2]int{v.X, v.Y}, mal) >= avstand([2]int{start.X, start.Y}, mal) {
+		t.Fatal("vandraren kom inte närmare ett mål långt bort")
+	}
+	// Ett mål på en mur glöms.
+	onska(t, a, k, "m:"+itoa(v.X)+","+itoa(v.Y-200))
+	k.Gor(func() {
+		w := l.vand.V[0]
+		if l.vand.djup.Gangbar(w.X, w.Y-200) {
+			t.Skip("rutan råkade vara golv")
+		}
+	})
+	takter(k, 2)
+	if vandrareNr(k, l, 0).Mal != nil {
+		t.Fatal("ett mål på en mur glömdes inte")
 	}
 }
 

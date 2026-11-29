@@ -28,6 +28,7 @@ type Siktdata struct {
 	VaggfacklaRadie int     `json:"vaggfackla_radie"`
 	SiktMax         int     `json:"sikt_max"`
 	AIMarginal      float64 `json:"ai_marginal"`
+	AILangstBort    int     `json:"ai_langst_bort"`
 	AITaFackla      float64 `json:"ai_ta_fackla"`
 }
 
@@ -51,8 +52,8 @@ func (d *Siktdata) kontrollera(k *grund.Kontroll) {
 	if d.FacklorMax < 0 || d.FacklorMax > 9 {
 		k.Fel(fil, "facklor_max ska vara 0–9 (%d)", d.FacklorMax)
 	}
-	if d.AIMarginal < 1 || d.AIMarginal > 5 || d.AITaFackla < 0 || d.AITaFackla > 1 {
-		k.Fel(fil, "ai_marginal ska vara 1–5 och ai_ta_fackla 0–1")
+	if d.AIMarginal < 1 || d.AIMarginal > 5 || d.AITaFackla < 0 || d.AITaFackla > 1 || d.AILangstBort < 10 {
+		k.Fel(fil, "ai_marginal ska vara 1–5, ai_ta_fackla 0–1 och ai_langst_bort minst 10")
 	}
 }
 
@@ -145,6 +146,20 @@ func (dj *Djup) ljusFran(x, y, hall int) map[[2]int]bool {
 
 // upplyst är sant när en väggfackla som sitter kvar lyser upp rutan.
 func (dj *Djup) upplyst(x, y int) bool {
+	if dj.upplysta == nil || dj.upplystaFor != dj.ljusversion {
+		dj.upplysta, dj.upplystaFor = map[[2]int]bool{}, dj.ljusversion
+	}
+	p := [2]int{x, y}
+	if u, ok := dj.upplysta[p]; ok {
+		return u
+	}
+	u := dj.upplystNu(x, y)
+	dj.upplysta[p] = u
+	return u
+}
+
+// upplystNu prövar rutan mot väggfacklorna runt den.
+func (dj *Djup) upplystNu(x, y int) bool {
 	n := dj.n
 	cx, cy := golvdiv(x, n), golvdiv(y, n)
 	r := dj.vaggfacklaRadie + 1

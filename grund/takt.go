@@ -216,11 +216,13 @@ func (k *Kvall) Sand() {
 }
 
 func (k *Kvall) skickaTill(kl *Klient) {
-	kl.Skicka(map[string]any{
-		"t":     "tillstand",
-		"grund": k.vy(kl),
-		"spel":  k.spel.Tillstand(k, kl.plats),
-	})
+	var spel any
+	if s, ok := k.spel.(KlientTillstand); ok {
+		spel = s.TillstandFor(k, kl)
+	} else {
+		spel = k.spel.Tillstand(k, kl.plats)
+	}
+	kl.Skicka(map[string]any{"t": "tillstand", "grund": k.vy(kl), "spel": spel})
 }
 
 // PlatsVy är det alla ser om en plats: pricken och namnet.

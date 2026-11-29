@@ -11,8 +11,9 @@
     "_ljuset": "Hur långt en väggfackla lyser, och hur långt man högst ser, också till upplysta rum. Båda i rutor.",
     "vaggfackla_radie": 5,
     "sikt_max": 24,
-    "_ai": "AI-kamraten vänder hem när facklorna som är kvar räcker till vägen hem gånger ai_marginal, och tar en väggfackla när den egna har mindre än ai_ta_fackla kvar.",
+    "_ai": "AI-kamraten vänder hem när facklorna som är kvar räcker till vägen hem gånger ai_marginal, eller när den har kommit ai_langst_bort rutor från sin ingång, och tar en väggfackla när den egna har mindre än ai_ta_fackla kvar.",
     "ai_marginal": 1.6,
+    "ai_langst_bort": 220,
     "ai_ta_fackla": 0.5
   }
 }

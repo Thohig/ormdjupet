@@ -148,6 +148,10 @@ type Djup struct {
 	borta           map[[2]int]bool
 	vaggfacklaRadie int
 	ljusversion     int
+	// upplysta är rutor som har prövats mot ljuset, för den ljusversion
+	// som står i upplystaFor.
+	upplysta    map[[2]int]bool
+	upplystaFor int
 }
 
 // nyttDjup lägger ut ingångarna och rämnan för fröet. Chunkarna byggs när

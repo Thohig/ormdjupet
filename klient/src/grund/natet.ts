@@ -36,6 +36,8 @@ export type Kanal = {
 };
 
 export type Kanalval = {
+  // titta ansluter som åskådare, utan att ta en plats.
+  titta?: boolean;
   vidMeddelande(m: Meddelande): void;
   vidLage(l: Lage): void;
 };
@@ -398,7 +400,7 @@ export function oppnaKanal(val: Kanalval): Kanal {
     s = ny;
     ny.onopen = () => {
       vantan = 500;
-      ny.send(JSON.stringify({ t: "anslut", ...lasNyckel() }));
+      ny.send(JSON.stringify(val.titta ? { t: "anslut", titta: true } : { t: "anslut", ...lasNyckel() }));
       val.vidLage("ansluten");
     };
     ny.onmessage = (text) => {

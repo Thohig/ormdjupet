@@ -29,10 +29,6 @@ const langstBort = 1 << 20
 // sokgrans är hur många rutor sökningen efter en väg högst går igenom.
 const sokgrans = 20000
 
-// aiRackvidd är hur långt från sin ingång AI-kamraten letar efter en ny
-// ruta, i rutor, så att vägen hem aldrig blir för lång att hitta.
-const aiRackvidd = 40
-
 // vandrare är en plats i djupet.
 type vandrare struct {
 	X      int     `json:"x"`
@@ -45,10 +41,16 @@ type vandrare struct {
 	Uppe   bool    `json:"uppe,omitempty"`
 	Ingang [2]int  `json:"ingang"`
 
-	// AI-kamraten: takten när den går tillbaka och upp, och när den väljer
-	// en ny ruta; -1 medan den är på väg.
-	AIUpp    int `json:"aiUpp,omitempty"`
-	AIVantar int `json:"aiVantar,omitempty"`
+	// AI-kamraten: takten när den väljer en ny ruta; -1 medan den är på
+	// väg. Hem gör den när facklorna inte räcker längre.
+	AIVantar int  `json:"aiVantar,omitempty"`
+	AIHem    bool `json:"aiHem,omitempty"`
+
+	// Det simuleringen räknar: hur långt från ingången vandraren kom som
+	// längst, hur många facklor den tog, och om den har gått i mörker.
+	LangstBort int  `json:"langstBort,omitempty"`
+	TogFacklor int  `json:"togFacklor,omitempty"`
+	Morker     bool `json:"morker,omitempty"`
 
 	// Sett är det vandraren har sett, en bitmask per chunk (sikt.go).
 	Sett map[string][]uint64 `json:"sett,omitempty"`
@@ -89,9 +91,6 @@ func nyVandring(k *grund.Kvall, d *Data, mote string) *vandring {
 		g := w.djup.Ingang(p.Nr)
 		// Steg står så långt bak att det första steget kan tas direkt.
 		v := &vandrare{X: g[0], Y: g[1], FranX: g[0], FranY: g[1], Ingang: g, Steg: -d.Takt.TakterPerSteg, Fackla: d.takter(d.Sikten.Brinntid)}
-		if p.AI {
-			v.AIUpp = k.Takter(sekunder(lotta(k, d.Takt.AINere)))
-		}
 		w.V[p.Nr] = v
 	}
 	return w
@@ -114,6 +113,9 @@ func (d *Data) takter(s float64) int { return int(s*float64(d.Takt.TakterISekund
 func (v *vandrare) branna(d *Data) {
 	if v.Fackla > 0 {
 		v.Fackla--
+	}
+	if v.Fackla == 0 && v.Facklor == 0 {
+		v.Morker = true
 	}
 	if v.Fackla == 0 && v.Facklor > 0 {
 		v.Facklor--
@@ -166,6 +168,7 @@ func (w *vandring) ta(v *vandrare, d *Data) bool {
 	}
 	w.taBort(p, true)
 	v.Fackla = d.takter(d.Sikten.Brinntid)
+	v.TogFacklor++
 	return true
 }
 
@@ -287,10 +290,19 @@ func (w *vandring) nastaRuta(v *vandrare) (int, int, bool) {
 	}
 	har := [2]int{v.X, v.Y}
 	if len(v.vag) == 0 || v.vagMal != *v.Mal || avstand(v.vag[0], har) != 1 || !w.djup.Gangbar(v.vag[0][0], v.vag[0][1]) {
+		if !w.djup.Gangbar(v.Mal[0], v.Mal[1]) {
+			v.Mal, v.vag = nil, nil // en mur går man inte till
+			return 0, 0, false
+		}
 		vag, ok := w.djup.vagen(har, *v.Mal)
 		if !ok {
-			v.Mal, v.vag = nil, nil
-			return 0, 0, false
+			// Ingen hel väg inom sökgränsen: gå mot den ruta som ligger
+			// närmast målet, och sök igen därifrån.
+			vag = w.djup.narmare(har, *v.Mal)
+			if len(vag) == 0 {
+				v.Mal, v.vag = nil, nil
+				return 0, 0, false
+			}
 		}
 		v.vag, v.vagMal = vag, *v.Mal
 	}
@@ -303,12 +315,42 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) {
 		return
 	}
 	x, y, ska := w.nastaRuta(v)
-	if !ska || !w.djup.Gangbar(x, y) || w.upptagen(nr, x, y) {
+	if !ska || !w.djup.Gangbar(x, y) {
 		return // väntar, som mot en vägg
 	}
+	if w.upptagen(nr, x, y) {
+		// Två som möts ansikte mot ansikte tränger sig förbi varandra och
+		// byter ruta; annars väntar den här.
+		w.forbi(nr, v, x, y, takt, d)
+		return
+	}
+	w.flytta(v, x, y, takt)
+}
+
+// forbi låter vandraren och den som står på (x, y) byta ruta, om den andra
+// också är redo att ta ett steg och vill till vandrarens ruta.
+func (w *vandring) forbi(nr int, v *vandrare, x, y, takt int, d *Data) {
+	for n, o := range w.V {
+		if n == nr || o.Uppe || o.X != x || o.Y != y || takt-o.Steg < d.Takt.TakterPerSteg {
+			continue
+		}
+		ox, oy, ska := w.nastaRuta(o)
+		if !ska || ox != v.X || oy != v.Y {
+			return
+		}
+		vx, vy := v.X, v.Y
+		w.flytta(v, x, y, takt)
+		w.flytta(o, vx, vy, takt)
+		return
+	}
+}
+
+// flytta tar vandraren ett steg till (x, y).
+func (w *vandring) flytta(v *vandrare, x, y, takt int) {
 	v.FranX, v.FranY = v.X, v.Y
 	v.X, v.Y = x, y
 	v.Steg = takt
+	v.LangstBort = max(v.LangstBort, avstand([2]int{x, y}, v.Ingang))
 	if len(v.vag) > 0 && v.vag[0] == [2]int{x, y} {
 		v.vag = v.vag[1:]
 	}
@@ -331,8 +373,15 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 		}
 		return ""
 	}
-	takt := k.Takt()
-	if takt >= v.AIUpp {
+	full := d.takter(d.Sikten.Brinntid)
+	lag := float64(v.Fackla) < d.Sikten.AITaFackla*float64(full)
+
+	// Hem när facklorna inte räcker längre.
+	if !v.AIHem && w.dagsAttVanda(v, d) {
+		v.AIHem = true
+		v.Mal = nil
+	}
+	if v.AIHem {
 		if v.paIngangen() {
 			return "upp"
 		}
@@ -341,9 +390,14 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 		}
 		return ""
 	}
+	// En väggfackla framför sig tar den när den egna börjar ta slut.
+	if _, ok := w.vaggfackla(v); ok && lag {
+		return "ta"
+	}
 	if v.Mal != nil {
 		return "" // på väg
 	}
+	takt := k.Takt()
 	if v.AIVantar < 0 {
 		// Nyss framme: står still en stund innan nästa ruta.
 		v.AIVantar = takt + k.Takter(sekunder(lotta(k, d.Takt.AIVantar)))
@@ -352,14 +406,100 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 		return ""
 	}
 	v.AIVantar = -1 // nästa gång den inte har något mål har den kommit fram
-	for range 20 {
-		x := v.Ingang[0] - aiRackvidd + k.Fro.Slump.IntN(2*aiRackvidd+1)
-		y := v.Ingang[1] - aiRackvidd + k.Fro.Slump.IntN(2*aiRackvidd+1)
-		if w.djup.Gangbar(x, y) {
-			return fmt.Sprintf("m:%d,%d", x, y)
-		}
+	if mal, ok := w.utforska(v, d, lag); ok {
+		return fmt.Sprintf("m:%d,%d", mal[0], mal[1])
 	}
 	return ""
+}
+
+// dagsAttVanda är sant när det som är kvar av facklorna, med marginal,
+// bara räcker till vägen hem.
+func (w *vandring) dagsAttVanda(v *vandrare, d *Data) bool {
+	if avstand([2]int{v.X, v.Y}, v.Ingang) >= d.Sikten.AILangstBort {
+		return true
+	}
+	kvar := v.Fackla + v.Facklor*d.takter(d.Sikten.Brinntid)
+	hem := float64(avstand([2]int{v.X, v.Y}, v.Ingang))*1.4 + 10
+	return float64(kvar) <= hem*float64(d.Takt.TakterPerSteg)*d.Sikten.AIMarginal
+}
+
+// utforska väljer AI:ns nästa mål bland det den har sett: en väggfackla
+// när den egna börjar ta slut, en släckt fackla när packningen har plats,
+// annars kanten mot det den inte har sett, hellre långt från ingången.
+func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
+	dj := w.djup
+	n := dj.n
+	// Facklorna den har sett, nära.
+	fram := map[[2]int]bool{}
+	losa := map[[2]int]bool{}
+	cx, cy := golvdiv(v.X, n), golvdiv(v.Y, n)
+	for by := cy - 1; by <= cy+1; by++ {
+		for bx := cx - 1; bx <= cx+1; bx++ {
+			c := dj.Chunk(bx, by)
+			for _, f := range c.Facklor {
+				p := [2]int{bx*n + f[0], by*n + f[1]}
+				if !dj.borta[p] && v.harSett(n, p[0], p[1]) {
+					fram[facklansRuta(p[0], p[1], f[2])] = true
+				}
+			}
+			for _, f := range c.Losa {
+				p := [2]int{bx*n + f[0], by*n + f[1]}
+				if !dj.borta[p] && v.harSett(n, p[0], p[1]) {
+					losa[p] = true
+				}
+			}
+		}
+	}
+	// Den andras håll: AI:n vet, som en människa, att den andra gick ner
+	// på andra sidan, och drar sig dit.
+	at := 1
+	if annan := dj.Ingang(0); annan == v.Ingang {
+		at = sign(dj.Ingang(1)[0] - v.Ingang[0])
+	} else {
+		at = sign(annan[0] - v.Ingang[0])
+	}
+	// En bredd-först-sökning genom det den har sett.
+	start := [2]int{v.X, v.Y}
+	avst := map[[2]int]int{start: 0}
+	ko := [][2]int{start}
+	var kant, fackla, los [2]int
+	bastKant := 1 << 30
+	harKant, harFackla, harLos := false, false, false
+	for len(ko) > 0 && len(avst) < 3000 {
+		p := ko[0]
+		ko = ko[1:]
+		s := avst[p]
+		if lag && fram[p] && !harFackla {
+			fackla, harFackla = p, true
+		}
+		if losa[p] && !harLos && v.Facklor < d.Sikten.FacklorMax && s < 40 {
+			los, harLos = p, true
+		}
+		for _, h := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			q := [2]int{p[0] + h[0], p[1] + h[1]}
+			if !v.harSett(n, q[0], q[1]) {
+				dit := (p[0] - v.Ingang[0]) * at // hur långt åt den andras håll
+				if poang := s*2 - avstand(p, v.Ingang) - dit; p != start && poang < bastKant {
+					kant, bastKant, harKant = p, poang, true
+				}
+				continue
+			}
+			if _, sett := avst[q]; sett || !dj.Gangbar(q[0], q[1]) {
+				continue
+			}
+			avst[q] = s + 1
+			ko = append(ko, q)
+		}
+	}
+	switch {
+	case harFackla:
+		return fackla, true
+	case harLos:
+		return los, true
+	case harKant:
+		return kant, true
+	}
+	return [2]int{}, false
 }
 
 // vagen ger den kortaste vägen från a till b runt väggarna (A*), utan a
@@ -399,6 +539,36 @@ func (dj *Djup) vagen(a, b [2]int) ([][2]int, bool) {
 	return nil, false
 }
 
+// narmare ger vägen till den ruta inom sökgränsen som ligger närmast b,
+// för ett mål som ligger för långt bort för att hitta hela vägen, eller
+// ingenting om ingen ruta ligger närmare än a.
+func (dj *Djup) narmare(a, b [2]int) [][2]int {
+	fran := map[[2]int][2]int{a: a}
+	ko := [][2]int{a}
+	bast, bastAvst := a, avstand(a, b)
+	for len(ko) > 0 && len(fran) < sokgrans/4 {
+		p := ko[0]
+		ko = ko[1:]
+		if d := avstand(p, b); d < bastAvst {
+			bast, bastAvst = p, d
+		}
+		for _, h := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			q := [2]int{p[0] + h[0], p[1] + h[1]}
+			if _, sett := fran[q]; sett || !dj.Gangbar(q[0], q[1]) {
+				continue
+			}
+			fran[q] = p
+			ko = append(ko, q)
+		}
+	}
+	var vag [][2]int
+	for p := bast; p != a; p = fran[p] {
+		vag = append(vag, p)
+	}
+	slices.Reverse(vag)
+	return vag
+}
+
 func avstand(a, b [2]int) int { return abs(a[0]-b[0]) + abs(a[1]-b[1]) }
 
 // soknod och sokko är kön i sökningen, med den lägsta uppskattningen först
@@ -432,5 +602,15 @@ func (s *sokko) Pop() any {
 
 // sekunder ger en tid från sekunder.
 func sekunder(s float64) time.Duration { return time.Duration(s * float64(time.Second)) }
+
+func sign(n int) int {
+	switch {
+	case n > 0:
+		return 1
+	case n < 0:
+		return -1
+	}
+	return 0
+}
 
 func abs(n int) int { return max(n, -n) }

@@ -24,7 +24,7 @@ func main() {
 	klient := flag.String("klient", "klient/dist", "mapp med den byggda klienten")
 	fro := flag.Uint64("fro", 0, "frö för första vandringen; samma frö och samma önskemål ger samma vandring (0 = slumpat)")
 	minst := flag.Int("min", 2, "så många som behövs för att båda ska vara redo, AI-kamraten inräknad (1 för att prova ensam)")
-	ai := flag.Int("ai", standard.AI, "AI-kamraten: 0 eller 1")
+	ai := flag.Int("ai", standard.AI, "AI-kamraten: 0 eller 1, eller 2 för provläget med två AI-vandrare (och med -simulera, vandringar)")
 	sprak := flag.String("sprak", standard.Sprak, "språket: sv eller en")
 	instFil := flag.String("installningar", grund.Installningsfil("Djupet"), "fil där spelledarens inställningar sparas (tom för att inte spara)")
 	kontrollera := flag.Bool("kontrollera", false, "kontrollera datafilerna och avsluta")
@@ -80,6 +80,14 @@ func main() {
 			f = grund.SlumpatFro()
 		}
 		if *sim > 0 {
+			aiAngiven := false
+			flag.Visit(func(fl *flag.Flag) { aiAngiven = aiAngiven || fl.Name == "ai" })
+			if aiAngiven && *ai == 2 {
+				if err := simuleraVandringar(d, *sim, f, os.Stdout); err != nil {
+					log.Fatalf("simuleringen: %v", err)
+				}
+				return
+			}
 			simuleraDjupet(&d.Djupet, *mote, *sim, f, *rader, os.Stdout)
 			return
 		}
@@ -97,7 +105,13 @@ func main() {
 
 	l := nyLobby(d, *minst)
 	l.mote = inst.Mote
-	k := grund.NyKvall(l, l.regler(inst.Franvaro), *fro)
+	regler := l.regler(inst.Franvaro)
+	// Provläget: med -ai 2 är båda platserna AI-vandrare, och värdsidan
+	// kan titta på dem (docs/sikten.md). Bara med den lokala servern.
+	if *ai == 2 {
+		l.provlage, regler.BaraAI, inst.AI = true, true, 2
+	}
+	k := grund.NyKvall(l, regler, *fro)
 	k.Gor(func() { k.SattAI(inst.AI) })
 
 	srv := grund.NyServer(k, *klient)

@@ -39,6 +39,8 @@
     "tand_ny": "Light a new one (T)",
     "ta_facklan": "Take the torch (F)",
     "slocknad": "Your torch has gone out. You only see what is closest.",
+    "tittar_pa": "You are watching {namn}.",
+    "folj": "Follow {namn}",
     "slut_rubrik": "The descent is over",
     "slut_text": "The host takes you back to the lobby.",
     "till_lobbyn": "Back to the lobby",

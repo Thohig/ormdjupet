@@ -36,7 +36,8 @@ type Spel interface {
 	// känner till. raw är hela meddelandet.
 	Meddelande(k *Kvall, kl *Klient, typ string, raw []byte)
 	// Tillstand är det som platsen p ser av spelet. p är nil för en sida
-	// utan plats.
+	// utan plats. Ett spel som behöver veta vilken sida det skriver till
+	// fyller i KlientTillstand i stället.
 	Tillstand(k *Kvall, p *Plats) any
 	// BorjaOmgang körs när en omgång börjar, efter att fröet är satt.
 	BorjaOmgang(k *Kvall)
@@ -57,6 +58,13 @@ type Spel interface {
 	Handelse(k *Kvall, h Handelse)
 }
 
+// KlientTillstand är det spel som skriver tillståndet för varje sida, till
+// exempel för att skicka något en gång per sida eller för att en åskådare
+// utan plats ska få något eget. Grunden använder den före Tillstand.
+type KlientTillstand interface {
+	TillstandFor(k *Kvall, kl *Klient) any
+}
+
 // Regler är det kvällen behöver veta från början.
 type Regler struct {
 	MaxPlatser int           // högst så många platser, förval 8
@@ -65,6 +73,9 @@ type Regler struct {
 	// UtanKlocka stänger av klockan: takterna kommer bara med TaktNu. För
 	// testerna och simuleringen.
 	UtanKlocka bool
+	// BaraAI låter alla platser vara AI-spelare, för att prova spelet utan
+	// människor. Annars står alltid en plats kvar åt en människa.
+	BaraAI bool
 }
 
 // Kvall är kvällen.
@@ -281,7 +292,8 @@ func (k *Kvall) tillbaka(kl *Klient, p *Plats) {
 }
 
 // ledigPlats ger en ledig plats för en ny människa. Är alla upptagna får
-// en människa som har gått, eller sist en AI-spelare, kliva åt sidan.
+// en människa som har gått, eller sist en AI-spelare, kliva åt sidan; med
+// BaraAI står AI-spelarna kvar.
 // Svarar -1 när det inte går.
 func (k *Kvall) ledigPlats() int {
 	for i, p := range k.platser {
@@ -295,7 +307,7 @@ func (k *Kvall) ledigPlats() int {
 			return i
 		}
 	}
-	for i := len(k.platser) - 1; i >= 0; i-- {
+	for i := len(k.platser) - 1; i >= 0 && !k.regler.BaraAI; i-- {
 		if k.platser[i].AI {
 			k.taBort(i)
 			return i
@@ -350,7 +362,11 @@ func (k *Kvall) AIAntal() int { return k.aiAntal }
 // SattAI sätter hur många AI-spelare som ska vara med. De kommer och går
 // direkt i lobbyn och i slutet; under en omgång gäller det från nästa.
 func (k *Kvall) SattAI(n int) {
-	k.aiAntal = max(0, min(len(k.platser)-1, n))
+	hogst := len(k.platser) - 1
+	if k.regler.BaraAI {
+		hogst = len(k.platser)
+	}
+	k.aiAntal = max(0, min(hogst, n))
 	if k.omgang.fas != FasOmgang {
 		k.fyllAI()
 		k.Sand()

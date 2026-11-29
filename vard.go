@@ -130,7 +130,8 @@ type Vardvy struct {
 	} `json:"fro"`
 	Adresser []string `json:"adresser"`
 	Stangd   bool     `json:"stangd"`
-	Sida     bool     `json:"sida"` // kvällen körs i skalet
+	Sida     bool     `json:"sida"`               // kvällen körs i skalet
+	Provlage bool     `json:"provlage,omitempty"` // båda platserna är AI-vandrare, och värdsidan kan titta
 }
 
 func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
@@ -155,6 +156,7 @@ func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
 	})
 	vy.Adresser = v.adresser()
 	vy.Sida = v.sida
+	vy.Provlage = v.l.provlage
 	grund.SkrivJSON(w, http.StatusOK, vy)
 }
 
@@ -205,6 +207,9 @@ func (v *vard) installningar(w http.ResponseWriter, r *http.Request) {
 		}
 		v.inst = ny
 		v.k.SattFranvaro(time.Duration(ny.Franvaro) * time.Second)
+		if v.l.provlage {
+			ny.AI = 2 // provläget har alltid två AI-vandrare
+		}
 		v.k.SattAI(ny.AI)
 		v.l.mote = ny.Mote
 		v.k.Sand()

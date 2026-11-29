@@ -30,6 +30,9 @@ type Klient struct {
 // Plats är platsen klienten sitter på, eller nil.
 func (kl *Klient) Plats() *Plats { return kl.plats }
 
+// Borta är sant när sidan har stängt.
+func (kl *Klient) Borta() bool { return kl.borta }
+
 // Skicka skickar v som JSON. Hinner sidan inte ta emot stängs anslutningen,
 // så att en långsam sida aldrig håller uppe kvällen. Anropas med låset
 // taget.
@@ -57,6 +60,8 @@ type meddelande struct {
 	// annan flik i samma webbläsare, ger bara platsen om ingen sitter där.
 	Egen   bool   `json:"egen,omitempty"`
 	Onskan string `json:"onskan,omitempty"`
+	// Titta är sant för en sida som bara tittar på, utan att ta en plats.
+	Titta bool `json:"titta,omitempty"`
 }
 
 // Betjana tar hand om en sida tills den stänger. lokal är sant när sidan
@@ -102,6 +107,10 @@ func (k *Kvall) taEmot(kl *Klient, m meddelande, raw []byte) {
 	}
 	switch m.T {
 	case "anslut":
+		if m.Titta {
+			k.skickaTill(kl) // en åskådare får tillståndet utan plats
+			return
+		}
 		k.anslut(kl, m.Nyckel, m.Egen)
 	case "onskan":
 		k.valjOnskan(kl, m.Onskan)
