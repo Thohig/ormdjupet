@@ -53,3 +53,38 @@ func TestAIKamratenFarSinPersonlighet(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestAILaserTeckenOchFoljerMed(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	k.Gor(func() {
+		w := l.vand
+		v := w.V[0]
+		d := l.data
+		// Vänta: den står kvar.
+		w.Tecken = append(w.Tecken, &tecken{X: v.X, Y: v.Y, Hall: -1, Typ: "vanta", Nr: 1})
+		v.sikt = nil
+		w.sikten(v, d)
+		if o := w.aiTeckenOchMote(k, 0, v, d); o != "sta" || v.aiVantaTill <= k.Takt() {
+			t.Errorf("Vänta gav %q", o)
+		}
+		v.aiVantaTill = 0
+		// Fara: den undviker trakten.
+		w.Tecken = append(w.Tecken, &tecken{X: v.X, Y: v.Y, Hall: facklaOster, Typ: "fara", Nr: 1, DX: 1})
+		w.aiTeckenOchMote(k, 0, v, d)
+		if !v.undviker([2]int{v.X + 3, v.Y}) || v.undviker([2]int{v.X + 30, v.Y}) {
+			t.Error("Fara undveks inte rätt")
+		}
+		// Ett tecken läses bara en gång.
+		if n := v.AILaste; n != 2 {
+			t.Errorf("%d tecken lästa", n)
+		}
+		// Vid mötet följer den med den andra en stund.
+		a := w.V[1]
+		a.X, a.Y = v.X+5, v.Y
+		v.aiFoljaTill = k.Takt() + 100
+		v.aiFoljTakt = -1000
+		if o := w.aiTeckenOchMote(k, 0, v, d); o != "m:"+itoa(a.X)+","+itoa(a.Y) {
+			t.Errorf("vid mötet gav den %q", o)
+		}
+	})
+}

@@ -519,6 +519,12 @@ func (l *lobby) kollaMotet(k *grund.Kvall) {
 			l.logga("logg_mote_igen")
 		}
 		w.avrita(k.Takt())
+		// AI-vandrarna följer med en stund (ai.go).
+		for nr, v := range w.V {
+			if q := k.Plats(nr); q != nil && q.AI {
+				v.aiFoljaTill = k.Takt() + l.data.takter(v.pers(l.data).FoljaMedSek)
+			}
+		}
 	}
 	w.MotsNu = ser
 }

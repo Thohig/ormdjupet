@@ -80,6 +80,7 @@ type vandrare struct {
 	AISatteUpp int `json:"aiSatteUpp,omitempty"`
 	AIGav      int `json:"aiGav,omitempty"`
 	AIFoljde   int `json:"aiFoljde,omitempty"`
+	AILaste    int `json:"aiLaste,omitempty"` // tecken den andra ristade som AI:n läste
 
 	// Sett är det vandraren har sett, en bitmask per chunk (sikt.go).
 	Sett map[string][]uint64 `json:"sett,omitempty"`
@@ -124,6 +125,13 @@ type vandrare struct {
 	aiSpar     int
 	aiLjud     int
 	aiFoljTakt int
+	// Tecknen AI:n har läst, trakterna den undviker för ett Fara, när den
+	// slutar vänta vid ett Vänta, och när den slutar följa med den andra
+	// efter ett möte (ai.go).
+	aiLast      map[string]bool
+	aiUndvik    [][2]int
+	aiVantaTill int
+	aiFoljaTill int
 	// kort är de senaste spelkorten (spelkort.go), och sparKort när
 	// vandraren senast fick ett kort för den andras fotspår.
 	kort     []spelkort
@@ -510,6 +518,12 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	if o := w.aiSpar(k, p.Nr, v, d, lag); o != "" {
 		return o
 	}
+	if o := w.aiTeckenOchMote(k, p.Nr, v, d); o != "" {
+		return o
+	}
+	if k.Takt() < v.aiVantaTill {
+		return ""
+	}
 	// En varelse som jagar AI:n, eller som står bredvid, anfaller den;
 	// Magikern också på avstånd.
 	if id := w.aiMotstandare(p.Nr, v, d, v.AIHem); id != 0 {
@@ -661,7 +675,7 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
 				// Hur långt åt den andras håll, så mycket som personligheten
 				// letar efter henom.
 				dit := int(float64((p[0]-v.Ingang[0])*at) * 2 * v.pers(d).Leta)
-				if poang := s*2 - avstand(p, v.Ingang) - dit; p != start && poang < bastKant {
+				if poang := s*2 - avstand(p, v.Ingang) - dit; p != start && poang < bastKant && !v.undviker(p) {
 					kant, bastKant, harKant = p, poang, true
 				}
 				continue

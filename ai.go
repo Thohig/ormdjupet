@@ -7,6 +7,7 @@ package main
 // den på värdsidan, eller slumpen; den och AI:ns klass syns i lobbyn.
 
 import (
+	"fmt"
 	"slices"
 
 	"djupet/grund"
@@ -138,4 +139,85 @@ func (l *lobby) aiNamn(k *grund.Kvall, nr int) string {
 type personlighetvy struct {
 	ID   string `json:"id"`
 	Namn string `json:"namn"`
+}
+
+// aiTeckenOchMote läser tecknen den andra har ristat och följer med den
+// andra en stund vid ett möte. Svarar med ett önskemål, eller "".
+//
+//   - Fara: AI:n undviker trakten runt tecknet när den utforskar.
+//   - Vänta: den står kvar en stund (vanta_sekunder).
+//   - Pilen: den går åt hållet pilen pekar.
+//   - Hem: den vänder när den har gått mer än halva sin väg.
+func (w *vandring) aiTeckenOchMote(k *grund.Kvall, nr int, v *vandrare, d *Data) string {
+	takt := k.Takt()
+	p := v.pers(d)
+	if v.AIHem {
+		return ""
+	}
+	// Den väntar, eller följer med den andra.
+	if takt < v.aiVantaTill {
+		if v.Hall != "" || v.Mal != nil {
+			return "sta"
+		}
+		return ""
+	}
+	if takt < v.aiFoljaTill {
+		for n, a := range w.V {
+			if n == nr || a.Uppe || a.Dod {
+				continue
+			}
+			if avstand([2]int{v.X, v.Y}, [2]int{a.X, a.Y}) > 2 && takt-v.aiFoljTakt >= d.takter(1) {
+				v.aiFoljTakt = takt
+				return fmt.Sprintf("m:%d,%d", a.X, a.Y)
+			}
+			return ""
+		}
+	}
+	for _, t := range w.Tecken {
+		key := t.nyckel()
+		if t.Nr == nr || v.aiLast[key] || !v.ser(t.X, t.Y) {
+			continue
+		}
+		if v.aiLast == nil {
+			v.aiLast = map[string]bool{}
+		}
+		v.aiLast[key] = true
+		v.AILaste++
+		switch t.Typ {
+		case "fara":
+			v.aiUndvik = append(v.aiUndvik, [2]int{t.X, t.Y})
+			v.Mal, v.vag = nil, nil
+		case "vanta":
+			v.aiVantaTill = takt + d.takter(p.VantaSek)
+			return "sta"
+		case "hem":
+			if 2*avstand([2]int{v.X, v.Y}, v.Ingang) >= p.LangstBort {
+				v.AIHem = true
+				v.Mal = nil
+			}
+		case "pil":
+			mal := [2]int{v.X, v.Y}
+			for i := 1; i <= 10; i++ {
+				q := [2]int{t.X + t.DX*i, t.Y + t.DY*i}
+				if !gangbar(w.djup.Ruta(q[0], q[1])) {
+					break
+				}
+				mal = q
+			}
+			if mal != [2]int{v.X, v.Y} {
+				return fmt.Sprintf("m:%d,%d", mal[0], mal[1])
+			}
+		}
+	}
+	return ""
+}
+
+// undviker är sant när rutan ligger nära ett Fara-tecken AI:n har läst.
+func (v *vandrare) undviker(p [2]int) bool {
+	for _, u := range v.aiUndvik {
+		if avstand(p, u) <= 8 {
+			return true
+		}
+	}
+	return false
 }
