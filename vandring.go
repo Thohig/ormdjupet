@@ -64,10 +64,12 @@ type vandrare struct {
 
 	// AI-kamraten: personligheten (ai.go), takten när den väljer en ny
 	// ruta; -1 medan den är på väg. Hem gör den när facklorna inte räcker
-	// längre.
+	// längre, eller när den flyr; den som flydde går ut igen när vilan har
+	// gett tillbaka liven.
 	Personlighet string `json:"personlighet,omitempty"`
 	AIVantar     int    `json:"aiVantar,omitempty"`
 	AIHem        bool   `json:"aiHem,omitempty"`
+	AIFlydde     bool   `json:"aiFlydde,omitempty"`
 
 	// Det simuleringen räknar: hur långt från ingången vandraren kom som
 	// längst, hur många facklor den tog, och om den har gått i mörker.
@@ -138,7 +140,9 @@ type vandrare struct {
 	aiUndvik    [][2]int
 	aiVantaTill int
 	aiFoljaTill int
-	aiHorde     int // det senaste ljudet AI:n har hört
+	// aiKorsningar är de öppna korsningarna AI:n har väntat vid.
+	aiKorsningar map[[2]int]bool
+	aiHorde      int // det senaste ljudet AI:n har hört
 	// kort är de senaste spelkorten (spelkort.go), och sparKort när
 	// vandraren senast fick ett kort för den andras fotspår.
 	kort     []spelkort
@@ -514,10 +518,19 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	lag := float64(v.Fackla) < d.AI.TaFackla*float64(full)
 
 	// Hem när facklorna inte räcker längre, eller liven börjar ta slut.
-	// Liven den flyr vid kommer från personligheten (ai.go).
-	flyr := v.Liv <= max(1, int(v.pers(d).FlyVid*float64(v.MaxLiv)+0.5))
-	if !v.AIHem && (w.dagsAttVanda(v, d) || flyr) {
+	// Liven den flyr vid kommer från personligheten (ai.go), avrundat nedåt,
+	// så att den som har tre liv inte flyr efter första slaget.
+	flyr := v.Liv <= max(1, int(v.pers(d).FlyVid*float64(v.MaxLiv)))
+	vanda := w.dagsAttVanda(v, d)
+	// Den som flydde går ut igen när vilan har gett tillbaka liven, om
+	// facklorna räcker.
+	if v.AIHem && v.AIFlydde && v.Liv >= v.MaxLiv && !vanda {
+		v.AIHem, v.AIFlydde = false, false
+		v.Mal = nil
+	}
+	if !v.AIHem && (vanda || flyr) {
 		v.AIHem = true
+		v.AIFlydde = flyr && !vanda
 		v.Mal = nil
 		// Den ristar varför den vänder (sparen.go).
 		v.aiRista = "hem"
@@ -530,9 +543,6 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	}
 	if o := w.aiTeckenOchMote(k, p.Nr, v, d); o != "" {
 		return o
-	}
-	if k.Takt() < v.aiVantaTill {
-		return ""
 	}
 	// Magikern backar från en varelse som står bredvid, så att den kan slå
 	// på avstånd (ai.go).
@@ -547,8 +557,18 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 		}
 		return ""
 	}
+	// Den som väntar, vid ett tecken eller en korsning, står kvar; en varelse
+	// slår den ändå tillbaka mot.
+	if k.Takt() < v.aiVantaTill {
+		return ""
+	}
 	if v.AIHem {
 		if v.paIngangen() {
+			// Den som flydde vilar vid ingången tills liven är tillbaka,
+			// och går sedan ut igen.
+			if v.AIFlydde && !vanda {
+				return ""
+			}
 			return "upp"
 		}
 		if v.Mal == nil || *v.Mal != v.Ingang {
@@ -569,6 +589,9 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 		if _, _, kista := w.kistaNara(v); !kista {
 			return "ta"
 		}
+	}
+	if o := w.aiKorsning(k, v, d); o != "" {
+		return o
 	}
 	if v.Mal != nil {
 		return "" // på väg
@@ -693,8 +716,14 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag, omvag bool) ([2]int, bool
 			q := [2]int{p[0] + h[0], p[1] + h[1]}
 			if !v.harSett(n, q[0], q[1]) {
 				// Hur långt åt den andras håll, så mycket som personligheten
-				// letar efter henom.
-				dit := int(float64((p[0]-v.Ingang[0])*at) * 2 * v.pers(d).Leta)
+				// letar efter henom. Över rämnan drar den sig tillbaka mot
+				// den, i stället för allt längre bort: där har den andra
+				// troligast gått.
+				bort := (p[0] - v.Ingang[0]) * at
+				if over := (p[0] - dj.ramna*n) * at; at > 0 && over >= 0 || at < 0 && over > 0 {
+					bort -= 2 * over
+				}
+				dit := int(float64(bort) * 2 * v.pers(d).Leta)
 				if poang := s*2 - avstand(p, v.Ingang) - dit; p != start && !v.undviker(p) {
 					if poang < bastKant {
 						andra, andraKant = kant, bastKant
