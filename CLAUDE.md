@@ -159,6 +159,22 @@ senare steg fylls i när stegen byggs.
 - **den platta kartan** (`klient/src/platt.ts`): djupet platt ovanifrån,
   bara när WebGL saknas. `go run . -karta` ritar djupet som en bild och
   `-simulera` mäter det.
+- **klassen** (`data/klasser.json`): **Legoknekten**, **Tjuven** eller
+  **Magikern**, vald på kortet i lobbyn. AI:n väljer själv.
+- **varelserna** (`varelser.go`, `data/varelser.json`): läggs ut per
+  chunk, fler och farligare längre bort, **vaknar** när en vandrare kommer
+  inom två chunks, **jagar** den de ser och ger upp `koppel` rutor
+  hemifrån. De skickas bara när de syns.
+- **striden** (`strid.go`, `data/strid.json`): man **anfaller** genom att
+  gå mot en varelse, med ett tryck på den eller G (`a:ID`); Magikern på
+  avstånd. **Liven** är hjärtan; **vilan** ger tillbaka ett i taget, och
+  **mörkret** ger varelserna övertag. Den som **dör** lämnar en **hög**
+  med guldet och facklorna, som varelsernas guld.
+- **kistorna** och **guldet** (`skatter.go`, `data/skatter.json`): F
+  öppnar en kista man står vid, och bara guldet man bär upp räknas.
+- **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
+  fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
+  **utlöses** en gång och syns sedan för båda.
 - **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
   samma vandring.
 - **tillståndet i fliken** eller **bilden**: en ögonblicksbild av
@@ -194,4 +210,4 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   två AI-vandrare. Allt är byggt.
 - [docs/varelserna.md](docs/varelserna.md): steg 5b, resten av steg 5:
   de tre klasserna, varelserna, striden, döden, guldet och fällorna.
-  Godkänd; byggs nu.
+  Allt är byggt.

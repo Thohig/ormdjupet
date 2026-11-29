@@ -22,10 +22,12 @@ och varje steg har en egen plan i `docs/`. Det här är byggt:
   som följer vandraren nära,
 - och sikten ([sikten.md](docs/sikten.md)): man ser bara det facklan och
   väggfacklorna lyser upp, minns det man har sett, och facklan brinner
-  ner; ett provläge med två AI-vandrare som utforskar.
+  ner; ett provläge med två AI-vandrare som utforskar,
+- och vandraren och varelserna ([varelserna.md](docs/varelserna.md)):
+  tre klasser, varelser som jagar, striden, döden, guldet och kistorna,
+  och fällorna.
 
-Nästa steg är resten av steg 5: de tre klasserna, varelserna, fällorna,
-striden och att dö. Vad som är nytt står i
+Nästa steg är steg 6 i förslaget: spåren av den andra. Vad som är nytt står i
 [docs/andringar.md](docs/andringar.md).
 
 Djupet är inspirerat av två tidigare projekt, Ormtornet och Balen.
@@ -77,6 +79,17 @@ framför, och då blir väggen mörk för båda. Släckta facklor ligger på
 golvet; man tar upp dem genom att gå på dem, bär högst tre, och nästa
 tänds när den tända slocknar, eller med T. Den som har gått upp ser den
 andra fortsätta.
+
+I lobbyn väljer var och en en klass: Legoknekten håller fronten, Tjuven
+hittar guld och fällor, och Magikern slår på avstånd. Varelserna syns i
+facklans sken och jagar den de ser. Man anfaller genom att gå mot en,
+med ett tryck på den eller med G för den närmaste; Magikern når en som
+syns inom fem rutor. Liven står som hjärtan bredvid facklan, och den som
+inte har stridit på en stund får tillbaka ett i taget. Utan tänd fackla
+träffar varelserna lättare. Den som dör faller, och guldet och facklorna
+blir liggande där den andra kan ta dem. F öppnar en kista man står vid,
+och bara guldet man bär upp räknas. Fällor syns inom facklans radie,
+gömda först bredvid (för Tjuven två rutor bort), och slår till en gång.
 
 ### Provläget
 
@@ -178,9 +191,10 @@ go run . -simulera 200 -ai 2 -fro 1
 
 Den skriver hur många vandringar där de möttes och efter hur lång tid,
 hur långt från ingången de kom, hur många väggfacklor de tog, hur många
-som gick i mörker och hur länge vandringen varade. Ändra siffrorna i
-`data/sikten.json` (bland dem `ai_langst_bort`) och `data/djupet.json`
-och kör igen.
+som gick i mörker, hur länge vandringen varade, hur många som dog per
+klass och hur mycket guld som kom upp. Ändra siffrorna i
+`data/sikten.json` (bland dem `ai_langst_bort`), `data/djupet.json`,
+`data/varelser.json`, `data/strid.json` och de andra, och kör igen.
 
 ### Kontrollerna
 
@@ -199,7 +213,8 @@ En robot ansluter som en människa över websocketen och trycker Redo, och
 den på den första platsen tar båda ner. Nere går den åt slumpade håll och
 till slumpade rutor, går en gång och kommer tillbaka med sin platsnyckel,
 och går till sin ingång och upp efter drygt halva tiden. Den räknar
-takterna och ser att pricken aldrig hoppar. Den skriver allt den får till
+takterna och ser att pricken aldrig hoppar, och att den andra och
+varelserna bara kommer när de syns. Den skriver allt den får till
 en fil, och trasiga texter märks med `MISSTÄNKT`, fel som en ny plats
 efter återkomsten, för få takter i sekunden eller en prick som hoppar med
 `FEL`.
@@ -234,7 +249,9 @@ till skalet och värdsidan, att telefonen får en plats, Gå in själv, Redo
 och "Båda är redo", Gå ner, att kartan ritas snett ovanifrån i hela
 fönstret, att gå med piltangenten på datorn och med ett tryck på
 telefonen, att det okända är svart och att telefonen inte får
-spelledaren förrän hen syns, att ta en fackla från väggen, att byta
+spelledaren förrän hen syns, att ta en fackla från väggen, att
+hjärtana och guldet syns och ett slag med G mot en varelse som syns (en
+observation när ingen gör det, som oftast vid ingången), att byta
 nivå med Z och knappen, hur lång tid en bildruta tar på telefonen (en
 observation, eftersom Chromium ritar WebGL i programvara), att skalet kan laddas om mitt i
 vandringen så att båda är kvar och takten fortsätter, att båda kan gå
@@ -281,6 +298,14 @@ svenska texten saknar.
 - `sikten.json` facklans tid och radier, hur långt väggfacklorna lyser,
   hur långt man högst ser, hur många facklor man bär, och när AI:n vänder
   hem och tar en fackla
+- `klasser.json` de tre klasserna: liv, kraft, försvar, slagets tid och
+  förmågorna
+- `varelser.json` varelserna: hur många per chunk, värdena, fart, syn,
+  hur de jagar och vandrar, och var de finns
+- `strid.json` träffchansen, mörkrets övertag, vilan och liven
+- `skatter.json` kistorna: hur ofta, hur mycket guld och hur länge de tar
+  att öppna
+- `fallor.json` fällorna: hur många, vad de gör och hur gömda de är
 - `natet.json` Nostr-reläerna; byt ut ett som slutar svara
 
 ## Struktur
@@ -301,6 +326,9 @@ svenska texten saknar.
   väggarna, facklan, att gå upp och AI:n som utforskar
 - `sikt.go` sikten: skuggkastningen, väggfacklornas ljus, det man ser och
   det man har sett
+- `klasser.go`, `varelser.go`, `strid.go`, `skatter.go` och `fallor.go`
+  klasserna, varelserna, striden och döden, kistorna och guldet, och
+  fällorna
 - `vandringssimulering.go` simuleringen av vandringar (`-simulera -ai 2`)
 - `vard.go` värdsidans adresser
 - `data.go`, `namn.go`, `installningar.go` datafilerna, namnen och

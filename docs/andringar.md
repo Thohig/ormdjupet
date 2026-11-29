@@ -4,6 +4,11 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Varelserna, steg 6: provet och dokumentationen.** Robotarna
+  kontrollerar att varelserna bara kommer när de syns, och
+  webbläsarprovet att hjärtana och guldet syns och att G slår mot en
+  varelse som syns. README, CLAUDE.md och planen beskriver steg 5b, som
+  är byggt.
 - **Varelserna, steg 5: fällorna.** Åtta fällor (`data/fallor.json`):
   pilar, ett golv som ger efter, en ormgrop, dimma, en vindpust som
   släcker facklan, ett fallgaller, en klocka som väcker varelserna inom

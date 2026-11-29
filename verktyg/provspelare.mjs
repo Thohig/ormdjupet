@@ -203,6 +203,10 @@ function vandringen(g, s) {
   // Den andra får bara synas där roboten ser, så länge roboten är nere;
   // den som har gått upp ser den andra fortsätta.
   const jagNere = (s.vandrare || []).some((v) => v.nr === g.du && !v.uppe);
+  // Varelserna likaså.
+  for (const e of s.varelser || []) {
+    if (jagNere && e.liv > 0 && !serNu(e.x, e.y)) fel(`fick en varelse på ${e.x},${e.y}, som roboten inte ser`);
+  }
   for (const v of s.vandrare || []) {
     if (!jagNere || v.nr === g.du || v.uppe) continue;
     if (!serNu(v.x, v.y)) fel(`fick den andra på ${v.x},${v.y}, som roboten inte ser`);

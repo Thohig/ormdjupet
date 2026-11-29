@@ -46,13 +46,18 @@ type Varelsedata struct {
 		PerChunkBort float64 `json:"per_chunk_bort"`
 		Hogst        int     `json:"hogst"`
 	} `json:"per_chunk"`
-	Typer []Varelsetyp `json:"typer"`
+	// Koppel är hur långt från där den vaknade en varelse jagar, i rutor.
+	Koppel int          `json:"koppel"`
+	Typer  []Varelsetyp `json:"typer"`
 }
 
 func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
 	const fil = "varelser.json"
 	if p := d.PerChunk; p.Bas < 0 || p.PerChunkBort < 0 || p.Hogst < 0 || p.Hogst > 20 {
 		k.Fel(fil, "per_chunk: bas och per_chunk_bort ska vara 0 eller mer, hogst 0–20")
+	}
+	if d.Koppel < 1 || d.Koppel > 100 {
+		k.Fel(fil, "koppel ska vara 1–100 (%d)", d.Koppel)
 	}
 	if len(d.Typer) == 0 {
 		k.Fel(fil, "inga typer")
@@ -285,9 +290,6 @@ func (w *vandring) serVandrare(e *varelse, t *Varelsetyp) int {
 	return bast
 }
 
-// koppel är hur långt från där den vaknade en varelse jagar, i rutor.
-const koppel = 14
-
 // varelsernasTakt låter varelserna nära vandrarna se, jaga och vandra.
 func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 	takt := k.Takt()
@@ -300,11 +302,11 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 			continue
 		}
 		// Långt hemifrån ger den upp jakten och går tillbaka.
-		if e.Jagar >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) > koppel {
+		if e.Jagar >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) > d.Varelser.Koppel {
 			e.Jagar, e.Mal = -1, &[2]int{e.Hem[0], e.Hem[1]}
 		}
 		// Ser den någon, jagar den kanske; den som redan jagar fortsätter.
-		if nr := w.serVandrare(e, t); nr >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) <= koppel {
+		if nr := w.serVandrare(e, t); nr >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) <= d.Varelser.Koppel {
 			if e.Jagar == nr || e.Jagar < 0 && k.Fro.Slump.Float64() < t.Jagar/float64(d.Takt.TakterISekunden) {
 				e.Jagar = nr
 			}

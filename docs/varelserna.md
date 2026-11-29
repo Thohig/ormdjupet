@@ -1,6 +1,6 @@
 # Vandraren och varelserna
 
-Status: godkänd 2026-11-29 med förslagen på frågorna.
+Status: godkänd 2026-11-29 med förslagen på frågorna. Allt är byggt.
 
 Det här är del **5b** av steg 5 i [forslag.md](forslag.md); del 5a,
 sikten, står i [sikten.md](sikten.md). Målet är att djupet blir farligt
@@ -180,6 +180,26 @@ Varje delsteg blir en commit, och jag stannar när allt är byggt.
 5. **Fällorna:** utplaceringen, att upptäcka och utlösa dem, effekterna och
    modellerna.
 6. **AI:n, simuleringen, robotarna, webbläsarprovet och dokumentationen.**
+
+### Så blev det
+
+- **Delsteg 2 och 3 blev en commit**, eftersom en varelse som står i
+  vägen stoppar en vandrare tills striden finns.
+- **Magikern** blev starkare än i tabellen ovan, eftersom hen dog mest i
+  simuleringen: kraft 3, räckvidd fem rutor, ett slag i sekunden, men 2
+  mindre i kraft på nära håll. Hen dör fortfarande oftast, eftersom AI:n
+  inte håller avståndet.
+- **Balansen** efter simuleringen: färre varelser nära ingångarna, lägre
+  träffchans i grunden, varelser som ger upp 14 rutor hemifrån, och en AI
+  som flyr hem vid halva liven och slår tillbaka mot den som står
+  bredvid. Med `-simulera 60 -ai 2` dör 19–23 av 60 i varje mötesläge:
+  Legoknekten 1–4 av 21, Tjuven 6–7 av 16 och Magikern 11–12 av 23.
+  Guldet som kommer upp är i mitten 45–57.
+- **F** öppnar en kista före en väggfackla, och generatorn ställer aldrig
+  en kista framför en fackla.
+- **Webbläsarprovet** provar slaget bara när en varelse syns. Ingångsrummen
+  har inga, så det blir oftast en observation; robotarna och Go-testerna
+  provar striden.
 
 ## Frågor och förslag
 

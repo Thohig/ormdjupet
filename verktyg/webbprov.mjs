@@ -308,6 +308,26 @@ if (!fackla) {
   await bild("facklan");
 }
 
+// Hjärtana och guldet syns, och en varelse i närheten anfalls med G.
+const status = await telefon.page.evaluate(() => ({
+  hjartan: document.querySelectorAll("#hjartan .hjarta").length,
+  guld: document.getElementById("guldet").textContent,
+}));
+if (!status.hjartan || !status.guld) fynna("telefonen", `hjärtan eller guld syns inte: ${JSON.stringify(status)}`);
+const varelse = await ramen(dator).evaluate(() => (window.djupet.spel().varelser || []).find((e) => e.liv > 0) ?? null);
+if (varelse) {
+  logga("spelledaren anfaller en varelse med G");
+  await dator.page.keyboard.press("g");
+  const anfall = await vantaPa("ett slag mot varelsen", () => ramen(dator), (id) => {
+    const d = window.djupet;
+    const jag = d.spel().vandrare.find((v) => v.nr === d.vy().du);
+    return jag && jag.slag > 0;
+  }, varelse.id, 20);
+  if (anfall) logga("spelledaren slog mot varelsen");
+} else {
+  observera("spelledaren", "ingen varelse i sikte att anfalla med det här fröet");
+}
+
 logga("spelledaren byter nivå med Z och knappen");
 const nivaFore = await ramen(dator).evaluate(() => window.djupet.niva());
 await dator.page.keyboard.press("z");
