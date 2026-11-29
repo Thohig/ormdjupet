@@ -58,8 +58,8 @@ står på ett ställe.
 
 - Personligheten står på vandraren och sparas i bilden. Den syns i
   lobbyns och värdsidans tillstånd för AI-platserna.
-- En frånvarande människa som AI:n tar över får ingen personlighet; AI:n
-  går för henom som i dag, försiktigt, och vänder hem.
+- En frånvarande människa som AI:n tar över får ingen personlighet;
+  vandraren står kvar som i dag.
 - Valet på värdsidan sparas i spelledarens inställningar som de andra
   valen.
 
