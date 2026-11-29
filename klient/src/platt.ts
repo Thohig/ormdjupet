@@ -8,7 +8,9 @@
 // Kartan snett ovanifrån, med three.js, kommer i steg 4 (docs/forslag.md).
 import { platsfarg } from "./farger";
 
-export type Chunkvy = { cx: number; cy: number; rutor: string };
+// Chunkvy är en chunk som kvällen skickar (chunkvy i lobby.go): en bokstav
+// per ruta och facklorna med x och y i chunken och hållet de vetter åt.
+export type Chunkvy = { cx: number; cy: number; sort: string; rutor: string; facklor: [number, number, number][] };
 
 export type Vandrarvy = {
   nr: number;
@@ -47,7 +49,16 @@ const kameransTid = 160;
 // synligt är ungefär så många rutor som syns tvärs över den kortaste sidan.
 const synligt = 13;
 
-export class PlattKarta {
+// Kartvy är det spelarsidan behöver av en karta, platt eller snett
+// ovanifrån.
+export interface Kartvy {
+  nyaChunks(chunks: Chunkvy[]): void;
+  glom(): void;
+  uppdatera(lage: Kartlage): void;
+  stanna(): void;
+}
+
+export class PlattKarta implements Kartvy {
   private ctx: CanvasRenderingContext2D;
   private lage: Kartlage | null = null;
   private chunks = new Map<string, string>(); // "cx,cy" → rutorna

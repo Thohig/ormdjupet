@@ -1,0 +1,38 @@
+{
+  "_om": "Kartan snett ovanifrån (klient/src/karta3d.ts, docs/kartan.md). Byggs in i spelarsidan, och Go kontrollerar värdena (kartan.go).",
+  "kartan": {
+    "_nivaer": "Kamerans nivåer: så många rutor syns tvärs över den smalaste ledden. Den som har bara_smal finns bara på en smal skärm (en telefon på höjden). forval är nivån en dator börjar på; en smal skärm börjar på den närmaste.",
+    "nivaer": [
+      { "namn": "zoom_rummet", "rutor": 9, "bara_smal": true },
+      { "namn": "zoom_nara", "rutor": 13 },
+      { "namn": "zoom_mellan", "rutor": 21 },
+      { "namn": "zoom_langt", "rutor": 35 }
+    ],
+    "forval": "zoom_nara",
+    "_tider": "zoom_ms är den mjuka zoomen mellan nivåerna, folj_ms hur fort kameran glider efter vandraren (tidskonstanten), båda i millisekunder.",
+    "zoom_ms": 1100,
+    "folj_ms": 160,
+    "_chunks": "Chunkar inom bygg_radie chunks från kamerans mitt byggs, högst en per bildruta, och de längre bort än slapp_radie släpps.",
+    "bygg_radie": 2,
+    "slapp_radie": 3,
+    "_murar": "Murarnas höjd i rutor.",
+    "murhojd": 0.55,
+    "_farger": "Färgerna i salar och grottor: golvet, murarnas sidor och toppar, och berget bakom murarna.",
+    "farger": {
+      "bakgrund": "#0b0a0e",
+      "salar": { "golv": "#a39887", "mur": "#b8ad9c", "murtopp": "#cfc6b6", "berg": "#1c1922" },
+      "grottor": { "golv": "#7f8478", "mur": "#7d776e", "murtopp": "#948d82", "berg": "#16151a" },
+      "ras": "#6e5e4c",
+      "galler": "#2e2a27",
+      "flamma": "#ffb04a"
+    },
+    "_ljus": "Ljuset. ljuskallor är hur många facklor närmast kamerans mitt som lyser som riktiga ljus (telefonen får hälften). fackla_radie är hur långt en fackla lyser i rutor, och fackla_styrka hur starkt. vandrarens_fackla lyser upp runt vandraren. manljus är det svaga, kalla ljuset uppifrån som gör att djupet syns överallt i det här steget.",
+    "ljuskallor": 6,
+    "fackla_radie": 6,
+    "fackla_styrka": 9,
+    "vandrarens_fackla": { "radie": 7, "styrka": 11 },
+    "manljus": 0.55,
+    "_trogt": "Tar en bildruta längre än så många millisekunder (median) slås konturerna och skuggorna av och upplösningen sänks.",
+    "trogt_ms": 40
+  }
+}

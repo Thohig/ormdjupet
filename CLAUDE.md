@@ -55,6 +55,9 @@ man startar, provar och bygger.
   är nära vandraren, och kartan fyller hela webbläsarfönstret med loggen,
   korten och knapparna ovanpå, inte i en ruta på sidan. Den platta ytan i
   steg 2 är tillfällig; kartan i steg 4 ska vara så från början.
+- **Färre klasser än i Ormtornet** (användaren 2026-11-29). Förslaget
+  börjar med fyra av Ormtornets elva; fler läggs bara till när användaren
+  ber om det.
 
 ## Grunden
 

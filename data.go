@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -46,6 +46,7 @@ type Data struct {
 	Natet       Natet             `json:"natet"`
 	Takt        Taktdata          `json:"takt"`
 	Djupet      Djupdata          `json:"djupet"`
+	Kartan      Kartdata          `json:"kartan"`
 }
 
 // Taktdata är takten och rörelsen (vandring.go).
@@ -73,7 +74,7 @@ type Namndata struct {
 
 // oversattning säger vilka fält som inte är texter att översätta.
 var oversattning = grund.Oversattningsregler{
-	Kod:  func(s string) bool { return s == ".natet.relaer" },
+	Kod:  func(s string) bool { return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") },
 	Utan: func(s string) bool { return s == ".namn.fornamn" },
 }
 
@@ -123,6 +124,9 @@ func laggTill(d, del *Data) {
 	if del.Djupet.Chunk != 0 {
 		d.Djupet = del.Djupet
 	}
+	if len(del.Kartan.Nivaer) > 0 {
+		d.Kartan = del.Kartan
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -169,6 +173,7 @@ func (d *Data) kontrollera() error {
 		}
 	}
 	d.Djupet.kontrollera(&k)
+	d.Kartan.kontrollera(&k, d.Spelarsidan)
 	sett := map[string]bool{}
 	for _, r := range d.Natet.Relaer {
 		if !strings.HasPrefix(r, "wss://") || len(r) < 10 {

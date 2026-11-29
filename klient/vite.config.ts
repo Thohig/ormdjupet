@@ -61,6 +61,8 @@ export default defineConfig(({ mode }) => ({
     outDir: mode === "sida" ? "../sida" : "dist",
     emptyOutDir: true,
     target: "es2022",
+    // three.js är ensam runt 700 kB; spelarsidan laddar den ändå direkt.
+    chunkSizeWarningLimit: 1500,
     rollupOptions: { input: sidor },
   },
 }));

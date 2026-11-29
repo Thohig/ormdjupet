@@ -4,6 +4,16 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Kartan, steg 3: kartan snett ovanifrån.** `klient/src/karta3d.ts`
+  ritar djupet i three.js i hela fönstret: stengolv, låga murar av
+  murverk med ljusare toppar, berget bakom dem, trappan upp med ett ljus i
+  vandrarens färg, rasen och gallren vid korsningarna, och facklorna som
+  fladdrar. De närmaste facklorna lyser som riktiga ljus och de andra i
+  en ljusbild, och var vandrare bär en egen fackla. Figurerna är
+  vandrare med huva på en sockel, med namnet under. Kameran följer den
+  egna vandraren med nivåerna Rummet, Nära, Mellan och Långt (knapparna,
+  Z, + och −, hjulet och två fingrar), och nivån sparas i webbläsaren.
+  Siffrorna och färgerna står i `data/kartan.json`.
 - **Kartan, steg 2: kameran i grunden.** Grundens kamera kan glida efter
   en punkt (`glid`), zooma mjukt till en höjd (`zoomaTill`, med `steg`
   varje bildruta) och säga till när hjulet eller fingrarna har zoomat

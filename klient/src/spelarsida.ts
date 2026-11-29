@@ -9,7 +9,8 @@ import { atgard, oppnaKanal, tillSkalet, type Lage, type Meddelande } from "./gr
 import { byttSprak, forval, laddade, laddaTexter, t } from "./grund/texter";
 import { el, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
-import { PlattKarta, type Chunkvy, type Vandrarvy } from "./platt";
+import { PlattKarta, type Chunkvy, type Kartvy, type Vandrarvy } from "./platt";
+import { Karta3d } from "./karta3d";
 
 // Spelvy är Djupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -38,9 +39,41 @@ forval({ sprak: "sv", texter: spelarsidan.spelarsidan });
 
 // Kartan skapas innan kanalen, som kan rita direkt. Ett tryck på en ruta
 // går dit.
-const karta = new PlattKarta($<HTMLCanvasElement>("karta"), (x, y) => {
+// harWebGL är sant när webbläsaren kan rita kartan snett ovanifrån.
+function harWebGL(): boolean {
+  try {
+    return !!document.createElement("canvas").getContext("webgl2");
+  } catch {
+    return false;
+  }
+}
+const tryck = (x: number, y: number) => {
   if (vy?.fas === "omgang") onska(`m:${x},${y}`);
-});
+};
+// Kartan snett ovanifrån när det går, annars den platta. Den skapas innan
+// kanalen, som kan rita direkt.
+let karta3d: Karta3d | null = null;
+let karta: Kartvy;
+if (harWebGL()) {
+  $("karta").hidden = true;
+  karta3d = new Karta3d($("vandringen"), tryck, (namn) => visaNiva(namn));
+  karta = karta3d;
+} else {
+  karta = new PlattKarta($<HTMLCanvasElement>("karta"), tryck);
+  $("zoomknappar").hidden = true;
+}
+
+// visaNiva skriver kamerans nivå mellan knapparna, en stund efter bytet.
+let nivaTimer = 0;
+function visaNiva(namn: string) {
+  const el = $("zoomNiva");
+  el.textContent = namn ? t(namn) : "";
+  el.classList.add("syns");
+  clearTimeout(nivaTimer);
+  nivaTimer = window.setTimeout(() => el.classList.remove("syns"), 1400);
+}
+$("zoomIn").onclick = () => karta3d?.byt(-1);
+$("zoomUt").onclick = () => karta3d?.byt(1);
 
 // Spelledaren som öppnar sidan utan länk kommer till skalet.
 tillSkalet("skal.html");
@@ -108,6 +141,12 @@ window.addEventListener("keydown", (e) => {
     onska("sta");
   } else if (e.key === "u" || e.key === "U") {
     onska("upp");
+  } else if (e.key === "z" || e.key === "Z") {
+    karta3d?.byt(0);
+  } else if (e.key === "+") {
+    karta3d?.byt(-1);
+  } else if (e.key === "-" || e.key === "−") {
+    karta3d?.byt(1);
   }
 });
 window.addEventListener("keyup", (e) => {
@@ -231,6 +270,13 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
 
 // Webbläsarprovet läser tillståndet härifrån (verktyg/webbprov.mjs).
 // Det kan också önska, för att gå till ingången utan att räkna rutor.
-(window as unknown as { djupet: unknown }).djupet = { vy: () => vy, spel: () => spel, onska };
+(window as unknown as { djupet: unknown }).djupet = {
+  vy: () => vy,
+  spel: () => spel,
+  onska,
+  karta3d: () => !!karta3d,
+  niva: () => karta3d?.nivaNamn() ?? "",
+  skarmpunkt: (x: number, y: number) => karta3d?.skarmpunkt(x, y),
+};
 
 laddaTexter("spelarsidan").then(rita);

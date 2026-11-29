@@ -1,0 +1,678 @@
+// Kartan snett ovanifrån (docs/kartan.md), i three.js. En ruta är en enhet
+// i världen, x åt höger och y som z. Kameran tittar längs diagonalen och
+// vrids aldrig, så norr pekar uppåt åt höger.
+//
+// Varje chunk byggs till en form per material: golvet, murarnas sidor och
+// toppar, och berget bakom murarna. Bara murrutor som gränsar till golv får
+// sidor. Chunkarna byggs när kameran närmar sig, högst en per bildruta, och
+// släpps när den har gått.
+//
+// Ljuset: en ljusbild med en pixel per ruta för området runt kameran, med
+// hur mycket facklornas sken når dit, som golvet och murarna läser. De
+// facklor som står närmast mitten lyser dessutom som riktiga ljus, och var
+// vandrare bär en egen fackla. Ett svagt månljus uppifrån gör att djupet
+// syns överallt tills mörkret kommer i steg 5.
+import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import kartan from "../../data/kartan.json";
+import { Kamera } from "./grund/kamera";
+import { konturer, murverk, sken, skugga, stengolv } from "./grund/stil";
+import { platsfarg } from "./farger";
+import * as M from "./modeller";
+import type { Chunkvy, Kartlage, Kartvy } from "./platt";
+
+const K = kartan.kartan;
+const H = K.murhojd;
+
+// golv är sant för en ruta man kan stå på.
+const golv = (t: string) => t === "." || t === "<";
+// oppen är sant för en ruta som inte är mur eller berg: golv och de
+// stängda korsningarna, som står på golvet.
+const oppen = (t: string) => golv(t) || t === "%" || t === "=";
+
+// Hållen en fackla vetter åt (djupet.go).
+const SODER = 0;
+
+type Sort = "salar" | "grottor";
+type Del = "golv" | "mur" | "murtopp" | "berg";
+
+// En byggd chunk: formerna och det som står i den.
+type Byggd = { grupp: THREE.Group; facklor: THREE.Vector3[] };
+
+// Byggare samlar fyrhörningar till en form.
+class Byggare {
+  p: number[] = [];
+  n: number[] = [];
+  i: number[] = [];
+
+  // fyr lägger en fyrhörning med normalen nx, ny, nz. Hörnen kommer i
+  // ordning runt kanten; vänds de fel vänds de rätt.
+  fyr(h: number[][], nx: number, ny: number, nz: number) {
+    const [a, b, c] = h;
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const dot = (uy * vz - uz * vy) * nx + (uz * vx - ux * vz) * ny + (ux * vy - uy * vx) * nz;
+    const hörn = dot < 0 ? [h[0], h[3], h[2], h[1]] : h;
+    const bas = this.p.length / 3;
+    for (const q of hörn) {
+      this.p.push(q[0], q[1], q[2]);
+      this.n.push(nx, ny, nz);
+    }
+    this.i.push(bas, bas + 1, bas + 2, bas, bas + 2, bas + 3);
+  }
+
+  geometri(): THREE.BufferGeometry | null {
+    if (!this.i.length) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(this.p, 3));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(this.n, 3));
+    g.setIndex(this.i);
+    return g;
+  }
+}
+
+// En figur på kartan: modellen och var den var.
+type Aktor = { figur: M.Figur; skylt: HTMLDivElement; vinkel: number; forra: THREE.Vector3 | null };
+
+export class Karta3d implements Kartvy {
+  private renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private kamera: Kamera;
+  private yta: HTMLElement;
+  private canvas: HTMLCanvasElement;
+  private skyltar: HTMLDivElement;
+  private lage: Kartlage | null = null;
+  private mottagen = 0;
+  private data = new Map<string, Chunkvy>(); // "cx,cy" → chunken
+  private byggda = new Map<string, Byggd>();
+  private aktorer = new Map<number, Aktor>();
+  private igang = false;
+  private forraBild = 0;
+  private niva: number; // index i nivaer
+  private smal = matchMedia("(max-width: 700px)");
+
+  // Ljuset.
+  private man = new THREE.HemisphereLight(0x9aa6c8, 0x14121a, K.manljus);
+  private sol = new THREE.DirectionalLight(0xb8c4e0, K.manljus * 0.7);
+  private ljus: THREE.PointLight[] = [];
+  private egnaFacklor: THREE.PointLight[] = [];
+  private ljusbild = {
+    uLjus: { value: new THREE.DataTexture(new Uint8Array(4), 1, 1) },
+    uUrsprung: { value: new THREE.Vector2() },
+    uStorlek: { value: new THREE.Vector2(1, 1) },
+  };
+  private ljusNyckel = "";
+  private material = new Map<string, THREE.Material>();
+  private flamma = new THREE.MeshBasicMaterial({ color: K.farger.flamma });
+  private skenMaterial = new THREE.SpriteMaterial({ map: sken(), color: K.farger.flamma, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+
+  // Tidsmätningen, för att gå lättare när det går trögt.
+  private rutor: number[] = [];
+  private lag = false;
+
+  constructor(
+    yta: HTMLElement,
+    private vidTryck: (x: number, y: number) => void,
+    private vidNiva: (namn: string) => void,
+  ) {
+    this.yta = yta;
+    this.canvas = document.createElement("canvas");
+    this.canvas.className = "karta3d";
+    yta.prepend(this.canvas);
+    this.skyltar = document.createElement("div");
+    this.skyltar.className = "skyltar";
+    yta.append(this.skyltar);
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
+    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.scene.background = new THREE.Color(K.farger.bakgrund);
+
+    this.kamera = new Kamera(this.canvas);
+    this.kamera.dragning = false;
+    this.kamera.granser(1.5, 80);
+    this.kamera.vidTryck = (p) => {
+      const x = Math.floor(p.x), y = Math.floor(p.z);
+      if (golv(this.ruta(x, y))) this.vidTryck(x, y);
+    };
+    this.kamera.vidZoom = () => this.vidNiva(""); // hjulet och fingrarna: mellan nivåerna
+
+    this.sol.castShadow = true;
+    this.sol.shadow.mapSize.set(1024, 1024);
+    this.scene.add(this.man, this.sol, this.sol.target);
+    const antal = this.smal.matches ? Math.ceil(K.ljuskallor / 2) : K.ljuskallor;
+    for (let i = 0; i < antal; i++) {
+      const l = new THREE.PointLight(0xffa64a, 0, K.fackla_radie, 1.6);
+      this.ljus.push(l);
+      this.scene.add(l);
+    }
+    for (let i = 0; i < 2; i++) {
+      const l = new THREE.PointLight(0xffb560, 0, K.vandrarens_fackla.radie, 1.4);
+      this.egnaFacklor.push(l);
+      this.scene.add(l);
+    }
+
+    this.niva = this.lasNiva();
+    new ResizeObserver(() => this.anpassa()).observe(yta);
+    this.anpassa();
+  }
+
+  // --- Nivåerna -----------------------------------------------------
+
+  private nivaer() {
+    return K.nivaer.filter((n) => this.smal.matches || !("bara_smal" in n && n.bara_smal));
+  }
+
+  private lasNiva(): number {
+    const nv = this.nivaer();
+    try {
+      const sparad = localStorage.getItem("djupet-zoom");
+      const i = nv.findIndex((n) => n.namn === sparad);
+      if (i >= 0) return i;
+    } catch {
+      // ingen lagring
+    }
+    return this.smal.matches ? 0 : Math.max(0, nv.findIndex((n) => n.namn === K.forval));
+  }
+
+  // byt går närmare (d < 0) eller längre ut (d > 0), eller runt (d = 0).
+  byt(d: number) {
+    const nv = this.nivaer();
+    this.niva = d === 0 ? (this.niva + 1) % nv.length : Math.max(0, Math.min(nv.length - 1, this.niva + d));
+    try {
+      localStorage.setItem("djupet-zoom", nv[this.niva].namn);
+    } catch {
+      // ingen lagring
+    }
+    this.kamera.zoomaTill(this.halvFor(nv[this.niva].rutor), K.zoom_ms);
+    this.vidNiva(nv[this.niva].namn);
+  }
+
+  nivaNamn(): string {
+    return this.nivaer()[this.niva].namn;
+  }
+
+  // halvFor ger kamerans halva höjd när så många rutor syns tvärs över den
+  // smalaste ledden. En ruta är √2 bred på skärmen och knappt tre fjärdedelar
+  // hög, eftersom kameran tittar snett.
+  private halvFor(rutor: number): number {
+    const asp = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight);
+    return Math.max((rutor * 0.74) / 2, (rutor * Math.SQRT2) / (2 * asp));
+  }
+
+  private anpassa() {
+    const w = this.yta.clientWidth, h = this.yta.clientHeight;
+    if (!w || !h) return;
+    this.renderer.setSize(w, h, false);
+    this.kamera.storlek(w, h);
+    this.kamera.zoomaTill(this.halvFor(this.nivaer()[Math.min(this.niva, this.nivaer().length - 1)].rutor), 0);
+  }
+
+  // --- Kartvy --------------------------------------------------------
+
+  nyaChunks(chunks: Chunkvy[]) {
+    for (const c of chunks) {
+      const k = c.cx + "," + c.cy;
+      this.data.set(k, c);
+      // Grannarna kan behöva murar mot den nya chunken.
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [0, 0]]) this.slapp((c.cx + dx) + "," + (c.cy + dy));
+    }
+    this.ljusNyckel = "";
+  }
+
+  glom() {
+    for (const k of [...this.byggda.keys()]) this.slapp(k);
+    this.data.clear();
+    this.ljusNyckel = "";
+  }
+
+  uppdatera(lage: Kartlage) {
+    this.lage = lage;
+    this.mottagen = performance.now();
+    if (!this.igang) {
+      this.igang = true;
+      this.forraBild = 0;
+      requestAnimationFrame((t) => this.bild(t));
+    }
+  }
+
+  stanna() {
+    this.igang = false;
+    this.lage = null;
+    for (const a of this.aktorer.values()) {
+      this.scene.remove(a.figur.grupp);
+      a.skylt.remove();
+    }
+    this.aktorer.clear();
+  }
+
+  // skarmpunkt ger var en ruta syns på skärmen (för webbläsarprovet).
+  skarmpunkt(x: number, y: number): { x: number; y: number } {
+    return this.kamera.skarmpunkt(new THREE.Vector3(x + 0.5, 0, y + 0.5));
+  }
+
+  // --- Rutorna och chunkarna ----------------------------------------
+
+  private ruta(x: number, y: number): string {
+    const n = this.lage?.chunkSida ?? 32;
+    const cx = Math.floor(x / n), cy = Math.floor(y / n);
+    const c = this.data.get(cx + "," + cy);
+    if (!c) return "";
+    return c.rutor[(y - cy * n) * n + (x - cx * n)];
+  }
+
+  private mat(sort: Sort, del: Del): THREE.Material {
+    const k = sort + del;
+    let m = this.material.get(k);
+    if (m) return m;
+    const farg = K.farger[sort][del];
+    if (del === "berg") {
+      m = new THREE.MeshBasicMaterial({ color: farg });
+    } else {
+      const tex = del === "golv" || sort === "grottor" ? stengolv() : murverk();
+      const lm = new THREE.MeshLambertMaterial({ color: farg, map: tex });
+      this.ljusbildPa(lm, del === "golv" ? 2 : 1);
+      m = lm;
+    }
+    this.material.set(k, m);
+    return m;
+  }
+
+  // ljusbildPa lägger texturen efter läget i världen och facklornas sken
+  // ur ljusbilden på materialet.
+  private ljusbildPa(m: THREE.Material, skala: number) {
+    skugga(m, {
+      varldsUv: skala,
+      malad: true,
+      uniforms: this.ljusbild,
+      fragmentHuvud: "uniform sampler2D uLjus;\nuniform vec2 uUrsprung;\nuniform vec2 uStorlek;",
+      efterEmissive: `{
+        vec2 lp = (vVarld.xz - uUrsprung) / uStorlek;
+        float lj = (lp.x < 0.0 || lp.y < 0.0 || lp.x > 1.0 || lp.y > 1.0) ? 0.0 : texture2D(uLjus, lp).r;
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.62, 0.3) * lj * 0.55;
+      }`,
+      nyckel: "djup",
+    });
+  }
+
+  private slapp(k: string) {
+    const b = this.byggda.get(k);
+    if (!b) return;
+    this.scene.remove(b.grupp);
+    b.grupp.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.userData.egen) o.geometry.dispose();
+    });
+    this.byggda.delete(k);
+  }
+
+  // bygg bygger chunken till former.
+  private bygg(c: Chunkvy): Byggd {
+    const n = this.lage!.chunkSida;
+    const sort: Sort = c.sort === "grottor" ? "grottor" : "salar";
+    const ox = c.cx * n, oz = c.cy * n;
+    const b: Record<Del, Byggare> = { golv: new Byggare(), mur: new Byggare(), murtopp: new Byggare(), berg: new Byggare() };
+    const extra: THREE.BufferGeometry[] = []; // ras
+    const galler: THREE.BufferGeometry[] = [];
+    const grupp = new THREE.Group();
+    for (let ly = 0; ly < n; ly++) {
+      for (let lx = 0; lx < n; lx++) {
+        const t = c.rutor[ly * n + lx];
+        const x = ox + lx, z = oz + ly;
+        if (oppen(t)) {
+          b.golv.fyr([[x, 0, z], [x + 1, 0, z], [x + 1, 0, z + 1], [x, 0, z + 1]], 0, 1, 0);
+          if (t === "%") extra.push(...ras(x, z));
+          if (t === "=") galler.push(...gallret(x, z, lx === 0 || lx === n - 1));
+          if (t === "<") grupp.add(trappa(x, z, this.lage!.vandrare.find((v) => v.ingang[0] === x && v.ingang[1] === z)?.nr ?? 0, this.mat(sort, "mur")));
+          continue;
+        }
+        // Mur eller berg: en mur har golv bredvid sig.
+        const grannar: [number, number, number, number][] = [[1, 0, 1, 0], [-1, 0, -1, 0], [0, 1, 0, 1], [0, -1, 0, -1]];
+        const mot = grannar.filter(([dx, dy]) => oppen(this.ruta(x + dx, z + dy)));
+        const nara = mot.length > 0 || [[1, 1], [1, -1], [-1, 1], [-1, -1]].some(([dx, dy]) => oppen(this.ruta(x + dx, z + dy)));
+        if (!nara) {
+          b.berg.fyr([[x, H, z], [x + 1, H, z], [x + 1, H, z + 1], [x, H, z + 1]], 0, 1, 0);
+          continue;
+        }
+        b.murtopp.fyr([[x, H, z], [x + 1, H, z], [x + 1, H, z + 1], [x, H, z + 1]], 0, 1, 0);
+        for (const [dx, dy] of mot) {
+          if (dx === 1) b.mur.fyr([[x + 1, 0, z], [x + 1, 0, z + 1], [x + 1, H, z + 1], [x + 1, H, z]], 1, 0, 0);
+          if (dx === -1) b.mur.fyr([[x, 0, z], [x, 0, z + 1], [x, H, z + 1], [x, H, z]], -1, 0, 0);
+          if (dy === 1) b.mur.fyr([[x, 0, z + 1], [x + 1, 0, z + 1], [x + 1, H, z + 1], [x, H, z + 1]], 0, 0, 1);
+          if (dy === -1) b.mur.fyr([[x, 0, z], [x + 1, 0, z], [x + 1, H, z], [x, H, z]], 0, 0, -1);
+        }
+      }
+    }
+    for (const del of ["golv", "mur", "murtopp", "berg"] as Del[]) {
+      const g = b[del].geometri();
+      if (!g) continue;
+      const m = new THREE.Mesh(g, this.mat(sort, del));
+      m.userData.egen = true;
+      m.receiveShadow = del !== "berg";
+      m.castShadow = del === "mur";
+      grupp.add(m);
+    }
+    if (extra.length) {
+      const m = new THREE.Mesh(mergeGeometries(extra), this.enkel("ras", K.farger.ras));
+      m.userData.egen = true;
+      m.castShadow = true;
+      grupp.add(m);
+    }
+    if (galler.length) {
+      const m = new THREE.Mesh(mergeGeometries(galler), this.enkel("galler", K.farger.galler));
+      m.userData.egen = true;
+      m.castShadow = true;
+      grupp.add(m);
+    }
+    // Facklorna på murarna, mot kameran.
+    const facklor: THREE.Vector3[] = [];
+    for (const [fx, fy, hall] of c.facklor) {
+      const x = ox + fx, z = oz + fy;
+      const p = hall === SODER ? new THREE.Vector3(x + 0.5, H * 0.82, z + 1.06) : new THREE.Vector3(x + 1.06, H * 0.82, z + 0.5);
+      grupp.add(this.fackla(p, hall));
+      facklor.push(p);
+    }
+    this.scene.add(grupp);
+    return { grupp, facklor };
+  }
+
+  private enkel(namn: string, farg: string): THREE.Material {
+    let m = this.material.get(namn);
+    if (!m) {
+      const lm = new THREE.MeshLambertMaterial({ color: farg, flatShading: true });
+      skugga(lm, { malad: true, nyckel: "enkel" });
+      m = lm;
+      this.material.set(namn, m);
+    }
+    return m;
+  }
+
+  // fackla är en fackla i ett järn på muren, med en låga och ett sken.
+  private fackla(p: THREE.Vector3, hall: number): THREE.Group {
+    const g = new THREE.Group();
+    g.position.copy(p);
+    if (hall !== SODER) g.rotation.y = Math.PI / 2;
+    const jarn = new THREE.Mesh(geo("facklejärn", () => new THREE.BoxGeometry(0.06, 0.06, 0.2)), this.enkel("galler", K.farger.galler));
+    jarn.position.set(0, -0.05, -0.05);
+    const skaft = new THREE.Mesh(geo("fackelskaft", () => new THREE.CylinderGeometry(0.035, 0.025, 0.28, 6)), this.enkel("tra", "#5a3e24"));
+    skaft.position.set(0, 0.06, 0.04);
+    skaft.rotation.x = 0.35;
+    const laga = new THREE.Mesh(geo("låga", () => new THREE.ConeGeometry(0.07, 0.2, 6)), this.flamma);
+    laga.position.set(0, 0.26, 0.09);
+    laga.userData.laga = true;
+    const s = new THREE.Sprite(this.skenMaterial);
+    s.scale.set(1.3, 1.3, 1);
+    s.position.set(0, 0.26, 0.12);
+    g.add(jarn, skaft, laga, s);
+    return g;
+  }
+
+  // --- Ljuset --------------------------------------------------------
+
+  // byggLjusbilden räknar facklornas sken för området runt mitten, när
+  // mitten har bytt chunk eller nya chunkar har kommit.
+  private byggLjusbilden(mitt: THREE.Vector3) {
+    const n = this.lage!.chunkSida;
+    const r = K.bygg_radie + 1;
+    const cx = Math.floor(mitt.x / n), cy = Math.floor(mitt.z / n);
+    const nyckel = cx + "," + cy + "," + this.data.size;
+    if (nyckel === this.ljusNyckel) return;
+    this.ljusNyckel = nyckel;
+    const ox = (cx - r) * n, oz = (cy - r) * n, s = (2 * r + 1) * n;
+    const pix = new Uint8Array(s * s * 4);
+    const rad = K.fackla_radie;
+    for (let y = cy - r; y <= cy + r; y++) {
+      for (let x = cx - r; x <= cx + r; x++) {
+        const c = this.data.get(x + "," + y);
+        if (!c) continue;
+        for (const [fx, fy, hall] of c.facklor) {
+          const px = x * n + fx + (hall === SODER ? 0 : 1);
+          const pz = y * n + fy + (hall === SODER ? 1 : 0);
+          for (let dz = -rad; dz <= rad; dz++) {
+            for (let dx = -rad; dx <= rad; dx++) {
+              const tx = px + dx - ox, tz = pz + dz - oz;
+              if (tx < 0 || tz < 0 || tx >= s || tz >= s) continue;
+              const d = Math.hypot(dx, dz) / rad;
+              if (d >= 1) continue;
+              const i = (tz * s + tx) * 4;
+              pix[i] = Math.min(255, pix[i] + 255 * (1 - d) * (1 - d));
+            }
+          }
+        }
+      }
+    }
+    const tex = new THREE.DataTexture(pix, s, s);
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
+    this.ljusbild.uLjus.value.dispose();
+    this.ljusbild.uLjus.value = tex;
+    this.ljusbild.uUrsprung.value.set(ox, oz);
+    this.ljusbild.uStorlek.value.set(s, s);
+  }
+
+  // --- Bilden --------------------------------------------------------
+
+  private taktNu(): number {
+    const l = this.lage!;
+    if (l.pausad) return l.takt;
+    return l.takt + Math.min(1, (performance.now() - this.mottagen) / l.taktMs);
+  }
+
+  private bild(t: number) {
+    if (!this.igang) return;
+    requestAnimationFrame((tt) => this.bild(tt));
+    const l = this.lage;
+    if (!l || !this.canvas.clientWidth) return;
+    const dt = this.forraBild ? Math.min(200, t - this.forraBild) : 0;
+    this.forraBild = t;
+    if (dt) this.matRuta(dt);
+    const takt = this.taktNu();
+
+    // Figurerna.
+    const sedda = new Set<number>();
+    let jag: THREE.Vector3 | null = null;
+    for (const v of l.vandrare) {
+      if (v.uppe || !this.ruta(v.x, v.y)) continue;
+      sedda.add(v.nr);
+      const f = Math.max(0, Math.min(1, (takt - v.steg) / l.takterPerSteg));
+      const p = new THREE.Vector3(v.franX + (v.x - v.franX) * f + 0.5, 0, v.franY + (v.y - v.franY) * f + 0.5);
+      if (v.nr === l.du) jag = p;
+      this.figur(v.nr, p, f < 1 && (v.x !== v.franX || v.y !== v.franY), t, l.namn.get(v.nr) ?? "", v.nr === l.du);
+    }
+    for (const [nr, a] of this.aktorer) {
+      if (sedda.has(nr)) continue;
+      this.scene.remove(a.figur.grupp);
+      a.skylt.remove();
+      this.aktorer.delete(nr);
+    }
+
+    // Kameran följer den egna vandraren.
+    const mal = jag ?? (l.vandrare.length ? new THREE.Vector3(l.vandrare[0].x + 0.5, 0, l.vandrare[0].y + 0.5) : null);
+    if (mal) this.kamera.glid(mal, dt || 1e6, K.folj_ms);
+    this.kamera.steg(t);
+    const mitt = this.kamera.mittpunkt();
+
+    // Chunkarna nära byggs, högst en per bildruta, och de långt bort släpps.
+    const n = l.chunkSida;
+    const cx = Math.floor(mitt.x / n), cy = Math.floor(mitt.z / n);
+    for (const k of [...this.byggda.keys()]) {
+      const [x, y] = k.split(",").map(Number);
+      if (Math.max(Math.abs(x - cx), Math.abs(y - cy)) > K.slapp_radie) this.slapp(k);
+    }
+    let narmast: Chunkvy | null = null;
+    let bast = Infinity;
+    for (const [k, c] of this.data) {
+      if (this.byggda.has(k)) continue;
+      const d = Math.max(Math.abs(c.cx - cx), Math.abs(c.cy - cy));
+      if (d <= K.bygg_radie && d < bast) {
+        bast = d;
+        narmast = c;
+      }
+    }
+    if (narmast) this.byggda.set(narmast.cx + "," + narmast.cy, this.bygg(narmast));
+    this.byggLjusbilden(mitt);
+
+    // Facklorna fladdrar, och de närmaste lyser som riktiga ljus.
+    const fladder = 0.82 + 0.1 * Math.sin(t / 97) + 0.08 * Math.sin(t / 41 + 1.3);
+    this.flamma.color.setRGB(1, 0.6 * fladder + 0.12, 0.22 * fladder, THREE.SRGBColorSpace);
+    this.skenMaterial.opacity = 0.5 * fladder;
+    const alla: THREE.Vector3[] = [];
+    for (const b of this.byggda.values()) alla.push(...b.facklor);
+    alla.sort((a, b) => a.distanceToSquared(mitt) - b.distanceToSquared(mitt));
+    this.ljus.forEach((ljus, i) => {
+      const p = alla[i];
+      ljus.intensity = p ? K.fackla_styrka * fladder : 0;
+      if (p) ljus.position.set(p.x, p.y + 0.3, p.z);
+    });
+    // Var vandrare bär sin fackla.
+    let i = 0;
+    for (const [nr, a] of this.aktorer) {
+      const ljus = this.egnaFacklor[i++];
+      if (!ljus) break;
+      ljus.position.set(a.figur.grupp.position.x, 1.7, a.figur.grupp.position.z);
+      ljus.intensity = K.vandrarens_fackla.styrka * (0.9 + 0.1 * Math.sin(t / 83 + nr));
+    }
+    for (; i < this.egnaFacklor.length; i++) this.egnaFacklor[i].intensity = 0;
+
+    // Månljuset följer kameran, så att skuggorna är skarpa där man tittar.
+    this.sol.position.copy(mitt).add(new THREE.Vector3(-6, 14, 9));
+    this.sol.target.position.copy(mitt);
+    const sk = this.sol.shadow.camera;
+    const r = this.kamera.halvhojd() * 2 + 4;
+    if (sk.right !== r) {
+      Object.assign(sk, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 60 });
+      sk.updateProjectionMatrix();
+    }
+
+    this.renderer.render(this.scene, this.kamera.cam);
+    this.flyttaSkyltar();
+  }
+
+  // figur flyttar vandrarens figur dit den är, vänder den åt det håll den
+  // går och låter den gå.
+  private figur(nr: number, p: THREE.Vector3, gar: boolean, t: number, namn: string, egen: boolean) {
+    let a = this.aktorer.get(nr);
+    if (!a) {
+      const farg = platsfarg(nr);
+      const figur = M.miniatyr(M.vandrare("", farg), farg);
+      figur.grupp.traverse((o) => (o.castShadow = true));
+      this.scene.add(figur.grupp);
+      const skylt = document.createElement("div");
+      skylt.className = "skylt" + (egen ? " egen" : "");
+      skylt.textContent = namn;
+      this.skyltar.append(skylt);
+      a = { figur, skylt, vinkel: Math.PI / 4, forra: null };
+      this.aktorer.set(nr, a);
+    }
+    if (a.forra && gar) {
+      const dx = p.x - a.forra.x, dz = p.z - a.forra.z;
+      if (Math.abs(dx) + Math.abs(dz) > 1e-4) {
+        const mal = Math.atan2(dx, dz);
+        let d = mal - a.vinkel;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        a.vinkel += d * 0.25;
+      }
+    }
+    a.forra = p.clone();
+    a.figur.grupp.position.copy(p);
+    a.figur.grupp.rotation.y = a.vinkel;
+    a.figur.steg(t, gar);
+    if (a.skylt.textContent !== namn) a.skylt.textContent = namn;
+  }
+
+  private flyttaSkyltar() {
+    const r = this.canvas.getBoundingClientRect();
+    for (const a of this.aktorer.values()) {
+      const q = this.kamera.skarmpunkt(a.figur.grupp.position);
+      a.skylt.style.transform = `translate(${q.x - r.left}px, ${q.y - r.top + 6}px) translateX(-50%)`;
+    }
+  }
+
+  // matRuta räknar hur lång tid bildrutorna tar och går lättare om kartan
+  // går trögt: inga konturer eller skuggor och lägre upplösning.
+  private matRuta(dt: number) {
+    if (this.lag || dt > 500) return; // en lång paus är en dold flik, inte trögt
+    this.rutor.push(dt);
+    if (this.rutor.length < 40) return;
+    const sorterade = this.rutor.sort((a, b) => a - b);
+    const median = sorterade[Math.floor(sorterade.length / 2)];
+    this.rutor = [];
+    if (median <= K.trogt_ms) return;
+    this.lag = true;
+    konturer(false);
+    this.renderer.shadowMap.enabled = false;
+    this.sol.castShadow = false;
+    this.renderer.setPixelRatio(1);
+    this.anpassa();
+    console.info("Kartan går lättare: inga konturer eller skuggor och lägre upplösning.");
+  }
+
+  ar_latt(): boolean {
+    return this.lag;
+  }
+}
+
+// --- Formerna --------------------------------------------------------
+
+const geometrier = new Map<string, THREE.BufferGeometry>();
+function geo(k: string, gor: () => THREE.BufferGeometry): THREE.BufferGeometry {
+  let g = geometrier.get(k);
+  if (!g) {
+    g = gor();
+    geometrier.set(k, g);
+  }
+  return g;
+}
+
+// ras är en hög med stenar på rutan, med en fast slump efter läget.
+function ras(x: number, z: number): THREE.BufferGeometry[] {
+  let s = (x * 73856093) ^ (z * 19349663);
+  const slump = () => {
+    s = (s * 1103515245 + 12345) & 0x7fffffff;
+    return s / 0x7fffffff;
+  };
+  const ut: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 7; i++) {
+    const r = 0.14 + slump() * 0.16;
+    const g = new THREE.DodecahedronGeometry(r, 0);
+    g.rotateY(slump() * 6);
+    g.translate(x + 0.2 + slump() * 0.6, r * 0.6 + (i > 4 ? 0.2 : 0), z + 0.2 + slump() * 0.6);
+    ut.push(g.toNonIndexed());
+  }
+  return ut;
+}
+
+// gallret är järnstänger tvärs över rutan, längs rämnan (längs z).
+function gallret(x: number, z: number, langsZ: boolean): THREE.BufferGeometry[] {
+  const ut: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 5; i++) {
+    const g = new THREE.BoxGeometry(0.06, H * 1.1, 0.06);
+    const t = 0.1 + i * 0.2;
+    g.translate(langsZ ? x + 0.5 : x + t, (H * 1.1) / 2, langsZ ? z + t : z + 0.5);
+    ut.push(g);
+  }
+  const tvar = new THREE.BoxGeometry(langsZ ? 0.06 : 1, 0.06, langsZ ? 1 : 0.06);
+  tvar.translate(x + 0.5, H * 0.95, z + 0.5);
+  ut.push(tvar);
+  return ut;
+}
+
+// trappa är trappan upp vid ingången: steg som stiger bort från kameran,
+// och ett ljus uppifrån i vandrarens färg.
+function trappa(x: number, z: number, nr: number, sten: THREE.Material): THREE.Group {
+  const g = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const h = 0.1 + i * 0.12;
+    const steg = new THREE.Mesh(new THREE.BoxGeometry(0.8, h, 0.2), sten);
+    steg.position.set(x + 0.5, h / 2, z + 0.8 - i * 0.2);
+    steg.castShadow = steg.receiveShadow = true;
+    g.add(steg);
+  }
+  const ljus = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.42, 0.5, 6, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color: platsfarg(nr), transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
+  );
+  ljus.position.set(x + 0.5, 3, z + 0.5);
+  g.add(ljus);
+  return g;
+}
