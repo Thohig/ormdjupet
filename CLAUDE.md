@@ -38,7 +38,9 @@ man startar, provar och bygger.
   textkontrollen, och kontrollerar att grunden inte vet något om spelet.
   Kör också robotarna (`verktyg/provspelare.mjs`) och webbläsarprovet
   (`verktyg/webbprov.mjs`, på båda språken) efter en ändring i texterna,
-  på sidorna eller i grunden. README säger hur.
+  på sidorna eller i grunden. Mötesprovet (`verktyg/motesprov.mjs`) tar
+  10–15 minuter och körs efter en ändring i mötet, krönikan eller AI:n.
+  README säger hur.
 - Allt innehåll (texter, namn, siffror, reläerna och senare djupet,
   varelserna, fällorna, klasserna och föremålen) ligger i `data/` och ska
   kunna ändras utan att röra koden. Ingenting i spelet får bygga på att

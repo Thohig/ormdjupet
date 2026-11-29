@@ -274,4 +274,28 @@ och sedan gick de i olika ordning. Nu går spelet igenom vandrarna med
 spelar samma frö fem gånger och jämför varje takt. Simuleringen ger samma
 svar varje gång.
 
-**3** kan byggas nu, med ett frö som möts tidigt i simuleringen.
+**3: mötesprovet** (`verktyg/motesprov.mjs`). Webbläsarprovet går genom
+skalet och Nostr, och dess vandrare kommer aldrig nära varandra, så
+mötesprovet är ett eget prov med den lokala servern i provläget.
+Simuleringen skriver nu för varje mötesläge den kortaste vandringen där
+de möttes och den kortaste där de var nära utan att mötas. Provet tar de
+två fröna, startar var sin server, trycker Gå ner och tittar med en dator
+och en telefon tills krönikan står där. Servern spelar samma vandring som
+simuleringen. Det provar det stora kortet vid mötet, och mötet,
+korsningen och närmast i krönikan, och letar efter fel och trasiga
+texter som webbläsarprovet. Det tar 10–15 minuter.
+
+Att ge en fackla och viskningen provas inte: AI:n ger sällan, och
+viskningen kräver att någon dör efter mötet. De är provade i
+Go-testerna.
+
+Provet hittade två fel, som är rättade:
+
+- **Närmast räknades efter döden.** Krönikan sa ”Ni var bara 0 rutor
+  ifrån varandra” när den ena gick förbi där den andra hade dött.
+  `narmast` räknar nu bara så länge båda är nere.
+- **”−1 lives”** på engelska. Texten är nu ”Lives −1. You have 3 left.”,
+  eftersom spelet inte har plural i texterna.
+
+På telefonen syns sidans knappar och hjärtan svagt genom krönikan. Det
+är inte nytt.

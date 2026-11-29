@@ -12,9 +12,9 @@ viktigaste först.
    `klient/src/grund/stil.ts`) men gick inte att få fram igen
    ([pergamentet.md](pergamentet.md)). Webbläsarprovet räknar shaderfel och
    three.js varningar om shaderprogrammen som fynd, men har inte sett det.
-3. **Korsningen och närmast i krönikan** är provade i Go-testerna men inte
-   i webbläsaren, eftersom webbläsarprovets vandrare inte kommer nära
-   varandra ([slutet.md](slutet.md)).
-4. **Mötet, att ge en fackla och viskningen** är provade i Go-testerna men
-   inte i webbläsaren, av samma skäl ([sparen.md](sparen.md)). Förslaget
-   för 3 och 4 är ett frö där AI-vandrarna möts tidigt (Nästa i planen).
+3. **Att ge en fackla och viskningen** är provade i Go-testerna men inte
+   i webbläsaren. Mötesprovet ([losa-tradar.md](losa-tradar.md)) provar
+   mötet och krönikan, men AI:n ger sällan, och viskningen kräver att
+   någon dör efter mötet.
+4. **Krönikan på telefonen** visar sidans knappar och hjärtan svagt
+   genom sig.

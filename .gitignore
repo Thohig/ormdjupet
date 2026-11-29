@@ -6,3 +6,4 @@ klient/dist/
 /webbprov/
 *.wasm
 /sida/
+/motesprov*/

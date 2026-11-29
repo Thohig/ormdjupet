@@ -265,7 +265,8 @@ lämnade och hur ofta den följde spår, och hur ofta de möts när AI:n inte
 följer spår, och dödsfallen, guldet och hur långt de kom per
 personlighet, hur nära två AI-vandrare kom varandra när de inte
 möttes, varför AI:n vände hem (flykt, facklorna eller längst bort), och
-hur många som kom fram till rämnan och över den. `-personlighet forsiktig,girig` väljer personligheterna för
+hur många som kom fram till rämnan och över den, och de kortaste
+vandringarna där de möttes och där de var nära utan att mötas. `-personlighet forsiktig,girig` väljer personligheterna för
 de två. Ändra siffrorna i `data/ai.json`, `data/djupet.json`,
 `data/varelser.json`, `data/strid.json` och de andra, och kör igen.
 
@@ -367,6 +368,26 @@ cd klient && npm install && npx playwright install chromium
 Kör det, och robotarna, efter en ändring i texterna, på sidorna eller i
 grunden.
 
+### Mötesprovet
+
+Webbläsarprovets vandrare kommer aldrig nära varandra. Mötesprovet
+tittar i stället på två AI-vandrare i provläget, med frön som
+simuleringen har valt: den kortaste vandringen där de möttes och den
+kortaste där de var nära utan att mötas. Samma frö ger samma vandring,
+så det simuleringen såg händer också på servern.
+
+```bash
+node verktyg/motesprov.mjs motesprov sv
+```
+
+Det provar att båda får det stora kortet vid mötet, och att krönikan
+säger att de möttes, var deras vägar korsades och hur nära de var, på en
+dator och en telefon. Det letar också efter fel i konsolen och trasiga
+texter, som webbläsarprovet. Bilderna och `rapport.txt` hamnar i mappen.
+Med `en` provas de engelska texterna, och ett tal efter språket säger
+hur många frön simuleringen söker bland (förval 30). Det tar 10–15
+minuter, eftersom vandringarna går i verklig tid.
+
 ## Ändra innehåll
 
 Allt innehåll ligger i `data/`, och översättningen i `data/en/` med samma
@@ -460,7 +481,8 @@ svenska texten saknar.
   - `klient/skal.html` och `src/skal.ts` skalet
 - `.github/workflows/` kontrollerna och sidan på GitHub Pages
 - `verktyg/` kontrollerna, robotarna, textkontrollen, webbläsarprovet
-  (`webbprov.mjs`), `bygg-sida.sh` och `servera.sh`
+  (`webbprov.mjs`), mötesprovet (`motesprov.mjs`), `bygg-sida.sh` och
+  `servera.sh`
 - `docs/` förslaget, planerna och ändringarna
 - `LICENSE` och `LICENSES/` licenserna
 
