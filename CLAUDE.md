@@ -51,6 +51,10 @@ man startar, provar och bygger.
 - **Samarbete med egna belöningar.** Var och en har sin egen packning och
   sitt eget djup. Mötet ska vara en lättnad och spåren av den andra
   hoppfulla, inte hotfulla.
+- **Slutversionen ser ut som Ormtornet** (användaren 2026-11-29): kameran
+  är nära vandraren, och kartan fyller hela webbläsarfönstret med loggen,
+  korten och knapparna ovanpå, inte i en ruta på sidan. Den platta ytan i
+  steg 2 är tillfällig; kartan i steg 4 ska vara så från början.
 
 ## Grunden
 
