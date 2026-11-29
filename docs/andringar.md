@@ -4,6 +4,10 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Kartan, steg 2: kameran i grunden.** Grundens kamera kan glida efter
+  en punkt (`glid`), zooma mjukt till en höjd (`zoomaTill`, med `steg`
+  varje bildruta) och säga till när hjulet eller fingrarna har zoomat
+  (`vidZoom`). Att dra kartan går att slå av (`dragning`).
 - **Kartan, steg 1: facklorna i generatorn.** Salarnas rum får 1–3
   facklor på sina norra och västra murar, som vetter mot kameran, aldrig
   två bredvid varandra (`salar.facklor` i `data/djupet.json`). Facklorna

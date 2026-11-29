@@ -1,8 +1,9 @@
 // Kameran för en karta snett ovanifrån: ortografisk, och
 // den tittar längs diagonalen utan att någonsin vridas. Här finns det som
 // inte handlar om spelet: att visa ett område, följa en punkt, zooma med
-// hjulet, knapparna eller två fingrar, dra för att flytta, och att trycka
-// på en punkt på golvet (y = 0).
+// hjulet, knapparna eller två fingrar, dra för att flytta (om spelet vill),
+// glida efter en punkt och zooma mjukt, och att trycka på en punkt på
+// golvet (y = 0).
 import * as THREE from "three";
 
 // FRAN är riktningen från det kameran tittar på till kameran.
@@ -23,6 +24,13 @@ export class Kamera {
   private rordes = false;
   private plan = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   private stralen = new THREE.Raycaster();
+  // zoomen på väg: från och till halva höjden, när den började och hur
+  // länge den tar.
+  private zoomning: { fran: number; till: number; start: number; ms: number } | null = null;
+
+  // dragning säger om ett finger eller musen flyttar kartan. Ett spel där
+  // kameran alltid följer någon slår av den.
+  dragning = true;
 
   // vidAndring anropas när kameran har flyttats eller zoomats, så att
   // kartan kan ritas om. vidTryck får punkten på golvet man tryckte på.
@@ -82,7 +90,49 @@ export class Kamera {
 
   // zooma gör det som syns f gånger så stort (f < 1 går närmare).
   zooma(f: number): void {
+    this.zoomning = null;
     this.halv = Math.max(this.minst, Math.min(this.mest, this.halv * f));
+    this.uppdatera();
+    this.vidZoom(this.halv);
+  }
+
+  // vidZoom anropas när hjulet eller fingrarna har zoomat, med den nya
+  // halva höjden, så att spelet kan minnas den.
+  vidZoom: (halv: number) => void = () => {};
+
+  // halvhojd ger halva höjden av det som syns, i världens enheter.
+  halvhojd(): number {
+    return this.halv;
+  }
+
+  // zoomaTill zoomar mjukt till halva höjden halv på ms millisekunder,
+  // långsamt i början och slutet. Det händer i steg().
+  zoomaTill(halv: number, ms: number): void {
+    halv = Math.max(this.minst, Math.min(this.mest, halv));
+    if (ms <= 0) {
+      this.zoomning = null;
+      this.halv = halv;
+      this.uppdatera();
+      return;
+    }
+    this.zoomning = { fran: this.halv, till: halv, start: performance.now(), ms };
+  }
+
+  // glid låter mitten glida mot p, så att den efter ms millisekunder har
+  // kommit drygt sex tiondelar av vägen. dt är tiden sedan förra bilden.
+  glid(p: THREE.Vector3, dt: number, ms: number): void {
+    this.mitt.lerp(p, ms > 0 ? 1 - Math.exp(-dt / ms) : 1);
+    this.uppdatera();
+  }
+
+  // steg för zoomen framåt; anropas varje bildruta.
+  steg(t = performance.now()): void {
+    const z = this.zoomning;
+    if (!z) return;
+    const f = Math.min(1, (t - z.start) / z.ms);
+    const e = f * f * (3 - 2 * f);
+    this.halv = z.fran + (z.till - z.fran) * e;
+    if (f >= 1) this.zoomning = null;
     this.uppdatera();
   }
 
@@ -138,7 +188,7 @@ export class Kamera {
     const nu = { x: e.clientX, y: e.clientY };
     if (this.pekare.size === 1) {
       if (this.start && Math.hypot(nu.x - this.start.x, nu.y - this.start.y) > RORELSE) this.rordes = true;
-      if (this.rordes) {
+      if (this.rordes && this.dragning) {
         // Golvet följer fingret.
         const a = this.golvpunkt(forra.x, forra.y);
         const b = this.golvpunkt(nu.x, nu.y);
