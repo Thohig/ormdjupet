@@ -10,8 +10,12 @@
 // Ljuset: en ljusbild med en pixel per ruta för området runt kameran, med
 // hur mycket facklornas sken når dit, som golvet och murarna läser. De
 // facklor som står närmast mitten lyser dessutom som riktiga ljus, och var
-// vandrare bär en egen fackla. Ett svagt månljus uppifrån gör att djupet
-// syns överallt tills mörkret kommer i steg 5.
+// vandrare bär en egen fackla.
+//
+// Sikten (docs/sikten.md): en siktbild över samma område, med det man ser
+// nu och det man har sett. Det man ser ritas i ljuset, minnet mörkt och
+// avfärgat, och det okända kastas bort så att bakgrunden syns. Den förra
+// och den nya siktbilden blandas en stund, så att kanten tonar mjukt.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import kartan from "../../data/kartan.json";
@@ -20,6 +24,9 @@ import { konturer, murverk, sken, skugga, stengolv } from "./grund/stil";
 import { platsfarg } from "./farger";
 import * as M from "./modeller";
 import type { Chunkvy, Kartlage, Kartvy } from "./platt";
+
+// TONA är hur länge den förra och den nya siktbilden blandas, i ms.
+const TONA = 220;
 
 const K = kartan.kartan;
 const H = K.murhojd;
@@ -37,7 +44,43 @@ type Sort = "salar" | "grottor";
 type Del = "golv" | "mur" | "murtopp" | "berg";
 
 // En byggd chunk: formerna och det som står i den.
-type Byggd = { grupp: THREE.Group; facklor: THREE.Vector3[] };
+type Byggd = {
+  grupp: THREE.Group;
+  facklor: { p: THREE.Vector3; x: number; y: number; grupp: THREE.Group }[];
+  synliga: { x: number; y: number; o: THREE.Object3D }[]; // det som bara syns där man har sett
+};
+
+// Siktbilden i shadern: den förra och den nya blandas, och det man aldrig
+// har sett kastas bort. Läget flyttas en aning in från ytan, så att en murs
+// sida läser rutan den hör till.
+const SIKT_HUVUD = `uniform sampler2D uLjus;
+uniform sampler2D uSikt;
+uniform sampler2D uSiktForra;
+uniform float uBlanda;
+uniform vec2 uUrsprung;
+uniform vec2 uStorlek;
+vec2 siktPunkt() {
+  vec2 p = (vVarld.xz - vNormV.xz * 0.05 - uUrsprung) / uStorlek;
+  return p;
+}
+vec2 sikten() {
+  vec2 p = siktPunkt();
+  if (p.x < 0.0 || p.y < 0.0 || p.x > 1.0 || p.y > 1.0) return vec2(0.0);
+  return mix(texture2D(uSiktForra, p).rg, texture2D(uSikt, p).rg, uBlanda);
+}`;
+
+// siktKod lägger sikten på färgen: det man ser som det är, minnet mörkt
+// och avfärgat, och det okända bort. ljus är sant för ett material som har
+// ljus att ta bort i minnet.
+function siktKod(ljus: boolean): string {
+  return `{
+    vec2 sk = sikten();
+    if (sk.g < 0.04) discard;
+    float lum = dot(${ljus ? "diffuseColor.rgb" : "outgoingLight"}, vec3(0.3, 0.59, 0.11));
+    vec3 minnet = vec3(lum) * vec3(0.5, 0.56, 0.7) * ${ljus ? "0.3" : "1.0"} * sk.g;
+    outgoingLight = mix(minnet, outgoingLight, sk.r);
+  }`;
+}
 
 // Byggare samlar fyrhörningar till en form.
 class Byggare {
@@ -100,8 +143,16 @@ export class Karta3d implements Kartvy {
     uLjus: { value: new THREE.DataTexture(new Uint8Array(4), 1, 1) },
     uUrsprung: { value: new THREE.Vector2() },
     uStorlek: { value: new THREE.Vector2(1, 1) },
+    uSikt: { value: new THREE.DataTexture(new Uint8Array(4), 1, 1) },
+    uSiktForra: { value: new THREE.DataTexture(new Uint8Array(4), 1, 1) },
+    uBlanda: { value: 1 },
   };
   private ljusNyckel = "";
+  private siktNyckel = "";
+  private siktTid = 0; // när den nya siktbilden kom
+  private siktCentrum = ""; // chunken mitt i siktbilden
+  private bortaAntal = 0;
+  private skenGrupp = new THREE.Group(); // skenet från den andras fackla på avstånd
   private material = new Map<string, THREE.Material>();
   private flamma = new THREE.MeshBasicMaterial({ color: K.farger.flamma });
   private skenMaterial = new THREE.SpriteMaterial({ map: sken(), color: K.farger.flamma, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -139,7 +190,7 @@ export class Karta3d implements Kartvy {
 
     this.sol.castShadow = true;
     this.sol.shadow.mapSize.set(1024, 1024);
-    this.scene.add(this.man, this.sol, this.sol.target);
+    this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp);
     const antal = this.smal.matches ? Math.ceil(K.ljuskallor / 2) : K.ljuskallor;
     for (let i = 0; i < antal; i++) {
       const l = new THREE.PointLight(0xffa64a, 0, K.fackla_radie, 1.6);
@@ -268,6 +319,7 @@ export class Karta3d implements Kartvy {
     const farg = K.farger[sort][del];
     if (del === "berg") {
       m = new THREE.MeshBasicMaterial({ color: farg });
+      skugga(m, { uniforms: this.ljusbild, fragmentHuvud: SIKT_HUVUD, sist: siktKod(false), nyckel: "berg" });
     } else {
       const tex = del === "golv" || sort === "grottor" ? stengolv() : murverk();
       const lm = new THREE.MeshLambertMaterial({ color: farg, map: tex });
@@ -285,7 +337,8 @@ export class Karta3d implements Kartvy {
       varldsUv: skala,
       malad: true,
       uniforms: this.ljusbild,
-      fragmentHuvud: "uniform sampler2D uLjus;\nuniform vec2 uUrsprung;\nuniform vec2 uStorlek;",
+      fragmentHuvud: SIKT_HUVUD,
+      sist: siktKod(true),
       efterEmissive: `{
         vec2 lp = (vVarld.xz - uUrsprung) / uStorlek;
         float lj = (lp.x < 0.0 || lp.y < 0.0 || lp.x > 1.0 || lp.y > 1.0) ? 0.0 : texture2D(uLjus, lp).r;
@@ -314,6 +367,8 @@ export class Karta3d implements Kartvy {
     const extra: THREE.BufferGeometry[] = []; // ras
     const galler: THREE.BufferGeometry[] = [];
     const grupp = new THREE.Group();
+    const synliga: Byggd["synliga"] = [];
+    const borta = this.lage!.borta;
     for (let ly = 0; ly < n; ly++) {
       for (let lx = 0; lx < n; lx++) {
         const t = c.rutor[ly * n + lx];
@@ -322,7 +377,11 @@ export class Karta3d implements Kartvy {
           b.golv.fyr([[x, 0, z], [x + 1, 0, z], [x + 1, 0, z + 1], [x, 0, z + 1]], 0, 1, 0);
           if (t === "%") extra.push(...ras(x, z));
           if (t === "=") galler.push(...gallret(x, z, lx === 0 || lx === n - 1));
-          if (t === "<") grupp.add(trappa(x, z, this.lage!.vandrare.find((v) => v.ingang[0] === x && v.ingang[1] === z)?.nr ?? 0, this.mat(sort, "mur")));
+          if (t === "<") {
+            const tr = trappa(x, z, this.lage!.vandrare.find((v) => v.ingang[0] === x && v.ingang[1] === z)?.nr ?? 0, this.mat(sort, "mur"));
+            grupp.add(tr);
+            synliga.push({ x, y: z, o: tr });
+          }
           continue;
         }
         // Mur eller berg: en mur har golv bredvid sig.
@@ -363,27 +422,53 @@ export class Karta3d implements Kartvy {
       m.castShadow = true;
       grupp.add(m);
     }
-    // Facklorna på murarna, mot kameran.
-    const facklor: THREE.Vector3[] = [];
+    // Facklorna på murarna, mot kameran, och de släckta på golvet, utom de
+    // som har tagits.
+    const facklor: Byggd["facklor"] = [];
     for (const [fx, fy, hall] of c.facklor) {
       const x = ox + fx, z = oz + fy;
+      if (borta.has(x + "," + z)) continue;
       const p = hall === SODER ? new THREE.Vector3(x + 0.5, H * 0.82, z + 1.06) : new THREE.Vector3(x + 1.06, H * 0.82, z + 0.5);
-      grupp.add(this.fackla(p, hall));
-      facklor.push(p);
+      const f = this.fackla(p, hall);
+      grupp.add(f);
+      facklor.push({ p, x, y: z, grupp: f });
+      synliga.push({ x, y: z, o: f });
+    }
+    for (const [fx, fy] of c.losa ?? []) {
+      const x = ox + fx, z = oz + fy;
+      if (borta.has(x + "," + z)) continue;
+      const f = this.losFackla(x, z);
+      grupp.add(f);
+      synliga.push({ x, y: z, o: f });
     }
     this.scene.add(grupp);
-    return { grupp, facklor };
+    return { grupp, facklor, synliga };
   }
 
   private enkel(namn: string, farg: string): THREE.Material {
     let m = this.material.get(namn);
     if (!m) {
       const lm = new THREE.MeshLambertMaterial({ color: farg, flatShading: true });
-      skugga(lm, { malad: true, nyckel: "enkel" });
+      skugga(lm, { malad: true, uniforms: this.ljusbild, fragmentHuvud: SIKT_HUVUD, sist: siktKod(true), nyckel: "enkel" });
       m = lm;
       this.material.set(namn, m);
     }
     return m;
+  }
+
+  // losFackla är en släckt fackla som ligger på golvet.
+  private losFackla(x: number, z: number): THREE.Group {
+    const g = new THREE.Group();
+    g.position.set(x + 0.5, 0.04, z + 0.5);
+    g.rotation.y = ((x * 7 + z * 13) % 10) / 3;
+    const skaft = new THREE.Mesh(geo("lös fackla", () => new THREE.CylinderGeometry(0.035, 0.03, 0.42, 6)), this.enkel("tra", "#5a3e24"));
+    skaft.rotation.z = Math.PI / 2;
+    const huvud = new THREE.Mesh(geo("lös facklas huvud", () => new THREE.CylinderGeometry(0.06, 0.05, 0.12, 6)), this.enkel("beck", "#2a2220"));
+    huvud.rotation.z = Math.PI / 2;
+    huvud.position.x = 0.24;
+    g.add(skaft, huvud);
+    g.traverse((o) => (o.castShadow = true));
+    return g;
   }
 
   // fackla är en fackla i ett järn på muren, med en låga och ett sken.
@@ -414,7 +499,7 @@ export class Karta3d implements Kartvy {
     const n = this.lage!.chunkSida;
     const r = K.bygg_radie + 1;
     const cx = Math.floor(mitt.x / n), cy = Math.floor(mitt.z / n);
-    const nyckel = cx + "," + cy + "," + this.data.size;
+    const nyckel = cx + "," + cy + "," + this.data.size + "," + this.lage!.borta.size;
     if (nyckel === this.ljusNyckel) return;
     this.ljusNyckel = nyckel;
     const ox = (cx - r) * n, oz = (cy - r) * n, s = (2 * r + 1) * n;
@@ -425,6 +510,7 @@ export class Karta3d implements Kartvy {
         const c = this.data.get(x + "," + y);
         if (!c) continue;
         for (const [fx, fy, hall] of c.facklor) {
+          if (this.lage!.borta.has(x * n + fx + "," + (y * n + fy))) continue;
           const px = x * n + fx + (hall === SODER ? 0 : 1);
           const pz = y * n + fy + (hall === SODER ? 1 : 0);
           for (let dz = -rad; dz <= rad; dz++) {
@@ -448,6 +534,43 @@ export class Karta3d implements Kartvy {
     this.ljusbild.uLjus.value = tex;
     this.ljusbild.uUrsprung.value.set(ox, oz);
     this.ljusbild.uStorlek.value.set(s, s);
+  }
+
+  // byggSiktbilden ritar det man ser och har sett över samma område som
+  // ljusbilden, när minnet har ändrats eller mitten har bytt chunk. Den
+  // förra blandas in en stund.
+  private byggSiktbilden(mitt: THREE.Vector3, t: number) {
+    const l = this.lage!;
+    const n = l.chunkSida;
+    const r = K.bygg_radie + 1;
+    const cx = Math.floor(mitt.x / n), cy = Math.floor(mitt.z / n);
+    const nyckel = cx + "," + cy + "," + l.minne.version;
+    this.ljusbild.uBlanda.value = Math.min(1, (t - this.siktTid) / TONA);
+    if (nyckel === this.siktNyckel) return;
+    this.siktNyckel = nyckel;
+    const ox = (cx - r) * n, oz = (cy - r) * n, s = (2 * r + 1) * n;
+    const pix = new Uint8Array(s * s * 4);
+    for (let z = 0; z < s; z++) {
+      for (let x = 0; x < s; x++) {
+        const i = (z * s + x) * 4;
+        if (l.minne.serNu(ox + x, oz + z)) pix[i] = 255;
+        if (l.minne.harSett(ox + x, oz + z)) pix[i + 1] = 255;
+      }
+    }
+    const tex = new THREE.DataTexture(pix, s, s);
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
+    // Den som syntes blir den förra, som den nya tonar in över. Har mitten
+    // flyttats ligger den förra fel och hoppas över.
+    const u = this.ljusbild;
+    const centrum = cx + "," + cy;
+    if (u.uSiktForra.value !== u.uSikt.value) u.uSiktForra.value.dispose();
+    u.uSiktForra.value = centrum === this.siktCentrum ? u.uSikt.value : tex;
+    this.siktCentrum = centrum;
+    this.ljusbild.uSikt.value = tex;
+    this.siktTid = t;
+    this.ljusbild.uBlanda.value = 0;
   }
 
   // --- Bilden --------------------------------------------------------
@@ -509,15 +632,25 @@ export class Karta3d implements Kartvy {
         narmast = c;
       }
     }
+    // Har en fackla tagits byggs chunken den låg i om.
+    if (l.borta.size !== this.bortaAntal) {
+      this.bortaAntal = l.borta.size;
+      for (const [k, b] of [...this.byggda]) {
+        if (b.facklor.some((f) => l.borta.has(f.x + "," + f.y)) || b.synliga.some((s) => l.borta.has(s.x + "," + s.y))) this.slapp(k);
+      }
+    }
     if (narmast) this.byggda.set(narmast.cx + "," + narmast.cy, this.bygg(narmast));
     this.byggLjusbilden(mitt);
+    this.byggSiktbilden(mitt, t);
+    // Det som bara syns där man har sett.
+    for (const b of this.byggda.values()) for (const s of b.synliga) s.o.visible = l.minne.harSett(s.x, s.y);
 
     // Facklorna fladdrar, och de närmaste lyser som riktiga ljus.
     const fladder = 0.82 + 0.1 * Math.sin(t / 97) + 0.08 * Math.sin(t / 41 + 1.3);
     this.flamma.color.setRGB(1, 0.6 * fladder + 0.12, 0.22 * fladder, THREE.SRGBColorSpace);
     this.skenMaterial.opacity = 0.5 * fladder;
     const alla: THREE.Vector3[] = [];
-    for (const b of this.byggda.values()) alla.push(...b.facklor);
+    for (const b of this.byggda.values()) for (const f of b.facklor) if (l.minne.harSett(f.x, f.y)) alla.push(f.p);
     alla.sort((a, b) => a.distanceToSquared(mitt) - b.distanceToSquared(mitt));
     this.ljus.forEach((ljus, i) => {
       const p = alla[i];
@@ -530,9 +663,21 @@ export class Karta3d implements Kartvy {
       const ljus = this.egnaFacklor[i++];
       if (!ljus) break;
       ljus.position.set(a.figur.grupp.position.x, 1.7, a.figur.grupp.position.z);
-      ljus.intensity = K.vandrarens_fackla.styrka * (0.9 + 0.1 * Math.sin(t / 83 + nr));
+      // Den egna facklan lyser så långt den räcker; den andras som full.
+      const kvar = nr === l.du ? Math.max(0.12, l.radie / K.vandrarens_fackla.radie) : 1;
+      ljus.distance = K.vandrarens_fackla.radie * (nr === l.du ? Math.max(0.3, kvar) : 1);
+      ljus.intensity = K.vandrarens_fackla.styrka * kvar * (0.9 + 0.1 * Math.sin(t / 83 + nr));
     }
     for (; i < this.egnaFacklor.length; i++) this.egnaFacklor[i].intensity = 0;
+
+    // Skenet från den andras fackla, där den syns på avstånd.
+    while (this.skenGrupp.children.length > l.sken.length) this.skenGrupp.remove(this.skenGrupp.children[0]);
+    while (this.skenGrupp.children.length < l.sken.length) {
+      const s = new THREE.Sprite(this.skenMaterial);
+      s.scale.set(2.6, 2.6, 1);
+      this.skenGrupp.add(s);
+    }
+    l.sken.forEach(([x, y], j) => this.skenGrupp.children[j].position.set(x + 0.5, 1.4, y + 0.5));
 
     // Månljuset följer kameran, så att skuggorna är skarpa där man tittar.
     this.sol.position.copy(mitt).add(new THREE.Vector3(-6, 14, 9));

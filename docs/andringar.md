@@ -4,6 +4,14 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Sikten, steg 3: sikten på kartan.** Kartan ritar bara det man ser i
+  ljuset; det man har sett finns kvar som ett mörkt, avfärgat minne, och
+  det okända är svart (en siktbild bredvid ljusbilden, `klient/src/minne.ts`).
+  Kanten tonar mjukt när man går. Facklor, trappor och de släckta
+  facklorna på golvet syns bara där man har sett, de tagna försvinner för
+  båda, och skenet från den andras fackla syns på avstånd. Månljuset är
+  nästan borta och den egna facklan starkare. Nivån Allt visar upp till 60
+  rutor. Den platta kartan ritar samma tre lager.
 - **Sikten, steg 2: facklan.** Facklan brinner i sex minuter, och den
   sista och en halv minuten krymper skenet; utan fackla ser man bara det
   närmaste. Man tar en väggfackla med F eller knappen när man står framför

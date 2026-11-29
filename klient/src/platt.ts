@@ -7,10 +7,19 @@
 //
 // Kartan snett ovanifrån, med three.js, kommer i steg 4 (docs/forslag.md).
 import { platsfarg } from "./farger";
+import type { Minne } from "./minne";
 
 // Chunkvy är en chunk som kvällen skickar (chunkvy i lobby.go): en bokstav
 // per ruta och facklorna med x och y i chunken och hållet de vetter åt.
-export type Chunkvy = { cx: number; cy: number; sort: string; rutor: string; facklor: [number, number, number][] };
+export type Chunkvy = {
+  cx: number;
+  cy: number;
+  sort: string;
+  rutor: string;
+  facklor: [number, number, number][];
+  sett: string; // det man har sett i chunken, en bit per ruta i base64
+  losa: [number, number][]; // släckta facklor på golvet
+};
 
 export type Vandrarvy = {
   nr: number;
@@ -25,6 +34,11 @@ export type Vandrarvy = {
 
 export type Kartlage = {
   chunkSida: number;
+  minne: Minne; // det man ser och har sett
+  borta: Set<string>; // "x,y" för facklorna som har tagits
+  sken: [number, number][]; // facklor man ser på avstånd utan att se den som bär dem
+  fackla: number; // hur mycket som är kvar av den egna facklan, 0–1
+  radie: number; // hur långt den egna facklan lyser
   vandrare: Vandrarvy[];
   namn: Map<number, string>;
   du: number;
@@ -194,8 +208,9 @@ export class PlattKarta implements Kartvy {
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
         const t = this.ruta(x, y);
-        if (!t) continue;
+        if (!t || !l.minne.harSett(x, y)) continue; // det okända är svart
         const [sx, sy] = skarm(x - 0.5, y - 0.5);
+        c.globalAlpha = l.minne.serNu(x, y) ? 1 : 0.35; // minnet är mörkt
         const f = farger[t];
         if (f) {
           c.fillStyle = f;
@@ -216,6 +231,7 @@ export class PlattKarta implements Kartvy {
         }
       }
     }
+    c.globalAlpha = 1;
 
     // Vandrarna, med den egna överst.
     const ordning = [...l.vandrare].filter((v) => !v.uppe).sort((a, b) => Number(a.nr === l.du) - Number(b.nr === l.du));

@@ -208,6 +208,7 @@ export type Skuggning = {
   fragmentHuvud?: string; // deklarationer överst i fragmentshadern
   efterFarg?: string; // efter <color_fragment>, där diffuseColor kan ändras
   efterEmissive?: string; // efter <emissivemap_fragment>, där totalEmissiveRadiance kan ändras
+  sist?: string; // före <opaque_fragment>, efter den målade ytan, där outgoingLight kan ändras
   nyckel?: string; // skiljer egna shaders åt i three.js
 };
 
@@ -244,6 +245,7 @@ export function skugga(m: THREE.Material, s: Skuggning): void {
       }
       #include <opaque_fragment>`);
     }
+    if (s.sist) f = f.replace("#include <opaque_fragment>", s.sist + "\n#include <opaque_fragment>");
     sh.fragmentShader = f;
   };
   m.customProgramCacheKey = () => ["skugga", s.varldsUv ?? 0, s.malad ? 1 : 0, s.nyckel ?? ""].join("/");

@@ -11,6 +11,7 @@ import { el, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
 import { PlattKarta, type Chunkvy, type Kartvy, type Vandrarvy } from "./platt";
 import { Karta3d } from "./karta3d";
+import { Minne, type Siktvy } from "./minne";
 
 // Spelvy är Djupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -28,6 +29,10 @@ type Spelvy = {
   facklor?: number;
   facklorMax?: number;
   kanTa?: boolean;
+  ser?: Siktvy;
+  borta?: [number, number][];
+  sken?: [number, number][];
+  radie?: number;
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -56,6 +61,7 @@ const tryck = (x: number, y: number) => {
 };
 // Kartan snett ovanifrån när det går, annars den platta. Den skapas innan
 // kanalen, som kan rita direkt.
+const minne = new Minne();
 let karta3d: Karta3d | null = null;
 let karta: Kartvy;
 if (harWebGL()) {
@@ -90,8 +96,15 @@ const kanal = oppnaKanal({
         vy = m.grund as Vy;
         spel = m.spel as Spelvy;
         // En ny vandring har ett nytt djup.
-        if (vy.fas === "omgang" && forut !== "omgang" && forut !== undefined) karta.glom();
-        if (spel.chunks) karta.nyaChunks(spel.chunks);
+        if (vy.fas === "omgang" && forut !== "omgang" && forut !== undefined) {
+          karta.glom();
+          minne.glom();
+        }
+        if (spel.chunks) {
+          for (const c of spel.chunks) minne.chunk(c, spel.chunkSida ?? 32);
+          karta.nyaChunks(spel.chunks);
+        }
+        if (spel.ser) minne.nyttSer(spel.ser, spel.chunkSida ?? 32);
         if (vy.du >= 0) besked = "";
         byttSprak("spelarsidan", spel.sprak).then((bytt) => bytt && rita());
         rita();
@@ -108,7 +121,10 @@ const kanal = oppnaKanal({
   },
   vidLage: (l) => {
     // Den som ansluter igen får djupet på nytt.
-    if (l === "ansluten" && lage !== "ansluten") karta.glom();
+    if (l === "ansluten" && lage !== "ansluten") {
+      karta.glom();
+      minne.glom();
+    }
     lage = l;
     if (l === "ansluten" && besked !== "stangt") besked = "";
     rita();
@@ -241,6 +257,8 @@ function ritaVandringen(v: Vy, s: Spelvy) {
     chunkSida: s.chunkSida!, vandrare, du: v.du, takt: v.takt ?? 0, taktMs: v.taktMs,
     takterPerSteg: s.takterPerSteg ?? 1, pausad: !!v.pausad || v.fas !== "omgang",
     namn: new Map(v.platser.map((p) => [p.nr, p.namn])),
+    minne, borta: new Set((s.borta ?? []).map(([x, y]) => x + "," + y)), sken: s.sken ?? [],
+    fackla: s.fackla ?? 0, radie: s.radie ?? 1,
   });
   const jag = vandrare.find((w) => w.nr === v.du);
   const slut = v.fas === "slut";
@@ -294,7 +312,10 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   vy: () => vy,
   spel: () => spel,
   onska,
+  serNu: (x: number, y: number) => minne.serNu(x, y),
+  harSett: (x: number, y: number) => minne.harSett(x, y),
   karta3d: () => !!karta3d,
+  kartan: () => karta3d, // för att felsöka i konsolen
   niva: () => karta3d?.nivaNamn() ?? "",
   skarmpunkt: (x: number, y: number) => karta3d?.skarmpunkt(x, y),
 };

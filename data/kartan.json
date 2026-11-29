@@ -1,12 +1,13 @@
 {
   "_om": "Kartan snett ovanifrån (klient/src/karta3d.ts, docs/kartan.md). Byggs in i spelarsidan, och Go kontrollerar värdena (kartan.go).",
   "kartan": {
-    "_nivaer": "Kamerans nivåer: så många rutor syns tvärs över den smalaste ledden. Den som har bara_smal finns bara på en smal skärm (en telefon på höjden). forval är nivån en dator börjar på; en smal skärm börjar på den närmaste.",
+    "_nivaer": "Kamerans nivåer: så många rutor syns tvärs över den smalaste ledden. Allt är det man har utforskat runt vandraren, med det som tak. Den som har bara_smal finns bara på en smal skärm (en telefon på höjden). forval är nivån en dator börjar på; en smal skärm börjar på den närmaste.",
     "nivaer": [
       { "namn": "zoom_rummet", "rutor": 9, "bara_smal": true },
       { "namn": "zoom_nara", "rutor": 13 },
       { "namn": "zoom_mellan", "rutor": 21 },
-      { "namn": "zoom_langt", "rutor": 35 }
+      { "namn": "zoom_langt", "rutor": 35 },
+      { "namn": "zoom_allt", "rutor": 60 }
     ],
     "forval": "zoom_nara",
     "_tider": "zoom_ms är den mjuka zoomen mellan nivåerna, folj_ms hur fort kameran glider efter vandraren (tidskonstanten), båda i millisekunder.",
@@ -26,12 +27,12 @@
       "galler": "#2e2a27",
       "flamma": "#ffb04a"
     },
-    "_ljus": "Ljuset. ljuskallor är hur många facklor närmast kamerans mitt som lyser som riktiga ljus (telefonen får hälften). fackla_radie är hur långt en fackla lyser i rutor, och fackla_styrka hur starkt. vandrarens_fackla lyser upp runt vandraren. manljus är det svaga, kalla ljuset uppifrån som gör att djupet syns överallt i det här steget.",
+    "_ljus": "Ljuset. ljuskallor är hur många facklor närmast kamerans mitt som lyser som riktiga ljus (telefonen får hälften). fackla_radie är hur långt en fackla lyser i rutor, och fackla_styrka hur starkt. vandrarens_fackla lyser upp runt vandraren. manljus är ett svagt, kallt ljus uppifrån, så att det man ser i facklans sken inte är helt platt; mörkret utanför sikten ritas för sig (docs/sikten.md).",
     "ljuskallor": 6,
     "fackla_radie": 6,
-    "fackla_styrka": 9,
-    "vandrarens_fackla": { "radie": 7, "styrka": 11 },
-    "manljus": 0.55,
+    "fackla_styrka": 16,
+    "vandrarens_fackla": { "radie": 9, "styrka": 70 },
+    "manljus": 0.15,
     "_trogt": "Tar en bildruta längre än så många millisekunder (median) slås konturerna och skuggorna av och upplösningen sänks.",
     "trogt_ms": 40
   }

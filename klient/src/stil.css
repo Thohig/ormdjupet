@@ -107,7 +107,7 @@ details[open] > summary { margin-bottom: 8px; }
 }
 /* Facklans mätare uppe till vänster, med fast bredd. */
 .facklan {
-  position: absolute; left: 14px; top: 34px; z-index: 3; display: flex; align-items: center; gap: 8px;
+  position: absolute; left: 14px; top: 14px; z-index: 3; display: flex; align-items: center; gap: 8px;
   font-size: 13px; text-shadow: 0 1px 3px #000;
 }
 .matare {
@@ -117,7 +117,8 @@ details[open] > summary { margin-bottom: 8px; }
 .matare > span { display: block; height: 100%; background: var(--guld); transition: width .3s; }
 .matare.lag > span { background: var(--varn); }
 .styrning {
-  position: absolute; top: 12px; left: 14px; right: 130px; z-index: 3; margin: 0;
+  position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 3; margin: 0;
+  width: min(640px, calc(100vw - 28px)); text-align: center;
   font-size: 13px; color: var(--svag); pointer-events: none;
 }
 .slutet {
@@ -139,7 +140,7 @@ body.nere .logg li:nth-last-child(n+6) { display: none; }
   body.nere .logg li:nth-last-child(n+4) { display: none; }
   /* Facklans mätare uppe till vänster, med fast bredd. */
 .facklan {
-  position: absolute; left: 14px; top: 34px; z-index: 3; display: flex; align-items: center; gap: 8px;
+  position: absolute; left: 14px; top: 14px; z-index: 3; display: flex; align-items: center; gap: 8px;
   font-size: 13px; text-shadow: 0 1px 3px #000;
 }
 .matare {

@@ -52,6 +52,7 @@
     "zoom_nara": "Nära",
     "zoom_mellan": "Mellan",
     "zoom_langt": "Långt",
+    "zoom_allt": "Allt",
     "zoom_in": "Närmare",
     "zoom_ut": "Längre ut",
     "inget_webgl": "Den här webbläsaren kan inte rita kartan snett ovanifrån, så den visas platt.",
