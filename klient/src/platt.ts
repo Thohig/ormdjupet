@@ -5,7 +5,7 @@
 // glider pricken från den rutan till den nya på takterna ett steg tar, och
 // kameran följer den egna pricken och glider mjukt efter.
 //
-// Kartan i Ormtornets stil, med three.js, kommer i steg 4.
+// Kartan snett ovanifrån, med three.js, kommer i steg 4 (docs/forslag.md).
 import { platsfarg } from "./farger";
 
 export type Chunkvy = { cx: number; cy: number; rutor: string };
