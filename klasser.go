@@ -27,7 +27,7 @@ type Klass struct {
 
 // kanda är förmågorna som spelet läser i varden.
 var kandaVarden = map[string]bool{
-	"kistguld": true, "kisttid": true, "ser_fallor": true, "avstand": true, "narstrid": true,
+	"kistguld": true, "kisttid": true, "ser_fallor": true, "avstand": true, "narstrid": true, "syn_mot": true,
 }
 
 func kontrolleraKlasser(k *grund.Kontroll, kl []Klass) {

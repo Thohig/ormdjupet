@@ -101,6 +101,66 @@ när de nya texterna har laddats, i samma ställe som resten av sidan
 En commit för varje del (mötena, Tjuven, kortet, ”Sparat”), och
 [todo.md](todo.md) uppdateras.
 
+## Byggt
+
+Punkt 3 och 5 (kortet och ”Sparat”) är byggda och provade i 2a1d32f.
+Mötena och Tjuven blev så här, efter mätningar som ändrade planen på
+några ställen.
+
+**Det som höll nere mötena.** Simuleringen fick tre nya rader (varför AI:n
+vände, hur många som kom fram till rämnan och över den). De visade att
+bara 17–28 av 80 AI-vandrare ens kom fram till rämnan: AI:n drog sig lika
+gärna norrut och söderut som mot den andra, och nådde `langst_bort` åt
+fel håll. Utan varelser alls möttes de bara i 2/32/30 %.
+
+**AI:n** (`vandring.go`, `ai.go`, `data/ai.json`):
+
+- **Kanten den utforskar** (`kantPoang`): framåt mot den andra lönar sig
+  och åt sidan från ingångarnas rad kostar, mer ju mer personligheten
+  letar (`leta`). Båda gick ner på samma rad, så de letar längs rämnan
+  nära raden först och hittar oftast samma korsning. Utan varelser möts
+  de då i 10/68/68 %. Det som stod om att leta längs muren behövdes inte
+  som egen kod.
+- **Flykten** räknas som förut (avrundat). Avrundat nedåt flydde Tjuven
+  först vid ett liv och dog nästan alltid (26 av 32). Nästan alla som dör
+  dör på flykt, mest för Ormynglet, som är lika snabbt som en vandrare.
+- **Ut igen efter vilan:** den som flydde vilar vid ingången och går ut
+  igen när liven är tillbaka, högst `ut_igen` gånger (1). Utan gräns
+  dog hälften av AI-vandrarna; den som har flytt fler gånger går upp.
+- **Vid en öppen korsning** väntar den `vanta_korsning_sekunder` (45–120)
+  en gång, men går efter den andras färska spår eller ljud om den ser
+  eller hör dem.
+
+**Djupet** (`data/djupet.json`): ingångarna 4–7 chunks isär (förut 6–10),
+och en säker öppen korsning inom 2 rader i Sällan (förut ingen), inom 1 i
+Ibland (förut 4) och inom 1 i Ofta (förut 2). Fler korsningar i Ofta
+(var annan rad, 90 % öppna) gav inte fler möten.
+
+**Tjuven** (`data/klasser.json`): hon smyger (`syn_mot` −2, ett nytt
+värde i klassen), men det ändrade nästan ingenting, eftersom murarna
+redan håller sikten kort (16–18 av 32 dog). Därför har hon också fått
+tillbaka livet hon saknade (4 liv, som grunden); svagheten är att hon slår
+svagt. **Det är en avvikelse från planen som användaren får säga ja eller
+nej till.**
+
+**Mätt** med `-simulera 60 -ai 2`, fröna 1001 och 2001 (120 vandringar per
+läge):
+
+| Mötesläge | Möttes | Målet | Kom över rämnan | Dog |
+| --- | --- | --- | --- | --- |
+| Sällan | 15–18 % | 10–20 % | 49–55 av 120 | 34–39 av 120 |
+| Ibland | 27–30 % | 35–50 % | 58–64 av 120 | 24–31 av 120 |
+| Ofta | 32–42 % | 60–75 % | 66–70 av 120 | 25–33 av 120 |
+
+Tjuven dog i 12–24 av 44–48, Magikern i 9–13 av 33–42 och Legoknekten i
+0–3 av 34–39. AI:n går längre än förut (i mitten 140–160 rutor bort) och
+därför dör fler än i utgångsläget (20 av 80), men nu dör Tjuven och
+Magikern ungefär lika ofta.
+
+**Kvar:** Ibland och Ofta når inte målen. Utan varelser når båda 68 %, så
+det som skiljer är striden: AI:n flyr i snitt mer än en gång per
+vandring, och var fjärde dör. Se frågorna nedan.
+
 ## Frågor
 
 1. **Hur ofta ska man mötas?** *Förslag:* med två AI-vandrare ungefär
@@ -112,3 +172,12 @@ En commit för varje del (mötena, Tjuven, kortet, ”Sparat”), och
    säker korsning närmare), eller bara AI:n? *Förslag:* båda, eftersom
    mötena är för sällsynta för människor av samma skäl: rämnan och
    avståndet.
+
+Frågor efter bygget:
+
+4. **Tjuvens liv:** behålla de fyra liven (förslaget), eller bara
+   smygandet och ett liv mindre som förut?
+5. **Ibland och Ofta:** målen nås inte med AI:n och korsningarna. Det som
+   finns kvar att vrida på är (a) att mötesläget också styr hur långt
+   isär ingångarna ligger (Ofta närmare), (b) färre varelser nära
+   ingångarnas rad i Ofta, eller (c) lägre mål för två AI-vandrare.

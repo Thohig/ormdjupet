@@ -680,6 +680,7 @@ func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool
 					continue // personligheten bryr sig inte om det
 				}
 				v.AIFoljde++
+				v.aiVantaTill = 0 // den som väntar går dit
 				return fmt.Sprintf("m:%d,%d", v.X+l.DX, v.Y+l.DY)
 			}
 		}
@@ -718,6 +719,7 @@ func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool
 		if mal != [2]int{v.X, v.Y} {
 			v.aiFoljTakt = takt
 			v.AIFoljde++
+			v.aiVantaTill = 0 // den som väntar följer spåret
 			return fmt.Sprintf("m:%d,%d", mal[0], mal[1])
 		}
 	}

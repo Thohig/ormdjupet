@@ -84,6 +84,8 @@ type vandrare struct {
 	AIFoljde   int `json:"aiFoljde,omitempty"`
 	AILaste    int `json:"aiLaste,omitempty"` // tecken den andra ristade som AI:n läste
 	AIBackade  int `json:"aiBackade,omitempty"`
+	// Varför AI:n vände hem: flykt, facklorna eller längst bort.
+	AIVande map[string]int `json:"aiVande,omitempty"`
 
 	// Sett är det vandraren har sett, en bitmask per chunk (sikt.go).
 	Sett map[string][]uint64 `json:"sett,omitempty"`
@@ -518,19 +520,30 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	lag := float64(v.Fackla) < d.AI.TaFackla*float64(full)
 
 	// Hem när facklorna inte räcker längre, eller liven börjar ta slut.
-	// Liven den flyr vid kommer från personligheten (ai.go), avrundat nedåt,
-	// så att den som har tre liv inte flyr efter första slaget.
-	flyr := v.Liv <= max(1, int(v.pers(d).FlyVid*float64(v.MaxLiv)))
+	// Liven den flyr vid kommer från personligheten (ai.go).
+	flyr := v.Liv <= max(1, int(v.pers(d).FlyVid*float64(v.MaxLiv)+0.5))
 	vanda := w.dagsAttVanda(v, d)
 	// Den som flydde går ut igen när vilan har gett tillbaka liven, om
 	// facklorna räcker.
-	if v.AIHem && v.AIFlydde && v.Liv >= v.MaxLiv && !vanda {
+	utIgen := v.AIFlydde && !vanda && v.AIVande["flykt"] <= d.AI.UtIgen
+	if v.AIHem && utIgen && v.Liv >= v.MaxLiv {
 		v.AIHem, v.AIFlydde = false, false
 		v.Mal = nil
 	}
 	if !v.AIHem && (vanda || flyr) {
 		v.AIHem = true
 		v.AIFlydde = flyr && !vanda
+		if v.AIVande == nil {
+			v.AIVande = map[string]int{}
+		}
+		switch {
+		case v.AIFlydde:
+			v.AIVande["flykt"]++
+		case avstand([2]int{v.X, v.Y}, v.Ingang) >= v.pers(d).LangstBort:
+			v.AIVande["langst"]++
+		default:
+			v.AIVande["facklor"]++
+		}
 		v.Mal = nil
 		// Den ristar varför den vänder (sparen.go).
 		v.aiRista = "hem"
@@ -565,8 +578,8 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	if v.AIHem {
 		if v.paIngangen() {
 			// Den som flydde vilar vid ingången tills liven är tillbaka,
-			// och går sedan ut igen.
-			if v.AIFlydde && !vanda {
+			// och går sedan ut igen, högst ut_igen gånger.
+			if utIgen {
 				return ""
 			}
 			return "upp"
@@ -715,16 +728,7 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag, omvag bool) ([2]int, bool
 		for _, h := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 			q := [2]int{p[0] + h[0], p[1] + h[1]}
 			if !v.harSett(n, q[0], q[1]) {
-				// Hur långt åt den andras håll, så mycket som personligheten
-				// letar efter henom. Över rämnan drar den sig tillbaka mot
-				// den, i stället för allt längre bort: där har den andra
-				// troligast gått.
-				bort := (p[0] - v.Ingang[0]) * at
-				if over := (p[0] - dj.ramna*n) * at; at > 0 && over >= 0 || at < 0 && over > 0 {
-					bort -= 2 * over
-				}
-				dit := int(float64(bort) * 2 * v.pers(d).Leta)
-				if poang := s*2 - avstand(p, v.Ingang) - dit; p != start && !v.undviker(p) {
+				if poang := v.kantPoang(p, s, at, d); p != start && !v.undviker(p) {
 					if poang < bastKant {
 						andra, andraKant = kant, bastKant
 						kant, bastKant, harKant = p, poang, true
@@ -754,6 +758,18 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag, omvag bool) ([2]int, bool
 		return kant, true
 	}
 	return [2]int{}, false
+}
+
+// kantPoang är hur gärna AI:n går till kanten p av det den har sett, s
+// steg bort, när den andra gick ner åt hållet at; lägst först. Den drar sig
+// åt den andras håll och håller sig nära ingångarnas rad, så mycket som
+// personligheten letar efter den andra. Båda gick ner på samma rad, så där
+// letar den längs rämnan först, och där kommer den andra troligast.
+func (v *vandrare) kantPoang(p [2]int, s, at int, d *Data) int {
+	leta := v.pers(d).Leta
+	fram := float64((p[0] - v.Ingang[0]) * at)
+	sidan := float64(abs(p[1] - v.Ingang[1]))
+	return s*2 - int(fram*(1+2*leta)-sidan*(0.5+leta))
 }
 
 // vagen ger den kortaste vägen från a till b runt väggarna (A*), utan a

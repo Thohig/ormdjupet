@@ -272,14 +272,15 @@ func (dj *Djup) fritt(a, b [2]int) bool {
 }
 
 // serVandrare ger den närmaste vandraren varelsen ser, eller -1. En
-// vandrare utan tänd fackla syns bara på nära håll.
-func (w *vandring) serVandrare(e *varelse, t *Varelsetyp) int {
+// vandrare utan tänd fackla syns bara på nära håll, och den som smyger
+// (klassens syn_mot) på kortare håll.
+func (w *vandring) serVandrare(e *varelse, t *Varelsetyp, d *Data) int {
 	bast, bastAvst := -1, 1<<30
 	for nr, v := range w.V {
 		if v.Uppe || v.Dod {
 			continue
 		}
-		syn := t.Syn
+		syn := max(1, t.Syn+int(d.klass(v.Klass).varde("syn_mot", 0)))
 		if v.Fackla <= 0 {
 			syn = min(syn, 2)
 		}
@@ -307,7 +308,7 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 			e.Jagar, e.Mal = -1, &[2]int{e.Hem[0], e.Hem[1]}
 		}
 		// Ser den någon, jagar den kanske; den som redan jagar fortsätter.
-		if nr := w.serVandrare(e, t); nr >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) <= d.Varelser.Koppel {
+		if nr := w.serVandrare(e, t, d); nr >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) <= d.Varelser.Koppel {
 			if e.Jagar == nr || e.Jagar < 0 && k.Fro.Slump.Float64() < t.Jagar/float64(d.Takt.TakterISekunden) {
 				e.Jagar = nr
 			}

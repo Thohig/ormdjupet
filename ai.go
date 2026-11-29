@@ -17,6 +17,7 @@ import (
 type AIdata struct {
 	VantarSek      [2]float64     `json:"vantar_sekunder"`
 	TaFackla       float64        `json:"ta_fackla"`
+	UtIgen         int            `json:"ut_igen"`
 	Personligheter []Personlighet `json:"personligheter"`
 }
 
@@ -49,6 +50,9 @@ func (d *AIdata) kontrollera(k *grund.Kontroll, klasser []Klass) {
 	}
 	if d.TaFackla < 0 || d.TaFackla > 1 {
 		k.Fel(fil, "ta_fackla ska vara 0–1 (%g)", d.TaFackla)
+	}
+	if d.UtIgen < 0 || d.UtIgen > 10 {
+		k.Fel(fil, "ut_igen ska vara 0–10 (%d)", d.UtIgen)
 	}
 	if len(d.Personligheter) == 0 {
 		k.Fel(fil, "inga personligheter")

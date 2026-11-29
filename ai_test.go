@@ -115,3 +115,54 @@ func TestMagikernBackar(t *testing.T) {
 		}
 	})
 }
+
+func TestAIUtforskarMotDenAndra(t *testing.T) {
+	d := provdata(t, "sv")
+	for _, p := range d.AI.Personligheter {
+		v := &vandrare{Personlighet: p.ID, Ingang: [2]int{16, 16}}
+		fram := v.kantPoang([2]int{36, 16}, 20, 1, d)
+		bak := v.kantPoang([2]int{-4, 16}, 20, 1, d)
+		sidan := v.kantPoang([2]int{16, 36}, 20, 1, d)
+		if fram >= sidan || sidan >= bak {
+			t.Errorf("%s: framåt %d, åt sidan %d, bakåt %d", p.ID, fram, sidan, bak)
+		}
+		// Åt sidan kostar, så att den inte går ifrån ingångarnas rad.
+		if nara := v.kantPoang([2]int{16, 18}, 20, 1, d); nara >= sidan {
+			t.Errorf("%s: nära raden %d, långt åt sidan %d", p.ID, nara, sidan)
+		}
+	}
+}
+
+func TestAIGarUtIgenEfterFlykten(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	k.Gor(func() {
+		w := l.vand
+		d := l.data
+		v := w.V[0]
+		v.Personlighet = "forsiktig"
+		v.X, v.Y = v.Ingang[0], v.Ingang[1]
+		v.Fackla = d.takter(d.Sikten.Brinntid)
+		v.Facklor = 3
+		v.AIHem, v.AIFlydde = true, true
+		v.AIVande = map[string]int{"flykt": 1}
+		plats := &grund.Plats{Nr: 0, AI: true}
+		// Med liven kvar att vila tillbaka står den kvar vid ingången.
+		v.Liv = v.MaxLiv - 1
+		v.Strid = k.Takt()
+		if o := w.aiOnskan(k, plats, d); o != "" || !v.AIHem {
+			t.Fatalf("med %d av %d liv gav den %q", v.Liv, v.MaxLiv, o)
+		}
+		// Med alla liv går den ut igen.
+		v.Liv = v.MaxLiv
+		if o := w.aiOnskan(k, plats, d); o == "upp" || v.AIHem {
+			t.Fatalf("med alla liv gav den %q och är på väg hem: %v", o, v.AIHem)
+		}
+		// Den som har flytt fler gånger än ut_igen går upp.
+		v.AIHem, v.AIFlydde = true, true
+		v.AIVande["flykt"] = d.AI.UtIgen + 1
+		v.Mal, v.vag = nil, nil
+		if o := w.aiOnskan(k, plats, d); o != "upp" {
+			t.Fatalf("efter %d flykter gav den %q", v.AIVande["flykt"], o)
+		}
+	})
+}

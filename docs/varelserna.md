@@ -54,7 +54,7 @@ börjar med 4 liv.
 | Klass | Styrka | Svaghet |
 | --- | --- | --- |
 | **Legoknekten** | Ett liv extra, slår hårdast och står bäst emot | Hittar bara hälften så mycket guld i kistorna |
-| **Tjuven** | Ser gömda fällor innan hen kliver på dem, öppnar kistor fortare och får en fjärdedel mer guld ur dem | Ett liv mindre och slår svagt |
+| **Tjuven** | Smyger, så att varelserna ser hen två rutor senare; ser gömda fällor innan hen kliver på dem, öppnar kistor fortare och får en fjärdedel mer guld ur dem | Slår svagt (hade först ett liv mindre; ändrat i [losa-tradar.md](losa-tradar.md)) |
 | **Magikern** | Slår på avstånd: träffar en varelse som syns inom fyra rutor, med ett tryck på den eller G för den närmaste | Ett liv mindre, svag i närstrid, och längre tid mellan slagen |
 
 Magikern har ingen modell i Ormtornet och får en egen: lång kåpa, spetsig

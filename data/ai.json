@@ -1,12 +1,14 @@
 {
   "_om": "AI-kamraten (ai.go, docs/ai.md). vantar_sekunder är hur länge en AI-vandrare står still när den har kommit fram innan den väljer en ny ruta, lottat mellan två värden, och ta_fackla hur lite som ska vara kvar av den egna facklan innan den tar en väggfackla. personligheter är sätten den kan vara på; spelledaren väljer en på värdsidan, eller slumpen.",
   "ai": {
-    "_personligheter": "Varje personlighet: namn står i lobbyn, klasser är klasserna den helst väljer i den ordningen (men inte den människan har valt), langst_bort hur många rutor från ingången den går som längst, marginal hur många gånger vägen hem facklorna ska räcka till när den vänder, fly_vid hur stor del av liven som är kvar när den flyr hem (avrundat nedåt, minst ett; när vilan har gett tillbaka liven går den ut igen), guld_omvag hur många rutor ur vägen den går för en kista, leta hur mycket den drar sig mot den andra (0–1), folja hur gärna den följer spår och ljud (0–1), vanta_sekunder hur länge den väntar vid tecknet Vänta, vanta_korsning_sekunder hur länge den väntar vid en öppen korsning över rämnan, där den andra troligast kommer förbi, folja_med_sekunder hur länge den följer med den andra vid ett möte, lyssna hur gärna den stannar när den hör något (0–1), titta_runt hur gärna den står och ser sig om i ett nytt rum (0–1), och omvag hur ofta den inte går kortaste vägen (0–1).",
+    "_personligheter": "Varje personlighet: namn står i lobbyn, klasser är klasserna den helst väljer i den ordningen (men inte den människan har valt), langst_bort hur många rutor från ingången den går som längst, marginal hur många gånger vägen hem facklorna ska räcka till när den vänder, fly_vid hur stor del av liven som är kvar när den flyr hem (avrundat, minst ett), guld_omvag hur många rutor ur vägen den går för en kista, leta hur mycket den drar sig mot den andra (0–1), folja hur gärna den följer spår och ljud (0–1), vanta_sekunder hur länge den väntar vid tecknet Vänta, vanta_korsning_sekunder hur länge den väntar vid en öppen korsning över rämnan, där den andra troligast kommer förbi, folja_med_sekunder hur länge den följer med den andra vid ett möte, lyssna hur gärna den stannar när den hör något (0–1), titta_runt hur gärna den står och ser sig om i ett nytt rum (0–1), och omvag hur ofta den inte går kortaste vägen (0–1).",
     "vantar_sekunder": [
       0.2,
       1.2
     ],
     "ta_fackla": 0.5,
+    "_ut_igen": "Hur många gånger en AI-vandrare som har flytt går ut igen när vilan har gett tillbaka liven. Flyr den fler gånger går den upp.",
+    "ut_igen": 1,
     "personligheter": [
       {
         "id": "forsiktig",
@@ -23,8 +25,8 @@
         "leta": 0.3,
         "folja": 0.3,
         "vanta_sekunder": 20,
-        "vanta_korsning_sekunder": 30,
-    "folja_med_sekunder": 60,
+        "vanta_korsning_sekunder": 90,
+        "folja_med_sekunder": 60,
         "lyssna": 0.6,
         "titta_runt": 0.5,
         "omvag": 0.1
@@ -44,8 +46,8 @@
         "leta": 0.3,
         "folja": 0.3,
         "vanta_sekunder": 10,
-        "vanta_korsning_sekunder": 15,
-    "folja_med_sekunder": 30,
+        "vanta_korsning_sekunder": 45,
+        "folja_med_sekunder": 30,
         "lyssna": 0.3,
         "titta_runt": 0.3,
         "omvag": 0.1
@@ -65,8 +67,8 @@
         "leta": 0.8,
         "folja": 1.0,
         "vanta_sekunder": 40,
-        "vanta_korsning_sekunder": 45,
-    "folja_med_sekunder": 120,
+        "vanta_korsning_sekunder": 120,
+        "folja_med_sekunder": 120,
         "lyssna": 0.8,
         "titta_runt": 0.7,
         "omvag": 0.25

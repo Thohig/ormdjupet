@@ -1,5 +1,5 @@
 {
-  "_om": "Klasserna (klasser.go, docs/varelserna.md). Var och en väljer en i lobbyn. liv läggs till strid.json:s liv, kraft och forsvar avgör träffchansen, och slag_sekunder är hur lång tid ett slag tar att ta om. varden är klassens förmågor; bara de som står här finns.",
+  "_om": "Klasserna (klasser.go, docs/varelserna.md). Var och en väljer en i lobbyn. liv läggs till strid.json:s liv, kraft och forsvar avgör träffchansen, och slag_sekunder är hur lång tid ett slag tar att ta om. varden är klassens förmågor; bara de som står här finns. syn_mot läggs till varelsernas syn mot den med klassen.",
   "klasser": [
     {
       "id": "legoknekt",
@@ -19,13 +19,14 @@
       "id": "tjuv",
       "namn": "Tjuven",
       "text": "Lätta fingrar och lätta steg. Har tagit sig in i fler hus än hen har gått ut ur.",
-      "styrka": "Ser gömda fällor innan hen kliver på dem, öppnar kistor fortare och får en fjärdedel mer guld ur dem.",
-      "svaghet": "Ett liv mindre, och slår svagt.",
-      "liv": -1,
+      "styrka": "Smyger: varelserna ser hen först på närmare håll. Ser gömda fällor innan hen kliver på dem, öppnar kistor fortare och får en fjärdedel mer guld ur dem.",
+      "svaghet": "Slår svagt, och vinner sällan en strid som drar ut på tiden.",
+      "liv": 0,
       "kraft": 1,
       "forsvar": 2,
       "slag_sekunder": 1.0,
       "varden": {
+        "syn_mot": -2,
         "ser_fallor": 2,
         "kistguld": 1.25,
         "kisttid": 0.5

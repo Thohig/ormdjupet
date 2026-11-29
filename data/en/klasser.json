@@ -12,8 +12,8 @@
       "id": "tjuv",
       "namn": "The Thief",
       "text": "Light fingers and light steps. Has got into more houses than they have walked out of.",
-      "styrka": "Sees hidden traps before stepping on them, opens chests faster and gets a quarter more gold from them.",
-      "svaghet": "One life fewer, and hits weakly."
+      "styrka": "Sneaks: creatures only notice them up close. Sees hidden traps before stepping on them, opens chests faster and gets a quarter more gold from them.",
+      "svaghet": "Hits weakly, and seldom wins a drawn-out fight."
     },
     {
       "id": "magiker",

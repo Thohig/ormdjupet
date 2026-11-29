@@ -6,7 +6,7 @@
     "portar": [1, 2],
     "portbredd": [1, 2],
     "_ingangar": "Avståndet mellan ingångarnas chunks, lottat mellan lägst och högst, och ingångsrummets storlek i rutor (udda, med trappan i mitten).",
-    "ingangar_avstand": [6, 10],
+    "ingangar_avstand": [4, 7],
     "ingangsrum": 7,
     "_sorter": "Chunkarnas sorter. Salar är murade rum bundna med korridorer; grottor växer fram ur slumpen. vikter säger hur ofta varje sort lottas, från så många chunks från närmaste ingång och utåt.",
     "salar": {
@@ -33,9 +33,9 @@
     ],
     "_motet": "Mötesläget som spelledaren väljer. per_rader är hur många chunkrader det går på en korsning över rämnan, oppen hur ofta en korsning är öppen, och saker_inom att en öppen korsning alltid finns inom så många rader från ingångarna (0 för ingen). De som inte är öppna är rasade, låsta från andra sidan eller gömda, lottat med stangda.",
     "motet": {
-      "sallan": { "per_rader": 10, "oppen": 0.3, "saker_inom": 0 },
-      "ibland": { "per_rader": 6, "oppen": 0.5, "saker_inom": 4 },
-      "ofta": { "per_rader": 3, "oppen": 0.8, "saker_inom": 2 }
+      "sallan": { "per_rader": 10, "oppen": 0.3, "saker_inom": 2 },
+      "ibland": { "per_rader": 6, "oppen": 0.5, "saker_inom": 1 },
+      "ofta": { "per_rader": 3, "oppen": 0.8, "saker_inom": 1 }
     },
     "stangda": { "rasad": 1, "last": 1, "gomd": 1 }
   }

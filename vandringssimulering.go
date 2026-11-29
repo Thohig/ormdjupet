@@ -27,6 +27,10 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		var motTider, langst, facklor, takter, guld, narmaste []int
 		morker, doda, borjan := 0, 0, time.Now()
 		ristade, satteUpp, gav, foljde, motesUtan := 0, 0, 0, 0, 0
+		// Varför AI:n vände, och hur många som kom fram till rämnan och
+		// över den.
+		vande := map[string]int{}
+		vidRamnan, over, bada := 0, 0, 0
 		// Per personlighet: hur många, döda, guldet och hur långt de kom.
 		type perPers struct {
 			alla, doda   int
@@ -51,7 +55,19 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 				narmaste = append(narmaste, h.Tal)
 			}
 			takter = append(takter, k.Takt())
+			overHar := 0
 			for _, v := range l.vand.V {
+				for s, t := range v.AIVande {
+					vande[s] += t
+				}
+				vid, o := vidOchOverRamnan(l.vand.djup, v)
+				if vid {
+					vidRamnan++
+				}
+				if o {
+					over++
+					overHar++
+				}
 				pp := perP[v.Personlighet]
 				if pp == nil {
 					pp = &perPers{}
@@ -81,6 +97,10 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 					guld = append(guld, v.Guld)
 				}
 			}
+			if overHar == 2 {
+				bada++
+
+			}
 		})
 		if err != nil {
 			return err
@@ -104,6 +124,8 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		fmt.Fprintf(ut, "  När de inte möttes var de som närmast, i rutor: %s.\n", spann(narmaste))
 		fmt.Fprintf(ut, "  Utan att följa spår möttes de i %d av %d (%.0f %%).\n", motesUtan, antal, 100*float64(motesUtan)/float64(antal))
 		fmt.Fprintf(ut, "  AI:n ristade %d tecken, satte upp %d facklor, gav %d och följde spår eller ljud %d gånger.\n", ristade, satteUpp, gav, foljde)
+		fmt.Fprintf(ut, "  Vände hem: för flykt %d gånger, för facklorna %d och längst bort %d.\n", vande["flykt"], vande["facklor"], vande["langst"])
+		fmt.Fprintf(ut, "  Kom fram till rämnan: %d av %d vandrare, över den %d, båda över i %d vandringar.\n", vidRamnan, 2*antal, over, bada)
 		fmt.Fprintf(ut, "  Längst från ingången, i rutor: %s.\n", spann(langst))
 		fmt.Fprintf(ut, "  Väggfacklor tagna per vandrare: %s.\n", spann(facklor))
 		fmt.Fprintf(ut, "  Gick i mörker: %d av %d vandrare.\n", morker, 2*antal)
@@ -120,6 +142,22 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		fmt.Fprintf(ut, "  Vandringens längd i sekunder: %s. Tog %s att simulera.\n", spann(sekunderAv(takter, d)), time.Since(borjan).Round(time.Millisecond))
 	}
 	return nil
+}
+
+// vidOchOverRamnan är om vandraren kom fram till rämnan, inom tre rutor,
+// och om hen kom över den.
+func vidOchOverRamnan(dj *Djup, v *vandrare) (vid, over bool) {
+	grans := dj.ramna * dj.n
+	vast := v.Ingang[0] < grans
+	for _, s := range v.Vag {
+		if (s[0] < grans) != vast {
+			return true, true
+		}
+		if s[0] >= grans-3 && s[0] < grans+3 {
+			vid = true
+		}
+	}
+	return vid, false
 }
 
 func sekunderAv(takter []int, d *Data) []int {
