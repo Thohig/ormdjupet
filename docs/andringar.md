@@ -4,6 +4,14 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Takten, steg 3: ytan på spelarsidan.** Vandringen ritas platt
+  ovanifrån på en canvas (`klient/src/ytan.ts`): rutorna, kanten,
+  ingångarna i ägarens färg och prickarna med namnen, som glider mellan
+  rutorna på takterna ett steg tar. Kameran följer den egna pricken och
+  glider efter. Piltangenterna och WASD går så länge de hålls, Esc
+  stannar, U går upp, och ett tryck på en ruta går dit. Spelledaren kan
+  ta er ner från lobbyn, och värdsidan visar tiden och takterna i
+  sekunden.
 - **Takten, steg 2: vandringen på ytan.** Spelledaren tar båda ner när
   de är redo, och var och en börjar vid sin ingång på en tom yta på
   32 × 32 rutor (`data/ytan.json`). Önskemålen är att gå åt ett håll, gå

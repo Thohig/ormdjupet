@@ -7,7 +7,8 @@
 </head>
 <body>
 <!-- Spelarsidan (src/spelarsida.ts): lobbyn med en prick och ett namn för
-     var och en av de två och knappen Redo. -->
+     var och en av de två och knappen Redo, och vandringen på ytan
+     (src/ytan.ts). -->
 <main>
   <header>
     <div>
@@ -25,6 +26,24 @@
       <button id="redo" data-t="redo"></button>
       <span id="redoText" class="svag"></span>
     </div>
+    <!-- Bara för spelledaren, så att hen inte behöver gå till värdsidan. -->
+    <button id="gaNer" data-t="ga_ner" style="margin-top:12px" hidden></button>
+  </section>
+
+  <section id="vandringen" class="vandringen" hidden>
+    <div class="ytram">
+      <canvas id="ytan"></canvas>
+      <div id="slutet" class="slutet" hidden>
+        <h2 data-t="slut_rubrik"></h2>
+        <p class="svag" data-t="slut_text"></p>
+        <button id="tillLobbyn" data-t="till_lobbyn" hidden></button>
+      </div>
+    </div>
+    <div class="rad" style="margin-top:10px">
+      <button id="gaUpp" data-t="ga_upp" hidden></button>
+      <span id="vandringText" class="svag"></span>
+    </div>
+    <p id="styrning" class="svag" style="margin-top:8px"></p>
   </section>
 
   <section id="besked" hidden>

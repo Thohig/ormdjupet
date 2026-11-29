@@ -1,13 +1,15 @@
 // Spelarsidan: lobbyn med en prick och ett slumpat namn för var och en av
-// de två och knappen Redo. Allt kommer från kvällen som tillstånd
-// (lobby.go); sidan ritar bara.
+// de två och knappen Redo, och vandringen på ytan (ytan.ts), där
+// tangenterna och tryck blir önskemål. Allt kommer från kvällen som
+// tillstånd (lobby.go och vandring.go); sidan ritar bara.
 import "./stil.css";
 import "./installning";
 import spelarsidan from "../../data/spelarsidan.json";
-import { oppnaKanal, tillSkalet, type Lage, type Meddelande } from "./grund/natet";
+import { atgard, oppnaKanal, tillSkalet, type Lage, type Meddelande } from "./grund/natet";
 import { byttSprak, forval, laddade, laddaTexter, t } from "./grund/texter";
 import { el, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
+import { Ytan, type Vandrarvy, type Ytdata } from "./ytan";
 
 // Spelvy är Djupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -17,6 +19,9 @@ type Spelvy = {
   minst: number;
   allaRedo?: boolean;
   logg: string[];
+  ytan?: Ytdata;
+  takterPerSteg?: number;
+  vandrare?: Vandrarvy[];
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -29,6 +34,12 @@ let lage: Lage = "ansluter";
 // De svenska texterna gäller tills kvällens egna har kommit, så att sidan
 // kan säga att den letar efter spelledaren.
 forval({ sprak: "sv", texter: spelarsidan.spelarsidan });
+
+// Ytan skapas innan kanalen, som kan rita direkt. Ett tryck på en ruta
+// går dit.
+const ytan = new Ytan($<HTMLCanvasElement>("ytan"), (x, y) => {
+  if (vy?.fas === "omgang") onska(`m:${x},${y}`);
+});
 
 // Spelledaren som öppnar sidan utan länk kommer till skalet.
 tillSkalet("skal.html");
@@ -60,6 +71,49 @@ const kanal = oppnaKanal({
 });
 
 $("redo").onclick = () => kanal.skicka({ t: "redo" });
+$("gaNer").onclick = () => atgard("/spelledare/ner").catch(() => {});
+$("tillLobbyn").onclick = () => atgard("/spelledare/lobby").catch(() => {});
+
+// Önskemålen till kvällen.
+const onska = (onskan: string) => kanal.skicka({ t: "onskan", onskan });
+$("gaUpp").onclick = () => onska("upp");
+
+// Tangenterna: piltangenterna och WASD går så länge de hålls. Hålls flera
+// gäller den senaste, och släpps den gäller den som hölls innan.
+const tangenter: Record<string, string> = {
+  ArrowUp: "n", ArrowRight: "o", ArrowDown: "s", ArrowLeft: "v",
+  w: "n", d: "o", s: "s", a: "v", W: "n", D: "o", S: "s", A: "v",
+};
+let hallna: string[] = [];
+const iVandringen = () => vy?.fas === "omgang" && !$("vandringen").hidden;
+window.addEventListener("keydown", (e) => {
+  if (!iVandringen() || e.metaKey || e.ctrlKey || e.altKey) return;
+  const hall = tangenter[e.key];
+  if (hall) {
+    e.preventDefault();
+    if (e.repeat) return;
+    hallna = hallna.filter((h) => h !== hall).concat(hall);
+    onska("g:" + hall);
+  } else if (e.key === "Escape" || e.key === " ") {
+    e.preventDefault();
+    hallna = [];
+    onska("sta");
+  } else if (e.key === "u" || e.key === "U") {
+    onska("upp");
+  }
+});
+window.addEventListener("keyup", (e) => {
+  const hall = tangenter[e.key];
+  if (!hall || !hallna.includes(hall)) return;
+  const forut = hallna[hallna.length - 1];
+  hallna = hallna.filter((h) => h !== hall);
+  if (!iVandringen() || forut !== hall) return;
+  onska(hallna.length ? "g:" + hallna[hallna.length - 1] : "sta");
+});
+window.addEventListener("blur", () => {
+  if (hallna.length && iVandringen()) onska("sta");
+  hallna = [];
+});
 $("taTillbaka").onclick = () => {
   besked = "";
   kanal.taTillbaka();
@@ -112,11 +166,39 @@ function rita() {
   const harPlats = !!vy && vy.du >= 0 && besked !== "annanflik" && besked !== "stangt";
   $("tillVard").hidden = !spel?.spelledare;
   $("lobbyn").hidden = !harPlats || vy!.fas !== "lobby";
+  const iVandring = harPlats && vy!.fas !== "lobby" && !!spel?.ytan;
+  $("vandringen").hidden = !iVandring;
+  if (!iVandring) ytan.stanna();
   $("loggen").hidden = !spel || spel.logg.length === 0;
   if (spel) $("logg").replaceChildren(...spel.logg.map((r) => el("li", "", r)));
   if (!vy || !spel || !harPlats) return;
 
   if (vy.fas === "lobby") ritaLobbyn(vy, spel);
+  else if (iVandring) ritaVandringen(vy, spel);
+}
+
+function ritaVandringen(v: Vy, s: Spelvy) {
+  const vandrare = s.vandrare ?? [];
+  ytan.uppdatera({
+    ytan: s.ytan!, vandrare, du: v.du, takt: v.takt ?? 0, taktMs: v.taktMs,
+    takterPerSteg: s.takterPerSteg ?? 1, pausad: !!v.pausad || v.fas !== "omgang",
+    namn: new Map(v.platser.map((p) => [p.nr, p.namn])),
+  });
+  const jag = vandrare.find((w) => w.nr === v.du);
+  const slut = v.fas === "slut";
+  const paIngangen = !!jag && !jag.uppe && jag.x === jag.ingang[0] && jag.y === jag.ingang[1];
+  $("slutet").hidden = !slut;
+  $("tillLobbyn").hidden = !slut || !s.spelledare;
+  $("gaUpp").hidden = slut || !paIngangen;
+  const plats = v.platser.find((p) => p.nr === v.du);
+  let text = "";
+  if (slut) text = "";
+  else if (v.pausad) text = t("pausad");
+  else if (jag?.uppe) text = t("du_ar_uppe");
+  else if (plats?.overtagen) text = t("ai_gar_for_dig");
+  else if (paIngangen) text = t("pa_ingangen");
+  $("vandringText").textContent = text;
+  $("styrning").textContent = slut ? "" : t(matchMedia("(pointer: coarse)").matches ? "styrning_tryck" : "styrning");
 }
 
 function ritaLobbyn(v: Vy, s: Spelvy) {
@@ -133,6 +215,11 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   else if (vantar === 1) text = t("vantar_pa_en");
   else text = t("vantar_pa", { antal: vantar });
   $("redoText").textContent = text;
+  $("gaNer").hidden = !s.spelledare;
+  $<HTMLButtonElement>("gaNer").disabled = !s.allaRedo;
 }
+
+// Webbläsarprovet läser tillståndet härifrån (verktyg/webbprov.mjs).
+(window as unknown as { djupet: unknown }).djupet = { vy: () => vy, spel: () => spel };
 
 laddaTexter("spelarsidan").then(rita);

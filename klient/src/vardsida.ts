@@ -1,5 +1,5 @@
-// Värdsidan: länken att skicka, vem som har anslutit, inställningarna och
-// fröet. Sidan frågar efter läget varje sekund
+// Värdsidan: länken att skicka, vem som har anslutit, inställningarna,
+// fröet, och att ta er ner, avsluta vandringen och gå till lobbyn. Sidan frågar efter läget varje sekund
 // (/spelledare/status i vard.go) och gör det spelledaren väljer med
 // atgard(). Den visar inget av vandringen, så att spelledaren kan spela med.
 import "./stil.css";
@@ -13,9 +13,12 @@ type Installningar = { ai: number; franvaro: number; sprak: string };
 
 type Vardvy = {
   fas: Fas;
+  tid: number; // sekunder sedan vandringen började
+  takterPS: number; // takter i sekunden som kvällen hinner
+  pausad: boolean;
   allaRedo: boolean;
   minst: number;
-  platser: (PlatsVy & { redo?: boolean })[];
+  platser: (PlatsVy & { redo?: boolean; uppe?: boolean })[];
   installningar: Installningar;
   fro: { nu: number; nasta: number; max: number };
   adresser: string[];
@@ -136,6 +139,16 @@ $("anvandFro").onclick = anvandFro;
 froFalt.onkeydown = (e) => e.key === "Enter" && anvandFro();
 $("slumpaFro").onclick = () => gor("/spelledare/fro", { fro: 0 });
 
+$("gaNer").onclick = () => gor("/spelledare/ner");
+$("avsluta").onclick = () => confirm(t("avsluta_fraga")) && gor("/spelledare/avsluta");
+$("tillLobbyn").onclick = () => gor("/spelledare/lobby");
+
+// klocka skriver sekunder som m:ss.
+function klocka(s: number): string {
+  const m = Math.floor(s / 60);
+  return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+}
+
 $("stang").onclick = async () => {
   if (!confirm(t("stang_fraga"))) return;
   try {
@@ -153,8 +166,13 @@ function rita() {
   const v = vy;
   document.title = t("sidtitel");
 
-  // Raden: fasen och vem som är här.
-  const fas = t("rad_lobby");
+  // Raden: fasen, vem som är här och knappen som behövs just nu.
+  let fas = t("rad_lobby");
+  if (v.fas === "omgang") {
+    fas = t("rad_vandringen", { tid: klocka(v.tid) });
+    if (v.takterPS > 0) fas += " · " + t("rad_takter", { n: v.takterPS.toFixed(1) });
+  } else if (v.fas === "slut") fas = t("rad_slut");
+  if (v.pausad) fas = t("rad_pausad", { fas });
   const manniskor = v.platser.filter((p) => !p.ai && p.ansluten).length;
   const ai = v.platser.filter((p) => p.ai).length;
   const delar = [fas, t(manniskor === 1 ? "rad_har_manniska" : "rad_har_manniskor", { antal: manniskor, ai })];
@@ -162,6 +180,11 @@ function rita() {
   const borta = v.platser.filter((p) => !p.ai && !p.ansluten).map((p) => p.namn);
   if (borta.length) delar.push(t("rad_borta", { namn: borta.join(", ") }));
   $("radText").textContent = delar.join(" · ");
+  $("gaNer").hidden = v.fas !== "lobby";
+  $<HTMLButtonElement>("gaNer").disabled = !v.allaRedo;
+  $("gaNer").textContent = t(v.allaRedo ? "ga_ner" : "ga_ner_vanta");
+  $("avsluta").hidden = v.fas !== "omgang";
+  $("tillLobbyn").hidden = v.fas !== "slut";
 
   // Med länken säger sidan att fliken ska hållas öppen, och råden gäller
   // länken i stället för wifi.
@@ -182,10 +205,18 @@ function rita() {
       li.append(el("span", "punkt"), el("span", "", p.namn));
       let status: string;
       if (p.ai) status = t("status_ai");
+      else if (v.fas !== "lobby" && p.uppe) status = t("status_uppe");
+      else if (p.overtagen) status = t("status_overtagen");
       else if (!p.ansluten) status = t("status_borta");
-      else status = t(p.redo ? "status_redo" : "status_vantar");
+      else if (v.fas === "lobby") status = t(p.redo ? "status_redo" : "status_vantar");
+      else status = t("status_nere");
       if (p.spelledare) status = (status ? status + " · " : "") + t("status_spelledare");
       li.append(el("span", "status", status));
+      if (v.fas === "omgang" && !p.ai && !p.ansluten && !p.overtagen && !p.uppe) {
+        const knapp = el("button", "andra liten", t("ta_over"));
+        knapp.onclick = () => gor("/spelledare/taover", { nr: p.nr });
+        li.append(knapp);
+      }
       return li;
     }),
   );
