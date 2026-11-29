@@ -231,6 +231,14 @@ senare steg fylls i när stegen byggs.
 
 Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 
+## Idéer och att göra
+
+- [docs/ideer.md](docs/ideer.md): det förslaget och planerna har skjutit
+  till senare, som det som kräver två, fler nivåer, föremål och TURN.
+  Varje idé får en egen plan innan den byggs.
+- [docs/todo.md](docs/todo.md): lösa trådar i det som redan finns, det
+  viktigaste först (mötena är för sällsynta).
+
 ## Planerat
 
 - [docs/forslag.md](docs/forslag.md): hela förslaget, med stegen från

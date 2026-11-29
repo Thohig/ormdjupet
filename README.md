@@ -39,8 +39,9 @@ egen plan i `docs/`. Det här är byggt:
 - och krönikan ([slutet.md](docs/slutet.md), del A): när vandringen är
   slut berättar den båda vägarna bredvid varandra.
 
-Det som är kvar av steg 9 är GitHub och Pages (del B), som väntar på ett
-ja. Vad som är nytt står i
+Alla nio stegen i förslaget är byggda, och spelet ligger på GitHub
+Pages. Idéerna för senare står i [docs/ideer.md](docs/ideer.md), och det
+som är kvar att rätta i [docs/todo.md](docs/todo.md). Vad som är nytt står i
 [docs/andringar.md](docs/andringar.md).
 
 Spela på <https://thohig.github.io/ormdjupet/> (se Spela från en länk).

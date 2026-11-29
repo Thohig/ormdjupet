@@ -4,6 +4,8 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Idéer och att göra.** Det som har skjutits till senare står i
+  `docs/ideer.md`, och lösa trådar i `docs/todo.md`.
 - **Reläet `relay.primal.net` byttes mot `nos.lol`.** Det stängde ute
   webbläsarprovets Chromium utan fönster, men fungerade för spelarna.
 - **Ormdjupet ligger ute** på <https://thohig.github.io/ormdjupet/>, från
