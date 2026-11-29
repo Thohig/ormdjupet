@@ -9,7 +9,7 @@ import { byttSprak, laddade, laddaTexter, t, tillampa } from "./grund/texter";
 import { el, type Fas, type PlatsVy } from "./grund/vy";
 import { platsfarg } from "./farger";
 
-type Installningar = { ai: number; franvaro: number; sprak: string; mote: string };
+type Installningar = { ai: number; franvaro: number; sprak: string; mote: string; personlighet: string };
 
 type Vardvy = {
   fas: Fas;
@@ -18,7 +18,8 @@ type Vardvy = {
   pausad: boolean;
   allaRedo: boolean;
   minst: number;
-  platser: (PlatsVy & { redo?: boolean; uppe?: boolean })[];
+  platser: (PlatsVy & { redo?: boolean; uppe?: boolean; personlighet?: string })[];
+  personligheter?: { id: string; namn: string }[]; // AI-kamratens personligheter (ai.go)
   installningar: Installningar;
   fro: { nu: number; nasta: number; max: number };
   adresser: string[];
@@ -125,13 +126,14 @@ async function sparaInstallningar() {
     franvaro: Number($<HTMLSelectElement>("franvaro").value),
     sprak: $<HTMLSelectElement>("sprak").value,
     mote: $<HTMLSelectElement>("mote").value,
+    personlighet: $<HTMLSelectElement>("personlighet").value,
   };
   if (await gor("/spelledare/installningar", ny)) {
     $("sparat").textContent = t("sparat");
     setTimeout(() => ($("sparat").textContent = ""), 2000);
   }
 }
-for (const id of ["ai", "franvaro", "sprak", "mote"]) $(id).onchange = sparaInstallningar;
+for (const id of ["ai", "franvaro", "sprak", "mote", "personlighet"]) $(id).onchange = sparaInstallningar;
 
 const froFalt = $<HTMLInputElement>("frotNasta");
 froFalt.onfocus = () => (rorFro = true);
@@ -206,7 +208,7 @@ function rita() {
       li.style.setProperty("--farg", platsfarg(p.nr));
       li.append(el("span", "punkt"), el("span", "", p.namn));
       let status: string;
-      if (p.ai) status = t("status_ai");
+      if (p.ai) status = t("status_ai") + (p.personlighet ? ", " + p.personlighet : "");
       else if (v.fas !== "lobby" && p.uppe) status = t("status_uppe");
       else if (p.overtagen) status = t("status_overtagen");
       else if (!p.ansluten) status = t("status_borta");
@@ -236,6 +238,17 @@ function rita() {
     $<HTMLSelectElement>("franvaro").value = String(inst.franvaro);
     $<HTMLSelectElement>("sprak").value = inst.sprak;
     $<HTMLSelectElement>("mote").value = inst.mote;
+    // AI-kamratens personlighet, eller slumpen.
+    const val = [{ id: "slump", namn: t("personlighet_slump") }, ...(v.personligheter ?? [])];
+    const sel = $<HTMLSelectElement>("personlighet");
+    if (sel.options.length !== val.length || [...sel.options].some((o, i) => o.textContent !== val[i].namn)) {
+      sel.replaceChildren(...val.map((p) => {
+        const o = el("option", "", p.namn);
+        o.value = p.id;
+        return o;
+      }));
+    }
+    sel.value = inst.personlighet;
   }
 
   // Fröet.

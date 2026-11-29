@@ -57,6 +57,7 @@ type Spelvy = {
   spar?: Sparvy[];
   klasser?: { id: string; bild: string; namn: string; text: string; styrka: string; svaghet: string }[];
   klass?: Record<string, string>;
+  personligheter?: { id: string; namn: string }[]; // AI-platsernas personligheter, med platsen som id
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -322,6 +323,8 @@ function prickar(rot: HTMLElement, platser: PlatsVy[], du: number, fylld: (p: Pl
       if (p.nr === du) marken.push(t("du"));
       const klass = s?.klasser?.find((c) => c.id === s.klass?.[String(p.nr)]);
       if (klass) marken.push(klass.namn);
+      const pers = s?.personligheter?.find((q) => q.id === String(p.nr));
+      if (pers) marken.push(pers.namn);
       if (p.ai) marken.push(t("ai"));
       if (p.spelledare) marken.push(t("spelledare"));
       if (!p.ansluten) marken.push(t("borta"));

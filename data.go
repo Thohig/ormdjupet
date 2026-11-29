@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -55,6 +55,7 @@ type Data struct {
 	Fallor      Falldata          `json:"fallor"`
 	Sparen      Spardata          `json:"sparen"`
 	Spelkort    Kortdata          `json:"spelkort"`
+	AI          AIdata            `json:"ai"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -73,9 +74,8 @@ type Striddata struct {
 
 // Taktdata är takten och rörelsen (vandring.go).
 type Taktdata struct {
-	TakterISekunden int        `json:"takter_i_sekunden"`
-	TakterPerSteg   int        `json:"takter_per_steg"`
-	AIVantar        [2]float64 `json:"ai_vantar_sekunder"`
+	TakterISekunden int `json:"takter_i_sekunden"`
+	TakterPerSteg   int `json:"takter_per_steg"`
 }
 
 // takt ger en takts längd.
@@ -99,7 +99,8 @@ var oversattning = grund.Oversattningsregler{
 		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") ||
 			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden")) ||
 			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id") ||
-			strings.HasPrefix(s, ".spelkort.") || strings.HasSuffix(s, "].bild") ||
+			strings.HasPrefix(s, ".spelkort.") ||
+			strings.HasPrefix(s, ".ai.personligheter[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].klasser")) || strings.HasSuffix(s, "].bild") ||
 			strings.HasPrefix(s, ".sparen.tecken[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].glyf"))
 	},
 	Utan: func(s string) bool { return s == ".namn.fornamn" },
@@ -178,6 +179,9 @@ func laggTill(d, del *Data) {
 	if len(del.Spelkort.Ordning) > 0 {
 		d.Spelkort = del.Spelkort
 	}
+	if len(del.AI.Personligheter) > 0 {
+		d.AI = del.AI
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -215,14 +219,7 @@ func (d *Data) kontrollera() error {
 	if t.TakterPerSteg < 1 || t.TakterPerSteg > 20 {
 		k.Fel("takt.json", "takter_per_steg ska vara 1–20 (%d)", t.TakterPerSteg)
 	}
-	for _, sp := range []struct {
-		namn string
-		v    [2]float64
-	}{{"ai_vantar_sekunder", t.AIVantar}} {
-		if sp.v[0] < 0 || sp.v[1] < sp.v[0] || sp.v[1] > 3600 {
-			k.Fel("takt.json", "%s ska vara två tal från lägst till högst, 0–3600 (%v)", sp.namn, sp.v)
-		}
-	}
+	d.AI.kontrollera(&k, d.Klasser)
 	d.Djupet.kontrollera(&k)
 	d.Kartan.kontrollera(&k, d.Spelarsidan)
 	d.Sikten.kontrollera(&k)

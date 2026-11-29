@@ -1,0 +1,138 @@
+package main
+
+// AI-kamratens personligheter (docs/ai.md): den försiktiga, den giriga och
+// den nyfikna ur data/ai.json. Personligheten avgör hur långt AI:n går, när
+// den vänder och flyr, hur gärna den går efter guld, letar efter den andra
+// och följer spår, och hur den beter sig som en person. Spelledaren väljer
+// den på värdsidan, eller slumpen; den och AI:ns klass syns i lobbyn.
+
+import (
+	"slices"
+
+	"djupet/grund"
+)
+
+// AIdata är AI-kamraten ur data/ai.json.
+type AIdata struct {
+	VantarSek      [2]float64     `json:"vantar_sekunder"`
+	TaFackla       float64        `json:"ta_fackla"`
+	Personligheter []Personlighet `json:"personligheter"`
+}
+
+// Personlighet är ett sätt AI:n kan vara på.
+type Personlighet struct {
+	ID          string   `json:"id"`
+	Namn        string   `json:"namn"`
+	Klasser     []string `json:"klasser"`
+	LangstBort  int      `json:"langst_bort"`
+	Marginal    float64  `json:"marginal"`
+	FlyVid      float64  `json:"fly_vid"`
+	GuldOmvag   int      `json:"guld_omvag"`
+	Leta        float64  `json:"leta"`
+	Folja       float64  `json:"folja"`
+	VantaSek    float64  `json:"vanta_sekunder"`
+	FoljaMedSek float64  `json:"folja_med_sekunder"`
+	Lyssna      float64  `json:"lyssna"`
+	TittaRunt   float64  `json:"titta_runt"`
+	Omvag       float64  `json:"omvag"`
+}
+
+// slumpPersonlighet är valet på värdsidan som låter slumpen välja.
+const slumpPersonlighet = "slump"
+
+func (d *AIdata) kontrollera(k *grund.Kontroll, klasser []Klass) {
+	const fil = "ai.json"
+	if d.VantarSek[0] < 0 || d.VantarSek[1] < d.VantarSek[0] || d.VantarSek[1] > 60 {
+		k.Fel(fil, "vantar_sekunder ska vara två tal från lägst till högst, 0–60 (%v)", d.VantarSek)
+	}
+	if d.TaFackla < 0 || d.TaFackla > 1 {
+		k.Fel(fil, "ta_fackla ska vara 0–1 (%g)", d.TaFackla)
+	}
+	if len(d.Personligheter) == 0 {
+		k.Fel(fil, "inga personligheter")
+	}
+	sett := map[string]bool{}
+	for _, p := range d.Personligheter {
+		if p.ID == "" || p.ID == slumpPersonlighet || sett[p.ID] || p.Namn == "" {
+			k.Fel(fil, "en personlighet saknar id eller namn, eller har samma id som en annan (%q)", p.ID)
+		}
+		sett[p.ID] = true
+		if p.LangstBort < 10 || p.Marginal < 1 || p.Marginal > 5 || p.FlyVid < 0 || p.FlyVid > 1 || p.GuldOmvag < 0 {
+			k.Fel(fil, "%s: langst_bort minst 10, marginal 1–5, fly_vid 0–1 och guld_omvag 0 eller mer", p.ID)
+		}
+		for _, v := range []float64{p.Leta, p.Folja, p.Lyssna, p.TittaRunt, p.Omvag} {
+			if v < 0 || v > 1 {
+				k.Fel(fil, "%s: leta, folja, lyssna, titta_runt och omvag ska vara 0–1", p.ID)
+				break
+			}
+		}
+		if p.VantaSek < 0 || p.VantaSek > 600 || p.FoljaMedSek < 0 || p.FoljaMedSek > 600 {
+			k.Fel(fil, "%s: vanta_sekunder och folja_med_sekunder ska vara 0–600", p.ID)
+		}
+		if len(p.Klasser) == 0 {
+			k.Fel(fil, "%s saknar klasser", p.ID)
+		}
+		for _, c := range p.Klasser {
+			if !slices.ContainsFunc(klasser, func(k Klass) bool { return k.ID == c }) {
+				k.Fel(fil, "%s: klassen %q finns inte", p.ID, c)
+			}
+		}
+	}
+}
+
+// personlighet ger personligheten med id:t, eller den första.
+func (d *AIdata) personlighet(id string) *Personlighet {
+	for i := range d.Personligheter {
+		if d.Personligheter[i].ID == id {
+			return &d.Personligheter[i]
+		}
+	}
+	return &d.Personligheter[0]
+}
+
+// aiVal är personligheten och klassen en AI-plats får med fröet: det
+// spelledaren har valt, eller slumpen, och den första klassen i
+// personlighetens ordning som den andra inte har valt.
+func (l *lobby) aiVal(fro uint64, nr int, valt map[int]string) (string, string) {
+	r := grund.Delslump(fro, 8, int64(nr))
+	pers := l.personlighet
+	if pers == "" || pers == slumpPersonlighet || !slices.ContainsFunc(l.data.AI.Personligheter, func(p Personlighet) bool { return p.ID == pers }) {
+		pers = l.data.AI.Personligheter[r.IntN(len(l.data.AI.Personligheter))].ID
+	}
+	p := l.data.AI.personlighet(pers)
+	klass := p.Klasser[0]
+	for _, c := range p.Klasser {
+		upptagen := false
+		for n, k := range valt {
+			upptagen = upptagen || n != nr && k == c
+		}
+		if !upptagen {
+			klass = c
+			break
+		}
+	}
+	return pers, klass
+}
+
+// pers är vandrarens personlighet, eller den första för den som inte har
+// någon.
+func (v *vandrare) pers(d *Data) *Personlighet { return d.AI.personlighet(v.Personlighet) }
+
+// aiNamn ger personlighetens namn för AI-platsen: i lobbyn den den kommer
+// att få, sedan den den har.
+func (l *lobby) aiNamn(k *grund.Kvall, nr int) string {
+	if k.Fas() != grund.FasLobby && l.vand != nil {
+		if w := l.vand.V[nr]; w != nil && w.Personlighet != "" {
+			return w.pers(l.data).Namn
+		}
+		return ""
+	}
+	pers, _ := l.aiVal(k.Fro.Nasta, nr, l.klass)
+	return l.data.AI.personlighet(pers).Namn
+}
+
+// personlighetvy är en personlighet att välja på värdsidan.
+type personlighetvy struct {
+	ID   string `json:"id"`
+	Namn string `json:"namn"`
+}

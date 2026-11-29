@@ -29,7 +29,7 @@ func main() {
 		return
 	}
 	l := nyLobby(d, 2)
-	l.mote = inst.Mote
+	l.mote, l.personlighet = inst.Mote, inst.Personlighet
 	k := grund.NyKvall(l, l.regler(inst.Franvaro), 0)
 	k.Gor(func() { k.SattAI(inst.AI) })
 

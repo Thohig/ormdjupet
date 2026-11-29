@@ -104,7 +104,7 @@ func main() {
 	}
 
 	l := nyLobby(d, *minst)
-	l.mote = inst.Mote
+	l.mote, l.personlighet = inst.Mote, inst.Personlighet
 	regler := l.regler(inst.Franvaro)
 	// Provläget: med -ai 2 är båda platserna AI-vandrare, och värdsidan
 	// kan titta på dem (docs/sikten.md). Bara med den lokala servern.

@@ -25,6 +25,9 @@ type lobby struct {
 	// klass är klassen varje plats har valt i lobbyn (klasser.go).
 	klass map[int]string
 	mote  string // mötesläget nästa vandring får
+	// personlighet är AI-kamratens personlighet nästa vandring, eller
+	// slump (ai.go).
+	personlighet string
 	// skickat är chunkarna varje sida har fått, så att de bara skickas en
 	// gång, och serSkickad sikten den senast fick. En sida som ansluter
 	// igen är en ny sida och får allt på nytt.
@@ -170,6 +173,9 @@ type spelarvy struct {
 	Logg       []string       `json:"logg"`
 	Klasser    []klassvy      `json:"klasser"`         // klasserna att välja mellan
 	Klass      map[int]string `json:"klass,omitempty"` // klassen varje plats har valt
+	// Personligheter är AI-platsernas personligheter: platsen som id och
+	// namnet (ai.go).
+	Personligheter []personlighetvy `json:"personligheter,omitempty"`
 
 	// Under vandringen och i slutet.
 	TakterPerSteg int         `json:"takterPerSteg,omitempty"`
@@ -246,6 +252,33 @@ type vandrarvy struct {
 
 func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 	v := spelarvy{Sprak: l.data.Sprak, Redo: []int{}, Minst: l.min, AllaRedo: l.allaRedo(k), Logg: []string{}, Provlage: l.provlage, Klass: l.klass}
+	// AI-kamratens personlighet och klass: i lobbyn den den kommer att få,
+	// sedan den den har.
+	if k.Fas() == grund.FasLobby {
+		klass := map[int]string{}
+		for nr, c := range l.klass {
+			klass[nr] = c
+		}
+		for _, q := range k.Platser() {
+			if q.AI {
+				delete(klass, q.Nr)
+			}
+		}
+		for _, q := range k.Platser() {
+			if q.AI {
+				var pers string
+				pers, klass[q.Nr] = l.aiVal(k.Fro.Nasta, q.Nr, klass)
+				v.Personligheter = append(v.Personligheter, personlighetvy{strconv.Itoa(q.Nr), l.data.AI.personlighet(pers).Namn})
+			}
+		}
+		v.Klass = klass
+	} else if l.vand != nil {
+		for nr, w := range l.vand.V {
+			if q := k.Plats(nr); q != nil && q.AI && w.Personlighet != "" {
+				v.Personligheter = append(v.Personligheter, personlighetvy{strconv.Itoa(nr), w.pers(l.data).Namn})
+			}
+		}
+	}
 	for _, c := range l.data.Klasser {
 		v.Klasser = append(v.Klasser, klassvy{c.ID, motivFor(c.Bild, c.ID), c.Namn, c.Text, c.Styrka, c.Svaghet})
 	}
@@ -293,16 +326,30 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 // BorjaOmgang ställer var och en vid sin ingång.
 func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 	l.redo = map[int]bool{}
-	// AI-kamraten och den som inte har valt får en klass av slumpen.
+	// Den som inte har valt får en klass av slumpen, och AI-kamraten sin
+	// personlighet och klassen den väljer (ai.go).
 	if l.klass == nil {
 		l.klass = map[int]string{}
 	}
+	pers := map[int]string{}
 	for _, p := range k.Platser() {
-		if l.klass[p.Nr] == "" {
+		if p.AI {
+			delete(l.klass, p.Nr)
+		} else if l.klass[p.Nr] == "" {
 			l.klass[p.Nr] = l.data.Klasser[k.Fro.Slump.IntN(len(l.data.Klasser))].ID
 		}
 	}
+	for _, p := range k.Platser() {
+		if p.AI {
+			pers[p.Nr], l.klass[p.Nr] = l.aiVal(k.Fro.Nu, p.Nr, l.klass)
+		}
+	}
 	l.vand = nyVandring(k, l.data, l.mote, l.klass)
+	for nr, id := range pers {
+		if v := l.vand.V[nr]; v != nil {
+			v.Personlighet = id
+		}
+	}
 	l.vand.utanSpar = l.utanSpar
 	l.skickat = nil
 	l.serSkickad = nil

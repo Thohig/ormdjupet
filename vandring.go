@@ -62,10 +62,12 @@ type vandrare struct {
 	Oppnar *oppning `json:"oppnar,omitempty"`
 	Ingang [2]int   `json:"ingang"`
 
-	// AI-kamraten: takten när den väljer en ny ruta; -1 medan den är på
-	// väg. Hem gör den när facklorna inte räcker längre.
-	AIVantar int  `json:"aiVantar,omitempty"`
-	AIHem    bool `json:"aiHem,omitempty"`
+	// AI-kamraten: personligheten (ai.go), takten när den väljer en ny
+	// ruta; -1 medan den är på väg. Hem gör den när facklorna inte räcker
+	// längre.
+	Personlighet string `json:"personlighet,omitempty"`
+	AIVantar     int    `json:"aiVantar,omitempty"`
+	AIHem        bool   `json:"aiHem,omitempty"`
 
 	// Det simuleringen räknar: hur långt från ingången vandraren kom som
 	// längst, hur många facklor den tog, och om den har gått i mörker.
@@ -491,7 +493,7 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 		return ""
 	}
 	full := d.takter(d.Sikten.Brinntid)
-	lag := float64(v.Fackla) < d.Sikten.AITaFackla*float64(full)
+	lag := float64(v.Fackla) < d.AI.TaFackla*float64(full)
 
 	// Hem när facklorna inte räcker längre, eller liven börjar ta slut.
 	if !v.AIHem && (w.dagsAttVanda(v, d) || v.Liv <= max(1, v.MaxLiv/2)) {
@@ -543,7 +545,7 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	takt := k.Takt()
 	if v.AIVantar < 0 {
 		// Nyss framme: står still en stund innan nästa ruta.
-		v.AIVantar = takt + k.Takter(sekunder(lotta(k, d.Takt.AIVantar)))
+		v.AIVantar = takt + k.Takter(sekunder(lotta(k, d.AI.VantarSek)))
 	}
 	if takt < v.AIVantar {
 		return ""
@@ -580,12 +582,12 @@ func (w *vandring) aiMotstandare(nr int, v *vandrare, d *Data, hem bool) int {
 // dagsAttVanda är sant när det som är kvar av facklorna, med marginal,
 // bara räcker till vägen hem.
 func (w *vandring) dagsAttVanda(v *vandrare, d *Data) bool {
-	if avstand([2]int{v.X, v.Y}, v.Ingang) >= d.Sikten.AILangstBort {
+	if avstand([2]int{v.X, v.Y}, v.Ingang) >= v.pers(d).LangstBort {
 		return true
 	}
 	kvar := v.Fackla + v.Facklor*d.takter(d.Sikten.Brinntid)
 	hem := float64(avstand([2]int{v.X, v.Y}, v.Ingang))*1.4 + 10
-	return float64(kvar) <= hem*float64(d.Takt.TakterPerSteg)*d.Sikten.AIMarginal
+	return float64(kvar) <= hem*float64(d.Takt.TakterPerSteg)*v.pers(d).Marginal
 }
 
 // utforska väljer AI:ns nästa mål bland det den har sett: en väggfackla

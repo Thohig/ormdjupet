@@ -22,9 +22,11 @@ type Installningar struct {
 	Franvaro int    `json:"franvaro"` // sekunder borta innan AI tar över, 0 = aldrig
 	Sprak    string `json:"sprak"`    // "sv" eller "en"
 	Mote     string `json:"mote"`     // mötesläget: sallan, ibland eller ofta
+	// Personlighet är AI-kamratens personlighet, eller slump (ai.go).
+	Personlighet string `json:"personlighet"`
 }
 
-var standard = Installningar{AI: 0, Franvaro: 30, Sprak: grund.Grundsprak, Mote: "ibland"}
+var standard = Installningar{AI: 0, Franvaro: 30, Sprak: grund.Grundsprak, Mote: "ibland", Personlighet: slumpPersonlighet}
 
 // normalisera håller värdena inom det spelet klarar av. En plats måste
 // alltid finnas kvar åt en människa.
@@ -40,6 +42,9 @@ func (s Installningar) normalisera() Installningar {
 	s.Sprak = sprakEllerSvenska(s.Sprak)
 	if !slices.Contains(moteslagen, s.Mote) {
 		s.Mote = standard.Mote
+	}
+	if s.Personlighet == "" {
+		s.Personlighet = standard.Personlighet
 	}
 	return s
 }

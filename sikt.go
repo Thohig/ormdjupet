@@ -27,9 +27,6 @@ type Siktdata struct {
 	FacklorMax      int     `json:"facklor_max"`
 	VaggfacklaRadie int     `json:"vaggfackla_radie"`
 	SiktMax         int     `json:"sikt_max"`
-	AIMarginal      float64 `json:"ai_marginal"`
-	AILangstBort    int     `json:"ai_langst_bort"`
-	AITaFackla      float64 `json:"ai_ta_fackla"`
 }
 
 func (d *Siktdata) kontrollera(k *grund.Kontroll) {
@@ -51,9 +48,6 @@ func (d *Siktdata) kontrollera(k *grund.Kontroll) {
 	}
 	if d.FacklorMax < 0 || d.FacklorMax > 9 {
 		k.Fel(fil, "facklor_max ska vara 0–9 (%d)", d.FacklorMax)
-	}
-	if d.AIMarginal < 1 || d.AIMarginal > 5 || d.AITaFackla < 0 || d.AITaFackla > 1 || d.AILangstBort < 10 {
-		k.Fel(fil, "ai_marginal ska vara 1–5, ai_ta_fackla 0–1 och ai_langst_bort minst 10")
 	}
 }
 

@@ -1,6 +1,9 @@
 {
   "_om": "Värdsidans texter (klient/vardsida.html, klient/src/vardsida.ts) och de besked och fel som kvällen skickar dit (server_*), på nyckel. Sidan visar dem med t(\"nyckel\") och data-t=\"nyckel\" (klient/src/grund/texter.ts). {namn} och liknande fylls i. Texter med data-t-html får innehålla enkel HTML.",
   "vardsidan": {
+    "personlighet": "AI-kamratens sätt",
+    "personlighet_slump": "Slumpen väljer",
+    "forkl_personlighet": "AI-kamratens sätt bestämmer hur långt den går, när den vänder och flyr, hur gärna den går efter guld och hur gärna den letar efter dig. Den försiktiga vänder tidigt, den giriga går långt efter guld, och den nyfikna letar efter dig och följer dina spår.",
     "sidtitel": "Djupet – värd",
     "rubrik": "DJUPET · VÄRD",
     "bara_din_dator": "Den här sidan syns bara på din dator. Den andra spelaren ser den inte.",

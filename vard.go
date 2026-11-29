@@ -108,8 +108,9 @@ func (v *vard) taOver(w http.ResponseWriter, r *http.Request) {
 // Vardplats är en plats som värdsidan visar den.
 type Vardplats struct {
 	grund.PlatsVy
-	Redo bool `json:"redo,omitempty"`
-	Uppe bool `json:"uppe,omitempty"`
+	Redo         bool   `json:"redo,omitempty"`
+	Uppe         bool   `json:"uppe,omitempty"`
+	Personlighet string `json:"personlighet,omitempty"` // AI-platsens personlighet (ai.go)
 }
 
 // Vardvy är läget på värdsidan. Den visar inget av vandringen, så att
@@ -132,6 +133,8 @@ type Vardvy struct {
 	Stangd   bool     `json:"stangd"`
 	Sida     bool     `json:"sida"`               // kvällen körs i skalet
 	Provlage bool     `json:"provlage,omitempty"` // båda platserna är AI-vandrare, och värdsidan kan titta
+	// Personligheter är AI-kamratens personligheter att välja mellan.
+	Personligheter []personlighetvy `json:"personligheter"`
 }
 
 func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
@@ -150,9 +153,15 @@ func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
 			if w := v.l.vandrare(p); w != nil && k.Fas() != grund.FasLobby {
 				vp.Uppe = w.Uppe
 			}
+			if p.AI {
+				vp.Personlighet = v.l.aiNamn(k, p.Nr)
+			}
 			vy.Platser = append(vy.Platser, vp)
 		}
 		vy.Fro.Nu, vy.Fro.Nasta, vy.Fro.Max = k.Fro.Nu, k.Fro.Nasta, grund.MaxFro
+		for _, p := range v.l.data.AI.Personligheter {
+			vy.Personligheter = append(vy.Personligheter, personlighetvy{p.ID, p.Namn})
+		}
 	})
 	vy.Adresser = v.adresser()
 	vy.Sida = v.sida
@@ -211,7 +220,7 @@ func (v *vard) installningar(w http.ResponseWriter, r *http.Request) {
 			ny.AI = 2 // provläget har alltid två AI-vandrare
 		}
 		v.k.SattAI(ny.AI)
-		v.l.mote = ny.Mote
+		v.l.mote, v.l.personlighet = ny.Mote, ny.Personlighet
 		v.k.Sand()
 	})
 	if inteNu {
