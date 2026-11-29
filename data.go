@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -57,6 +57,7 @@ type Data struct {
 	Spelkort    Kortdata          `json:"spelkort"`
 	AI          AIdata            `json:"ai"`
 	Kronikan    Kronikdata        `json:"kronikan"`
+	Foremal     Foremaldata       `json:"foremal"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -102,7 +103,8 @@ var oversattning = grund.Oversattningsregler{
 			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id") ||
 			strings.HasPrefix(s, ".spelkort.") || strings.HasPrefix(s, ".kronikan.") ||
 			strings.HasPrefix(s, ".ai.personligheter[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].klasser")) || strings.HasSuffix(s, "].bild") ||
-			strings.HasPrefix(s, ".sparen.tecken[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].glyf"))
+			strings.HasPrefix(s, ".sparen.tecken[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].glyf")) ||
+			strings.HasPrefix(s, ".foremal.typer[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].plats") || strings.Contains(s, "].varden") || strings.Contains(s, "].vikter"))
 	},
 	Utan: func(s string) bool { return s == ".namn.fornamn" },
 }
@@ -186,6 +188,9 @@ func laggTill(d, del *Data) {
 	if del.Kronikan.HojdMax != 0 {
 		d.Kronikan = del.Kronikan
 	}
+	if len(del.Foremal.Typer) > 0 {
+		d.Foremal = del.Foremal
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -235,6 +240,7 @@ func (d *Data) kontrollera() error {
 	d.kontrolleraKorten(&k)
 	d.kontrolleraKronikan(&k)
 	d.Fallor.kontrollera(&k)
+	d.kontrolleraForemal(&k)
 	if d.Strid.Liv < 1 || d.Strid.Liv > 20 {
 		k.Fel("strid.json", "liv ska vara 1–20 (%d)", d.Strid.Liv)
 	}

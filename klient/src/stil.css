@@ -229,7 +229,52 @@ details[open] > summary { margin-bottom: 8px; }
 body.slut #loggen,
 body.slut .facklan, body.slut .status, body.slut .kartrad, body.slut .styrning,
 body.slut .zoomknappar, body.slut .zoomniva, body.slut .minikartan,
-body.slut .spelkort, body.slut .storkort, body.slut .teckenval { display: none; }
+body.slut .spelkort, body.slut .storkort, body.slut .teckenval,
+body.slut .ryggsacken, body.slut .kistan { display: none; }
+/* Ryggsäcken och kistans fönster (src/ryggsacken.ts), på pergament som
+   pergamentet. På datorn ligger säcken till höger och kistan bredvid; på
+   telefonen är säcken ett blad över nedre halvan. */
+.ryggsacken, .kistan {
+  position: absolute; z-index: 5; background: #e9d9b0; color: #2a1e12; border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .65); padding: 10px 12px; text-align: left;
+}
+.ryggsacken { right: 14px; top: 150px; width: 320px; }
+.kistan { right: 348px; top: 150px; width: 220px; display: flex; flex-direction: column; gap: 8px; }
+.ryggsacken h3, .kistan h3 { margin: 0; font-size: 15px; color: #6b4a24; }
+.rs-huvud { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.rs-huvud button, .kistan button.liten { color: #6b4a24; border-color: #6b4a24; }
+.kistan button.liten { background: #6b4a24; color: #f3e6c4; }
+.rs-yta {
+  position: relative; height: 220px; border-radius: 8px; overflow: hidden; touch-action: none;
+  background: radial-gradient(ellipse at 50% 40%, #d8c08c, #b89660);
+}
+.rs-sak {
+  position: absolute; width: 52px; height: 52px; padding: 0; transform: translate(-50%, -50%);
+  background: #f3e6c4; border: 1px solid #6b4a24; border-radius: 8px; cursor: grab; touch-action: none;
+}
+.rs-sak svg, .rs-ikon svg { width: 100%; height: 100%; display: block; }
+.rs-sak.ut { opacity: .5; }
+.rs-tom { padding: 12px; color: #6b4a24; }
+.rs-info { margin-top: 8px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.rs-rad { display: flex; gap: 12px; align-items: center; }
+.rs-info .svag, .rs-hjalp, .ryggsacken .svag, .kistan .svag { color: #6b5a40; }
+.rs-varn { color: #8a2a18; }
+.rs-hjalp { font-size: 12px; margin: 6px 0 0; }
+.rs-lista { display: flex; flex-direction: column; gap: 4px; }
+.rs-visa {
+  display: flex; gap: 8px; align-items: center; width: 100%; padding: 4px 6px; text-align: left;
+  background: #f3e6c4; color: #2a1e12; border: 1px solid #b89660; border-radius: 6px; font-size: 13px;
+}
+.rs-visa > span:nth-child(2) { flex: 1; }
+.rs-ikon { width: 34px; height: 34px; flex: none; }
+.rs-listrad { display: flex; gap: 6px; align-items: center; }
+.rs-listrad .andra { color: #6b4a24; border-color: #6b4a24; }
+.ryggsacken.smal .rs-yta { height: auto; max-height: 34vh; overflow-y: auto; background: none; display: flex; flex-direction: column; gap: 4px; }
+.ryggsacken.smal .rs-hjalp { display: none; }
+@media (max-width: 700px) {
+  .ryggsacken { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 50vh; overflow-y: auto; }
+  .kistan { left: 8px; right: 8px; top: 64px; width: auto; }
+}
 /* Krönikan (src/kronikan.ts): kartan, en rad per händelse med var sin spalt
    och mitten emellan, och hur det slutade. */
 .kronikan { width: min(900px, 100%); text-align: left; }

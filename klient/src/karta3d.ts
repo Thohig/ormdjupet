@@ -718,7 +718,7 @@ export class Karta3d implements Kartvy {
     for (const v of l.vandrare) {
       if (v.uppe || !this.ruta(v.x, v.y)) continue;
       sedda.add(v.nr);
-      const f = Math.max(0, Math.min(1, (takt - v.steg) / l.takterPerSteg));
+      const f = Math.max(0, Math.min(1, (takt - v.steg) / (v.tid || l.takterPerSteg)));
       const p = new THREE.Vector3(v.franX + (v.x - v.franX) * f + 0.5, 0, v.franY + (v.y - v.franY) * f + 0.5);
       if (v.nr === l.du) jag = p;
       this.figur(v.nr, v.klass, p, f < 1 && (v.x !== v.franX || v.y !== v.franY), t, l.namn.get(v.nr) ?? "", v.nr === l.du);
@@ -1063,7 +1063,7 @@ export class Karta3d implements Kartvy {
 
   // ritaHogar ritar guldet och packningarna man ser, när de har ändrats.
   private ritaHogar(l: Kartlage) {
-    const nyckel = l.hogar.map((h) => `${h.x},${h.y},${h.guld},${h.facklor}`).join(";");
+    const nyckel = l.hogar.map((h) => `${h.x},${h.y},${h.guld},${h.facklor},${h.foremal?.length ?? 0}`).join(";");
     if (nyckel === this.hogNyckel) return;
     this.hogNyckel = nyckel;
     this.hogGrupp.clear();
@@ -1075,6 +1075,14 @@ export class Karta3d implements Kartvy {
         packe.position.y = 0.13;
         packe.rotation.y = 0.5;
         g.add(packe);
+      }
+      // Föremål någon har släppt eller som en varelse tappade, som ett litet
+      // knyte; i en öppen kista ligger de i kistan.
+      if (!h.kista && !h.dod && (h.foremal?.length ?? 0) > 0) {
+        const knyte = new THREE.Mesh(geo("knyte", () => new THREE.DodecahedronGeometry(0.16, 0)), this.enkel("knyte", "#9a7a4a"));
+        knyte.position.set(-0.12, 0.13, 0.1);
+        knyte.scale.y = 0.75;
+        g.add(knyte);
       }
       if (h.guld > 0) {
         const mynt = this.enkel("guld", "#e8b84a");

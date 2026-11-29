@@ -9,6 +9,7 @@ package main
 import (
 	"fmt"
 	"slices"
+	"strconv"
 
 	"djupet/grund"
 )
@@ -30,6 +31,7 @@ type Personlighet struct {
 	Marginal    float64  `json:"marginal"`
 	FlyVid      float64  `json:"fly_vid"`
 	GuldOmvag   int      `json:"guld_omvag"`
+	TyngdOver   float64  `json:"tyngd_over"`
 	Leta        float64  `json:"leta"`
 	Folja       float64  `json:"folja"`
 	VantaSek    float64  `json:"vanta_sekunder"`
@@ -63,8 +65,8 @@ func (d *AIdata) kontrollera(k *grund.Kontroll, klasser []Klass) {
 			k.Fel(fil, "en personlighet saknar id eller namn, eller har samma id som en annan (%q)", p.ID)
 		}
 		sett[p.ID] = true
-		if p.LangstBort < 10 || p.Marginal < 1 || p.Marginal > 5 || p.FlyVid < 0 || p.FlyVid > 1 || p.GuldOmvag < 0 {
-			k.Fel(fil, "%s: langst_bort minst 10, marginal 1–5, fly_vid 0–1 och guld_omvag 0 eller mer", p.ID)
+		if p.LangstBort < 10 || p.Marginal < 1 || p.Marginal > 5 || p.FlyVid < 0 || p.FlyVid > 1 || p.GuldOmvag < 0 || p.TyngdOver < 0 || p.TyngdOver > 50 {
+			k.Fel(fil, "%s: langst_bort minst 10, marginal 1–5, fly_vid 0–1, guld_omvag 0 eller mer och tyngd_over 0–50", p.ID)
 		}
 		for _, v := range []float64{p.Leta, p.Folja, p.Lyssna, p.TittaRunt, p.Omvag} {
 			if v < 0 || v > 1 {
@@ -312,6 +314,25 @@ func (w *vandring) aiKorsning(k *grund.Kvall, v *vandrare, d *Data) string {
 	}
 	if v.Mal == nil || *v.Mal != bast {
 		return fmt.Sprintf("m:%d,%d", bast[0], bast[1])
+	}
+	return ""
+}
+
+// aiTaForemal tar ett föremål ur en hög eller kista bredvid, om det inte
+// gör AI:n tyngre än gränsen och personlighetens tyngd_over. Den som flyr
+// tar ingenting.
+func (w *vandring) aiTaForemal(v *vandrare, d *Data) string {
+	if v.AIFlydde {
+		return ""
+	}
+	tal := v.tyngd(d)
+	for _, h := range w.hogarBredvid(v) {
+		for _, f := range h.Foremal {
+			t := d.foremalstyp(f.Typ)
+			if t != nil && tal+t.Tyngd <= d.Foremal.TyngdGrans+v.pers(d).TyngdOver {
+				return "k:" + strconv.Itoa(f.ID)
+			}
+		}
 	}
 	return ""
 }

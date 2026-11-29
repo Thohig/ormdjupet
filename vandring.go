@@ -119,6 +119,11 @@ type vandrare struct {
 	// hur många släckta vandraren bär.
 	Fackla  int `json:"fackla"`
 	Facklor int `json:"facklor"`
+	// Ryggsack är föremålen vandraren bär (foremal.go), och StegTakter hur
+	// många takter det senaste steget tog, så att sidan låter figuren glida
+	// lika länge.
+	Ryggsack   []foremal `json:"ryggsack,omitempty"`
+	StegTakter int       `json:"stegTakter,omitempty"`
 
 	// vag är vägen till målet, som söks en gång och följs steg för steg,
 	// och sikt det vandraren ser. De sparas inte i bilden; de räknas igen
@@ -175,6 +180,8 @@ type vandring struct {
 	// Utlosta fällorna som har slagit till (fallor.go).
 	Hogar   []*hog          `json:"hogar,omitempty"`
 	Utlosta map[string]bool `json:"utlosta,omitempty"`
+	// NastaForemal är numret det senaste föremålet fick (foremal.go).
+	NastaForemal int `json:"nastaForemal,omitempty"`
 	// Uppsatta är facklorna vandrarna har satt upp på murarna (sparen.go).
 	Uppsatta []*uppsatt `json:"uppsatta,omitempty"`
 	// Kronika är krönikan, byggd när vandringen tog slut (kronika.go).
@@ -223,6 +230,7 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup.varelser = &d.Varelser
 	w.djup.skatter = &d.Skatter
 	w.djup.fallor = &d.Fallor
+	w.djup.foremal = &d.Foremal
 	for _, e := range w.Varelser {
 		w.nastaID = max(w.nastaID, e.ID)
 	}
@@ -367,6 +375,9 @@ func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	case strings.HasPrefix(o, "a:"):
 		_, ok := tolkaAnfall(o)
 		return "a", "", ruta, ok
+	case strings.HasPrefix(o, "k:") || strings.HasPrefix(o, "p:") || strings.HasPrefix(o, "s:"):
+		sort, _, _, _, ok := tolkaForemal(o)
+		return sort, "", ruta, ok
 	case strings.HasPrefix(o, "g:"):
 		h := o[2:]
 		_, ok := hallen[h]
@@ -462,6 +473,7 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 	if takt < v.LangsamTill {
 		tps *= 2
 	}
+	tps += v.extraTakter(d) // den som bär för mycket
 	if v.Uppe || v.Dod || takt < v.FastTill || takt-v.Steg < tps {
 		return nil
 	}
@@ -479,6 +491,7 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 		return nil
 	}
 	w.flytta(v, x, y, takt)
+	v.StegTakter = tps
 	return nil
 }
 
@@ -496,6 +509,7 @@ func (w *vandring) forbi(nr int, v *vandrare, x, y, takt int, d *Data) {
 		vx, vy := v.X, v.Y
 		w.flytta(v, x, y, takt)
 		w.flytta(o, vx, vy, takt)
+		v.StegTakter, o.StegTakter = d.Takt.TakterPerSteg, d.Takt.TakterPerSteg
 		return
 	}
 }
@@ -588,6 +602,10 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	// slår den ändå tillbaka mot.
 	if k.Takt() < v.aiVantaTill {
 		return ""
+	}
+	// Ett föremål bredvid tar den, om det inte gör den för tung.
+	if o := w.aiTaForemal(v, d); o != "" {
+		return o
 	}
 	if v.AIHem {
 		if v.paIngangen() {

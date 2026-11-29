@@ -396,7 +396,7 @@ func (l *lobby) taTillbaka(nr int, v *vandrare) bool {
 		}
 		h.Facklor--
 		v.Facklor++
-		if h.Facklor == 0 && h.Guld == 0 {
+		if h.Facklor == 0 && h.Guld == 0 && len(h.Foremal) == 0 {
 			l.vand.Hogar = append(l.vand.Hogar[:i], l.vand.Hogar[i+1:]...)
 		}
 		return true

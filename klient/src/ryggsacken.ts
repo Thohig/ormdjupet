@@ -1,0 +1,208 @@
+// Ryggsäcken (docs/foremalen.md): ett fönster ovanpå kartan, öppnat med I
+// eller knappen, med det vandraren bär. På datorn ligger föremålen fritt
+// där man släppte dem och flyttas genom att dras; drar man ut ett ur
+// säcken släpps det på golvet. På telefonen är säcken ett blad över nedre
+// halvan, med en lista. Ett tryck på ett föremål visar dess spelkort.
+// Kistans fönster visar det som ligger i en öppen kista eller en hög
+// bredvid, och tar det med ett tryck. Kvällen avgör allt (foremal.go);
+// sidan skickar bara önskemål.
+import { t } from "./grund/texter";
+import { el } from "./grund/vy";
+import { bild } from "./kortbilder";
+import type { Kortvy } from "./spelkort";
+
+// Foremalvy är ett föremål som kvällen skickar (foremalvy i foremal.go).
+export type Foremalvy = { id: number; typ: string; namn: string; kort: string; bild: string; tyngd: number; x?: number; y?: number };
+
+// Sackvy är det ryggsäcken visar.
+export type Sackvy = {
+  ryggsack: Foremalvy[];
+  bredvid: Foremalvy[];
+  tyngd: number;
+  grans: number;
+  guld: number;
+  facklor: number;
+  nere: boolean; // vandraren är nere och kan ta och släppa
+  sprak: string;
+};
+
+// En tyngd med högst en decimal, som kvällen skriver den: med komma på
+// svenska.
+let sprak = "sv";
+const tal = (f: number) => {
+  const s = String(Math.round(f * 10) / 10);
+  return sprak === "sv" ? s.replace(".", ",") : s;
+};
+
+export class Ryggsacken {
+  oppet = false;
+  private senast = ""; // det som ritades senast, så att samma inte ritas om
+  private drar: HTMLElement | null = null;
+  private vy: Sackvy | null = null;
+
+  constructor(
+    private rot: HTMLElement, // fönstret
+    private yta: HTMLElement, // där föremålen ligger
+    private info: HTMLElement, // tyngden och guldet
+    private kistan: HTMLElement, // kistans fönster
+    private kistYta: HTMLElement,
+    private onska: (o: string) => void,
+    private visaKort: (k: Kortvy) => void,
+    private smal: () => boolean, // telefonen
+  ) {}
+
+  vaxla() {
+    if (this.oppet) this.stang();
+    else this.oppna();
+  }
+
+  oppna() {
+    this.oppet = true;
+    this.rot.hidden = false;
+    this.senast = "";
+    if (this.vy) this.uppdatera(this.vy);
+  }
+
+  stang() {
+    this.oppet = false;
+    this.rot.hidden = true;
+  }
+
+  // kort ger föremålets spelkort.
+  private kort(f: Foremalvy, nr: number): Kortvy {
+    const v = this.vy;
+    const rad = v ? t("rad_tyngd", { n: tal(f.tyngd), bar: tal(v.tyngd), grans: tal(v.grans) }) : "";
+    return { nr, slag: "foremal", bild: f.bild, rubrik: f.namn, text: f.kort, rader: rad ? [{ text: rad }] : [] };
+  }
+
+  uppdatera(v: Sackvy) {
+    this.vy = v;
+    sprak = v.sprak;
+    this.ritaKistan(v);
+    if (!this.oppet || this.drar) return;
+    const smal = this.smal();
+    const nyckel = JSON.stringify([v, smal]);
+    if (nyckel === this.senast) return;
+    this.senast = nyckel;
+    this.rot.classList.toggle("smal", smal);
+
+    // Tyngden med en mätare med fast bredd, guldet och facklorna.
+    const over = v.tyngd > v.grans;
+    const matare = el("span", "matare" + (over ? " lag" : ""));
+    const fylld = el("span");
+    fylld.style.width = Math.min(100, Math.round((v.tyngd / Math.max(1, v.grans)) * 100)) + "%";
+    matare.append(fylld);
+    const rad = el("div", "rs-rad");
+    rad.append(el("span", "", t("tyngd", { bar: tal(v.tyngd), grans: tal(v.grans) })), matare);
+    const stackar = el("div", "rs-rad svag");
+    stackar.append(el("span", "", t("sack_guld", { n: v.guld })), el("span", "", t("sack_facklor", { n: v.facklor })));
+    this.info.replaceChildren(rad, stackar);
+    if (over) this.info.append(el("div", "rs-varn", t("tyngd_tung")));
+
+    if (!v.ryggsack.length) {
+      this.yta.replaceChildren(el("p", "svag rs-tom", t("ryggsacken_tom")));
+      return;
+    }
+    this.yta.replaceChildren(...v.ryggsack.map((f, i) => (smal ? this.listrad(f, i, v.nere) : this.sak(f, i, v.nere))));
+  }
+
+  // sak är ett föremål som ligger fritt i säcken och kan dras.
+  private sak(f: Foremalvy, i: number, nere: boolean): HTMLElement {
+    const b = el("button", "rs-sak");
+    b.title = f.namn;
+    b.setAttribute("aria-label", f.namn);
+    b.innerHTML = bild(f.bild);
+    b.style.left = (f.x ?? 0.5) * 100 + "%";
+    b.style.top = (f.y ?? 0.5) * 100 + "%";
+    let start: { x: number; y: number } | null = null;
+    let flyttad = false;
+    b.onpointerdown = (e) => {
+      if (!nere) return;
+      start = { x: e.clientX, y: e.clientY };
+      flyttad = false;
+      this.drar = b;
+      b.setPointerCapture(e.pointerId);
+    };
+    b.onpointermove = (e) => {
+      if (!start) return;
+      if (Math.abs(e.clientX - start.x) + Math.abs(e.clientY - start.y) > 4) flyttad = true;
+      if (!flyttad) return;
+      const r = this.yta.getBoundingClientRect();
+      b.style.left = ((e.clientX - r.left) / r.width) * 100 + "%";
+      b.style.top = ((e.clientY - r.top) / r.height) * 100 + "%";
+      b.classList.toggle("ut", !inom(this.rot.getBoundingClientRect(), e.clientX, e.clientY));
+    };
+    const slapp = (e: PointerEvent) => {
+      if (!start) return;
+      start = null;
+      this.drar = null;
+      this.senast = "";
+      if (!flyttad) {
+        this.visaKort(this.kort(f, -1 - i));
+        return;
+      }
+      if (!inom(this.rot.getBoundingClientRect(), e.clientX, e.clientY)) {
+        this.onska("s:" + f.id);
+        return;
+      }
+      const r = this.yta.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      this.onska(`p:${f.id},${x.toFixed(3)},${y.toFixed(3)}`);
+    };
+    b.onpointerup = slapp;
+    b.onpointercancel = () => {
+      start = null;
+      this.drar = null;
+      this.senast = "";
+    };
+    // Utan pekare (tangentbordet) visar Enter kortet.
+    b.onclick = (e) => {
+      if (e.detail === 0) this.visaKort(this.kort(f, -1 - i));
+    };
+    return b;
+  }
+
+  // listrad är ett föremål i telefonens lista: bilden och namnet visar
+  // kortet, och knappen släpper det.
+  private listrad(f: Foremalvy, i: number, nere: boolean): HTMLElement {
+    const rad = el("div", "rs-listrad");
+    const visa = el("button", "rs-visa");
+    const ikon = el("span", "rs-ikon");
+    ikon.innerHTML = bild(f.bild);
+    visa.append(ikon, el("span", "", f.namn), el("span", "svag", tal(f.tyngd)));
+    visa.onclick = () => this.visaKort(this.kort(f, -1 - i));
+    rad.append(visa);
+    if (nere) {
+      const slapp = el("button", "andra liten", t("slapp"));
+      slapp.onclick = () => this.onska("s:" + f.id);
+      rad.append(slapp);
+    }
+    return rad;
+  }
+
+  // ritaKistan visar det som ligger bredvid, om något gör det.
+  private ritaKistan(v: Sackvy) {
+    const syns = v.nere && v.bredvid.length > 0;
+    this.kistan.hidden = !syns;
+    if (!syns) return;
+    const nyckel = JSON.stringify(v.bredvid);
+    if (this.kistan.dataset.nyckel === nyckel) return;
+    this.kistan.dataset.nyckel = nyckel;
+    this.kistYta.replaceChildren(
+      ...v.bredvid.map((f) => {
+        const b = el("button", "rs-visa");
+        const ikon = el("span", "rs-ikon");
+        ikon.innerHTML = bild(f.bild);
+        b.append(ikon, el("span", "", f.namn), el("span", "svag", tal(f.tyngd)));
+        b.title = f.kort;
+        b.onclick = () => this.onska("k:" + f.id);
+        return b;
+      }),
+    );
+  }
+}
+
+function inom(r: DOMRect, x: number, y: number): boolean {
+  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+}

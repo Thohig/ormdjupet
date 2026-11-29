@@ -186,6 +186,15 @@ senare steg fylls i när stegen byggs.
   med guldet och facklorna, som varelsernas guld.
 - **kistorna** och **guldet** (`skatter.go`, `data/skatter.json`): F
   öppnar en kista man står vid, och bara guldet man bär upp räknas.
+- **ryggsäcken** och **föremålen** (`foremal.go`, `data/foremal.json`,
+  `klient/src/ryggsacken.ts`): det man hittar i kistorna, hos varelserna
+  och i högarna. **Kistans fönster** visar det som ligger i en öppen kista
+  eller en hög bredvid; man **tar** det (`k:id`, `k:alla`). I öppnar
+  ryggsäcken, där föremålen ligger fritt (`p:id,x,y`) och dras ut för att
+  **släppas** på golvet (`s:id`). **Tyngden** är föremålen, facklorna och
+  guldet; över gränsen går man långsammare. Den andra ser aldrig ens
+  ryggsäck. **Dockan**, att ta på sig det, kommer i steg 2
+  ([docs/foremalen.md](docs/foremalen.md)).
 - **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång och syns sedan för båda.

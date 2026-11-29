@@ -1,0 +1,156 @@
+{
+  "_om": "Föremålen (foremal.go, docs/foremalen.md). Allt man kan bära i ryggsäcken utom facklorna och guldet. tyngd_grans är hur mycket man bär utan att gå långsammare; över den tar varje steg langsammare_per_tyngd takter till för varje tyngd över gränsen (avrundat uppåt). En fackla väger tyngd_fackla och hundra guld tyngd_per_100_guld. i_kista är chansen att en kista har ett föremål utöver guldet; varelsernas chans att tappa ett står i varelser.json (tappar). Varje föremål har en plats på dockan (huvudet, halsen, kroppen, manteln, vanster, hoger, bada för båda händerna, fingret, baltet eller fotterna), en tyngd, vikter som säger hur ofta det lottas från så många chunks från ingången (som varelserna), bild för spelkortets motiv (annars id:t) och varden som läggs till klassens när man har det på sig (från steg 2): liv, kraft och forsvar läggs till, sikt ändrar hur långt man ser, radie facklans ljus, syn_mot hur nära varelserna ser en, avstand Magikerns räckvidd och kistguld guldet ur kistorna; brinntid, ljud, vila och fast är faktorer (1 är som utan).",
+  "foremal": {
+    "tyngd_grans": 10,
+    "langsammare_per_tyngd": 0.5,
+    "tyngd_fackla": 1,
+    "tyngd_per_100_guld": 1,
+    "i_kista": 0.45,
+    "typer": [
+      {
+        "id": "laderhuva",
+        "namn": "läderhuva",
+        "kort": "En huva av styvt läder, sydd för ett huvud som var lite större än ditt.",
+        "plats": "huvudet",
+        "tyngd": 1,
+        "vikter": [{ "fran": 0, "vikt": 3 }, { "fran": 5, "vikt": 1 }],
+        "varden": { "forsvar": 1 }
+      },
+      {
+        "id": "jarnhjalm",
+        "namn": "järnhjälm",
+        "kort": "Tung och kall. Den skyddar huvudet, men skymmer det man ser i ögonvrån.",
+        "plats": "huvudet",
+        "tyngd": 3,
+        "vikter": [{ "fran": 2, "vikt": 2 }, { "fran": 6, "vikt": 3 }],
+        "varden": { "forsvar": 2, "sikt": -1 }
+      },
+      {
+        "id": "benamulett",
+        "namn": "benamulett",
+        "kort": "Ett snidat ben i en tunn rem. Den som bär den tycks svårare att ta livet av.",
+        "plats": "halsen",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 3, "vikt": 1 }, { "fran": 7, "vikt": 2 }],
+        "varden": { "liv": 1 }
+      },
+      {
+        "id": "laderjacka",
+        "namn": "läderjacka",
+        "kort": "Nött och fläckig, men lädret tar udden av ett bett.",
+        "plats": "kroppen",
+        "tyngd": 2,
+        "vikter": [{ "fran": 0, "vikt": 3 }, { "fran": 5, "vikt": 1 }],
+        "varden": { "forsvar": 1 }
+      },
+      {
+        "id": "ringbrynja",
+        "namn": "ringbrynja",
+        "kort": "Tusentals järnringar. Den håller emot, men den är tung, och den skramlar.",
+        "plats": "kroppen",
+        "tyngd": 5,
+        "vikter": [{ "fran": 3, "vikt": 2 }, { "fran": 7, "vikt": 3 }],
+        "varden": { "forsvar": 2, "ljud": 2 }
+      },
+      {
+        "id": "mork_mantel",
+        "namn": "mörk mantel",
+        "kort": "Så mörk att den tycks dra till sig skuggorna. Varelserna ser dig senare.",
+        "plats": "manteln",
+        "tyngd": 1,
+        "vikter": [{ "fran": 2, "vikt": 2 }],
+        "varden": { "syn_mot": -2 }
+      },
+      {
+        "id": "kortsvard",
+        "namn": "kortsvärd",
+        "kort": "Ett rakt blad, lagom långt för trånga gångar.",
+        "plats": "hoger",
+        "tyngd": 2,
+        "vikter": [{ "fran": 0, "vikt": 3 }, { "fran": 5, "vikt": 2 }],
+        "varden": { "kraft": 1 }
+      },
+      {
+        "id": "stridsyxa",
+        "namn": "stridsyxa",
+        "kort": "Den kräver båda händerna, och då finns ingen hand kvar till facklan.",
+        "plats": "bada",
+        "tyngd": 4,
+        "vikter": [{ "fran": 3, "vikt": 2 }, { "fran": 7, "vikt": 2 }],
+        "varden": { "kraft": 3 }
+      },
+      {
+        "id": "rund_skold",
+        "namn": "rund sköld",
+        "kort": "Trä med en kant av järn. Den tar vänster hand, där facklan annars sitter.",
+        "plats": "vanster",
+        "tyngd": 3,
+        "vikter": [{ "fran": 1, "vikt": 2 }, { "fran": 5, "vikt": 2 }],
+        "varden": { "forsvar": 2 }
+      },
+      {
+        "id": "oljelykta",
+        "namn": "oljelykta",
+        "kort": "En lykta med glas runt lågan. Den lyser som en fackla men brinner dubbelt så länge.",
+        "plats": "vanster",
+        "tyngd": 2,
+        "vikter": [{ "fran": 4, "vikt": 1 }, { "fran": 8, "vikt": 2 }],
+        "varden": { "brinntid": 2 }
+      },
+      {
+        "id": "trollstav",
+        "namn": "trollstav",
+        "kort": "En krokig stav med en sten i toppen. I rätt händer når orden längre.",
+        "plats": "bada",
+        "tyngd": 2,
+        "vikter": [{ "fran": 3, "vikt": 1 }, { "fran": 7, "vikt": 2 }],
+        "varden": { "avstand": 2 }
+      },
+      {
+        "id": "mjuka_stovlar",
+        "namn": "mjuka stövlar",
+        "kort": "Sulor av filt. Stegen hörs bara halva vägen genom väggarna.",
+        "plats": "fotterna",
+        "tyngd": 1,
+        "vikter": [{ "fran": 1, "vikt": 2 }],
+        "varden": { "ljud": 0.5 }
+      },
+      {
+        "id": "jarnskodda_kangor",
+        "namn": "järnskodda kängor",
+        "kort": "Klumpiga och högljudda, men en fälla som ska hålla dig kvar får inget grepp.",
+        "plats": "fotterna",
+        "tyngd": 2,
+        "vikter": [{ "fran": 2, "vikt": 1 }, { "fran": 6, "vikt": 2 }],
+        "varden": { "fast": 0.5, "ljud": 1.5 }
+      },
+      {
+        "id": "kopparring",
+        "namn": "kopparring",
+        "kort": "En enkel ring, varm att ta på. Vilan går fortare med den.",
+        "plats": "fingret",
+        "tyngd": 0,
+        "vikter": [{ "fran": 2, "vikt": 2 }],
+        "varden": { "vila": 0.75 }
+      },
+      {
+        "id": "guldpung",
+        "namn": "guldpung",
+        "kort": "En pung med många fack. Det är lättare att se vad en kista gömmer.",
+        "plats": "baltet",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 1, "vikt": 2 }],
+        "varden": { "kistguld": 0.25 }
+      },
+      {
+        "id": "ljuskupa",
+        "namn": "ljuskupa",
+        "kort": "En kupa av blankt metall som sätts bakom facklan. Den kastar ljuset längre.",
+        "plats": "baltet",
+        "tyngd": 1,
+        "vikter": [{ "fran": 3, "vikt": 2 }],
+        "varden": { "radie": 1 }
+      }
+    ]
+  }
+}

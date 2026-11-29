@@ -18,6 +18,7 @@ import { Ljuden, type Ljudvy } from "./ljuden";
 import { Spelkort, type Kortvy } from "./spelkort";
 import { bild } from "./kortbilder";
 import { Kronikan, type Kronika } from "./kronikan";
+import { Ryggsacken, type Foremalvy } from "./ryggsacken";
 
 // Spelvy är Ormdjupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -61,6 +62,10 @@ type Spelvy = {
   klasser?: { id: string; bild: string; namn: string; text: string; styrka: string; svaghet: string }[];
   klass?: Record<string, string>;
   personligheter?: { id: string; namn: string }[]; // AI-platsernas personligheter, med platsen som id
+  ryggsack?: Foremalvy[];
+  bredvid?: Foremalvy[];
+  tyngd?: number;
+  tyngdGrans?: number;
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -120,6 +125,15 @@ if (harWebGL()) {
 const pergamentet = new Pergamentet($("pergamentet"), $<HTMLCanvasElement>("pergamentCanvas"), $("stangPergamentet"), $("nalval"), (o) => onska(o));
 const ljuden = new Ljuden();
 const spelkort = new Spelkort($("spelkort"), $("storkort"), () => matchMedia("(max-width: 700px)").matches);
+// Ryggsäcken (I) och kistans fönster (ryggsacken.ts). Ett tryck på ett
+// föremål visar dess kort stort.
+const ryggsacken = new Ryggsacken(
+  $("ryggsacken"), $("sackYta"), $("sackInfo"), $("kistan"), $("kistYta"), (o) => onska(o), (k) => spelkort.visaStort(k),
+  () => matchMedia("(max-width: 700px)").matches,
+);
+$("stangSacken").onclick = () => ryggsacken.stang();
+$("oppnaSacken").onclick = () => ryggsacken.vaxla();
+$("taAllt").onclick = () => onska("k:alla");
 // Krönikan när vandringen är slut; den kommer en gång och sparas här.
 const kronikan = new Kronikan($("kronikan"), (k) => spelkort.visaStort(k));
 let kronika: { k: Kronika; chunkar: Chunkvy[] } | null = null;
@@ -288,6 +302,8 @@ window.addEventListener("keydown", (e) => {
     onska("l");
   } else if (e.key === "k" || e.key === "K") {
     pergamentet.vaxla();
+  } else if (e.key === "i" || e.key === "I") {
+    ryggsacken.vaxla();
   } else if (e.key === "m" || e.key === "M") {
     minikartan.vaxla();
   } else if (e.key === "z" || e.key === "Z") {
@@ -372,6 +388,7 @@ function rita() {
   if (!iVandring) {
     karta.stanna();
     pergamentet.stang();
+    ryggsacken.stang();
   }
   $("loggen").hidden = !spel || spel.logg.length === 0;
   if (spel) $("logg").replaceChildren(...spel.logg.map((r) => el("li", "", r)));
@@ -424,6 +441,11 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   const nere = !slut && !!jag && !jag.uppe && !jag.dod && vv.du >= 0;
   $("rista").hidden = !nere;
   $("laggFackla").hidden = !nere || !(s.facklor ?? 0);
+  $("oppnaSacken").hidden = !nere;
+  ryggsacken.uppdatera({
+    ryggsack: s.ryggsack ?? [], bredvid: s.bredvid ?? [], tyngd: s.tyngd ?? 0, grans: s.tyngdGrans ?? 0,
+    guld: s.guld ?? 0, facklor: s.facklor ?? 0, nere, sprak: s.sprak,
+  });
   if (!nere) $("teckenval").hidden = true;
   const plats = v.platser.find((p) => p.nr === v.du);
   let text = "";
@@ -445,7 +467,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     text = t("tittar_pa", { namn: jagNamn }) + (text ? " " + text : "");
     $("vandringText").textContent = text;
   }
-  $("kartrad").hidden = !text && $("gaUpp").hidden && $("taFacklan").hidden && $("folj").hidden && $("rista").hidden;
+  $("kartrad").hidden = !text && $("gaUpp").hidden && $("taFacklan").hidden && $("folj").hidden && $("rista").hidden && $("oppnaSacken").hidden;
   $("styrning").textContent = slut || vv.du < 0 ? "" : t(matchMedia("(pointer: coarse)").matches ? "styrning_tryck" : "styrning");
 }
 
@@ -501,6 +523,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   niva: () => karta3d?.nivaNamn() ?? "",
   minikartan: () => minikartan.syns,
   pergamentet: () => pergamentet.oppet,
+  ryggsacken: () => ryggsacken.oppet,
   skarmpunkt: (x: number, y: number) => karta3d?.skarmpunkt(x, y),
   narmasteFackla: (x: number, y: number) => karta3d?.narmasteFackla(x, y) ?? null,
 };

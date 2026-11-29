@@ -9,6 +9,7 @@
       "fallan",
       "varelsen",
       "guldet",
+      "foremal",
       "facklan",
       "sparen"
     ],
@@ -45,7 +46,23 @@
       "ljud",
       "viskning",
       "motet",
-      "fick_fackla"
+      "fick_fackla",
+      "laderhuva",
+      "jarnhjalm",
+      "benamulett",
+      "laderjacka",
+      "ringbrynja",
+      "mork_mantel",
+      "kortsvard",
+      "stridsyxa",
+      "rund_skold",
+      "oljelykta",
+      "trollstav",
+      "mjuka_stovlar",
+      "jarnskodda_kangor",
+      "kopparring",
+      "guldpung",
+      "ljuskupa"
     ],
     "kort": {
       "fackla_tagen": {

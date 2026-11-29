@@ -1,5 +1,5 @@
 {
-  "_om": "Varelserna (varelser.go, docs/varelserna.md). Generatorn lägger ut dem per chunk, fler och farligare längre från ingångarna: per_chunk säger hur många i snitt, och varje typs vikter hur ofta den lottas från så många chunks bort. En varelse ser en vandrare inom syn rutor med fri sikt (högst 2 när vandrarens fackla har slocknat), och jagar då med chansen jagar; annars vandrar den ibland (vandrar är chansen var femte sekund). steg_sekunder och slag_sekunder är hur lång tid ett steg och ett slag tar. guld tappar den när den dör. dyker_upp och dor är raderna i loggen. koppel är hur långt från där den vaknade en varelse jagar, i rutor, innan den går tillbaka.",
+  "_om": "Varelserna (varelser.go, docs/varelserna.md). Generatorn lägger ut dem per chunk, fler och farligare längre från ingångarna: per_chunk säger hur många i snitt, och varje typs vikter hur ofta den lottas från så många chunks bort. En varelse ser en vandrare inom syn rutor med fri sikt (högst 2 när vandrarens fackla har slocknat), och jagar då med chansen jagar; annars vandrar den ibland (vandrar är chansen var femte sekund). steg_sekunder och slag_sekunder är hur lång tid ett steg och ett slag tar. guld tappar den när den dör, och tappar är chansen att den också tappar ett föremål (foremal.json). dyker_upp och dor är raderna i loggen. koppel är hur långt från där den vaknade en varelse jagar, i rutor, innan den går tillbaka.",
   "varelser": {
     "per_chunk": {
       "bas": 0.3,
@@ -17,6 +17,7 @@
         "kraft": 1,
         "forsvar": 0,
         "guld": 10,
+        "tappar": 0.05,
         "steg_sekunder": 0.45,
         "slag_sekunder": 1.2,
         "syn": 6,
@@ -53,6 +54,7 @@
         "kraft": 2,
         "forsvar": 0,
         "guld": 15,
+        "tappar": 0.1,
         "steg_sekunder": 0.4,
         "slag_sekunder": 0.9,
         "syn": 7,
@@ -85,6 +87,7 @@
         "kraft": 1,
         "forsvar": 2,
         "guld": 30,
+        "tappar": 0.3,
         "steg_sekunder": 0.6,
         "slag_sekunder": 1.5,
         "syn": 5,
@@ -117,6 +120,7 @@
         "kraft": 2,
         "forsvar": 0,
         "guld": 20,
+        "tappar": 0.2,
         "steg_sekunder": 0.4,
         "slag_sekunder": 1.0,
         "syn": 8,
@@ -153,6 +157,7 @@
         "kraft": 2,
         "forsvar": 2,
         "guld": 40,
+        "tappar": 0.35,
         "steg_sekunder": 0.7,
         "slag_sekunder": 1.4,
         "syn": 5,

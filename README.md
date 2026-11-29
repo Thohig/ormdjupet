@@ -130,6 +130,16 @@ och ni ritar av varandras kartor till pergamentet. Två som står nära
 varandra vilar dubbelt så fort, och den som når en död vandrare får en
 sista viskning. Öppnade kistor och fallna varelser ligger kvar.
 
+Kistorna har ibland ett föremål utöver guldet, och varelserna tappar
+ibland ett. Det ligger kvar i kistan eller på golvet, och ett fönster
+visar det när man står bredvid; ett tryck tar det, eller Ta allt. I, eller
+knappen Ryggsäck, öppnar ryggsäcken med det man bär. På datorn ligger
+föremålen där man lade dem och flyttas genom att dras, och det man drar
+ut ur säcken släpps på golvet, där den andra kan hitta det; på telefonen
+är säcken en lista med Släpp. Ett tryck visar föremålets kort. Föremålen,
+facklorna och guldet väger, och den som bär mer än gränsen går
+långsammare. Att ta på sig föremålen kommer senare.
+
 AI-kamraten har en personlighet: den försiktiga vänder tidigt, den giriga
 går långt efter guld, och den nyfikna letar efter dig och följer dina
 spår. Spelledaren väljer den under AI-kamratens sätt på värdsidan, eller
@@ -330,7 +340,8 @@ spelledaren förrän hen syns, att ta en fackla från väggen, att
 hjärtana och guldet syns och ett slag med G mot en varelse som syns (en
 observation när ingen gör det, som oftast vid ingången), minikartan,
 att öppna pergamentet med K och ett tryck på minikartan, sätta en nål med
-ett högerklick och stänga det med K och krysset, att rista ett tecken med
+ett högerklick och stänga det med K och krysset, att öppna ryggsäcken med I
+och knappen och stänga den, att rista ett tecken med
 R och med knappen, att ett spelkort vänds upp när telefonen tar en fackla
 och försvinner vid ett tryck, krönikan i slutet på datorn och
 telefonen och efter en omladdning, att byta
@@ -419,6 +430,9 @@ svenska texten saknar.
 - `skatter.json` kistorna: hur ofta, hur mycket guld och hur länge de tar
   att öppna
 - `fallor.json` fällorna: hur många, vad de gör och hur gömda de är
+- `foremal.json` föremålen: tyngdgränsen, hur ofta en kista har ett,
+  och för vart och ett platsen på kroppen, tyngden, var det hittas och
+  värdena; varelsernas chans att tappa ett står i `varelser.json`
 - `spelkort.json` spelkorten: ordningen, hur länge de står, motiven som
   finns och korten som inte kommer från en varelse, fälla eller klass
   (rubrikerna står i `spelarsidan.json` som `kort_<id>`)
@@ -455,9 +469,9 @@ svenska texten saknar.
   som gör den till en person
 - `pergamentet.go` det kartorna behöver av kvällen: nålarna, var man
   senast såg den andra och de utforskade chunkarna efter en omladdning
-- `klasser.go`, `varelser.go`, `strid.go`, `skatter.go` och `fallor.go`
-  klasserna, varelserna, striden och döden, kistorna och guldet, och
-  fällorna
+- `klasser.go`, `varelser.go`, `strid.go`, `skatter.go`, `fallor.go` och `foremal.go`
+  klasserna, varelserna, striden och döden, kistorna och guldet,
+  fällorna, och föremålen, ryggsäcken och tyngden
 - `vandringssimulering.go` simuleringen av vandringar (`-simulera -ai 2`)
 - `vard.go` värdsidans adresser
 - `data.go`, `namn.go`, `installningar.go` datafilerna, namnen och
@@ -471,7 +485,8 @@ svenska texten saknar.
     kartan snett ovanifrån med `src/modeller.ts` (figurerna),
     `src/minne.ts` det man ser och har sett, `src/minikartan.ts` och
     `src/pergamentet.ts` minikartan och pergamentet, `src/ljuden.ts` ljuden
-    genom väggarna, `src/kronikan.ts` krönikan, `src/spelkort.ts` och `src/kortbilder.ts`
+    genom väggarna, `src/kronikan.ts` krönikan, `src/ryggsacken.ts`
+    ryggsäcken och kistans fönster, `src/spelkort.ts` och `src/kortbilder.ts`
     spelkorten
     och deras motiv (alla syns på `kortbilder.html`), och `src/platt.ts`
     den platta kartan utan WebGL

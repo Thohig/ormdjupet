@@ -25,6 +25,10 @@ type hog struct {
 	// Lade platsen plus ett för facklor en vandrare har lagt (sparen.go).
 	Dod  int `json:"dod,omitempty"`
 	Lade int `json:"lade,omitempty"`
+	// Foremal är föremålen i högen, och Kista sant för en öppnad kista med
+	// föremålet kvar (foremal.go).
+	Foremal []foremal `json:"foremal,omitempty"`
+	Kista   bool      `json:"kista,omitempty"`
 }
 
 // traffar slår för en träff med kraft mot försvar.
@@ -64,7 +68,7 @@ func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse, narstrid
 		e.Jagar = nr
 	}
 	if e.Liv <= 0 {
-		l.vand.dor(e, takt, t)
+		l.vand.dor(e, takt, t, l.data)
 		l.loggaTill(nr, loggrad{Varelse: e.Typ, Text: "dor", Nr: e.ID})
 		var rader []kortrad
 		if t.Guld > 0 {
@@ -74,11 +78,15 @@ func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse, narstrid
 	}
 }
 
-// dor lägger varelsens guld på golvet.
-func (w *vandring) dor(e *varelse, takt int, t *Varelsetyp) {
+// dor lägger varelsens guld, och kanske ett föremål, på golvet.
+func (w *vandring) dor(e *varelse, takt int, t *Varelsetyp, d *Data) {
 	e.Dog = takt
-	if t.Guld > 0 {
-		w.Hogar = append(w.Hogar, &hog{X: e.X, Y: e.Y, Guld: t.Guld})
+	h := &hog{X: e.X, Y: e.Y, Guld: t.Guld}
+	if typ := w.tappar(e, t, d); typ != "" {
+		h.Foremal = []foremal{w.nyttForemal(typ)}
+	}
+	if h.Guld > 0 || len(h.Foremal) > 0 {
+		w.Hogar = append(w.Hogar, h)
 	}
 }
 
@@ -166,10 +174,15 @@ func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare, orsak string) 
 	v.FranX, v.FranY = v.X, v.Y
 	v.DogTakt = k.Takt()
 	l.hor(k, "dor", v.X, v.Y, nr)
-	if v.Guld > 0 || v.Facklor > 0 {
-		l.vand.Hogar = append(l.vand.Hogar, &hog{X: v.X, Y: v.Y, Guld: v.Guld, Facklor: v.Facklor, Dod: nr + 1})
+	if v.Guld > 0 || v.Facklor > 0 || len(v.Ryggsack) > 0 {
+		h := &hog{X: v.X, Y: v.Y, Guld: v.Guld, Facklor: v.Facklor, Dod: nr + 1}
+		for _, f := range v.Ryggsack {
+			f.X, f.Y = 0, 0
+			h.Foremal = append(h.Foremal, f)
+		}
+		l.vand.Hogar = append(l.vand.Hogar, h)
 	}
-	v.Guld, v.Facklor = 0, 0
+	v.Guld, v.Facklor, v.Ryggsack = 0, 0, nil
 	for _, e := range l.vand.Varelser {
 		if e.Jagar == nr {
 			e.Jagar, e.Mal = -1, nil
@@ -200,11 +213,14 @@ func (l *lobby) plockaHog(nr int, v *vandrare) {
 		if h.X != v.X || h.Y != v.Y {
 			continue
 		}
-		v.Guld += h.Guld
 		tar := min(h.Facklor, l.data.Sikten.FacklorMax-v.Facklor)
 		if h.Lade == nr+1 {
 			tar = 0 // det man själv har lagt tar man med F
 		}
+		if h.Guld == 0 && tar == 0 {
+			continue // föremålen tar man ur fönstret (foremal.go)
+		}
+		v.Guld += h.Guld
 		v.Facklor += tar
 		h.Facklor -= tar
 		if h.Guld > 0 {
@@ -227,7 +243,7 @@ func (l *lobby) plockaHog(nr int, v *vandrare) {
 			l.kortUr(v, "fackla_hittad", rader...)
 		}
 		h.Guld = 0
-		if h.Facklor == 0 {
+		if h.Facklor == 0 && len(h.Foremal) == 0 {
 			l.vand.Hogar = append(l.vand.Hogar[:i], l.vand.Hogar[i+1:]...)
 		}
 		return

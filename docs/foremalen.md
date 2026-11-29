@@ -150,3 +150,42 @@ Kvar:
 
 5. **Hur många föremål?** *Förslag:* omkring tjugo, och förbannade
    föremål och föremål med två sidor senare.
+
+## Byggt: steg 1
+
+Ryggsäcken och föremålen är byggda som planen säger, med de här
+avvikelserna:
+
+- **Guldet ur en kista** tas direkt när den öppnas, som förut. Bara
+  föremålet ligger kvar i kistan, och kistans fönster visar det. Då
+  behöver man inte trycka för guldet mitt i en strid, och AI:n och
+  simuleringen räknar guldet som förut.
+- **Kistans fönster** tar ett föremål med ett tryck, eller Ta allt. Att
+  dra från kistan till säcken finns inte.
+- **På telefonen** har varje föremål i listan en knapp Släpp, i stället
+  för en meny; ett tryck på namnet visar kortet.
+- **Sexton föremål** (fråga 5): alla platser på dockan finns med, och
+  värdena står i datafilen men används först i steg 2.
+
+Föremålen i kistorna lottas med en egen slump per chunk (`delForemal`),
+så att djupet i övrigt blir som förut, och det en varelse tappar med en
+slump per varelse (`delTappar`). Ett föremål på golvet ritas som ett
+litet knyte. Sidan får hur många takter vandrarens senaste steg tog
+(`tid`), så att figuren glider lika länge när den bär för mycket.
+
+**AI:n** tar ett föremål bredvid om det inte gör den tyngre än gränsen
+och personlighetens `tyngd_over` (den försiktiga 0, den nyfikna 1, den
+giriga 4). Den som flyr tar ingenting.
+
+**Mätt** med `-simulera 60 -ai 2`, fröna 1001 och 2001:
+
+| Mötesläge | Möttes | Dog | Föremål upp | Bar för mycket |
+| --- | --- | --- | --- | --- |
+| Sällan | 17–18 % | 22–36 av 120 | 140–144 | 2–6 av 120 |
+| Ibland | 35–37 % | 22–25 av 120 | 109–164 | 2–3 av 120 |
+| Ofta | 47–58 % | 22–24 av 120 | 130–139 | 2–5 av 120 |
+
+Mötena ligger kvar vid målen. Fler dog än förut (21–28 per läge), mest
+Tjuven: 104 av 276 mot 83 förut. AI:n stannar nu vid kistorna och
+högarna, så vandringarna blir andra än förut, och skillnaden kan vara
+slumpen; den mäts igen i steg 2, när föremålen gör något.

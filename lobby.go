@@ -220,6 +220,12 @@ type spelarvy struct {
 	Guld           int         `json:"guld"`               // guldet den egna vandraren bär
 	Hogar          []hog       `json:"hogar,omitempty"`    // guld och packningar man ser
 	Fallor         []fallvy    `json:"fallor,omitempty"`   // fällorna man känner till
+	// Ryggsäcken, det man bär, gränsen och föremålen i en hög eller en
+	// öppen kista bredvid (foremal.go).
+	Ryggsack   []foremalvy `json:"ryggsack,omitempty"`
+	Tyngd      float64     `json:"tyngd,omitempty"`
+	TyngdGrans float64     `json:"tyngdGrans,omitempty"`
+	Bredvid    []foremalvy `json:"bredvid,omitempty"`
 }
 
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
@@ -260,6 +266,8 @@ type vandrarvy struct {
 	DogTakt int  `json:"dogTakt,omitempty"`
 	Slag    int  `json:"slag"`
 	Traffad int  `json:"traffad,omitempty"`
+	// Tid är hur många takter det senaste steget tog, 0 för som vanligt.
+	Tid int `json:"tid,omitempty"`
 }
 
 func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
@@ -448,7 +456,16 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 			case "tand":
 				v.tand(l.data)
 			default:
-				if typ, ok := tolkaRista(o); ok {
+				if sort, id, x, y, ok := tolkaForemal(o); ok {
+					switch sort {
+					case "k":
+						l.taForemal(v, id)
+					case "p":
+						v.flyttaForemal(id, x, y)
+					case "s":
+						l.slappaForemal(v, id)
+					}
+				} else if typ, ok := tolkaRista(o); ok {
 					l.vand.rista(p.Nr, v, typ, l.data)
 				} else if id, ok := tolkaAnfall(o); ok {
 					v.Anfaller = id
@@ -605,6 +622,15 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	}
 	v.Varelser = l.syndaVarelser(jag, takt)
 	v.Guld = jag.Guld
+	// Ryggsäcken och det som ligger bredvid i en hög eller en öppen kista
+	// (foremal.go). Den andra får aldrig ens ryggsäck.
+	v.Ryggsack = l.data.foremalvyer(jag.Ryggsack)
+	v.Tyngd, v.TyngdGrans = jag.tyngd(l.data), l.data.Foremal.TyngdGrans
+	if !jag.Uppe && !jag.Dod {
+		for _, h := range l.vand.hogarBredvid(jag) {
+			v.Bredvid = append(v.Bredvid, l.data.foremalvyer(h.Foremal)...)
+		}
+	}
 	v.Fallor = l.kandaFallor(jag)
 	for _, h := range l.vand.Hogar {
 		if jag.ser(h.X, h.Y) {
@@ -636,7 +662,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 		}
 		v.Vandrare = append(v.Vandrare, vandrarvy{
 			Nr: n, Klass: w.Klass, X: w.X, Y: w.Y, FranX: w.FranX, FranY: w.FranY, Steg: w.Steg, Uppe: w.Uppe, Ingang: w.Ingang,
-			Liv: w.Liv, MaxLiv: w.MaxLiv, Dod: w.Dod, DogTakt: w.DogTakt, Slag: w.Slag, Traffad: w.Traffad,
+			Liv: w.Liv, MaxLiv: w.MaxLiv, Dod: w.Dod, DogTakt: w.DogTakt, Slag: w.Slag, Traffad: w.Traffad, Tid: w.StegTakter,
 		})
 	}
 	sort.Slice(v.Vandrare, func(i, j int) bool { return v.Vandrare[i].Nr < v.Vandrare[j].Nr })

@@ -264,6 +264,89 @@ B.fick_fackla = () => `${ljus}
 ${laga(64, 40, 18)}
 <path d="M10 76q10 -4 18 -10l8 -2q4 0 4 4l-6 4 8 0q4 2 0 6l-14 4q-10 2 -18 0z" fill="#c8a07a" stroke="${BLAECK}" stroke-width="1"/>`;
 
+// Föremålen (docs/foremalen.md): var och ett på en fläck ljus, som på ett
+// bord, så att de syns också i ryggsäcken.
+const L = "#8a6234"; // ljust läder
+const SILVER = "#b8b4aa";
+
+B.laderhuva = () => `${ljus}
+<path d="M26 66q-2 -34 24 -38t24 38q-6 6 -10 4l-2 -18q-12 -8 -24 0l-2 18q-4 2 -10 -4z" fill="${L}" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M36 44q14 -8 28 0M50 28v14" stroke="${BLAECK}" stroke-width="1" opacity="0.5" fill="none"/>`;
+
+B.jarnhjalm = () => `${ljus}
+<path d="M24 64q0 -36 26 -36t26 36z" fill="#7a7670" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M24 64h52v6H24z" fill="#5a5650" stroke="${BLAECK}" stroke-width="1.2"/>
+<path d="M47 50h6v26h-6z" fill="#5a5650" stroke="${BLAECK}" stroke-width="1"/>
+<path d="M30 44q20 -14 40 0" stroke="${SILVER}" stroke-width="1.4" fill="none" opacity="0.7"/>`;
+
+B.benamulett = () => `${ljus}
+<path d="M30 22q20 30 40 0" stroke="${BRUN}" stroke-width="1.6" fill="none"/>
+<path d="M44 46q6 -6 12 0l-2 18q4 4 0 8h-8q-4 -4 0 -8z" fill="#efe6cc" stroke="${BLAECK}" stroke-width="1.4"/>
+<circle cx="50" cy="56" r="2.4" fill="${BRUN}"/>`;
+
+B.laderjacka = () => `${ljus}
+<path d="M36 26l-16 10 4 22 8 -2v28h36V56l8 2 4 -22 -16 -10q-6 8 -14 8t-14 -8z" fill="${L}" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M50 34v50" stroke="${BLAECK}" stroke-width="1.2"/>
+${[44, 54, 64, 74].map((y: number) => `<circle cx="53" cy="${y}" r="1.4" fill="${GULD}"/>`).join("")}`;
+
+B.ringbrynja = () => `${ljus}
+<path d="M34 24l-14 10 4 22 8 -2v30h36V54l8 2 4 -22 -14 -10q-8 6 -16 6t-16 -6z" fill="#8a8680" stroke="${BLAECK}" stroke-width="1.6"/>
+${Array.from({ length: 24 }, (_, i) => `<circle cx="${36 + (i % 6) * 6 + (Math.floor(i / 6) % 2) * 3}" cy="${42 + Math.floor(i / 6) * 9}" r="2.6" fill="none" stroke="${SILVER}" stroke-width="0.9"/>`).join("")}`;
+
+B.mork_mantel = () => `${ljus}
+<path d="M40 20h20l18 66q-28 8 -56 0z" fill="#2a2434" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M40 20q10 10 20 0" fill="none" stroke="#4a4258" stroke-width="2"/>
+<circle cx="50" cy="26" r="3" fill="${GULD}"/>
+<path d="M44 40l-6 40M56 40l6 40" stroke="#4a4258" stroke-width="1" opacity="0.7"/>`;
+
+B.kortsvard = () => `${ljus}
+<path d="M48 14h4l2 50h-8z" fill="${SILVER}" stroke="${BLAECK}" stroke-width="1.2"/>
+<path d="M36 64h28v5H36z" fill="${JARN}" stroke="${BLAECK}" stroke-width="1"/>
+<path d="M47 69h6v14h-6z" fill="${BRUN}"/><circle cx="50" cy="86" r="4" fill="${GULD}" stroke="${BLAECK}" stroke-width="0.8"/>`;
+
+B.stridsyxa = () => `${ljus}
+<path d="M30 84L66 22" stroke="${BRUN}" stroke-width="5" stroke-linecap="round"/>
+<path d="M58 22q-14 -2 -18 12l20 10q12 -10 4 -22zM66 24q12 2 12 16l-14 -2z" fill="${SILVER}" stroke="${BLAECK}" stroke-width="1.4"/>`;
+
+B.rund_skold = () => `${ljus}
+<circle cx="50" cy="52" r="30" fill="#8a6234" stroke="${JARN}" stroke-width="4"/>
+<path d="M50 22v60M20 52h60" stroke="#6b4a24" stroke-width="1.4" opacity="0.7"/>
+<circle cx="50" cy="52" r="8" fill="${JARN}" stroke="${BLAECK}" stroke-width="1"/>`;
+
+B.oljelykta = () => `${ljus}
+<path d="M42 22q8 -8 16 0" fill="none" stroke="${JARN}" stroke-width="2"/>
+<path d="M38 28h24l-2 8H40z" fill="${JARN}"/>
+<rect x="40" y="36" width="20" height="34" rx="3" fill="#f0d080" opacity="0.6" stroke="${JARN}" stroke-width="2"/>
+${laga(50, 64, 18)}
+<path d="M36 70h28v8H36z" fill="${JARN}" stroke="${BLAECK}" stroke-width="1"/>`;
+
+B.trollstav = () => `${ljus}
+<path d="M38 88q4 -30 10 -52q2 -8 -2 -14" stroke="${BRUN}" stroke-width="4" fill="none" stroke-linecap="round"/>
+<circle cx="50" cy="20" r="7" fill="#5fb0a0" stroke="${BLAECK}" stroke-width="1.2"/>
+<circle cx="50" cy="20" r="14" fill="#5fb0a0" opacity="0.2"/>`;
+
+B.mjuka_stovlar = () => `${ljus}
+${[34, 58].map((x: number) => `<path d="M${x} 30h12v34q8 2 10 10H${x}z" fill="#7a6a58" stroke="${BLAECK}" stroke-width="1.4"/><path d="M${x} 74h22" stroke="#b8a890" stroke-width="3"/>`).join("")}`;
+
+B.jarnskodda_kangor = () => `${ljus}
+${[30, 56].map((x: number) => `<path d="M${x} 34h14v30q10 2 12 12H${x}z" fill="${L}" stroke="${BLAECK}" stroke-width="1.4"/><path d="M${x - 1} 76h28v5H${x - 1}z" fill="${JARN}"/><path d="M${x} 50h14" stroke="${JARN}" stroke-width="3"/>`).join("")}`;
+
+B.kopparring = () => `${ljus}
+<ellipse cx="50" cy="56" rx="20" ry="14" fill="none" stroke="#b8703a" stroke-width="7"/>
+<ellipse cx="50" cy="56" rx="20" ry="14" fill="none" stroke="#e0a070" stroke-width="2" opacity="0.7"/>
+<path d="M64 38l3 -6 3 6 -3 6z" fill="#fff0b0"/>`;
+
+B.guldpung = () => `${ljus}
+<path d="M34 46q-10 30 16 34t16 -34z" fill="${L}" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M36 46q14 -8 28 0" stroke="${BRUN}" stroke-width="3" fill="none"/>
+<path d="M40 40l10 -12 10 12" fill="none" stroke="${BLAECK}" stroke-width="1.4"/>
+<ellipse cx="62" cy="80" rx="7" ry="3" fill="${GULD}" stroke="#7a5a1a" stroke-width="0.8"/>`;
+
+B.ljuskupa = () => `${ljus}
+<path d="M30 30q-10 22 0 44l14 -10V40z" fill="${SILVER}" stroke="${BLAECK}" stroke-width="1.4"/>
+${laga(60, 54, 20)}
+<path d="M66 40l14 -8M70 52h14M66 64l14 8" stroke="#e8a83a" stroke-width="2" stroke-linecap="round" opacity="0.7"/>`;
+
 // motiv är motiven som finns.
 export const motiv = Object.keys(B);
 

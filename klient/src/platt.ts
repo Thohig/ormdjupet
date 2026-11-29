@@ -47,7 +47,7 @@ export type Uppsattvy = { x: number; y: number; hall: number; tand?: boolean };
 export type Fallvy = { x: number; y: number; typ: string; utlost?: boolean };
 
 // Hog är guld eller en död vandrares packning på golvet (hog i strid.go).
-export type Hog = { x: number; y: number; guld: number; facklor: number; dod?: number };
+export type Hog = { x: number; y: number; guld: number; facklor: number; dod?: number; kista?: boolean; foremal?: { id: number; typ: string }[] };
 
 export type Vandrarvy = {
   nr: number;
@@ -63,6 +63,7 @@ export type Vandrarvy = {
   franX: number;
   franY: number;
   steg: number;
+  tid?: number; // hur många takter steget tar, om det inte är som vanligt
   uppe?: boolean;
   ingang: [number, number];
 };
@@ -203,7 +204,7 @@ export class PlattKarta implements Kartvy {
   // var ger var vandraren syns just nu, mellan rutan före steget och efter.
   private var(v: Vandrarvy): [number, number] {
     const l = this.lage!;
-    const p = Math.max(0, Math.min(1, (this.taktNu() - v.steg) / l.takterPerSteg));
+    const p = Math.max(0, Math.min(1, (this.taktNu() - v.steg) / (v.tid || l.takterPerSteg)));
     return [v.franX + (v.x - v.franX) * p, v.franY + (v.y - v.franY) * p];
   }
 

@@ -43,6 +43,8 @@ const (
 	delIngangar
 	delKorsning
 	delSakerKorsning
+	delForemal
+	delTappar
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -112,8 +114,10 @@ type Chunk struct {
 	Losa [][2]int
 	// Varelser är varelserna som vaknar när någon kommer nära.
 	Varelser []ChunkVarelse
-	// Kistor är kistorna i salarnas rum: x och y i chunken, och guldet.
-	Kistor [][3]int
+	// Kistor är kistorna i salarnas rum: x och y i chunken, och guldet, och
+	// KistForemal föremålet i varje kista, "" för inget (foremal.go).
+	Kistor      [][3]int
+	KistForemal []string
 	// Fallor är fällorna på golvet.
 	Fallor []ChunkFalla
 }
@@ -169,6 +173,8 @@ type Djup struct {
 	skatter *Skattdata
 	// fallor är fällornas siffror, nil för ett djup utan fällor.
 	fallor *Falldata
+	// foremal är föremålen, nil för ett djup utan föremål i kistorna.
+	foremal *Foremaldata
 }
 
 // nyttDjup lägger ut ingångarna och rämnan för fröet. Chunkarna byggs när
@@ -487,7 +493,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	losa := dj.losaFacklor(b, cx, cy)
 	return &Chunk{
 		CX: cx, CY: cy, Sort: sorten, Rutor: b.rutor, Facklor: b.facklor, Kistor: b.kistor,
-		Losa: losa, Varelser: dj.lottaVarelser(b, cx, cy), Fallor: dj.lottaFallor(b, cx, cy, losa),
+		KistForemal: dj.kistforemal(cx, cy, b.kistor), Losa: losa, Varelser: dj.lottaVarelser(b, cx, cy), Fallor: dj.lottaFallor(b, cx, cy, losa),
 	}
 }
 

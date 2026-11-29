@@ -24,6 +24,7 @@ type Varelsetyp struct {
 	Kraft    int        `json:"kraft"`
 	Forsvar  int        `json:"forsvar"`
 	Guld     int        `json:"guld"`
+	Tappar   float64    `json:"tappar,omitempty"` // chansen att den tappar ett föremål (foremal.go)
 	StegSek  float64    `json:"steg_sekunder"`
 	SlagSek  float64    `json:"slag_sekunder"`
 	Syn      int        `json:"syn"`
