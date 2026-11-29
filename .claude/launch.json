@@ -36,6 +36,21 @@
         "2"
       ],
       "port": 8092
+    },
+    {
+      "name": "ensam",
+      "runtimeExecutable": "go",
+      "runtimeArgs": [
+        "run",
+        ".",
+        "-addr",
+        "0.0.0.0:8093",
+        "-installningar",
+        "",
+        "-ai",
+        "1"
+      ],
+      "port": 8093
     }
   ]
 }

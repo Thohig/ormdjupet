@@ -110,8 +110,13 @@ details[open] > summary { margin-bottom: 8px; }
 .pergamentet { position: absolute; inset: 0; z-index: 6; transition: opacity .3s; }
 .pergamentet canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .pergamentet.fara { opacity: .45; }
+.nalval {
+  position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 4px; padding: 8px;
+  border-radius: 8px; background: rgba(58, 38, 20, .92); color: #f3e6c4; font-size: 13px;
+}
+.nalval button { background: rgba(243, 230, 196, .12); color: #f3e6c4; padding: 4px 10px; text-align: left; }
 .pergamentet .stang {
-  position: absolute; right: 14px; top: 14px; width: 38px; font-size: 20px; padding: 2px 0;
+  position: absolute; right: 12px; top: 54px; width: 38px; font-size: 20px; padding: 2px 0;
   background: rgba(58, 38, 20, .85); color: #f3e6c4;
 }
 .kartrad, .styrning, body.nere #loggen {

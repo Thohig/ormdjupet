@@ -62,6 +62,11 @@ export type Vandrarvy = {
   ingang: [number, number];
 };
 
+// Nal är en nål man har satt på pergamentet, och Senast var och när man
+// senast såg den andra (pergamentet.go).
+export type Nal = { x: number; y: number; typ: string };
+export type Senast = { nr: number; x: number; y: number; takt: number };
+
 export type Kartlage = {
   chunkSida: number;
   minne: Minne; // det man ser och har sett
@@ -79,6 +84,8 @@ export type Kartlage = {
   taktMs: number;
   takterPerSteg: number;
   pausad: boolean;
+  nalar?: Nal[];
+  senast?: Senast;
 };
 
 // Rutornas färger (rutorna i djupet.go). En gömd korsning kommer som vägg.

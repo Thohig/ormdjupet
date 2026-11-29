@@ -54,6 +54,16 @@
       }
     },
     "_pergamentet": "Pergamentet (klient/src/pergamentet.ts, docs/pergamentet.md): allt man har utforskat under vandringen, med bläck på gulnat papper. rutor är så många rutor som syns tvärs över den smalaste ledden när det öppnas, och rutor_min och rutor_max hur nära och långt man kan zooma. darr är hur mycket murarnas streck darrar, i rutor. fara_ms är hur länge det är halvt genomskinligt efter att man blivit träffad.",
+    "_nalar": "Nålarna man sätter på pergamentet med ett långt tryck eller högerklick. Var och en har en text nal_<id> i spelarsidan.json och ett tecken som ritas på kartorna. max är hur många en vandrare kan ha.",
+    "nalar": {
+      "typer": [
+        { "id": "fraga", "tecken": "?" },
+        { "id": "fara", "tecken": "!" },
+        { "id": "skatt", "tecken": "$" },
+        { "id": "mal", "tecken": "×" }
+      ],
+      "max": 30
+    },
     "pergamentet": {
       "rutor": 60,
       "rutor_min": 16,

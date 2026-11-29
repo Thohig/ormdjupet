@@ -4,12 +4,17 @@
 // står, rämnans rasade och låsta korsningar, kistorna och fällorna man
 // känner till. Man drar för att flytta det och nyper, rullar eller trycker
 // + och − för att zooma. Spelet går vidare medan det är öppet, och det
-// blir halvt genomskinligt när en varelse syns eller man blir träffad.
+// blir halvt genomskinligt när en varelse syns eller man blir träffad. Ett
+// långt tryck eller högerklick sätter en nål, och ett tryck på en nål tar
+// bort den. Var man senast såg den andra står med hur länge sedan.
 import kartan from "../../data/kartan.json";
 import { platsfarg } from "./farger";
+import { t } from "./grund/texter";
+import { el } from "./grund/vy";
 import type { Chunkvy, Kartlage } from "./platt";
 
 const P = kartan.kartan.pergamentet;
+const NALAR = kartan.kartan.nalar.typer;
 const F = P.farger;
 
 // bildpunkter per ruta i chunkarnas bläckbilder.
@@ -41,20 +46,41 @@ export class Pergamentet {
   private nypRutor = 0;
   private livForut = -1;
   private traffadTid = 0;
+  private tryckStart: { x: number; y: number; tid: number } | null = null; // ett tryck som kan bli en nål
+  private langtTryck = 0;
 
   constructor(
     private rot: HTMLElement,
     private canvas: HTMLCanvasElement,
     stang: HTMLElement,
+    private nalval: HTMLElement,
+    private onska: (o: string) => void,
   ) {
     this.ctx = canvas.getContext("2d")!;
     stang.addEventListener("click", () => this.stang());
+    canvas.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      this.valjNal(e.clientX, e.clientY);
+    });
     canvas.addEventListener("pointerdown", (e) => {
       canvas.setPointerCapture(e.pointerId);
       this.pekare.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      this.nalval.hidden = true;
+      clearTimeout(this.langtTryck);
+      this.tryckStart = null;
       if (this.pekare.size === 2) {
         this.nyp = this.avstand();
         this.nypRutor = this.rutor;
+      } else if (e.button === 0) {
+        const start = { x: e.clientX, y: e.clientY, tid: performance.now() };
+        this.tryckStart = start;
+        // Ett långt tryck utan att dra sätter en nål.
+        this.langtTryck = window.setTimeout(() => {
+          if (this.tryckStart === start) {
+            this.tryckStart = null;
+            this.valjNal(start.x, start.y);
+          }
+        }, 550);
       }
     });
     canvas.addEventListener("pointermove", (e) => {
@@ -62,6 +88,10 @@ export class Pergamentet {
       if (!forut) return;
       const nu = { x: e.clientX, y: e.clientY };
       this.pekare.set(e.pointerId, nu);
+      if (this.tryckStart && Math.hypot(nu.x - this.tryckStart.x, nu.y - this.tryckStart.y) > 6) {
+        this.tryckStart = null;
+        clearTimeout(this.langtTryck);
+      }
       if (this.pekare.size === 2) {
         if (this.nyp > 0) this.zooma((this.nypRutor * this.nyp) / Math.max(1, this.avstand()));
         return;
@@ -74,6 +104,14 @@ export class Pergamentet {
     const slut = (e: PointerEvent) => {
       this.pekare.delete(e.pointerId);
       this.nyp = 0;
+      clearTimeout(this.langtTryck);
+      // Ett kort tryck på en nål tar bort den.
+      if (this.tryckStart && e.type === "pointerup") {
+        const [x, y] = this.ruta(e.clientX, e.clientY);
+        const n = this.lage?.nalar?.find((h) => h.x === x && h.y === y);
+        if (n) this.onska(`nal:${x},${y},-`);
+      }
+      this.tryckStart = null;
     };
     canvas.addEventListener("pointerup", slut);
     canvas.addEventListener("pointercancel", slut);
@@ -85,6 +123,37 @@ export class Pergamentet {
       this.papper = null;
       this.begar();
     });
+  }
+
+  // ruta ger rutan under en punkt i fönstret.
+  private ruta(px: number, py: number): [number, number] {
+    const b = this.canvas.getBoundingClientRect();
+    const r = this.storlek();
+    return [
+      Math.floor(this.mitt.x + (px - b.left - b.width / 2) / r),
+      Math.floor(this.mitt.y + (py - b.top - b.height / 2) / r),
+    ];
+  }
+
+  // valjNal visar nålarna att välja mellan vid punkten.
+  private valjNal(px: number, py: number) {
+    const [x, y] = this.ruta(px, py);
+    const b = this.rot.getBoundingClientRect();
+    const v = this.nalval;
+    v.replaceChildren(
+      el("div", "", t("nal_valj")),
+      ...NALAR.map((n) => {
+        const k = el("button", "", n.tecken + "  " + t("nal_" + n.id));
+        k.onclick = () => {
+          this.onska(`nal:${x},${y},${n.id}`);
+          v.hidden = true;
+        };
+        return k;
+      }),
+    );
+    v.hidden = false;
+    v.style.left = Math.min(px - b.left, b.width - 150) + "px";
+    v.style.top = Math.min(py - b.top, b.height - 190) + "px";
   }
 
   private avstand(): number {
@@ -108,6 +177,7 @@ export class Pergamentet {
 
   stang() {
     this.rot.hidden = true;
+    this.nalval.hidden = true;
     this.pekare.clear();
   }
 
@@ -366,8 +436,60 @@ export class Pergamentet {
       c.fill();
     }
 
+    // Var man senast såg den andra, med hur länge sedan.
+    const s = l.senast;
+    if (s && !l.vandrare.some((v) => v.nr === s.nr && v.nr !== l.du && !v.uppe && !v.dod)) {
+      const [sx, sy] = skarm(s.x + 0.5, s.y + 0.5);
+      c.strokeStyle = platsfarg(s.nr);
+      c.lineWidth = 2;
+      c.setLineDash([3, 3]);
+      c.beginPath();
+      c.arc(sx, sy, Math.max(5, r * 0.45), 0, Math.PI * 2);
+      c.stroke();
+      c.setLineDash([]);
+      const sek = Math.max(0, Math.round(((l.takt - s.takt) * l.taktMs) / 1000));
+      const namn = l.namn.get(s.nr) ?? "";
+      const text = sek < 60 ? t("senast_sekunder", { namn, n: sek }) : t("senast_minuter", { namn, n: Math.floor(sek / 60) });
+      c.font = "italic 13px Georgia, serif";
+      c.textAlign = "center";
+      c.textBaseline = "top";
+      c.fillStyle = F.black;
+      c.fillText(text, sx, sy + Math.max(7, r * 0.6));
+    }
+
+    // Nålarna.
+    for (const n of l.nalar ?? []) {
+      const [sx, sy] = skarm(n.x + 0.5, n.y + 0.5);
+      ritaNal(c, sx, sy, n.typ);
+    }
+
     // Halvt genomskinligt när en varelse syns eller man nyss blev träffad.
     const fara = l.varelser.some((e) => e.liv > 0) || performance.now() - this.traffadTid < P.fara_ms;
     this.rot.classList.toggle("fara", fara);
   }
+}
+
+// ritaNal ritar en nål: ett rött huvud med nålens tecken, och en kort
+// skugga, så att den syns på både papper och minikartan.
+export function ritaNal(c: CanvasRenderingContext2D, x: number, y: number, typ: string, liten = false) {
+  const tecken = NALAR.find((n) => n.id === typ)?.tecken ?? "?";
+  const r = liten ? 4.5 : 8;
+  c.beginPath();
+  c.arc(x, y - (liten ? 0 : 6), r, 0, Math.PI * 2);
+  c.fillStyle = "#b8321f";
+  c.fill();
+  c.strokeStyle = "#3a1a10";
+  c.lineWidth = 1;
+  c.stroke();
+  if (!liten) {
+    c.beginPath();
+    c.moveTo(x, y - 6 + r);
+    c.lineTo(x, y + 3);
+    c.stroke();
+  }
+  c.fillStyle = "#fbefd2";
+  c.font = `bold ${liten ? 7 : 11}px system-ui, sans-serif`;
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.fillText(tecken, x, y - (liten ? 0 : 6) + 0.5);
 }

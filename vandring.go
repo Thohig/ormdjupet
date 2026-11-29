@@ -75,6 +75,10 @@ type vandrare struct {
 
 	// Sett är det vandraren har sett, en bitmask per chunk (sikt.go).
 	Sett map[string][]uint64 `json:"sett,omitempty"`
+	// Senast är var och när vandraren senast såg den andra, och Nalar
+	// nålarna hen har satt på pergamentet (pergamentet.go).
+	Senast *senast `json:"senast,omitempty"`
+	Nalar  []nal   `json:"nalar,omitempty"`
 
 	// Fackla är så många takter den tända facklan har kvar, och Facklor
 	// hur många släckta vandraren bär.
@@ -264,6 +268,9 @@ func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	switch {
 	case o == "sta" || o == "upp" || o == "ta" || o == "tand":
 		return o, "", ruta, true
+	case strings.HasPrefix(o, "nal:"):
+		_, ok := tolkaNal(o)
+		return "nal", "", ruta, ok
 	case strings.HasPrefix(o, "a:"):
 		_, ok := tolkaAnfall(o)
 		return "a", "", ruta, ok

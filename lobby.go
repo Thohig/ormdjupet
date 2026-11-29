@@ -172,6 +172,8 @@ type spelarvy struct {
 	Tittar        *int        `json:"tittar,omitempty"`   // vandraren en åskådare följer
 	Provlage      bool        `json:"provlage,omitempty"` // båda platserna får vara AI-vandrare
 	Sken          [][2]int    `json:"sken,omitempty"`     // facklor man ser på avstånd utan att se den som bär dem
+	Senast        *senast     `json:"senast,omitempty"`   // var och när man senast såg den andra (pergamentet.go)
+	Nalar         []nal       `json:"nalar,omitempty"`    // nålarna man har satt på pergamentet
 	Varelser      []varelsevy `json:"varelser,omitempty"` // varelserna man ser
 	Guld          int         `json:"guld"`               // guldet den egna vandraren bär
 	Hogar         []hog       `json:"hogar,omitempty"`    // guld och packningar man ser
@@ -319,10 +321,16 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		if v == nil {
 			continue
 		}
+		// Nålarna går att sätta också uppe och efter döden.
+		o, ok := onskan[p.Nr]
+		if n, ar := tolkaNal(o); ok && ar {
+			v.sattNal(n, l.data)
+			ok = false
+		}
 		if v.Uppe || v.Dod {
 			continue
 		}
-		if o, ok := onskan[p.Nr]; ok {
+		if ok {
 			switch o {
 			case "ta":
 				// F öppnar en kista bredvid, eller tar en väggfackla.
@@ -357,6 +365,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		l.vand.upptacka(v, l.data)
 		l.utlos(k, p.Nr, v)
 	}
+	l.vand.minnasAndra(takt)
 	l.vand.vakna(l.data)
 	l.vand.varelsernasTakt(k, l.data)
 	for _, e := range l.vand.Varelser {
@@ -444,6 +453,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	}
 	v.Chunks = l.nyaChunks(kl, jag)
 	v.Borta = l.vand.Borta
+	v.Senast, v.Nalar = jag.Senast, jag.Nalar
 	v.Varelser = l.syndaVarelser(jag, takt)
 	v.Guld = jag.Guld
 	v.Fallor = l.kandaFallor(jag)
@@ -521,31 +531,48 @@ func (l *lobby) nyaChunks(kl *grund.Klient, v *vandrare) []chunkvy {
 				continue
 			}
 			har[[2]int{x, y}] = true
-			c := dj.Chunk(x, y)
-			rutor := []byte(string(c.Rutor))
-			for i, r := range rutor {
-				if r == rutaDold {
-					rutor[i] = rutaVagg
-				}
-			}
-			facklor := [][3]int{}
-			for _, f := range c.Facklor {
-				if !dj.borta[[2]int{x*dj.n + f[0], y*dj.n + f[1]}] {
-					facklor = append(facklor, f)
-				}
-			}
-			losa := [][2]int{}
-			for _, f := range c.Losa {
-				if !dj.borta[[2]int{x*dj.n + f[0], y*dj.n + f[1]}] {
-					losa = append(losa, f)
-				}
-			}
-			// Alla kistor, också de öppnade, som sidan känner igen på borta.
-			kistor := append([][3]int{}, c.Kistor...)
-			ut = append(ut, chunkvy{x, y, c.Sort, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor})
+			ut = append(ut, l.chunkvy(v, x, y))
+		}
+	}
+	// Efter en omladdning kommer de utforskade chunkarna längre bort, några
+	// i taget, till pergamentet.
+	for _, p := range v.utforskadeChunkar(dj.n) {
+		if len(ut) >= chunkarPerTakt {
+			break
+		}
+		if !har[p] {
+			har[p] = true
+			ut = append(ut, l.chunkvy(v, p[0], p[1]))
 		}
 	}
 	return ut
+}
+
+// chunkvy ger chunken som sidan får den, med det vandraren har sett i den.
+func (l *lobby) chunkvy(v *vandrare, x, y int) chunkvy {
+	dj := l.vand.djup
+	c := dj.Chunk(x, y)
+	rutor := []byte(string(c.Rutor))
+	for i, r := range rutor {
+		if r == rutaDold {
+			rutor[i] = rutaVagg
+		}
+	}
+	facklor := [][3]int{}
+	for _, f := range c.Facklor {
+		if !dj.borta[[2]int{x*dj.n + f[0], y*dj.n + f[1]}] {
+			facklor = append(facklor, f)
+		}
+	}
+	losa := [][2]int{}
+	for _, f := range c.Losa {
+		if !dj.borta[[2]int{x*dj.n + f[0], y*dj.n + f[1]}] {
+			losa = append(losa, f)
+		}
+	}
+	// Alla kistor, också de öppnade, som sidan känner igen på borta.
+	kistor := append([][3]int{}, c.Kistor...)
+	return chunkvy{x, y, c.Sort, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor}
 }
 
 // tillLobbyn tar kvällen från slutet till lobbyn. Anropas med låset taget.

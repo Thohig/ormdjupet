@@ -1,5 +1,12 @@
 {
   "spelarsidan": {
+    "nal_fraga": "Question",
+    "nal_fara": "Danger",
+    "nal_skatt": "Treasure",
+    "nal_mal": "Goal",
+    "nal_valj": "Place a pin",
+    "senast_sekunder": "{namn}, {n} s ago",
+    "senast_minuter": "{namn}, {n} min ago",
     "pergamentet_stang": "Close (K)",
     "minikartan": "The map (M). Tap for the parchment (K).",
     "sidans_titel": "Djupet",

@@ -1,6 +1,13 @@
 {
   "_om": "Spelarsidans texter (klient/index.html, klient/src/spelarsida.ts) och raderna i loggen som kvällen skickar dit (logg_*), på nyckel. Sidan visar dem med t(\"nyckel\") och data-t=\"nyckel\" (klient/src/grund/texter.ts). {namn} och liknande fylls i.",
   "spelarsidan": {
+    "nal_fraga": "Fråga",
+    "nal_fara": "Fara",
+    "nal_skatt": "Skatt",
+    "nal_mal": "Mål",
+    "nal_valj": "Sätt en nål",
+    "senast_sekunder": "{namn}, för {n} s sedan",
+    "senast_minuter": "{namn}, för {n} min sedan",
     "pergamentet_stang": "Stäng (K)",
     "minikartan": "Kartan (M). Tryck för pergamentet (K).",
     "sidans_titel": "Djupet",

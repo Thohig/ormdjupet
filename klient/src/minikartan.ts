@@ -7,6 +7,7 @@
 import kartan from "../../data/kartan.json";
 import { platsfarg } from "./farger";
 import type { Kartlage } from "./platt";
+import { ritaNal } from "./pergamentet";
 
 const M = kartan.kartan.minikartan;
 const F = M.farger;
@@ -155,6 +156,12 @@ export class Minikartan {
       c.stroke();
     }
     c.globalAlpha = 1;
+
+    // Nålarna.
+    for (const nl of l.nalar ?? []) {
+      const [sx, sy] = skarm(nl.x, nl.y);
+      ritaNal(c, sx, sy, nl.typ, true);
+    }
 
     // Den egna ingången.
     const [ix, iy] = jag.ingang;

@@ -6,6 +6,7 @@ package main
 
 import (
 	"regexp"
+	"strings"
 
 	"djupet/grund"
 )
@@ -54,6 +55,7 @@ type Kartdata struct {
 		FaraMs   float64           `json:"fara_ms"`
 		Farger   map[string]string `json:"farger"`
 	} `json:"pergamentet"`
+	Nalar Nalar `json:"nalar"`
 }
 
 // pergamentetsFarger är färgerna pergamentet behöver.
@@ -140,6 +142,17 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 	for _, namn := range pergamentetsFarger {
 		if !fargform.MatchString(p.Farger[namn]) {
 			k.Fel(fil, "pergamentet: färgen %s ska vara #rrggbb (%q)", namn, p.Farger[namn])
+		}
+	}
+	if len(d.Nalar.Typer) == 0 || d.Nalar.Max < 1 || d.Nalar.Max > 200 {
+		k.Fel(fil, "nalar: typer saknas, eller max är inte 1–200 (%d)", d.Nalar.Max)
+	}
+	for _, t := range d.Nalar.Typer {
+		if t.ID == "" || t.ID == "-" || strings.ContainsAny(t.ID, ",:") {
+			k.Fel(fil, "nalar: en nål har ett id som inte går (%q)", t.ID)
+		}
+		if _, ok := spelarsidan["nal_"+t.ID]; !ok {
+			k.Fel(fil, "nalar: %q har ingen text nal_%s i spelarsidan.json", t.ID, t.ID)
 		}
 	}
 	for _, namn := range minikartansFarger {
