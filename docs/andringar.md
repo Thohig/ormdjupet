@@ -4,6 +4,13 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Grunden, steg 5: webbläsarprovet.** `verktyg/webbprov.mjs` bygger
+  sidan och provar hela kedjan i Chromium, med spelledaren på en dator och
+  den andra på en telefon som kommer med länken: skalet, lobbyn, Gå in
+  själv, Redo, omladdningar av båda och Stäng kvällen, på båda språken.
+  Skalet minns nu vilken sida ramen visar så fort den har laddats, så att
+  spelledaren som laddar om strax efter Gå in själv är kvar på sin plats.
+  README beskriver hur man startar, spelar från en länk och provar.
 - **Grunden, steg 4: skalet och WebAssembly.** `verktyg/bygg-sida.sh`
   bygger Djupet som en sida, med kvällen i `djupet.wasm`, och
   `verktyg/servera.sh` lämnar ut den på hela wifit. Spelledaren öppnar

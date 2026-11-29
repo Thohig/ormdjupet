@@ -128,4 +128,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/forslag.md](docs/forslag.md): hela förslaget, med stegen från
   grunden till slutet.
 - [docs/grunden.md](docs/grunden.md): steg 1 i förslaget, grunden, och hur
-  takten läggs in i steg 2. Godkänd 2026-11-29; byggs nu.
+  takten läggs in i steg 2. Allt i Stegen är byggt; takten får en egen
+  plan.

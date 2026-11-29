@@ -1,6 +1,6 @@
 # Grunden
 
-Status: godkänd 2026-11-29 med förslagen på frågorna. Allt provas lokalt tills vidare.
+Status: godkänd 2026-11-29 med förslagen på frågorna. Allt i Stegen är byggt 2026-11-29. Takten (steg 2 i förslaget) får en egen plan. Allt provas lokalt tills vidare.
 
 Det här är steg 1 i [forslag.md](forslag.md), Grunden. Målet är att
 Djupet står på samma grund som Balen: spelledaren öppnar sidan och
@@ -232,26 +232,37 @@ Robotarna i steg 2 går runt med önskemål och kommer tillbaka mitt i.
 
 ## Stegen
 
-Varje delsteg blir en commit. Jag föreslår att jag bygger alla i ett svep
-och stannar när två flikar ser varandra (fråga 5), eftersom nästan allt
-redan är byggt och provat i Balen.
+Varje delsteg är en commit, byggda i ett svep med ett stopp när två
+flikar ser varandra (fråga 5). Repot är ett lokalt git-repo på `main`.
 
 1. **Repot.** `go.mod` (`module djupet`, Go 1.27), `LICENSE` och
    `LICENSES/`, `klient/` med Vite och TypeScript, `verktyg/kontroll.sh`
    och `docs/andringar.md`. `CLAUDE.md`, README och `.gitignore` finns
-   redan. *Prova:* `verktyg/kontroll.sh` går igenom.
+   redan. *Prova:* `verktyg/kontroll.sh` går igenom. Byggt 2026-11-29.
 2. **Grunden.** `grund/` och `klient/src/grund/` kopierade, med modulens
-   nya namn. *Prova:* `go test ./...` med Balens tester.
+   nya namn. *Prova:* `go test ./...` med Balens tester. Byggt
+   2026-11-29. Kommentarerna som sa varifrån något kom är omskrivna, och
+   kontrollen Fristående stoppar namnen på de tidigare projekten.
 3. **Lobbyn lokalt.** `lobby.go`, namnen, `main.go`, värdsidan,
    inställningarna, datafilerna på båda språken och de två sidorna.
    Robotarna och textkontrollen. *Prova:* `./starta.sh`, två flikar, Redo,
-   och robotarna.
+   och robotarna. Byggt 2026-11-29. AI-kamraten är ett val av eller på,
+   och Frånvarande vandrare har valen 15, 30 och 60 sekunder och aldrig;
+   valet sparas men gäller först när takten finns. Robotarna trycker
+   Redo, går och kommer tillbaka till samma plats.
 4. **Skalet, WebAssembly och bilden.** `wasm.go`, `bygg-sida.sh` och
    `servera.sh`. *Prova:* bygg sidan, öppna skalet, öppna länken i en
-   annan webbläsare och ladda om båda.
+   annan webbläsare och ladda om båda. Byggt 2026-11-29 och provat i två
+   flikar.
 5. **Webbläsarprovet och dokumentationen.** `verktyg/webbprov.mjs` på båda
    språken, README med Starta, Spela från en länk och Prova.
-   *Prova:* `node verktyg/webbprov.mjs webbprov sv` och `en`.
+   *Prova:* `node verktyg/webbprov.mjs webbprov sv` och `en`. Byggt
+   2026-11-29. Provet hittade ett fel i skalet, som rättades: det mindes
+   vilken sida ramen visade bara en gång i sekunden, så en omladdning
+   strax efter Gå in själv visade värdsidan och spelledaren stod som
+   borta. Nu minns skalet sidan så fort ramen har laddat den. Två av
+   reläerna i `data/natet.json` svarade inte (`relay.nostr.net` och
+   ibland `relay.primal.net`); de andra räckte.
 
 ## Senare
 

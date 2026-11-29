@@ -214,8 +214,10 @@ export function startaSkal(val: Skalval): void {
   }
 
   // Fliken får sidans titel, så att den känns igen bland flikarna, och
-  // skalet kommer ihåg vilken sida ramen visar.
-  setInterval(() => {
+  // skalet kommer ihåg vilken sida ramen visar. Det sker direkt när ramen
+  // har laddat en ny sida, så att en omladdning strax efter Gå in själv
+  // visar spelarsidan, och varje sekund för det som ändras i sidan.
+  const minns = () => {
     try {
       const titel = ram.contentDocument?.title;
       if (titel && !stangt) document.title = titel;
@@ -226,7 +228,9 @@ export function startaSkal(val: Skalval): void {
     } catch {
       // ramen visar en sida från en annan värd, eller lagringen är avstängd
     }
-  }, 1000);
+  };
+  ram.addEventListener("load", minns);
+  setInterval(minns, 1000);
 
   // hantera tar emot ett meddelande från en sida. svara skickar tillbaka
   // till den. lokal är sant för sidorna i den här webbläsaren, som är
