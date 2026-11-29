@@ -4,6 +4,10 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Webbläsarprovet väntar på telefonens plats** efter att skalet laddats
+  om, så att ett långsamt relä inte ger ett fynd. Förnamnet Åsa blev Ylva,
+  eftersom förnamnen inte översätts och en svensk bokstav syns på
+  engelska.
 - **Kartan, steg 5c: minikartan och pergamentet** (docs/pergamentet.md).
   Minikartan nere till höger visar det man har sett runt vandraren, med
   en pil hem i kanten (M). Pergamentet (K, eller ett tryck på

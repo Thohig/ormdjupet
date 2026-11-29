@@ -400,7 +400,7 @@ if (tillbaka) {
   }
 }
 const gar = await vantaPa("takten går igen hos telefonen", () => telefon.page.mainFrame(),
-  (t) => document.getElementById("lage").hidden && !window.djupet.vy().pausad && window.djupet.vy().takt > t + 10, fore.takt, 60);
+  (t) => document.getElementById("lage").hidden && window.djupet.vy().du >= 0 && !window.djupet.vy().pausad && window.djupet.vy().takt > t + 10, fore.takt, 60);
 if (gar) logga("vandringen fortsätter efter omladdningen");
 if (nal && !(await ramen(dator).evaluate(() => (window.djupet.spel().nalar || []).length))) fynna("spelledaren", "nålen var borta efter omladdningen");
 const efterOmladdning = (await vandrarna(telefon.page.mainFrame())).jag;
