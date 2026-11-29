@@ -12,7 +12,8 @@ syns för båda, skenet från den andras fackla syns på avstånd, och den
 dödas packning blir liggande (steg 5b). Det här steget lägger till resten
 av förslagets tabell och gör det som redan finns synligt som spår.
 
-Spelkorten, och mötets stora kort, kommer i steg 7. Här står mötet och
+Spelkorten, och mötets stora kort, kommer i steg 7. Minikartan och
+pergamentet byggs före det här steget, i [pergamentet.md](pergamentet.md). Här står mötet och
 spåren i loggen och på kartan.
 
 ## Det som syns när steget är klart
@@ -44,6 +45,8 @@ spåren i loggen och på kartan.
 - **Mötet:** när båda ser varandra står det stort på skärmen en stund för
   båda, och loggen säger det som nu. Den som står bredvid den andra kan ge
   en fackla med L, och två som står nära varandra vilar dubbelt så fort.
+  Vid mötet ritar ni av varandras kartor: den andras väg kommer in på det
+  egna pergamentet ([pergamentet.md](pergamentet.md)) i hens färg.
 
 ## Fotspåren
 
@@ -100,6 +103,13 @@ hela vandringen, för båda, och sparas i bilden. Man ser sina egna också.
   möten får bara en rad i loggen.
 - **Att ge:** L bredvid den andra ger henom en fackla, om hen har plats i
   packningen. Guld ger man inte (fråga 4).
+- **Att rita av kartorna:** första gången man ser den andra vid ett möte
+  får man det hen har utforskat dittills, och hen ens. Det läggs till
+  minnet som **avritat**: det syns på pergamentet och minikartan med den
+  andras färg på bläcket, men räknas inte som sett, så att kartan i
+  three.js fortfarande är svart där. Vid ett senare möte ritar man av det
+  nya. Det avritade sparas i bilden och skickas efter en omladdning som
+  det utforskade.
 - **Att vila tillsammans:** två som står inom tre rutor från varandra
   får tillbaka liv på halva tiden (`vila_tillsammans` i
   `data/sparen.json`).
@@ -163,8 +173,8 @@ Varje delsteg blir en commit, och jag stannar när allt är byggt.
    den döda vandraren, och facklorna man sätter upp.
 3. **Tecknen och de lämnade facklorna:** R med listan, märkena, L.
 4. **Ljuden genom väggarna:** vem som hör, loggraderna och ljudet.
-5. **Mötet och viskningen:** texten på skärmen, att ge, vila tillsammans
-   och den dödas sista rad.
+5. **Mötet och viskningen:** texten på skärmen, att ge, att rita av
+   kartorna, vila tillsammans och den dödas sista rad.
 6. **AI:n, simuleringen, robotarna, webbläsarprovet och dokumentationen.**
 
 ## Frågor och förslag
