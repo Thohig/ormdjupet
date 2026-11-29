@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"testing"
 
 	"djupet/grund"
@@ -85,6 +86,32 @@ func TestAILaserTeckenOchFoljerMed(t *testing.T) {
 		v.aiFoljTakt = -1000
 		if o := w.aiTeckenOchMote(k, 0, v, d); o != "m:"+itoa(a.X)+","+itoa(a.Y) {
 			t.Errorf("vid mötet gav den %q", o)
+		}
+	})
+}
+
+func TestMagikernBackar(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	k.Gor(func() {
+		w := l.vand
+		v := w.V[0]
+		g := w.djup.Ingang(0)
+		q, _, ok := golvBredvid(w.djup, g)
+		if !ok {
+			t.Skip("ingen golvruta bredvid ingången")
+		}
+		v.X, v.Y = g[0], g[1]
+		e := &varelse{ID: 5, Typ: "krypare", X: q[0], Y: q[1], Liv: 1, Jagar: 0}
+		w.Varelser = append(w.Varelser, e)
+		v.Klass = "legoknekt"
+		if o := w.aiBacka(0, v, l.data); o != "" {
+			t.Errorf("Legoknekten backade: %q", o)
+		}
+		v.Klass = "magiker"
+		o := w.aiBacka(0, v, l.data)
+		var x, y int
+		if _, err := fmt.Sscanf(o, "m:%d,%d", &x, &y); err != nil || avstand([2]int{x, y}, [2]int{e.X, e.Y}) < 2 {
+			t.Errorf("Magikern backade inte bort: %q", o)
 		}
 	})
 }

@@ -154,6 +154,7 @@ func (w *vandring) aiTeckenOchMote(k *grund.Kvall, nr int, v *vandrare, d *Data)
 	if v.AIHem {
 		return ""
 	}
+	w.aiPerson(k, v, d)
 	// Den väntar, eller följer med den andra.
 	if takt < v.aiVantaTill {
 		if v.Hall != "" || v.Mal != nil {
@@ -208,6 +209,50 @@ func (w *vandring) aiTeckenOchMote(k *grund.Kvall, nr int, v *vandrare, d *Data)
 				return fmt.Sprintf("m:%d,%d", mal[0], mal[1])
 			}
 		}
+	}
+	return ""
+}
+
+// aiPerson låter AI:n stanna och lyssna en stund när den hör något genom
+// väggarna, så gärna som personligheten vill.
+func (w *vandring) aiPerson(k *grund.Kvall, v *vandrare, d *Data) {
+	for _, l := range v.ljud {
+		if l.Takt <= v.aiHorde {
+			continue
+		}
+		v.aiHorde = l.Takt
+		if k.Fro.Slump.Float64() < v.pers(d).Lyssna {
+			v.aiVantaTill = max(v.aiVantaTill, k.Takt()+k.Takter(sekunder(1.5+1.5*k.Fro.Slump.Float64())))
+		}
+	}
+}
+
+// aiBacka låter en AI som slår på avstånd backa från en varelse som står
+// bredvid och jagar den: ett steg till den ruta bredvid som ligger längst
+// från varelsen.
+func (w *vandring) aiBacka(nr int, v *vandrare, d *Data) string {
+	if d.klass(v.Klass).varde("avstand", 1) <= 1 {
+		return ""
+	}
+	for _, e := range w.Varelser {
+		if e.Liv <= 0 || e.Jagar != nr || avstand([2]int{v.X, v.Y}, [2]int{e.X, e.Y}) > 1 {
+			continue
+		}
+		bast, bastAvst := [2]int{}, 1
+		for _, h := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			q := [2]int{v.X + h[0], v.Y + h[1]}
+			if !w.djup.Gangbar(q[0], q[1]) || w.varelseVid(q[0], q[1]) != nil || w.upptagen(nr, q[0], q[1]) {
+				continue
+			}
+			if a := avstand(q, [2]int{e.X, e.Y}); a > bastAvst {
+				bast, bastAvst = q, a
+			}
+		}
+		if bastAvst > 1 {
+			v.AIBackade++
+			return fmt.Sprintf("m:%d,%d", bast[0], bast[1])
+		}
+		return ""
 	}
 	return ""
 }

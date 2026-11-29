@@ -81,6 +81,7 @@ type vandrare struct {
 	AIGav      int `json:"aiGav,omitempty"`
 	AIFoljde   int `json:"aiFoljde,omitempty"`
 	AILaste    int `json:"aiLaste,omitempty"` // tecken den andra ristade som AI:n läste
+	AIBackade  int `json:"aiBackade,omitempty"`
 
 	// Sett är det vandraren har sett, en bitmask per chunk (sikt.go).
 	Sett map[string][]uint64 `json:"sett,omitempty"`
@@ -132,6 +133,7 @@ type vandrare struct {
 	aiUndvik    [][2]int
 	aiVantaTill int
 	aiFoljaTill int
+	aiHorde     int // det senaste ljudet AI:n har hört
 	// kort är de senaste spelkorten (spelkort.go), och sparKort när
 	// vandraren senast fick ett kort för den andras fotspår.
 	kort     []spelkort
@@ -524,6 +526,11 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	if k.Takt() < v.aiVantaTill {
 		return ""
 	}
+	// Magikern backar från en varelse som står bredvid, så att den kan slå
+	// på avstånd (ai.go).
+	if o := w.aiBacka(p.Nr, v, d); o != "" {
+		return o
+	}
 	// En varelse som jagar AI:n, eller som står bredvid, anfaller den;
 	// Magikern också på avstånd.
 	if id := w.aiMotstandare(p.Nr, v, d, v.AIHem); id != 0 {
@@ -560,14 +567,19 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	}
 	takt := k.Takt()
 	if v.AIVantar < 0 {
-		// Nyss framme: står still en stund innan nästa ruta.
-		v.AIVantar = takt + k.Takter(sekunder(lotta(k, d.AI.VantarSek)))
+		// Nyss framme: står still en stund innan nästa ruta, och ibland
+		// längre, och ser sig om (ai.go).
+		vantar := lotta(k, d.AI.VantarSek)
+		if k.Fro.Slump.Float64() < v.pers(d).TittaRunt {
+			vantar += 1 + 2*k.Fro.Slump.Float64()
+		}
+		v.AIVantar = takt + k.Takter(sekunder(vantar))
 	}
 	if takt < v.AIVantar {
 		return ""
 	}
 	v.AIVantar = -1 // nästa gång den inte har något mål har den kommit fram
-	if mal, ok := w.utforska(v, d, lag); ok {
+	if mal, ok := w.utforska(v, d, lag, k.Fro.Slump.Float64() < v.pers(d).Omvag); ok {
 		return fmt.Sprintf("m:%d,%d", mal[0], mal[1])
 	}
 	return ""
@@ -609,7 +621,7 @@ func (w *vandring) dagsAttVanda(v *vandrare, d *Data) bool {
 // utforska väljer AI:ns nästa mål bland det den har sett: en väggfackla
 // när den egna börjar ta slut, en släckt fackla när packningen har plats,
 // annars kanten mot det den inte har sett, hellre långt från ingången.
-func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
+func (w *vandring) utforska(v *vandrare, d *Data, lag, omvag bool) ([2]int, bool) {
 	dj := w.djup
 	n := dj.n
 	// Facklorna och kistorna den har sett, nära.
@@ -652,8 +664,8 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
 	start := [2]int{v.X, v.Y}
 	avst := map[[2]int]int{start: 0}
 	ko := [][2]int{start}
-	var kant, fackla, los, kista [2]int
-	bastKant := 1 << 30
+	var kant, andra, fackla, los, kista [2]int
+	bastKant, andraKant := 1<<30, 1<<30
 	harKant, harFackla, harLos, harKista := false, false, false, false
 	for len(ko) > 0 && len(avst) < 3000 {
 		p := ko[0]
@@ -675,8 +687,13 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
 				// Hur långt åt den andras håll, så mycket som personligheten
 				// letar efter henom.
 				dit := int(float64((p[0]-v.Ingang[0])*at) * 2 * v.pers(d).Leta)
-				if poang := s*2 - avstand(p, v.Ingang) - dit; p != start && poang < bastKant && !v.undviker(p) {
-					kant, bastKant, harKant = p, poang, true
+				if poang := s*2 - avstand(p, v.Ingang) - dit; p != start && !v.undviker(p) {
+					if poang < bastKant {
+						andra, andraKant = kant, bastKant
+						kant, bastKant, harKant = p, poang, true
+					} else if poang < andraKant && avstand(p, kant) > 6 {
+						andra, andraKant = p, poang
+					}
 				}
 				continue
 			}
@@ -694,6 +711,8 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
 		return los, true
 	case harKista:
 		return kista, true
+	case harKant && omvag && andraKant < 1<<30:
+		return andra, true // inte alltid den kortaste vägen
 	case harKant:
 		return kant, true
 	}
