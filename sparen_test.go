@@ -285,8 +285,12 @@ func TestMotetOchAvritningen(t *testing.T) {
 	}
 	tn := gor(k, func() int { return k.Takt() })
 	_, s := b.vanta(t, func(gv grund.Vy, _ spelarvy) bool { return gv.Takt >= tn })
-	if s.Motet == 0 || len(s.Avritat) == 0 {
-		t.Fatalf("sidan fick inte mötet eller det avritade: %d, %d", s.Motet, len(s.Avritat))
+	motet := false
+	for _, c := range s.Kort {
+		motet = motet || c.Slag == "motet" && c.Stor
+	}
+	if !motet || len(s.Avritat) == 0 {
+		t.Fatalf("sidan fick inte mötets kort eller det avritade: %v, %d", s.Kort, len(s.Avritat))
 	}
 	takter(k, 1)
 	_, s = b.vanta(t, func(gv grund.Vy, _ spelarvy) bool { return gv.Takt >= tn+1 })

@@ -89,6 +89,31 @@
         "slag": "uppe",
         "bild": "ut",
         "stor": true
+      },
+      "motet": {
+        "slag": "motet",
+        "bild": "motet",
+        "stor": true
+      },
+      "fotspar": {
+        "slag": "sparen",
+        "bild": "fotspar"
+      },
+      "uppsatt": {
+        "slag": "facklan",
+        "bild": "uppsatt"
+      },
+      "tecken": {
+        "slag": "sparen",
+        "bild": "tecken"
+      },
+      "ljud": {
+        "slag": "sparen",
+        "bild": "ljud"
+      },
+      "viskning": {
+        "slag": "sparen",
+        "bild": "viskning"
       }
     }
   }

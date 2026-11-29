@@ -320,6 +320,9 @@ func (l *lobby) upptackaTecken() {
 			}
 			v.KandaTecken[t.nyckel()] = true
 			l.loggaTill(nr, loggrad{Tecken: t.Typ})
+			if typ := l.data.teckentyp(t.Typ); typ != nil {
+				l.laggKort(v, spelkort{Slag: "sparen", Bild: "tecken", Rubrik: l.data.Text(kortNyckel("tecken")), Text: "”" + typ.Text + "”"})
+			}
 		}
 	}
 }
@@ -479,7 +482,9 @@ func (l *lobby) hor(k *grund.Kvall, sort string, x, y, kalla int) {
 		} else if a < float64(rackvidd)*2/3 {
 			avst = "bit"
 		}
-		l.loggaTill(nr, loggrad{Ljud: sort, Hall: hall, Avst: avst})
+		rad := loggrad{Ljud: sort, Hall: hall, Avst: avst}
+		l.loggaTill(nr, rad)
+		l.laggKort(v, spelkort{Slag: "sparen", Bild: "ljud", Rubrik: l.data.Text(kortNyckel("ljud")), Text: l.data.ljudText(rad)})
 		v.ljud = append(v.ljud, ljudvy{sort, takt, 1 - a/float64(rackvidd+1), dx, dy})
 		if len(v.ljud) > 6 {
 			v.ljud = v.ljud[len(v.ljud)-6:]
@@ -507,6 +512,9 @@ func (l *lobby) kollaMotet(k *grund.Kvall) {
 		if w.Motet == 0 {
 			w.Motet = k.Takt()
 			l.logga("logg_mote")
+			for _, v := range w.V {
+				l.kortUr(v, "motet")
+			}
 		} else {
 			l.logga("logg_mote_igen")
 		}
@@ -581,7 +589,7 @@ func (w *vandring) tillsammans(v *vandrare) bool {
 
 // viskningar ger den som når en död vandrare en sista rad, byggd av det
 // som hände: vad som dödade henom och åt vilket håll hen var på väg.
-func (l *lobby) viskningar() {
+func (l *lobby) viskningar(k *grund.Kvall) {
 	for nr, a := range l.vand.V {
 		if a.Uppe || a.Dod {
 			continue
@@ -594,7 +602,11 @@ func (l *lobby) viskningar() {
 				a.Viskat = map[int]bool{}
 			}
 			a.Viskat[n] = true
-			l.loggaTill(nr, loggrad{Viskning: n + 1, Orsak: b.DogAv, Hall: b.DogHall})
+			rad := loggrad{Viskning: n + 1, Orsak: b.DogAv, Hall: b.DogHall}
+			l.loggaTill(nr, rad)
+			if q := k.Plats(n); q != nil {
+				l.laggKort(a, spelkort{Slag: "sparen", Bild: "viskning", Rubrik: l.data.Text(kortNyckel("viskning")), Text: l.data.viskText(q.Namn, rad)})
+			}
 		}
 	}
 }
@@ -713,4 +725,29 @@ func (w *vandring) korsning(v *vandrare) bool {
 		}
 	}
 	return vagar >= 3
+}
+
+// sagSpar ger den som ser den andras färska fotspår ett kort, högst
+// varannan minut.
+func (l *lobby) sagSpar(takt int) {
+	grans := l.data.takter(l.data.Sparen.FotsparSek)
+	for nr, v := range l.vand.V {
+		if v.Uppe || v.Dod || v.sparKort > 0 && takt-v.sparKort < l.data.takter(120) {
+			continue
+		}
+	andra:
+		for n, a := range l.vand.V {
+			if n == nr {
+				continue
+			}
+			for key, f := range a.Spar {
+				x, y, ok := tolkaChunkNyckel(key)
+				if ok && takt-f.Takt < grans/2 && v.ser(x, y) {
+					v.sparKort = takt
+					l.kortUr(v, "fotspar")
+					break andra
+				}
+			}
+		}
+	}
 }

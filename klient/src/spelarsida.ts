@@ -38,7 +38,6 @@ type Spelvy = {
   tecken?: Teckenvy[];
   teckenlista?: Teckentyp[];
   ljud?: Ljudvy[];
-  motet?: number;
   kort?: Kortvy[];
   avritat?: { cx: number; cy: number; bitar: string }[];
   uppsatta?: Uppsattvy[];
@@ -389,9 +388,6 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   const slut = v.fas === "slut";
   const paIngangen = !!jag && !jag.uppe && jag.x === jag.ingang[0] && jag.y === jag.ingang[1];
   $("slutet").hidden = !slut;
-  // Mötet står stort i sex sekunder.
-  const motet = !!s.motet && (v.takt ?? 0) - s.motet < 6000 / v.taktMs;
-  if ($("motet").hidden === motet) $("motet").hidden = !motet;
   $("tillLobbyn").hidden = !slut || !s.spelledare;
   $("gaUpp").hidden = slut || !paIngangen;
   $("taFacklan").hidden = slut || !(s.kanTa || s.kanOppna || s.kanSatta) || !!jag?.uppe || !!jag?.dod || !!s.oppnar;

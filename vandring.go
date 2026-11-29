@@ -122,8 +122,10 @@ type vandrare struct {
 	aiSpar     int
 	aiLjud     int
 	aiFoljTakt int
-	// kort är de senaste spelkorten (spelkort.go).
-	kort []spelkort
+	// kort är de senaste spelkorten (spelkort.go), och sparKort när
+	// vandraren senast fick ett kort för den andras fotspår.
+	kort     []spelkort
+	sparKort int
 }
 
 func (v *vandrare) paIngangen() bool { return [2]int{v.X, v.Y} == v.Ingang }

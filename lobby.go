@@ -197,7 +197,6 @@ type spelarvy struct {
 	Teckenlista   []Teckentyp `json:"teckenlista,omitempty"`
 	Ljud          []ljudvy    `json:"ljud,omitempty"`     // de senaste ljuden genom väggarna
 	Kort          []spelkort  `json:"kort,omitempty"`     // de senaste spelkorten (spelkort.go)
-	Motet         int         `json:"motet,omitempty"`    // takten då vandrarna först möttes
 	Avritat       []avritatvy `json:"avritat,omitempty"`  // det man har ritat av vid mötena, när det har ändrats
 	Varelser      []varelsevy `json:"varelser,omitempty"` // varelserna man ser
 	Guld          int         `json:"guld"`               // guldet den egna vandraren bär
@@ -379,7 +378,9 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 				} else if l.vand.ta(v, l.data) {
 					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
 				} else if !l.taTillbaka(p.Nr, v) {
-					l.vand.sattUpp(p.Nr, v, takt, l.data)
+					if l.vand.sattUpp(p.Nr, v, takt, l.data) {
+						l.kortUr(v, "uppsatt", l.radFacklor(v))
+					}
 				}
 			case "l":
 				l.laggFackla(k, p.Nr, v)
@@ -426,7 +427,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 	l.vand.glomSpar(takt, l.data)
 	l.vand.slocknaUppsatta(takt)
 	l.upptackaTecken()
-	l.viskningar()
+	l.viskningar(k)
+	l.sagSpar(takt)
 	l.vand.vakna(l.data)
 	l.vand.varelsernasTakt(k, l.data)
 	for _, e := range l.vand.Varelser {
@@ -520,7 +522,6 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	v.Tecken = l.kandaTecken(jag)
 	v.Ljud = jag.ljud
 	v.Kort = jag.kort
-	v.Motet = l.vand.Motet
 	if l.avritatSkickad == nil {
 		l.avritatSkickad = map[*grund.Klient]int{}
 	}

@@ -1,5 +1,14 @@
 {
   "spelarsidan": {
+    "kort_motet": "You have met",
+    "kort_motet_text": "You have copied each other's maps.",
+    "kort_fotspar": "Fresh footprints",
+    "kort_fotspar_text": "The other walked here a moment ago.",
+    "kort_uppsatt": "A torch on the wall",
+    "kort_uppsatt_text": "It lights the way for you both until it burns out.",
+    "kort_tecken": "A carved sign",
+    "kort_ljud": "Through the wall",
+    "kort_viskning": "A last whisper",
     "kort_kista": "A chest",
     "kort_kista_text": "The lid gives, and something glitters.",
     "kort_guld_golvet": "Gold on the floor",
@@ -31,8 +40,6 @@
     "kort_slocknad_text": "You see only what is closest, and the creatures hit more easily.",
     "rad_facklor": "{n} in the pack.",
     "logg_mote_igen": "You see each other again.",
-    "motet_rubrik": "You have met",
-    "motet_text": "You have copied each other's maps.",
     "viskning": "{namn} lies here. They whisper: “{orsak} … I was heading {hall} …”",
     "viskning_tyst": "{namn} lies here, silent. They were heading {hall}.",
     "ljud_strid": "Fighting can be heard, {avstand} to the {hall}.",
