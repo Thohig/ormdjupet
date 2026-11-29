@@ -71,7 +71,7 @@ webbläsare, får tillbaka sin plats. Med `-ai 1` tar AI-kamraten den andra
 platsen.
 
 När båda är redo trycker spelledaren Gå ner, i lobbyn eller på värdsidan.
-Var och en börjar i sitt ingångsrum, 6–10 chunks från den andra. Nere går
+Var och en börjar i sitt ingångsrum, 4–7 chunks från den andra. Nere går
 man med piltangenterna eller WASD så länge de hålls, eller till en ruta
 med ett tryck, runt väggarna; Esc stannar. På sin egen ingång går man upp med
 Gå upp eller U, och när båda är uppe är vandringen slut. Tappar någon
@@ -97,7 +97,8 @@ tänds när den tända slocknar, eller med T. Den som har gått upp ser den
 andra fortsätta.
 
 I lobbyn väljer var och en en klass: Legoknekten håller fronten, Tjuven
-hittar guld och fällor, och Magikern slår på avstånd. Varelserna syns i
+hittar guld och fällor och smyger förbi varelserna, och Magikern slår på
+avstånd. Varelserna syns i
 facklans sken och jagar den de ser. Man anfaller genom att gå mot en,
 med ett tryck på den eller med G för den närmaste; Magikern når en som
 syns inom fem rutor. Liven står som hjärtan bredvid facklan, och den som
@@ -261,8 +262,9 @@ som gick i mörker, hur länge vandringen varade, hur många som dog per
 klass, hur mycket guld som kom upp, hur många tecken och facklor AI:n
 lämnade och hur ofta den följde spår, och hur ofta de möts när AI:n inte
 följer spår, och dödsfallen, guldet och hur långt de kom per
-personlighet, och hur nära två AI-vandrare kom varandra när de inte
-möttes. `-personlighet forsiktig,girig` väljer personligheterna för
+personlighet, hur nära två AI-vandrare kom varandra när de inte
+möttes, varför AI:n vände hem (flykt, facklorna eller längst bort), och
+hur många som kom fram till rämnan och över den. `-personlighet forsiktig,girig` väljer personligheterna för
 de två. Ändra siffrorna i `data/ai.json`, `data/djupet.json`,
 `data/varelser.json`, `data/strid.json` och de andra, och kör igen.
 

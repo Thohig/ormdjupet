@@ -4,6 +4,17 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Fler möten** (`docs/losa-tradar.md`). AI:n går mot den andra och
+  håller sig nära ingångarnas rad, så att den hittar samma korsning;
+  den väntar vid öppna korsningar och går ut igen efter vilan (`ut_igen`).
+  Ingångarna ligger 4–7 chunks isär, och en öppen korsning finns alltid
+  nära ingångarnas rad i alla möteslägen. Två AI-vandrare möts i 15–18 %,
+  27–30 % och 32–42 % (förut 0–5 %).
+- **Tjuven smyger** (`syn_mot` −2 i `data/klasser.json`) och har inte
+  längre ett liv mindre; svagheten är att hon slår svagt.
+- **Spelkortet står ovanför minikartan på telefonen**, och ”Sparat” på
+  värdsidan byter språk direkt.
+- **Förslaget om ryggsäcken och dockan** står i `docs/ryggsacken.md`.
 - **Idéer och att göra.** Det som har skjutits till senare står i
   `docs/ideer.md`, och lösa trådar i `docs/todo.md`.
 - **Reläet `relay.primal.net` byttes mot `nos.lol`.** Det stängde ute

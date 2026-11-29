@@ -130,7 +130,7 @@ senare steg fylls i när stegen byggs.
   byggd från fröet och chunkens läge (`grund.Delslump`). Varje kant mellan
   två chunks har **portar** som båda är överens om. En chunk är **salar**
   (rum och korridorer) eller **grottor**. Varje vandrare har en **ingång**,
-  en trappa mitt i sitt **ingångsrum**, 6–10 chunks från den andra.
+  en trappa mitt i sitt **ingångsrum**, 4–7 chunks från den andra.
   **Gå ner** tar båda dit från lobbyn; **gå upp** gör man på sin egen
   ingång, och vandringen är slut när båda är uppe.
 - **rämnan** och **korsningarna**: rämnan går mellan ingångarna, oändligt
@@ -161,14 +161,17 @@ senare steg fylls i när stegen byggs.
 - **provläget** (`-ai 2`, bara lokalt): båda platserna är AI-vandrare
   (`Regler.BaraAI`), och värdsidans **Titta** öppnar spelarsidan som
   **åskådare** (`?titta=0`) med den vandrarens sikt. **AI:n utforskar**
-  kanten av det den har sett, åt den andras håll, och vänder hem när
+  kanten av det den har sett, åt den andras håll och nära ingångarnas
+  rad (`kantPoang`), väntar vid öppna korsningar, och vänder hem när
   facklorna inte räcker eller efter personlighetens `langst_bort` rutor.
+  Den som **flyr** går ut igen efter vilan, högst `ut_igen` gånger.
   `-simulera 200 -ai 2` mäter hur ofta två AI-vandrare möts.
 - **den platta kartan** (`klient/src/platt.ts`): djupet platt ovanifrån,
   bara när WebGL saknas. `go run . -karta` ritar djupet som en bild och
   `-simulera` mäter det.
 - **klassen** (`data/klasser.json`): **Legoknekten**, **Tjuven** eller
-  **Magikern**, vald på kortet i lobbyn. AI:n väljer själv.
+  **Magikern**, vald på kortet i lobbyn. AI:n väljer själv. Tjuven
+  **smyger** (`syn_mot`): varelserna ser hen på kortare håll.
 - **varelserna** (`varelser.go`, `data/varelser.json`): läggs ut per
   chunk, fler och farligare längre bort, **vaknar** när en vandrare kommer
   inom två chunks, **jagar** den de ser och ger upp `koppel` rutor
@@ -278,3 +281,9 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   krönikan med båda vägarna (A), och GitHub och Pages (B), som börjar
   först när användaren har sagt ja och namnet är bestämt. Allt är byggt,
   och spelet ligger ute.
+- [docs/losa-tradar.md](docs/losa-tradar.md): lösa trådar ur todo.md:
+  mötena, Tjuven, kortet på telefonen och ”Sparat”. Byggt; mötena i
+  Ibland och Ofta når inte målen än, och frågorna 4 och 5 väntar på svar.
+- [docs/ryggsacken.md](docs/ryggsacken.md): förslaget om ryggsäcken och
+  dockan i Ultima Onlines anda. Väntar på svar på frågorna; inget är
+  byggt.

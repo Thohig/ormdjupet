@@ -32,7 +32,8 @@ Det som är fel eller oklart i det som redan finns står i [todo.md](todo.md).
 ## Innehållet
 
 - **Föremål** ([forslag.md](forslag.md)): passiva föremål, förbannelser och
-  föremål med två sidor, som vänder efter djup eller tid.
+  föremål med två sidor, som vänder efter djup eller tid. Förslaget om
+  ryggsäcken och dockan står i [ryggsacken.md](ryggsacken.md).
 - **Ekot och golvet som vrider sig** ([varelserna.md](varelserna.md),
   fråga 5): de två fällorna som passade sämre i realtid.
 - **Fler klasser** ur Ormtornet, men bara när användaren ber om det
