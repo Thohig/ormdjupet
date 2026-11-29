@@ -4,6 +4,12 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Grunden, steg 4: skalet och WebAssembly.** `verktyg/bygg-sida.sh`
+  bygger Djupet som en sida, med kvällen i `djupet.wasm`, och
+  `verktyg/servera.sh` lämnar ut den på hela wifit. Spelledaren öppnar
+  sidan och kommer till skalet, som visar värdsidan. Den andra ansluter
+  med länken `#rum=<kod>&nyckel=<nyckel>`. Kvällen sparas i fliken, så att
+  en omladdning av skalet ger tillbaka lobbyn med samma platser och Redo.
 - **Grunden, steg 3: lobbyn lokalt.** `./starta.sh` öppnar värdsidan,
   och två flikar ser varandra i lobbyn med var sin prick, ett slumpat
   namn och Redo. Kvällen har två platser, och AI-kamraten kan ta den
