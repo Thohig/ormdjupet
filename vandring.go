@@ -50,10 +50,15 @@ type vandrare struct {
 	AIUpp    int `json:"aiUpp,omitempty"`
 	AIVantar int `json:"aiVantar,omitempty"`
 
-	// vag är vägen till målet, som söks en gång och följs steg för steg.
-	// Den sparas inte i bilden; den söks igen när den behövs.
+	// Sett är det vandraren har sett, en bitmask per chunk (sikt.go).
+	Sett map[string][]uint64 `json:"sett,omitempty"`
+
+	// vag är vägen till målet, som söks en gång och följs steg för steg,
+	// och sikt det vandraren ser. De sparas inte i bilden; de räknas igen
+	// när de behövs.
 	vag    [][2]int
 	vagMal [2]int
+	sikt   *sikt
 }
 
 func (v *vandrare) paIngangen() bool { return [2]int{v.X, v.Y} == v.Ingang }
@@ -63,7 +68,9 @@ func (v *vandrare) paIngangen() bool { return [2]int{v.X, v.Y} == v.Ingang }
 type vandring struct {
 	V    map[int]*vandrare `json:"v"` // på plats
 	Mote string            `json:"mote"`
-	djup *Djup
+	// Motet är takten då vandrarna först såg varandra, 0 innan.
+	Motet int `json:"motet,omitempty"`
+	djup  *Djup
 }
 
 // nyVandring bygger djupet och ställer var och en vid sin ingång.
@@ -85,7 +92,17 @@ func nyVandring(k *grund.Kvall, d *Data, mote string) *vandring {
 // byggDjupet lägger ut djupet för vandringens frö och mötesläge.
 func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup = nyttDjup(k.Fro.Nu, &d.Djupet, w.Mote)
+	w.djup.vaggfacklaRadie = d.Sikten.VaggfacklaRadie
 }
+
+// sikten ger det vandraren ser, och räknar det om det behövs.
+func (w *vandring) sikten(v *vandrare, d *Data) *sikt {
+	w.uppdateraSikt(v, v.radie(d), d.Sikten.SiktMax)
+	return v.sikt
+}
+
+// radie är hur långt vandrarens fackla lyser.
+func (v *vandrare) radie(d *Data) int { return d.Sikten.Radie }
 
 // lotta ger ett tal mellan de två, med fröets slump.
 func lotta(k *grund.Kvall, mellan [2]float64) float64 {

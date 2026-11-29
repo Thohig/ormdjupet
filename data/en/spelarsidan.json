@@ -51,6 +51,7 @@
     "logg_aterfick": "{namn} is walking again.",
     "logg_gar_ner": "You go down, each through your own entrance.",
     "logg_upp": "{namn} went up.",
+    "logg_mote": "You see each other in the deep.",
     "logg_slut": "Both are up. The descent is over.",
     "logg_avslutad": "The host ended the descent.",
     "logg_lobbyn": "Back in the lobby.",

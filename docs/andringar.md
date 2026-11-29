@@ -4,6 +4,14 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Sikten, steg 1: sikten i Go.** `sikt.go` räknar vad varje vandrare
+  ser med skuggkastning på rutnätet: rutor med fri sikt inom facklans
+  radie, och rutor som en väggfackla lyser upp, högst 24 rutor bort
+  (`data/sikten.json`). Det utforskade sparas per vandrare och chunk i
+  bilden. Sidan får sikten när den ändras och det utforskade med varje
+  chunk, och den andra bara när hen syns; annars skenet från hens fackla
+  om man har fri sikt dit. Första gången båda ser varandra säger loggen
+  det.
 - **Kartan, steg 4: webbläsarprovet och dokumentationen.** Kartan går
   lättare när det går trögt, och utan WebGL ritas den platta kartan.
   Webbläsarprovet provar kartan snett ovanifrån på dator och telefon,

@@ -1,0 +1,18 @@
+{
+  "_om": "Sikten och facklan (sikt.go, docs/sikten.md). Man ser det man har fri sikt till som antingen ligger inom den egna facklans radie eller är upplyst av en väggfackla, men aldrig längre än sikt_max rutor. Det man har sett minns man.",
+  "sikten": {
+    "_facklan": "Facklan brinner i brinntid sekunder. De sista slocknar_sista sekunderna krymper radien från radie till radie_slocknande, och när den har slocknat ser man radie_slocknad rutor. Man bär högst facklor_max släckta facklor, och nästa tänds när den tända slocknar.",
+    "brinntid": 360,
+    "slocknar_sista": 90,
+    "radie": 6,
+    "radie_slocknande": 2,
+    "radie_slocknad": 1,
+    "facklor_max": 3,
+    "_ljuset": "Hur långt en väggfackla lyser, och hur långt man högst ser, också till upplysta rum. Båda i rutor.",
+    "vaggfackla_radie": 5,
+    "sikt_max": 24,
+    "_ai": "AI-kamraten vänder hem när facklorna som är kvar räcker till vägen hem gånger ai_marginal, och tar en väggfackla när den egna har mindre än ai_ta_fackla kvar.",
+    "ai_marginal": 1.6,
+    "ai_ta_fackla": 0.5
+  }
+}

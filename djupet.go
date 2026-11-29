@@ -132,6 +132,14 @@ type Djup struct {
 	// chunkkolumn ramna-1 och ramna.
 	ingangX [2]int
 	ramna   int
+
+	// Ljuset (sikt.go): rutorna varje väggfackla lyser upp, väggfacklorna
+	// som har tagits, hur långt de lyser, och en version som ökar när
+	// ljuset ändras.
+	ljus            map[[3]int]map[[2]int]bool
+	borta           map[[2]int]bool
+	vaggfacklaRadie int
+	ljusversion     int
 }
 
 // nyttDjup lägger ut ingångarna och rämnan för fröet. Chunkarna byggs när
@@ -141,7 +149,10 @@ func nyttDjup(fro uint64, d *Djupdata, mote string) *Djup {
 	if !ok {
 		m = d.Motet["ibland"]
 	}
-	dj := &Djup{fro: fro, d: d, mote: m, n: d.Chunk, chunks: map[[2]int]*Chunk{}, kors: map[int]korsning{}}
+	dj := &Djup{
+		fro: fro, d: d, mote: m, n: d.Chunk, chunks: map[[2]int]*Chunk{}, kors: map[int]korsning{},
+		ljus: map[[3]int]map[[2]int]bool{}, borta: map[[2]int]bool{}, vaggfacklaRadie: 5,
+	}
 	r := dj.slump(delIngangar)
 	avst := mellan(r, d.IngangarAvstand)
 	dj.ingangX = [2]int{-avst / 2, -avst/2 + avst}

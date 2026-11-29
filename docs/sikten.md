@@ -74,6 +74,13 @@ servern.
   rummet blir mörkt för båda. De tagna facklorna sparas i vandringen, i
   bilden, och skickas till sidorna, som tar bort dem från kartan och
   ljusbilden.
+- **Att hitta facklor** (användaren 2026-11-29): generatorn lägger ut
+  släckta facklor på golvet, några per chunk och oftare längre från
+  ingångarna (`data/djupet.json`). Den som går på en tar upp den om
+  packningen har plats; man bär högst tre (`facklor_max`). När den tända
+  facklan slocknar tänds nästa ur packningen av sig själv, och med T, eller
+  knappen bredvid mätaren, tänds en ny tidigare. En upplockad fackla är
+  borta för båda, som en tagen väggfackla.
 - Siffrorna står i `data/sikten.json`.
 
 ## Sikten på kartan
