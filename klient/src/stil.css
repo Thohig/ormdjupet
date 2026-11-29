@@ -230,17 +230,28 @@ body.slut #loggen,
 body.slut .facklan, body.slut .status, body.slut .kartrad, body.slut .styrning,
 body.slut .zoomknappar, body.slut .zoomniva, body.slut .minikartan,
 body.slut .spelkort, body.slut .storkort, body.slut .teckenval,
-body.slut .ryggsacken, body.slut .kistan { display: none; }
+body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
 /* Ryggsäcken och kistans fönster (src/ryggsacken.ts), på pergament som
    pergamentet. På datorn ligger säcken till höger och kistan bredvid; på
    telefonen är säcken ett blad över nedre halvan. */
-.ryggsacken, .kistan {
+.ryggsacken, .kistan, .dockan {
   position: absolute; z-index: 5; background: #e9d9b0; color: #2a1e12; border-radius: 10px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, .65); padding: 10px 12px; text-align: left;
 }
 .ryggsacken { right: 14px; top: 150px; width: 320px; }
 .kistan { right: 348px; top: 150px; width: 220px; display: flex; flex-direction: column; gap: 8px; }
-.ryggsacken h3, .kistan h3 { margin: 0; font-size: 15px; color: #6b4a24; }
+/* Dockan till vänster, med figuren och platserna under. */
+.dockan { left: 14px; top: 96px; width: 300px; }
+.dk-figur { display: block; width: 100%; height: 170px; border-radius: 8px; background: radial-gradient(ellipse at 50% 60%, #d8c08c, #b89660); }
+.dk-platser { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-top: 6px; }
+.dk-plats {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; min-height: 64px;
+  background: #f3e6c4; color: #6b5a40; border: 1px dashed #b89660; border-radius: 6px; font-size: 11px;
+}
+.dk-plats.har { border-style: solid; color: #2a1e12; }
+.dk-plats:disabled { opacity: 1; cursor: default; }
+.dk-namn { text-align: center; line-height: 1.15; }
+.dockan h3, .ryggsacken h3, .kistan h3 { margin: 0; font-size: 15px; color: #6b4a24; }
 .rs-huvud { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .rs-huvud button, .kistan button.liten { color: #6b4a24; border-color: #6b4a24; }
 .kistan button.liten { background: #6b4a24; color: #f3e6c4; }
@@ -268,12 +279,16 @@ body.slut .ryggsacken, body.slut .kistan { display: none; }
 .rs-visa > span:nth-child(2) { flex: 1; }
 .rs-ikon { width: 34px; height: 34px; flex: none; }
 .rs-listrad { display: flex; gap: 6px; align-items: center; }
-.rs-listrad .andra { color: #6b4a24; border-color: #6b4a24; }
+.rs-listrad .andra { color: #6b4a24; border-color: #6b4a24; white-space: nowrap; }
 .ryggsacken.smal .rs-yta { height: auto; max-height: 34vh; overflow-y: auto; background: none; display: flex; flex-direction: column; gap: 4px; }
 .ryggsacken.smal .rs-hjalp { display: none; }
 @media (max-width: 700px) {
   .ryggsacken { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 50vh; overflow-y: auto; }
   .kistan { left: 8px; right: 8px; top: 64px; width: auto; }
+  .dockan { left: 8px; right: 8px; top: 8px; width: auto; max-height: 46vh; overflow-y: auto; }
+  .dk-figur { height: 110px; }
+  /* Loggen och knappen uppe till höger ligger över dockan på telefonen. */
+  body.dockan-oppen #loggen, body.dockan-oppen main > header { display: none; }
 }
 /* Krönikan (src/kronikan.ts): kartan, en rad per händelse med var sin spalt
    och mitten emellan, och hur det slutade. */

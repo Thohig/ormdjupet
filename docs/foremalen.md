@@ -189,3 +189,51 @@ Mötena ligger kvar vid målen. Fler dog än förut (21–28 per läge), mest
 Tjuven: 104 av 276 mot 83 förut. AI:n stannar nu vid kistorna och
 högarna, så vandringarna blir andra än förut, och skillnaden kan vara
 slumpen; den mäts igen i steg 2, när föremålen gör något.
+
+## Byggt: steg 2
+
+Dockan är byggd som planen säger (`dockan.go`, `klient/src/dockan.ts`),
+med de här avvikelserna och tilläggen:
+
+- **Ljudet** (`ljud`): spelet har inga ljud från stegen, så värdet ändrar
+  hur långt de ljud man själv orsakar hörs genom väggarna (strid och
+  skrik). Mjuka stövlar halverar det, ringbrynjan dubblar det.
+- **Sikten** (`sikt`) ändrar hur långt man högst ser, och **radien**
+  (`radie`) facklans ljus.
+- **Räckvidden** (`avstand`) gäller bara en klass som slår på avstånd:
+  trollstaven ger inte Legoknekten ett anfall på avstånd.
+- **Straffen** står i `data/foremal.json` (`straff`): ringbrynjan tar
+  Tjuvens smygande och två rutor av Magikerns räckvidd, och järnhjälmen
+  en ruta.
+- **Facklan:** ett föremål i vänster hand eller i båda händerna som inte
+  själv har `brinntid` släcker den, och den läggs undan med tiden den
+  hade kvar (`Slackt`). T och att ta en väggfackla (F) tar av det och
+  tänder facklan igen. Ingen ny fackla tänds av sig själv medan handen är
+  upptagen. Oljelyktan sitter i vänster hand och bär lågan: facklan
+  brinner dubbelt så länge med den.
+- **Det man har på sig väger**, som det i ryggsäcken.
+- **Korten** för föremålen säger nu platsen, vad det gör, straffet och om
+  det släcker facklan, och kontrollen av datafilerna ser att texterna
+  finns.
+- **På telefonen** ligger dockan överst och ryggsäcken nederst, var för
+  sig, i stället för i samma blad; listan i ryggsäcken har Ta på. På
+  datorn tar man på genom att dra till dockan eller dubbelklicka, och ett
+  klick på en plats tar av.
+- **Den andras släckta fackla** lyser inte längre på kartan (`slocknad`
+  för den man ser), så den som bär en sköld syns gå i mörker.
+
+**AI:n** tar på sig det som höjer siffrorna mest för dess klass
+(`aiPoang` i `ai.go`), men aldrig något som släcker facklan.
+
+**Mätt** med `-simulera 60 -ai 2`, fröna 1001 och 2001:
+
+| Mötesläge | Möttes | Dog | Föremål upp, av dem på sig | Bar för mycket |
+| --- | --- | --- | --- | --- |
+| Sällan | 17–22 % | 23–26 av 120 | 143–175, 113–137 | 3–14 av 120 |
+| Ibland | 33–38 % | 15–20 av 120 | 136–161, 114–136 | 5–9 av 120 |
+| Ofta | 47–60 % | 7–21 av 120 | 140–174, 111–137 | 4–9 av 120 |
+
+Mötena ligger kvar vid målen. Färre dör än i steg 1 (112 av 720 mot 151),
+och färre än innan föremålen (125): de hjälper, men inte så mycket att
+striden blir lätt. Tjuven dog i 79 av 276 och Magikern i 23 av 225, så
+Tjuven dör fortfarande oftast.

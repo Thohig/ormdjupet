@@ -226,6 +226,10 @@ type spelarvy struct {
 	Tyngd      float64     `json:"tyngd,omitempty"`
 	TyngdGrans float64     `json:"tyngdGrans,omitempty"`
 	Bredvid    []foremalvy `json:"bredvid,omitempty"`
+	// Pa är det man har på sig, och Slackt sant när facklan släcktes av
+	// något i vänster hand (dockan.go).
+	Pa     []foremalvy `json:"pa,omitempty"`
+	Slackt bool        `json:"slackt,omitempty"`
 }
 
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
@@ -268,6 +272,10 @@ type vandrarvy struct {
 	Traffad int  `json:"traffad,omitempty"`
 	// Tid är hur många takter det senaste steget tog, 0 för som vanligt.
 	Tid int `json:"tid,omitempty"`
+	// Bar är det vandraren har på sig, som figuren visar, och Slocknad
+	// sant när facklan inte brinner (dockan.go).
+	Bar      []string `json:"bar,omitempty"`
+	Slocknad bool     `json:"slocknad,omitempty"`
 }
 
 func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
@@ -444,7 +452,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 				// F öppnar en kista bredvid, tar en väggfackla, eller sätter
 				// upp en fackla ur packningen på muren.
 				if l.vand.borjaOppna(v, takt, l.data) {
-				} else if l.vand.ta(v, l.data) {
+				} else if _, vagg := l.vand.vaggfackla(v); vagg && l.taVaggfackla(v) {
 					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
 				} else if !l.taTillbaka(p.Nr, v) {
 					if l.vand.sattUpp(p.Nr, v, takt, l.data) {
@@ -454,9 +462,15 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 			case "l":
 				l.laggFackla(k, p.Nr, v)
 			case "tand":
-				v.tand(l.data)
+				l.tandFacklan(v)
 			default:
-				if sort, id, x, y, ok := tolkaForemal(o); ok {
+				if sort, id, ok := tolkaDockan(o); ok {
+					if sort == "pa" {
+						l.taPa(v, id)
+					} else {
+						l.taAv(v, id)
+					}
+				} else if sort, id, x, y, ok := tolkaForemal(o); ok {
 					switch sort {
 					case "k":
 						l.taForemal(v, id)
@@ -625,6 +639,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	// Ryggsäcken och det som ligger bredvid i en hög eller en öppen kista
 	// (foremal.go). Den andra får aldrig ens ryggsäck.
 	v.Ryggsack = l.data.foremalvyer(jag.Ryggsack)
+	v.Pa, v.Slackt = l.data.foremalvyer(jag.Pa), jag.Slackt > 0
 	v.Tyngd, v.TyngdGrans = jag.tyngd(l.data), l.data.Foremal.TyngdGrans
 	if !jag.Uppe && !jag.Dod {
 		for _, h := range l.vand.hogarBredvid(jag) {
@@ -663,6 +678,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 		v.Vandrare = append(v.Vandrare, vandrarvy{
 			Nr: n, Klass: w.Klass, X: w.X, Y: w.Y, FranX: w.FranX, FranY: w.FranY, Steg: w.Steg, Uppe: w.Uppe, Ingang: w.Ingang,
 			Liv: w.Liv, MaxLiv: w.MaxLiv, Dod: w.Dod, DogTakt: w.DogTakt, Slag: w.Slag, Traffad: w.Traffad, Tid: w.StegTakter,
+			Bar: w.bar(), Slocknad: w.Fackla <= 0,
 		})
 	}
 	sort.Slice(v.Vandrare, func(i, j int) bool { return v.Vandrare[i].Nr < v.Vandrare[j].Nr })

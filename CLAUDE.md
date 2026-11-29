@@ -193,8 +193,14 @@ senare steg fylls i när stegen byggs.
   ryggsäcken, där föremålen ligger fritt (`p:id,x,y`) och dras ut för att
   **släppas** på golvet (`s:id`). **Tyngden** är föremålen, facklorna och
   guldet; över gränsen går man långsammare. Den andra ser aldrig ens
-  ryggsäck. **Dockan**, att ta på sig det, kommer i steg 2
-  ([docs/foremalen.md](docs/foremalen.md)).
+  ryggsäck.
+- **dockan** (`dockan.go`, `klient/src/dockan.ts`): det man **har på sig**
+  (`pa:id`, `av:id`), öppnad med P, på **platserna** huvudet, halsen,
+  axlarna (manteln), kroppen, vänster och höger hand (eller båda),
+  fingret, bältet och fötterna. Det lägger sina **värden** till klassens
+  (`d.varde`), med **straff** för vissa klasser, och syns på figuren för
+  båda. **Facklan sitter i vänster hand**: en sköld eller ett vapen för
+  båda händerna **släcker** den, och T tänder den igen och tar av det.
 - **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång och syns sedan för båda.

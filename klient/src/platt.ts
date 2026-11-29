@@ -64,6 +64,8 @@ export type Vandrarvy = {
   franY: number;
   steg: number;
   tid?: number; // hur många takter steget tar, om det inte är som vanligt
+  bar?: string[]; // det vandraren har på sig (dockan)
+  slocknad?: boolean; // facklan brinner inte
   uppe?: boolean;
   ingang: [number, number];
 };

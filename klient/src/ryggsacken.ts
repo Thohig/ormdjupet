@@ -12,7 +12,10 @@ import { bild } from "./kortbilder";
 import type { Kortvy } from "./spelkort";
 
 // Foremalvy är ett föremål som kvällen skickar (foremalvy i foremal.go).
-export type Foremalvy = { id: number; typ: string; namn: string; kort: string; bild: string; tyngd: number; x?: number; y?: number };
+export type Foremalvy = {
+  id: number; typ: string; namn: string; kort: string; bild: string; tyngd: number; plats: string;
+  rader?: { text: string; ton?: string }[]; x?: number; y?: number;
+};
 
 // Sackvy är det ryggsäcken visar.
 export type Sackvy = {
@@ -38,6 +41,7 @@ export class Ryggsacken {
   oppet = false;
   private senast = ""; // det som ritades senast, så att samma inte ritas om
   private drar: HTMLElement | null = null;
+  private kortTimer = 0; // kortet väntar, så att ett dubbelklick hinner ta på i stället
   private vy: Sackvy | null = null;
 
   constructor(
@@ -49,6 +53,7 @@ export class Ryggsacken {
     private onska: (o: string) => void,
     private visaKort: (k: Kortvy) => void,
     private smal: () => boolean, // telefonen
+    private overDockan: (x: number, y: number) => boolean, // släpps det på dockan tas det på
   ) {}
 
   vaxla() {
@@ -72,7 +77,7 @@ export class Ryggsacken {
   private kort(f: Foremalvy, nr: number): Kortvy {
     const v = this.vy;
     const rad = v ? t("rad_tyngd", { n: tal(f.tyngd), bar: tal(v.tyngd), grans: tal(v.grans) }) : "";
-    return { nr, slag: "foremal", bild: f.bild, rubrik: f.namn, text: f.kort, rader: rad ? [{ text: rad }] : [] };
+    return { nr, slag: "foremal", bild: f.bild, rubrik: f.namn, text: f.kort, rader: [...(f.rader ?? []), ...(rad ? [{ text: rad }] : [])] };
   }
 
   uppdatera(v: Sackvy) {
@@ -130,7 +135,7 @@ export class Ryggsacken {
       const r = this.yta.getBoundingClientRect();
       b.style.left = ((e.clientX - r.left) / r.width) * 100 + "%";
       b.style.top = ((e.clientY - r.top) / r.height) * 100 + "%";
-      b.classList.toggle("ut", !inom(this.rot.getBoundingClientRect(), e.clientX, e.clientY));
+      b.classList.toggle("ut", !inom(this.rot.getBoundingClientRect(), e.clientX, e.clientY) && !this.overDockan(e.clientX, e.clientY));
     };
     const slapp = (e: PointerEvent) => {
       if (!start) return;
@@ -138,7 +143,13 @@ export class Ryggsacken {
       this.drar = null;
       this.senast = "";
       if (!flyttad) {
-        this.visaKort(this.kort(f, -1 - i));
+        clearTimeout(this.kortTimer);
+        this.kortTimer = window.setTimeout(() => this.visaKort(this.kort(f, -1 - i)), 250);
+        return;
+      }
+      if (this.overDockan(e.clientX, e.clientY)) {
+        b.classList.remove("ut");
+        this.onska("pa:" + f.id);
         return;
       }
       if (!inom(this.rot.getBoundingClientRect(), e.clientX, e.clientY)) {
@@ -156,9 +167,14 @@ export class Ryggsacken {
       this.drar = null;
       this.senast = "";
     };
-    // Utan pekare (tangentbordet) visar Enter kortet.
+    // Utan pekare (tangentbordet) visar Enter kortet, och ett dubbelklick
+    // tar på det.
     b.onclick = (e) => {
       if (e.detail === 0) this.visaKort(this.kort(f, -1 - i));
+    };
+    b.ondblclick = () => {
+      clearTimeout(this.kortTimer);
+      if (nere) this.onska("pa:" + f.id);
     };
     return b;
   }
@@ -174,9 +190,11 @@ export class Ryggsacken {
     visa.onclick = () => this.visaKort(this.kort(f, -1 - i));
     rad.append(visa);
     if (nere) {
+      const pa = el("button", "andra liten", t("ta_pa"));
+      pa.onclick = () => this.onska("pa:" + f.id);
       const slapp = el("button", "andra liten", t("slapp"));
       slapp.onclick = () => this.onska("s:" + f.id);
-      rad.append(slapp);
+      rad.append(pa, slapp);
     }
     return rad;
   }

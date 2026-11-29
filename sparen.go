@@ -457,6 +457,10 @@ func vaderstreck(dx, dy int) string {
 func (l *lobby) hor(k *grund.Kvall, sort string, x, y, kalla int) {
 	d := l.data.Sparen
 	rackvidd := d.Ljud[sort]
+	// Det man har på sig hörs längre eller kortare (ljud i foremal.json).
+	if v := l.vand.V[kalla]; v != nil {
+		rackvidd = int(float64(rackvidd)*l.data.varde(v, "ljud", 1) + 0.5)
+	}
 	takt := k.Takt()
 	for nr, v := range l.vand.vandrare() {
 		if nr == kalla || v.Uppe || v.Dod || v.ser(x, y) {

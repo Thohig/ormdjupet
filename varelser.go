@@ -281,7 +281,7 @@ func (w *vandring) serVandrare(e *varelse, t *Varelsetyp, d *Data) int {
 		if v.Uppe || v.Dod {
 			continue
 		}
-		syn := max(1, t.Syn+int(d.klass(v.Klass).varde("syn_mot", 0)))
+		syn := max(1, t.Syn+int(d.varde(v, "syn_mot", 0)))
 		if v.Fackla <= 0 {
 			syn = min(syn, 2)
 		}

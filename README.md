@@ -138,7 +138,16 @@ föremålen där man lade dem och flyttas genom att dras, och det man drar
 ut ur säcken släpps på golvet, där den andra kan hitta det; på telefonen
 är säcken en lista med Släpp. Ett tryck visar föremålets kort. Föremålen,
 facklorna och guldet väger, och den som bär mer än gränsen går
-långsammare. Att ta på sig föremålen kommer senare.
+långsammare.
+
+P, eller knappen Docka, visar det du har på dig: figuren och platserna
+runt den. Dra ett föremål från ryggsäcken till dockan, eller dubbelklicka
+på det, för att ta på det, och klicka på en plats för att ta av det; på
+telefonen har listan Ta på. Det du har på dig syns på figuren, också för
+den andra, och ger dig kraft, försvar, liv, längre ljus och annat som
+kortet säger. Ringbrynjan tar Tjuvens smygande, och tung rustning gör att
+Magikern når kortare. Facklan sitter i vänster hand: en sköld eller en
+yxa släcker den, och T tänder den igen och tar av det som satt där.
 
 AI-kamraten har en personlighet: den försiktiga vänder tidigt, den giriga
 går långt efter guld, och den nyfikna letar efter dig och följer dina
@@ -341,7 +350,7 @@ hjärtana och guldet syns och ett slag med G mot en varelse som syns (en
 observation när ingen gör det, som oftast vid ingången), minikartan,
 att öppna pergamentet med K och ett tryck på minikartan, sätta en nål med
 ett högerklick och stänga det med K och krysset, att öppna ryggsäcken med I
-och knappen och stänga den, att rista ett tecken med
+och dockan med P och knapparna och stänga dem, att rista ett tecken med
 R och med knappen, att ett spelkort vänds upp när telefonen tar en fackla
 och försvinner vid ett tryck, krönikan i slutet på datorn och
 telefonen och efter en omladdning, att byta
@@ -471,7 +480,8 @@ svenska texten saknar.
   senast såg den andra och de utforskade chunkarna efter en omladdning
 - `klasser.go`, `varelser.go`, `strid.go`, `skatter.go`, `fallor.go` och `foremal.go`
   klasserna, varelserna, striden och döden, kistorna och guldet,
-  fällorna, och föremålen, ryggsäcken och tyngden
+  fällorna, och föremålen, ryggsäcken och tyngden, och `dockan.go` det man
+  har på sig
 - `vandringssimulering.go` simuleringen av vandringar (`-simulera -ai 2`)
 - `vard.go` värdsidans adresser
 - `data.go`, `namn.go`, `installningar.go` datafilerna, namnen och
@@ -486,7 +496,7 @@ svenska texten saknar.
     `src/minne.ts` det man ser och har sett, `src/minikartan.ts` och
     `src/pergamentet.ts` minikartan och pergamentet, `src/ljuden.ts` ljuden
     genom väggarna, `src/kronikan.ts` krönikan, `src/ryggsacken.ts`
-    ryggsäcken och kistans fönster, `src/spelkort.ts` och `src/kortbilder.ts`
+    ryggsäcken och kistans fönster, `src/dockan.ts` dockan, `src/spelkort.ts` och `src/kortbilder.ts`
     spelkorten
     och deras motiv (alla syns på `kortbilder.html`), och `src/platt.ts`
     den platta kartan utan WebGL

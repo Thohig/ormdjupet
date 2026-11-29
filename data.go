@@ -104,7 +104,7 @@ var oversattning = grund.Oversattningsregler{
 			strings.HasPrefix(s, ".spelkort.") || strings.HasPrefix(s, ".kronikan.") ||
 			strings.HasPrefix(s, ".ai.personligheter[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].klasser")) || strings.HasSuffix(s, "].bild") ||
 			strings.HasPrefix(s, ".sparen.tecken[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].glyf")) ||
-			strings.HasPrefix(s, ".foremal.typer[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].plats") || strings.Contains(s, "].varden") || strings.Contains(s, "].vikter"))
+			strings.HasPrefix(s, ".foremal.typer[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].plats") || strings.Contains(s, "].varden") || strings.Contains(s, "].vikter") || strings.Contains(s, "].straff"))
 	},
 	Utan: func(s string) bool { return s == ".namn.fornamn" },
 }

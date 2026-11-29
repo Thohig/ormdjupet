@@ -437,6 +437,76 @@ function fastPa(kropp: THREE.Group, id: string, bredd = 0): void {
     case "mynt_hal":
       satt(del(geo("myntring", () => new THREE.TorusGeometry(0.05, 0.02, 4, 10)), lam(0xe8b84a)), -0.1, 0.88, 0.23);
       break;
+    // Föremålen man har på sig (data/foremal.json, docs/foremalen.md).
+    case "laderhuva":
+      satt(del(geo("läderhuva", () => new THREE.SphereGeometry(0.215, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2)), lam(0x8a6234)), 0, HUVUD + 0.02, 0);
+      break;
+    case "jarnhjalm": {
+      const g = new THREE.Group();
+      const m = lam(0x7a7670);
+      g.add(del(geo("järnhjälm", () => new THREE.SphereGeometry(0.235, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2)), m));
+      g.add(del(geo("hjälmnäsa", () => new THREE.BoxGeometry(0.035, 0.13, 0.03)), m, 0, -0.04, 0.23));
+      satt(g, 0, HUVUD + 0.01, 0);
+      break;
+    }
+    case "benamulett":
+      satt(del(geo("benamulett", () => new THREE.ConeGeometry(0.035, 0.11, 5)), lam(0xefe6cc)), 0, 0.9, 0.23, Math.PI, 0, 0);
+      break;
+    case "laderjacka":
+      satt(del(geo("väst", () => new THREE.CylinderGeometry(0.235, 0.215, 0.34, 9, 1, true)), lam(0x8a6234)), 0, 0.86, 0);
+      break;
+    case "ringbrynja":
+      satt(del(geo("brynja", () => new THREE.CylinderGeometry(0.245, 0.225, 0.46, 9, 1, true)), lam(0x8a8680)), 0, 0.8, 0);
+      break;
+    case "mork_mantel": {
+      const b = geo("mörkmantel", () => {
+        const l = new THREE.BoxGeometry(0.5, 0.86, 0.03);
+        l.translate(0, -0.43, 0);
+        return l;
+      });
+      satt(del(b, lam(0x2a2434)), 0, AXLAR - 0.02, -0.29, 0.22, 0, 0);
+      break;
+    }
+    case "kortsvard":
+      satt(del(geo("kortsvärd", () => new THREE.BoxGeometry(0.03, 0.42, 0.06)), lam(METALL)), 0.26, 0.5, 0.1, 0.2, 0, 0);
+      break;
+    case "stridsyxa": {
+      const g = new THREE.Group();
+      g.add(del(geo("yxskaft", () => new THREE.CylinderGeometry(0.025, 0.025, 0.8, 5)), lam(TRA)));
+      g.add(del(geo("yxblad", () => new THREE.BoxGeometry(0.22, 0.16, 0.03)), lam(METALL), 0.1, 0.32, 0));
+      satt(g, 0, 0.86, -0.27, 0, 0, 0.7);
+      break;
+    }
+    case "rund_skold": {
+      const g = new THREE.Group();
+      g.add(del(geo("rundsköld", () => new THREE.CylinderGeometry(0.26, 0.26, 0.05, 10)), lam(0x8a6234)));
+      g.add(del(geo("sköldkant", () => new THREE.TorusGeometry(0.26, 0.02, 4, 12)), lam(0x4a4844), 0, 0, 0, ));
+      g.children[1].rotation.x = Math.PI / 2;
+      satt(g, -0.42, 0.74, 0.08, 0, 0, Math.PI / 2);
+      break;
+    }
+    case "oljelykta":
+      satt(del(geo("lykta", () => new THREE.BoxGeometry(0.1, 0.14, 0.1)), lam(0xf0d080, { emissive: 0x6a4a10 })), -0.3, 0.5, 0.1);
+      break;
+    case "trollstav": {
+      const g = new THREE.Group();
+      g.add(del(geo("trollstav", () => new THREE.CylinderGeometry(0.025, 0.03, 1.1, 5)), lam(TRA)));
+      g.add(del(geo("stavsten", () => new THREE.IcosahedronGeometry(0.07, 0)), lam(0x5fb0a0, { emissive: 0x0a2a24 }), 0, 0.58, 0));
+      satt(g, 0.05, 0.9, -0.28, 0, 0, -0.5);
+      break;
+    }
+    case "mjuka_stovlar":
+    case "jarnskodda_kangor": {
+      const m = lam(id === "mjuka_stovlar" ? 0x7a6a58 : 0x4a4844);
+      for (const x of [-0.11, 0.11]) satt(del(geo("stövel", () => new THREE.BoxGeometry(0.15, 0.14, 0.22)), m), x, 0.07, 0.03);
+      break;
+    }
+    case "guldpung":
+      satt(del(geo("guldpung", () => new THREE.IcosahedronGeometry(0.075, 0)), lam(0x8a6234)), 0.22, 0.52, 0.16);
+      break;
+    case "ljuskupa":
+      satt(del(geo("ljuskupa", () => new THREE.CylinderGeometry(0.08, 0.05, 0.05, 8)), lam(0xb8b4aa)), -0.2, 0.62, -0.2, Math.PI / 2, 0, 0);
+      break;
     case "rostkrona": {
       const g = new THREE.Group();
       const rost = lam(0xa0522d);

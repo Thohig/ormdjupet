@@ -238,7 +238,7 @@ func (w *vandring) aiPerson(k *grund.Kvall, v *vandrare, d *Data) {
 // bredvid och jagar den: ett steg till den ruta bredvid som ligger längst
 // från varelsen.
 func (w *vandring) aiBacka(nr int, v *vandrare, d *Data) string {
-	if d.klass(v.Klass).varde("avstand", 1) <= 1 {
+	if d.varde(v, "avstand", 1) <= 1 {
 		return ""
 	}
 	for _, e := range w.Varelser {
@@ -325,6 +325,23 @@ func (w *vandring) aiTaForemal(v *vandrare, d *Data) string {
 	if v.AIFlydde {
 		return ""
 	}
+	// Det som är bättre än det den har på sig tar den på, utom det som
+	// släcker facklan (dockan.go).
+	for _, f := range v.Ryggsack {
+		t := d.foremalstyp(f.Typ)
+		if t == nil || t.blockerar() {
+			continue
+		}
+		battre := aiPoang(t, v, d)
+		for _, g := range v.Pa {
+			if gt := d.foremalstyp(g.Typ); gt != nil && overlappar(platserFor(t.Plats), platserFor(gt.Plats)) {
+				battre -= aiPoang(gt, v, d)
+			}
+		}
+		if battre > 0 {
+			return "pa:" + strconv.Itoa(f.ID)
+		}
+	}
 	tal := v.tyngd(d)
 	for _, h := range w.hogarBredvid(v) {
 		for _, f := range h.Foremal {
@@ -335,4 +352,29 @@ func (w *vandring) aiTaForemal(v *vandrare, d *Data) string {
 		}
 	}
 	return ""
+}
+
+// aiVikter är hur mycket AI:n bryr sig om varje värde; för en faktor
+// räknas hur långt den är från 1.
+var aiVikter = map[string]float64{
+	"kraft": 2, "forsvar": 2, "liv": 3, "radie": 1, "sikt": 1, "syn_mot": -1, "kistguld": 2,
+	"brinntid": 2, "vila": -2, "fast": -1, "ljud": -0.5,
+}
+
+// aiPoang är hur bra föremålet är för AI-vandraren och dess klass.
+func aiPoang(t *Foremalstyp, v *vandrare, d *Data) float64 {
+	p := 0.0
+	for _, varden := range []map[string]float64{t.Varden, t.Straff[v.Klass]} {
+		for namn, x := range varden {
+			if faktorVarden[namn] {
+				x--
+			}
+			vikt := aiVikter[namn]
+			if namn == "avstand" && d.klass(v.Klass).varde("avstand", 0) > 0 {
+				vikt = 1
+			}
+			p += vikt * x
+		}
+	}
+	return p
 }

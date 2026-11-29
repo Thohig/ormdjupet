@@ -7,6 +7,7 @@ package main
 // golvet, där den andra kan hitta det.
 
 import (
+	"maps"
 	"math"
 	"math/rand/v2"
 	"slices"
@@ -26,6 +27,8 @@ type Foremalstyp struct {
 	Tyngd  float64            `json:"tyngd"`
 	Vikter []Avstvikt         `json:"vikter"`
 	Varden map[string]float64 `json:"varden"`
+	// Straff är värden som läggs till för en klass som bär föremålet.
+	Straff map[string]map[string]float64 `json:"straff,omitempty"`
 }
 
 // Foremaldata är föremålen och tyngden ur data/foremal.json.
@@ -79,8 +82,29 @@ func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
 				k.Fel(fil, "%s: okänt värde %q", t.ID, v)
 			}
 		}
+		for klass, varden := range t.Straff {
+			if !slices.ContainsFunc(d.Klasser, func(c Klass) bool { return c.ID == klass }) {
+				k.Fel(fil, "%s: straff för den okända klassen %q", t.ID, klass)
+			}
+			for v := range varden {
+				if !foremalsVarden[v] {
+					k.Fel(fil, "%s: okänt värde %q i straffet", t.ID, v)
+				}
+			}
+		}
 		if !slices.Contains(d.Spelkort.Motiv, motivFor(t.Bild, t.ID)) {
 			k.Fel(fil, "%s har motivet %q, som inte står i spelkort.json", t.ID, motivFor(t.Bild, t.ID))
+		}
+	}
+	// Texterna som korten bygger ihop (foremalsRader).
+	for _, p := range dockansPlatser {
+		if _, ok := d.Spelarsidan["plats_"+p]; !ok {
+			k.Fel("spelarsidan.json", "platsen %s saknar sin text plats_%s", p, p)
+		}
+	}
+	for v := range foremalsVarden {
+		if _, ok := d.Spelarsidan["varde_"+v]; !ok {
+			k.Fel("spelarsidan.json", "värdet %s saknar sin text varde_%s", v, v)
 		}
 	}
 	for _, t := range d.Varelser.Typer {
@@ -190,7 +214,10 @@ func (w *vandring) tappar(e *varelse, t *Varelsetyp, d *Data) string {
 // tyngd är hur mycket vandraren bär: föremålen, facklorna och guldet.
 func (v *vandrare) tyngd(d *Data) float64 {
 	t := float64(v.Facklor)*d.Foremal.TyngdFackla + float64(v.Guld)/100*d.Foremal.TyngdGuld
-	for _, f := range v.Ryggsack {
+	if v.Slackt > 0 {
+		t += d.Foremal.TyngdFackla
+	}
+	for _, f := range slices.Concat(v.Ryggsack, v.Pa) {
 		if ft := d.foremalstyp(f.Typ); ft != nil {
 			t += ft.Tyngd
 		}
@@ -281,7 +308,7 @@ func (l *lobby) taForemal(v *vandrare, id int) []foremal {
 	l.vand.stadaHogar()
 	for _, f := range tagna {
 		if t := l.data.foremalstyp(f.Typ); t != nil {
-			l.laggKort(v, spelkort{Slag: "foremal", Bild: motivFor(t.Bild, t.ID), Rubrik: t.Namn, Text: t.Kort, Rader: []kortrad{l.radTyngd(v, t)}})
+			l.laggKort(v, spelkort{Slag: "foremal", Bild: motivFor(t.Bild, t.ID), Rubrik: t.Namn, Text: t.Kort, Rader: append(l.data.foremalsRader(t), l.radTyngd(v, t))})
 		}
 	}
 	return tagna
@@ -344,14 +371,16 @@ func (w *vandring) stadaHogar() {
 
 // ryggsackvy är ett föremål som sidan visar, med texterna.
 type foremalvy struct {
-	ID    int     `json:"id"`
-	Typ   string  `json:"typ"`
-	Namn  string  `json:"namn"`
-	Kort  string  `json:"kort"`
-	Bild  string  `json:"bild"`
-	Tyngd float64 `json:"tyngd"`
-	X     float64 `json:"x,omitempty"`
-	Y     float64 `json:"y,omitempty"`
+	ID    int       `json:"id"`
+	Typ   string    `json:"typ"`
+	Namn  string    `json:"namn"`
+	Kort  string    `json:"kort"`
+	Bild  string    `json:"bild"`
+	Tyngd float64   `json:"tyngd"`
+	Plats string    `json:"plats"`
+	Rader []kortrad `json:"rader,omitempty"` // var det bärs och vad det gör, som på kortet
+	X     float64   `json:"x,omitempty"`
+	Y     float64   `json:"y,omitempty"`
 }
 
 // foremalvyer ger föremålen med texterna.
@@ -362,7 +391,47 @@ func (d *Data) foremalvyer(fs []foremal) []foremalvy {
 		if t == nil {
 			continue
 		}
-		ut = append(ut, foremalvy{f.ID, f.Typ, storForsta(t.Namn), t.Kort, motivFor(t.Bild, t.ID), t.Tyngd, f.X, f.Y})
+		ut = append(ut, foremalvy{f.ID, f.Typ, storForsta(t.Namn), t.Kort, motivFor(t.Bild, t.ID), t.Tyngd, t.Plats, d.foremalsRader(t), f.X, f.Y})
 	}
 	return ut
 }
+
+// foremalsRader är raderna på föremålets kort: var det bärs, vad det gör
+// och straffet för en klass.
+func (d *Data) foremalsRader(t *Foremalstyp) []kortrad {
+	rader := []kortrad{{Text: d.Text("rad_bars", "plats", d.Text(nyckel("plats_", t.Plats)))}}
+	varden := func(m map[string]float64) string {
+		var delar []string
+		for _, namn := range slices.Sorted(maps.Keys(m)) {
+			delar = append(delar, d.Text(nyckel("varde_", namn), "n", d.vardeTal(namn, m[namn])))
+		}
+		return strings.Join(delar, ", ")
+	}
+	if len(t.Varden) > 0 {
+		rader = append(rader, kortrad{storForsta(varden(t.Varden)) + ".", "gold"})
+	}
+	for _, c := range d.Klasser {
+		if s, ok := t.Straff[c.ID]; ok {
+			rader = append(rader, kortrad{d.Text("rad_straff", "klass", c.Namn, "varden", varden(s)), "varn"})
+		}
+	}
+	if t.blockerar() {
+		rader = append(rader, kortrad{d.Text("rad_handen"), "varn"})
+	}
+	return rader
+}
+
+// vardeTal skriver ett värde: +1 och −1, eller ×2 för en faktor.
+func (d *Data) vardeTal(namn string, x float64) string {
+	if faktorVarden[namn] {
+		return "×" + d.tal(x)
+	}
+	if x < 0 {
+		return "−" + d.tal(-x)
+	}
+	return "+" + d.tal(x)
+}
+
+// nyckel bygger ihop en textnyckel; kontrollen av datafilerna ser att
+// texterna finns (kontrolleraForemal).
+func nyckel(forled, namn string) string { return forled + namn }

@@ -19,6 +19,7 @@ import { Spelkort, type Kortvy } from "./spelkort";
 import { bild } from "./kortbilder";
 import { Kronikan, type Kronika } from "./kronikan";
 import { Ryggsacken, type Foremalvy } from "./ryggsacken";
+import { Dockan } from "./dockan";
 
 // Spelvy är Ormdjupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -66,6 +67,8 @@ type Spelvy = {
   bredvid?: Foremalvy[];
   tyngd?: number;
   tyngdGrans?: number;
+  pa?: Foremalvy[];
+  slackt?: boolean;
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -127,10 +130,14 @@ const ljuden = new Ljuden();
 const spelkort = new Spelkort($("spelkort"), $("storkort"), () => matchMedia("(max-width: 700px)").matches);
 // Ryggsäcken (I) och kistans fönster (ryggsacken.ts). Ett tryck på ett
 // föremål visar dess kort stort.
+// Dockan (P), med det man har på sig (dockan.ts).
+const dockan = new Dockan($("dockan"), $("dockPlatser"), harWebGL() ? $<HTMLCanvasElement>("dockFigur") : null, (o) => onska(o));
 const ryggsacken = new Ryggsacken(
   $("ryggsacken"), $("sackYta"), $("sackInfo"), $("kistan"), $("kistYta"), (o) => onska(o), (k) => spelkort.visaStort(k),
-  () => matchMedia("(max-width: 700px)").matches,
+  () => matchMedia("(max-width: 700px)").matches, (x, y) => dockan.over(x, y),
 );
+$("stangDockan").onclick = () => dockan.stang();
+$("oppnaDockan").onclick = () => dockan.vaxla();
 $("stangSacken").onclick = () => ryggsacken.stang();
 $("oppnaSacken").onclick = () => ryggsacken.vaxla();
 $("taAllt").onclick = () => onska("k:alla");
@@ -304,6 +311,8 @@ window.addEventListener("keydown", (e) => {
     pergamentet.vaxla();
   } else if (e.key === "i" || e.key === "I") {
     ryggsacken.vaxla();
+  } else if (e.key === "p" || e.key === "P") {
+    dockan.vaxla();
   } else if (e.key === "m" || e.key === "M") {
     minikartan.vaxla();
   } else if (e.key === "z" || e.key === "Z") {
@@ -389,6 +398,7 @@ function rita() {
     karta.stanna();
     pergamentet.stang();
     ryggsacken.stang();
+    dockan.stang();
   }
   $("loggen").hidden = !spel || spel.logg.length === 0;
   if (spel) $("logg").replaceChildren(...spel.logg.map((r) => el("li", "", r)));
@@ -442,6 +452,8 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   $("rista").hidden = !nere;
   $("laggFackla").hidden = !nere || !(s.facklor ?? 0);
   $("oppnaSacken").hidden = !nere;
+  $("oppnaDockan").hidden = !nere;
+  if (jag) dockan.uppdatera({ pa: s.pa ?? [], klass: jag.klass, farg: platsfarg(jag.nr), nere });
   ryggsacken.uppdatera({
     ryggsack: s.ryggsack ?? [], bredvid: s.bredvid ?? [], tyngd: s.tyngd ?? 0, grans: s.tyngdGrans ?? 0,
     guld: s.guld ?? 0, facklor: s.facklor ?? 0, nere, sprak: s.sprak,
@@ -456,6 +468,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   else if (jag?.uppe) text = t("du_ar_uppe");
   else if (plats?.overtagen) text = t("ai_gar_for_dig");
   else if (paIngangen) text = t("pa_ingangen");
+  else if (s.slackt && fackla <= 0) text = t("facklan_slackt");
   else if (fackla <= 0) text = t("slocknad");
   $("vandringText").textContent = text;
   // Åskådaren kan följa den andra.
@@ -467,7 +480,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     text = t("tittar_pa", { namn: jagNamn }) + (text ? " " + text : "");
     $("vandringText").textContent = text;
   }
-  $("kartrad").hidden = !text && $("gaUpp").hidden && $("taFacklan").hidden && $("folj").hidden && $("rista").hidden && $("oppnaSacken").hidden;
+  $("kartrad").hidden = !text && $("gaUpp").hidden && $("taFacklan").hidden && $("folj").hidden && $("rista").hidden && $("oppnaSacken").hidden && $("oppnaDockan").hidden;
   $("styrning").textContent = slut || vv.du < 0 ? "" : t(matchMedia("(pointer: coarse)").matches ? "styrning_tryck" : "styrning");
 }
 
@@ -524,6 +537,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   minikartan: () => minikartan.syns,
   pergamentet: () => pergamentet.oppet,
   ryggsacken: () => ryggsacken.oppet,
+  dockan: () => dockan.oppet,
   skarmpunkt: (x: number, y: number) => karta3d?.skarmpunkt(x, y),
   narmasteFackla: (x: number, y: number) => karta3d?.narmasteFackla(x, y) ?? null,
 };

@@ -8,6 +8,7 @@ package main
 // den som förlorar sitt sista liv dör: packningen blir liggande.
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -54,9 +55,9 @@ func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse, narstrid
 	t := d.varelsetyp(e.Typ)
 	v.Slag, v.Strid = takt, takt
 	l.hor(k, "strid", e.X, e.Y, nr)
-	kraft := c.Kraft
+	kraft := c.Kraft + int(d.varde(v, "kraft", 0))
 	if narstrid {
-		kraft += int(c.varde("narstrid", 0))
+		kraft += int(d.varde(v, "narstrid", 0))
 	}
 	if !d.traffar(k, kraft, t.Forsvar) {
 		return
@@ -93,8 +94,12 @@ func (w *vandring) dor(e *varelse, takt int, t *Varelsetyp, d *Data) {
 // avstandsAnfall är Magikerns anfall: en varelse som syns inom klassens
 // avstånd, med fri sikt.
 func (l *lobby) avstandsAnfall(k *grund.Kvall, nr int, v *vandrare, id int) bool {
-	c := l.data.klass(v.Klass)
-	rackvidd := int(c.varde("avstand", 0))
+	// Bara en klass som slår på avstånd kan nå längre med det den har på
+	// sig (dockan.go).
+	rackvidd := 0
+	if l.data.klass(v.Klass).varde("avstand", 0) > 0 {
+		rackvidd = int(l.data.varde(v, "avstand", 0))
+	}
 	e := l.vand.varelseMedID(id)
 	if rackvidd <= 0 || e == nil || e.Liv <= 0 || !v.ser(e.X, e.Y) {
 		return false
@@ -145,7 +150,7 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	if v.Fackla <= 0 {
 		kraft += d.Strid.MorkerKraft
 	}
-	if !d.traffar(k, kraft, d.klass(v.Klass).Forsvar) {
+	if !d.traffar(k, kraft, d.klass(v.Klass).Forsvar+int(d.varde(v, "forsvar", 0))) {
 		return
 	}
 	v.Liv -= t.Skada
@@ -174,15 +179,18 @@ func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare, orsak string) 
 	v.FranX, v.FranY = v.X, v.Y
 	v.DogTakt = k.Takt()
 	l.hor(k, "dor", v.X, v.Y, nr)
-	if v.Guld > 0 || v.Facklor > 0 || len(v.Ryggsack) > 0 {
+	if v.Slackt > 0 {
+		v.Facklor, v.Slackt = v.Facklor+1, 0
+	}
+	if v.Guld > 0 || v.Facklor > 0 || len(v.Ryggsack) > 0 || len(v.Pa) > 0 {
 		h := &hog{X: v.X, Y: v.Y, Guld: v.Guld, Facklor: v.Facklor, Dod: nr + 1}
-		for _, f := range v.Ryggsack {
+		for _, f := range slices.Concat(v.Ryggsack, v.Pa) {
 			f.X, f.Y = 0, 0
 			h.Foremal = append(h.Foremal, f)
 		}
 		l.vand.Hogar = append(l.vand.Hogar, h)
 	}
-	v.Guld, v.Facklor, v.Ryggsack = 0, 0, nil
+	v.Guld, v.Facklor, v.Ryggsack, v.Pa = 0, 0, nil, nil
 	for _, e := range l.vand.Varelser {
 		if e.Jagar == nr {
 			e.Jagar, e.Mal = -1, nil
@@ -197,7 +205,7 @@ func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare, orsak string) 
 // vila ger tillbaka ett liv till den som inte har stridit på en stund,
 // fortare för två som står nära varandra.
 func (v *vandrare) vila(takt int, d *Data, tillsammans bool) {
-	sek := d.Strid.VilaSek
+	sek := d.Strid.VilaSek * d.varde(v, "vila", 1)
 	if tillsammans {
 		sek *= d.Sparen.VilaTillsammans
 	}
