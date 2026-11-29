@@ -253,3 +253,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/ai.md](docs/ai.md): steg 8 i förslaget, AI-kamraten med
   personligheter (försiktig, girig, nyfiken) i `data/ai.json`, som läser
   tecknen, följer med vid mötet och känns som en person. Allt är byggt.
+- [docs/slutet.md](docs/slutet.md): steg 9 i förslaget, det sista:
+  krönikan med båda vägarna (A), och GitHub och Pages (B), som börjar
+  först när användaren har sagt ja och namnet är bestämt. Förslag;
+  väntar på godkännande.
