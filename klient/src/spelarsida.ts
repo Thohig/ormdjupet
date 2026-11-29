@@ -15,6 +15,7 @@ import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
 import { Pergamentet } from "./pergamentet";
 import { Ljuden, type Ljudvy } from "./ljuden";
+import { Spelkort, type Kortvy } from "./spelkort";
 
 // Spelvy är Djupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -38,6 +39,7 @@ type Spelvy = {
   teckenlista?: Teckentyp[];
   ljud?: Ljudvy[];
   motet?: number;
+  kort?: Kortvy[];
   avritat?: { cx: number; cy: number; bitar: string }[];
   uppsatta?: Uppsattvy[];
   oppnar?: number;
@@ -113,6 +115,7 @@ if (harWebGL()) {
 // pergamentet när man trycker på den.
 const pergamentet = new Pergamentet($("pergamentet"), $<HTMLCanvasElement>("pergamentCanvas"), $("stangPergamentet"), $("nalval"), (o) => onska(o));
 const ljuden = new Ljuden();
+const spelkort = new Spelkort($("spelkort"), $("storkort"), () => matchMedia("(max-width: 700px)").matches);
 const minikartan = new Minikartan($<HTMLCanvasElement>("minikartan"), () => pergamentet.oppna());
 
 // visaNiva skriver kamerans nivå mellan knapparna, en stund efter bytet.
@@ -150,6 +153,7 @@ const kanal = oppnaKanal({
           minikartan.glom();
           pergamentet.glom();
           ljuden.glom();
+          spelkort.glom();
         }
         if (spel.chunks) {
           for (const c of spel.chunks) minne.chunk(c, spel.chunkSida ?? 32);
@@ -157,7 +161,10 @@ const kanal = oppnaKanal({
         }
         if (spel.ser) minne.nyttSer(spel.ser, spel.chunkSida ?? 32);
         if (spel.avritat) minne.nyttAvritat(spel.avritat, spel.chunkSida ?? 32);
-        if (vy.fas === "omgang") ljuden.nya(spel.ljud ?? []);
+        if (vy.fas === "omgang") {
+          ljuden.nya(spel.ljud ?? []);
+          spelkort.nya(spel.kort ?? []);
+        }
         if (vy.du >= 0) besked = "";
         byttSprak("spelarsidan", spel.sprak).then((bytt) => bytt && rita());
         rita();

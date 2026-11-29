@@ -18,6 +18,7 @@ type Varelsetyp struct {
 	ID       string     `json:"id"`
 	Namn     string     `json:"namn"`
 	Kort     string     `json:"kort"`
+	Bild     string     `json:"bild,omitempty"` // spelkortets motiv, annars id:t
 	Liv      int        `json:"liv"`
 	Skada    int        `json:"skada"`
 	Kraft    int        `json:"kraft"`

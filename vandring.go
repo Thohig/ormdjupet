@@ -122,6 +122,8 @@ type vandrare struct {
 	aiSpar     int
 	aiLjud     int
 	aiFoljTakt int
+	// kort är de senaste spelkorten (spelkort.go).
+	kort []spelkort
 }
 
 func (v *vandrare) paIngangen() bool { return [2]int{v.X, v.Y} == v.Ingang }

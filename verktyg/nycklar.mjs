@@ -52,5 +52,11 @@ for (const [fil, standard] of filer) {
     }
   }
 }
+// Spelkortens motiv: de som data/spelkort.json säger finns ska finnas i
+// klient/src/kortbilder.ts, och tvärtom.
+const ritade = new Set([...las("klient/src/kortbilder.ts").matchAll(/^B\.([a-z_]+) = /gm)].map((m) => m[1]));
+const motiv = new Set(JSON.parse(las("data/spelkort.json")).spelkort.motiv);
+for (const m of motiv) if (!ritade.has(m)) { console.log(`spelkort.json: motivet ${m} ritas inte i kortbilder.ts`); saknas++; }
+for (const m of ritade) if (!motiv.has(m)) { console.log(`kortbilder.ts: motivet ${m} står inte i spelkort.json`); saknas++; }
 if (saknas) process.exit(1);
 console.log("Alla textnycklar finns i datafilerna.");

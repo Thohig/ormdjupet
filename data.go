@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -54,6 +54,7 @@ type Data struct {
 	Skatter     Skattdata         `json:"skatter"`
 	Fallor      Falldata          `json:"fallor"`
 	Sparen      Spardata          `json:"sparen"`
+	Spelkort    Kortdata          `json:"spelkort"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -98,6 +99,7 @@ var oversattning = grund.Oversattningsregler{
 		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") ||
 			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden")) ||
 			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id") ||
+			strings.HasPrefix(s, ".spelkort.") || strings.HasSuffix(s, "].bild") ||
 			strings.HasPrefix(s, ".sparen.tecken[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].glyf"))
 	},
 	Utan: func(s string) bool { return s == ".namn.fornamn" },
@@ -173,6 +175,9 @@ func laggTill(d, del *Data) {
 	if del.Sparen.FotsparSek != 0 {
 		d.Sparen = del.Sparen
 	}
+	if len(del.Spelkort.Ordning) > 0 {
+		d.Spelkort = del.Spelkort
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -226,6 +231,7 @@ func (d *Data) kontrollera() error {
 	d.Skatter.kontrollera(&k)
 	d.Sparen.kontrollera(&k)
 	d.kontrolleraLjud(&k)
+	d.kontrolleraKorten(&k)
 	d.Fallor.kontrollera(&k)
 	if d.Strid.Liv < 1 || d.Strid.Liv > 20 {
 		k.Fel("strid.json", "liv ska vara 1–20 (%d)", d.Strid.Liv)

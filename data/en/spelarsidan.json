@@ -1,5 +1,14 @@
 {
   "spelarsidan": {
+    "kort_fackla_tagen": "A torch from the wall",
+    "kort_fackla_tagen_text": "Your own burns as if new.",
+    "kort_fackla_hittad": "A torch on the floor",
+    "kort_fackla_hittad_text": "Out, but it can be lit.",
+    "kort_fackla_ny": "A new torch",
+    "kort_fackla_ny_text": "The old one burnt out, and you lit one from the pack.",
+    "kort_slocknad": "The torch goes out",
+    "kort_slocknad_text": "You see only what is closest, and the creatures hit more easily.",
+    "rad_facklor": "{n} in the pack.",
     "logg_mote_igen": "You see each other again.",
     "motet_rubrik": "You have met",
     "motet_text": "You have copied each other's maps.",

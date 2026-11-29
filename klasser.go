@@ -14,6 +14,7 @@ import (
 type Klass struct {
 	ID      string             `json:"id"`
 	Namn    string             `json:"namn"`
+	Bild    string             `json:"bild,omitempty"` // spelkortets motiv, annars id:t
 	Text    string             `json:"text"`
 	Styrka  string             `json:"styrka"`
 	Svaghet string             `json:"svaghet"`

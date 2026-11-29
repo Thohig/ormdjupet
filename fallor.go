@@ -21,6 +21,7 @@ type Fallatyp struct {
 	Slack    bool       `json:"slack"`
 	Larm     bool       `json:"larm"`
 	Gomd     float64    `json:"gomd"`
+	Bild     string     `json:"bild,omitempty"` // spelkortets motiv, annars id:t
 	Vikter   []Avstvikt `json:"vikter"`
 	Texter   []string   `json:"texter"`
 }

@@ -97,6 +97,71 @@ details[open] > summary { margin-bottom: 8px; }
 }
 .zoomniva.syns { opacity: 1; }
 #karta { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
+/* Spelkorten (src/spelkort.ts): de vänds upp från baksidan, som ur en lek.
+   Raden står till höger ovanför minikartan, och det stora kortet mitt på
+   kartan. Framsidan bestämmer höjden. */
+.spelkort {
+  position: absolute; right: 14px; bottom: 184px; z-index: 4; width: 165px; cursor: pointer;
+  transition: opacity .4s;
+}
+.spelkort .okort { position: absolute; bottom: 0; right: calc(var(--plats) * (100% + 10px)); width: 100%; }
+.spelkort.leaving { opacity: 0; }
+.storkort {
+  position: absolute; left: 50%; top: 50%; z-index: 5; width: 220px; transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .spelkort { right: 124px; bottom: 84px; width: 130px; }
+  .storkort { width: 190px; }
+}
+.okort { perspective: 800px; }
+.okort .ok-inner {
+  position: relative; width: 100%; transform-style: preserve-3d;
+  transform: rotateY(180deg) translateY(-30px); transition: transform .7s cubic-bezier(.2, .7, .3, 1);
+}
+.okort.vand .ok-inner { transform: rotateY(0deg); }
+.okort .ok-back, .okort .ok-front {
+  backface-visibility: hidden; border-radius: 10px; box-shadow: 0 6px 22px rgba(0, 0, 0, .75);
+}
+.okort .ok-back {
+  position: absolute; inset: 0; transform: rotateY(180deg);
+  background:
+    radial-gradient(circle at 50% 50%, transparent 0 28px, #c9a24f 29px 31px, transparent 32px 44px, #c9a24f 45px 46px, transparent 47px),
+    repeating-linear-gradient(45deg, #3a2414 0 6px, #331f11 6px 12px);
+  border: 3px solid #1a0f08; outline: 1px solid #c9a24f; outline-offset: -8px;
+}
+.okort .ok-front {
+  position: relative; display: flex; flex-direction: column; padding: 10px 10px 8px;
+  background: radial-gradient(ellipse at 50% 40%, #f1e6c8, #d9c79c);
+  border: 3px solid #3a2414; outline: 1px solid #8a6a3a; outline-offset: -7px;
+  color: #2a1e12; text-shadow: none;
+}
+.okort .ok-namn {
+  text-align: center; font-size: 11px; letter-spacing: .18em; text-transform: uppercase;
+  border-bottom: 1px solid #8a6a3a; padding-bottom: 4px;
+}
+.okort .ok-bild { margin: 4px auto 2px; width: 120px; height: 104px; }
+.okort .ok-bild svg { width: 100%; height: 100%; display: block; }
+.okort .ok-text { font-size: 10.5px; line-height: 1.35; }
+.okort .ok-rader { margin-top: 6px; padding-top: 4px; border-top: 1px solid #b89a68; font-size: 10.5px; line-height: 1.35; }
+.okort .ok-rader .varn { color: #8a1a08; }
+.okort .ok-rader .gold { color: #7a5a10; font-weight: bold; }
+.okort .ok-rader .dim { color: #5a4a36; }
+.okort .ok-fler { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; justify-content: flex-end; }
+.minikort {
+  width: 22px; height: 30px; padding: 0; margin: 0; border: 1px solid #8a6a3a; border-radius: 3px;
+  background: #e9dcc0; overflow: hidden; cursor: pointer;
+}
+.minikort svg { display: block; width: 100%; height: 100%; }
+.storkort .ok-bild { width: 160px; height: 140px; }
+.storkort .ok-text { font-size: 11.5px; }
+.storkort .ok-namn { font-size: 13px; }
+@media (max-width: 700px) {
+  .spelkort .ok-bild { width: 96px; height: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .okort .ok-inner { transition: none; }
+}
 /* Minikartan nere till höger (src/minikartan.ts). */
 .minikartan {
   position: absolute; right: 14px; bottom: 14px; z-index: 3; border-radius: 50%; cursor: pointer;

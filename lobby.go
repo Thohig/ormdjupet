@@ -29,6 +29,8 @@ type lobby struct {
 	// gång, och serSkickad sikten den senast fick. En sida som ansluter
 	// igen är en ny sida och får allt på nytt.
 	skickat map[*grund.Klient]map[[2]int]bool
+	// kortNr är numret det senaste spelkortet fick (spelkort.go).
+	kortNr int
 	// utanSpar stänger av att AI:n följer spår, för simuleringen.
 	utanSpar bool
 	// avritatSkickad är när varje sida senast fick det avritade.
@@ -194,6 +196,7 @@ type spelarvy struct {
 	Tecken        []teckenvy  `json:"tecken,omitempty"`   // tecknen man har ristat eller sett, nära
 	Teckenlista   []Teckentyp `json:"teckenlista,omitempty"`
 	Ljud          []ljudvy    `json:"ljud,omitempty"`     // de senaste ljuden genom väggarna
+	Kort          []spelkort  `json:"kort,omitempty"`     // de senaste spelkorten (spelkort.go)
 	Motet         int         `json:"motet,omitempty"`    // takten då vandrarna först möttes
 	Avritat       []avritatvy `json:"avritat,omitempty"`  // det man har ritat av vid mötena, när det har ändrats
 	Varelser      []varelsevy `json:"varelser,omitempty"` // varelserna man ser
@@ -372,7 +375,10 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 			case "ta":
 				// F öppnar en kista bredvid, tar en väggfackla, eller sätter
 				// upp en fackla ur packningen på muren.
-				if !l.vand.borjaOppna(v, takt, l.data) && !l.vand.ta(v, l.data) && !l.taTillbaka(p.Nr, v) {
+				if l.vand.borjaOppna(v, takt, l.data) {
+				} else if l.vand.ta(v, l.data) {
+					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
+				} else if !l.taTillbaka(p.Nr, v) {
 					l.vand.sattUpp(p.Nr, v, takt, l.data)
 				}
 			case "l":
@@ -398,10 +404,18 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		if e := l.vand.stega(p.Nr, v, takt, l.data); e != nil {
 			l.anfall(k, p.Nr, v, e, true)
 		}
+		forut := v.Fackla
 		v.branna(l.data)
+		if forut > 0 && v.Fackla == 0 {
+			l.kortUr(v, "slocknad")
+		} else if forut == 1 && v.Fackla > 1 {
+			l.kortUr(v, "fackla_ny", l.radFacklor(v))
+		}
 		v.vila(takt, l.data, l.vand.tillsammans(v))
 		l.oppna(p.Nr, v, takt)
-		l.vand.plocka(v, l.data)
+		if l.vand.plocka(v, l.data) {
+			l.kortUr(v, "fackla_hittad", l.radFacklor(v))
+		}
 		l.plockaHog(p.Nr, v)
 		l.vand.sikten(v, l.data)
 		l.vand.upptacka(v, l.data)
@@ -504,6 +518,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	v.Uppsatta = l.uppsattaNara(jag)
 	v.Tecken = l.kandaTecken(jag)
 	v.Ljud = jag.ljud
+	v.Kort = jag.kort
 	v.Motet = l.vand.Motet
 	if l.avritatSkickad == nil {
 		l.avritatSkickad = map[*grund.Klient]int{}

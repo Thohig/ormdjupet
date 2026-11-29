@@ -1,6 +1,15 @@
 {
   "_om": "Spelarsidans texter (klient/index.html, klient/src/spelarsida.ts) och raderna i loggen som kvällen skickar dit (logg_*), på nyckel. Sidan visar dem med t(\"nyckel\") och data-t=\"nyckel\" (klient/src/grund/texter.ts). {namn} och liknande fylls i.",
   "spelarsidan": {
+    "kort_fackla_tagen": "En fackla från väggen",
+    "kort_fackla_tagen_text": "Den egna brinner som ny.",
+    "kort_fackla_hittad": "En fackla på golvet",
+    "kort_fackla_hittad_text": "Släckt, men den går att tända.",
+    "kort_fackla_ny": "En ny fackla",
+    "kort_fackla_ny_text": "Den gamla brann ut, och du tände en ur packningen.",
+    "kort_slocknad": "Facklan slocknar",
+    "kort_slocknad_text": "Du ser bara det närmaste, och varelserna träffar lättare.",
+    "rad_facklor": "{n} i packningen.",
     "logg_mote_igen": "Ni ser varandra igen.",
     "motet_rubrik": "Ni har mötts",
     "motet_text": "Ni har ritat av varandras kartor.",
