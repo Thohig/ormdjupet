@@ -10,6 +10,8 @@
 // - Gå in själv, Redo och "Båda är redo",
 // - Gå ner, att gå med piltangenten på datorn och med ett tryck på
 //   telefonen, och att båda ser samma sak om varandra,
+// - att det okända är svart och att man ser runt sig,
+// - att ta en fackla från väggen,
 // - hur lång tid en bildruta tar på telefonen,
 // - att skalet kan laddas om mitt i vandringen utan att kvällen stänger,
 //   och att takten fortsätter med båda där de stod,
@@ -278,6 +280,30 @@ if (efterTryck.x !== startTelefon.x + 2 || efterTryck.y !== startTelefon.y) {
   fynna("telefonen", `gick till ${efterTryck.x},${efterTryck.y} och inte två rutor till höger om ${startTelefon.x},${startTelefon.y}`);
 }
 
+// Sikten: det okända är svart, och det man ser runt sig syns.
+const sikt = await telefon.page.evaluate((p) => ({
+  har: window.djupet.serNu(p.x, p.y),
+  langtBort: window.djupet.harSett(p.x + 300, p.y + 300),
+}), efterTryck);
+if (!sikt.har) fynna("telefonen", "ser inte rutan den står på");
+if (sikt.langtBort) fynna("telefonen", "har sett en ruta 600 rutor bort");
+
+logga("telefonen tar en fackla från väggen");
+const fackla = await telefon.page.evaluate((p) => window.djupet.narmasteFackla(p.x, p.y), efterTryck);
+if (!fackla) {
+  observera("telefonen", "ingen väggfackla i sikte med det här fröet");
+} else {
+  await telefon.page.evaluate((f) => window.djupet.onska(`m:${f[0]},${f[1]}`), fackla);
+  const framme = await vantaPa("telefonen framför facklan", () => telefon.page.mainFrame(), () => !document.getElementById("taFacklan").hidden, null, 40);
+  if (framme) {
+    const fore = await telefon.page.evaluate(() => window.djupet.spel().borta?.length ?? 0);
+    await telefon.page.click("#taFacklan");
+    const tagen = await vantaPa("facklan tagen", () => telefon.page.mainFrame(), (n) => (window.djupet.spel().borta?.length ?? 0) > n && window.djupet.spel().fackla > 0.99, fore);
+    if (tagen) logga("facklan är tagen och den egna är full");
+  }
+  await bild("facklan");
+}
+
 logga("spelledaren byter nivå med Z och knappen");
 const nivaFore = await ramen(dator).evaluate(() => window.djupet.niva());
 await dator.page.keyboard.press("z");
@@ -290,11 +316,14 @@ const nivaIn = await ramen(dator).evaluate(() => window.djupet.niva());
 if (nivaIn === nivaZ) fynna("spelledaren", `knappen + bytte inte nivå (${nivaZ})`);
 logga(`nivåerna: ${nivaFore}, ${nivaZ}, ${nivaIn}`);
 
-// Båda ser samma sak om varandra.
-const sedd = await vantaPa("telefonen ser spelledaren där hen står", () => telefon.page.mainFrame(),
-  (p) => { const a = (window.djupet.spel()?.vandrare || []).find((w) => w.nr !== window.djupet.vy().du); return a && a.x === p.x && a.y === p.y; },
-  { x: efterTangent.x, y: efterTangent.y });
-if (sedd) logga("telefonen ser spelledaren gå");
+// De står långt isär, så telefonen får inte spelledaren förrän hen syns.
+const andra = await telefon.page.evaluate(() => {
+  const d = window.djupet;
+  const a = (d.spel()?.vandrare || []).find((w) => w.nr !== d.vy().du && !w.uppe);
+  return a ? { x: a.x, y: a.y, syns: d.serNu(a.x, a.y) } : null;
+});
+if (andra && !andra.syns) fynna("telefonen", `får spelledaren på ${andra.x},${andra.y} utan att se hen`);
+else logga(andra ? "telefonen ser spelledaren" : "telefonen ser inte spelledaren, som står långt bort");
 
 // Hur lång tid en bildruta tar på telefonen, medan kartan ritas.
 const ms = await telefon.page.evaluate(() => new Promise((klar) => {
@@ -304,7 +333,9 @@ const ms = await telefon.page.evaluate(() => new Promise((klar) => {
   requestAnimationFrame(steg);
 }));
 logga(`en bildruta på telefonen tar ${ms.toFixed(1)} ms`);
-if (ms > 40) fynna("telefonen", `en bildruta tar ${ms.toFixed(1)} ms`);
+// Chromium ritar WebGL i programvara här, långsammare än en riktig telefon,
+// så en långsam bildruta är en observation och inget fynd.
+if (ms > 40) observera("telefonen", `en bildruta tar ${ms.toFixed(1)} ms`);
 await granska(telefon, telefon.page.mainFrame(), "vandringen");
 await granska(dator, ramen(dator), "vandringen");
 await bild("vandringen");
@@ -326,7 +357,9 @@ const gar = await vantaPa("takten går igen hos telefonen", () => telefon.page.m
   (t) => document.getElementById("lage").hidden && !window.djupet.vy().pausad && window.djupet.vy().takt > t + 10, fore.takt, 60);
 if (gar) logga("vandringen fortsätter efter omladdningen");
 const efterOmladdning = (await vandrarna(telefon.page.mainFrame())).jag;
-if (efterOmladdning.x !== fore.jag.x || efterOmladdning.y !== fore.jag.y) {
+if (!efterOmladdning || !fore.jag) {
+  fynna("telefonen", `har ingen egen vandrare: före ${JSON.stringify(fore)}, efter ${JSON.stringify(await telefon.page.evaluate(() => ({ vy: window.djupet.vy(), antal: window.djupet.spel()?.vandrare?.length })))}`);
+} else if (efterOmladdning.x !== fore.jag.x || efterOmladdning.y !== fore.jag.y) {
   // Telefonen kan ha gått klart till rutan under tiden; den ska inte ha
   // flyttats till något annat.
   logga(`telefonen står på ${efterOmladdning.x},${efterOmladdning.y}, stod på ${fore.jag.x},${fore.jag.y}`);

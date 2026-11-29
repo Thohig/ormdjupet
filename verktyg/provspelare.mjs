@@ -45,6 +45,17 @@ let forra = null; // förra takten roboten såg: takten, rutan och tiden
 let takter = 0; // takter och millisekunder medan roboten var ansluten
 let tid = 0;
 const chunks = new Map(); // "cx,cy" → rutorna, som kvällen har skickat
+let ser = null; // det roboten ser: en ram och en bit per ruta
+let sagAndra = false;
+
+// serNu är sant när roboten ser rutan just nu.
+function serNu(x, y) {
+  if (!ser) return false;
+  const dx = x - ser.x, dy = y - ser.y;
+  if (dx < 0 || dy < 0 || dx >= ser.b || dy >= ser.h) return false;
+  const i = dy * ser.b + dx;
+  return ((ser.bitar[i >> 3] >> (i & 7)) & 1) === 1;
+}
 
 // rutaVid ger rutan på läget, eller undefined när roboten inte har chunken.
 function rutaVid(x, y, n) {
@@ -177,6 +188,18 @@ function lobbyn(g, s) {
 // räknar takterna och ser att den egna pricken aldrig hoppar.
 function vandringen(g, s) {
   for (const c of s.chunks || []) chunks.set(c.cx + "," + c.cy, c.rutor);
+  if (s.ser) ser = { ...s.ser, bitar: Buffer.from(s.ser.bitar, "base64") };
+  // Den andra får bara synas där roboten ser, så länge roboten är nere;
+  // den som har gått upp ser den andra fortsätta.
+  const jagNere = (s.vandrare || []).some((v) => v.nr === g.du && !v.uppe);
+  for (const v of s.vandrare || []) {
+    if (!jagNere || v.nr === g.du || v.uppe) continue;
+    if (!serNu(v.x, v.y)) fel(`fick den andra på ${v.x},${v.y}, som roboten inte ser`);
+    else if (!sagAndra) {
+      sagAndra = true;
+      skriv(`ser den andra i takt ${g.takt}`);
+    }
+  }
   const jag = (s.vandrare || []).find((v) => v.nr === g.du);
   if (!jag || !s.chunkSida) return;
   const ruta = rutaVid(jag.x, jag.y, s.chunkSida);
@@ -211,6 +234,7 @@ function vandringen(g, s) {
     skriv(`går i takt ${g.takt}`);
     forra = null;
     chunks.clear(); // den som kommer tillbaka får djupet på nytt
+    ser = null;
     ws.close();
     setTimeout(() => {
       skriv("kommer tillbaka");

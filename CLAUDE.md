@@ -69,7 +69,8 @@ platserna och skalet hålls isär från spelet:
 
 Grunden får inte importera något från spelet. `verktyg/kontroll.sh`
 stoppar en sådan import. Behöver grunden veta något om spelet går det
-genom ett gränssnitt som spelet fyller i.
+genom ett gränssnitt som spelet fyller i (`Spel`, och de valfria
+`Bildbar` och `KlientTillstand`).
 
 ## Ord
 
@@ -137,6 +138,23 @@ senare steg fylls i när stegen byggs.
   **Kameran** följer den egna vandraren med **nivåerna** Rummet, Nära,
   Mellan och Långt. Sidan får chunkarna två chunks runt den egna
   vandraren, var och en en gång.
+- **sikten** (`sikt.go`, `klient/src/minne.ts`, `data/sikten.json`): man
+  **ser** det man har fri sikt till (skuggkastning) inom den egna
+  facklans radie eller i en väggfacklas ljus, högst `sikt_max` rutor bort.
+  Det man har sett är **minnet**, mörkt och avfärgat; resten är **det
+  okända**, svart. Den andra skickas bara när hen syns; annars kanske
+  **skenet** från hens fackla. Den som har gått upp ser den andra. Ett
+  **möte** är när båda ser varandra.
+- **facklan**: brinner i sex minuter och **slocknar** sakta. Man **tar** en
+  **väggfackla** (F), **hittar** släckta facklor på golvet och bär dem i
+  **packningen** (högst tre), och **tänder** en ny (T). Tagna facklor är
+  borta för båda och sparas i bilden.
+- **provläget** (`-ai 2`, bara lokalt): båda platserna är AI-vandrare
+  (`Regler.BaraAI`), och värdsidans **Titta** öppnar spelarsidan som
+  **åskådare** (`?titta=0`) med den vandrarens sikt. **AI:n utforskar**
+  kanten av det den har sett, åt den andras håll, och vänder hem när
+  facklorna inte räcker eller efter `ai_langst_bort` rutor.
+  `-simulera 200 -ai 2` mäter hur ofta två AI-vandrare möts.
 - **den platta kartan** (`klient/src/platt.ts`): djupet platt ovanifrån,
   bara när WebGL saknas. `go run . -karta` ritar djupet som en bild och
   `-simulera` mäter det.
@@ -172,5 +190,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   golvet och facklorna. Allt är byggt.
 - [docs/sikten.md](docs/sikten.md): steg 5a, den första delen av steg 5
   i förslaget: sikten, minnet, facklan som brinner ner och provläget med
-  två AI-vandrare. Godkänd; byggs nu. Del 5b, klasserna, varelserna,
+  två AI-vandrare. Allt är byggt. Del 5b, klasserna, varelserna,
   fällorna och striden, får en egen plan.

@@ -1,6 +1,6 @@
 # Sikten
 
-Status: godkänd 2026-11-29 med förslagen på frågorna.
+Status: godkänd 2026-11-29 med förslagen på frågorna. Allt i Stegen är byggt 2026-11-29.
 
 Steg 5 i [forslag.md](forslag.md), Vandraren och varelserna, är stort och
 delas i två. Det här är den första delen, **5a: sikten**: att bara se det
@@ -138,17 +138,41 @@ servern.
 
 ## Stegen
 
-Varje delsteg blir en commit, och jag stannar när allt är byggt.
+Varje delsteg är en commit, och jag stannar när allt är byggt.
 
 1. **Sikten i Go:** skuggkastningen, väggfacklornas ljus, det man ser och
-   det utforskade, vad som skickas, bilden och testerna.
+   det utforskade, vad som skickas, bilden och testerna. Byggt 2026-11-29.
+   Den som har gått upp ser den andra, så att den kan följa resten av
+   vandringen.
 2. **Facklan:** brinntiden, radien som krymper, att ta en väggfackla och
-   mätaren.
+   mätaren. Byggt 2026-11-29, med de släckta facklorna att hitta.
 3. **Sikten på kartan:** siktbilden, minnet, det okända, den mjuka kanten,
    skenet från den andra och nivån Allt, också på den platta kartan.
+   Byggt 2026-11-29. Utan månljuset blev det för mörkt, så den egna
+   facklan blev starkare och månljuset svagt i stället för borta.
+   Grundens shader fick kroken `sist`.
 4. **Provläget:** `Regler.BaraAI`, Titta, AI:n som utforskar och
-   `-simulera` med två AI:er.
-5. **Robotarna, webbläsarprovet och dokumentationen.**
+   `-simulera` med två AI:er. Byggt 2026-11-29. Tre saker blev
+   annorlunda än planen:
+   - Grundens `Tillstand` fick inte en ny signatur. I stället finns
+     `KlientTillstand`, som spelet kan fylla i, så att det som skickas
+     hålls per sida.
+   - Med `BaraAI` kan en människa inte ta en AI:s plats.
+   - AI:n hittade så många facklor att den aldrig vände, så den vänder
+     också efter `ai_langst_bort` rutor (220). Den drar sig åt den andras
+     håll, två som möts i en smal gång tränger sig förbi varandra, och ett
+     mål för långt bort för sökningen går man mot.
+
+   Med 50 vandringar per mötesläge möttes AI-vandrarna aldrig i Sällan
+   och i 6 % i Ibland och Ofta, efter 1–2 minuter. De kommer sällan fram
+   till en korsning innan de vänder. Det är siffror att ställa in.
+5. **Robotarna, webbläsarprovet och dokumentationen.** Byggt 2026-11-29.
+   Robotarna kontrollerar att den andra bara skickas när den syns.
+   Webbläsarprovet ser att det okända är svart, tar en fackla från
+   väggen och ser att telefonen inte får spelledaren på avstånd; Titta
+   provas inte där, eftersom provläget bara finns med den lokala servern,
+   utan provades för hand. Bildrutan på den emulerade telefonen (44–50 ms
+   i programritad WebGL) är en observation och inte ett fynd.
 
 ## Frågor och förslag
 

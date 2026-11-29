@@ -343,6 +343,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   kartan: () => karta3d, // för att felsöka i konsolen
   niva: () => karta3d?.nivaNamn() ?? "",
   skarmpunkt: (x: number, y: number) => karta3d?.skarmpunkt(x, y),
+  narmasteFackla: (x: number, y: number) => karta3d?.narmasteFackla(x, y) ?? null,
 };
 
 laddaTexter("spelarsidan").then(rita);

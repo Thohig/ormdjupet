@@ -17,12 +17,15 @@ och varje steg har en egen plan i `docs/`. Det här är byggt:
 - och generatorn ([generatorn.md](docs/generatorn.md)): djupet i chunks
   från fröet, med rum, korridorer och grottor, två ingångar långt isär och
   en rämna mellan dem som bara går att korsa vid korsningarna,
-- och kartan ([kartan.md](docs/kartan.md)): djupet snett ovanifrån i
+- kartan ([kartan.md](docs/kartan.md)): djupet snett ovanifrån i
   three.js i hela fönstret, med murar, stengolv och facklor, och en kamera
-  som följer vandraren nära.
+  som följer vandraren nära,
+- och sikten ([sikten.md](docs/sikten.md)): man ser bara det facklan och
+  väggfacklorna lyser upp, minns det man har sett, och facklan brinner
+  ner; ett provläge med två AI-vandrare som utforskar.
 
-Nästa steg är vandraren och varelserna: klasserna, strid, fällorna,
-facklan som brinner ner och mörkret. Vad som är nytt står i
+Nästa steg är resten av steg 5: de fyra klasserna, varelserna, fällorna,
+striden och att dö. Vad som är nytt står i
 [docs/andringar.md](docs/andringar.md).
 
 Djupet är inspirerat av två tidigare projekt, Ormtornet och Balen.
@@ -65,6 +68,28 @@ Rummet (bara på telefonen), Nära, Mellan och Långt. Valet sparas i
 webbläsaren. Går kartan trögt slås konturerna och skuggorna av, och utan
 WebGL ritas den platt.
 
+Nere ser man bara det den egna facklan lyser upp och det väggfacklorna
+lyser upp, så långt man har fri sikt. Det man har sett finns kvar som ett
+mörkt minne, och det man aldrig har sett är svart. Den andra syns bara
+där man ser; längre bort syns ibland skenet från hens fackla. Facklan
+brinner i sex minuter och slocknar sakta. F tar en väggfackla man står
+framför, och då blir väggen mörk för båda. Släckta facklor ligger på
+golvet; man tar upp dem genom att gå på dem, bär högst tre, och nästa
+tänds när den tända slocknar, eller med T. Den som har gått upp ser den
+andra fortsätta.
+
+### Provläget
+
+```bash
+./starta.sh -ai 2
+```
+
+Båda platserna är AI-vandrare, som utforskar djupet, tar facklor och
+vänder hem i tid. Tryck Gå ner på värdsidan och sedan Titta vid en av
+dem: spelarsidan öppnas som åskådare, med den vandrarens sikt, och kan
+följa den andra. En människa kan inte ta en AI:s plats i provläget.
+Provläget finns bara med den lokala servern.
+
 ### Flaggor
 
 - `-addr 0.0.0.0:8080` adress och port
@@ -85,7 +110,9 @@ WebGL ritas den platt.
   `ofta`) och `-rader` hur många chunkrader åt varje håll
 - `-simulera 500` bygger djupet för så många frön från `-fro` och skriver
   hur långt det är mellan ingångarna och till närmaste öppna korsning, hur
-  mycket som är golv och hur lång tid en chunk tar (se Simulera)
+  mycket som är golv och hur lång tid en chunk tar (se Simulera); med
+  `-ai 2` spelar den i stället hela vandringar med två AI-vandrare
+- `-ai 2` provläget: två AI-vandrare och Titta på värdsidan
 
 AI-kamraten och språket gäller bara den här gången när de anges som
 flaggor; annars gäller det som är sparat från värdsidan.
@@ -138,9 +165,22 @@ go run . -simulera 500 -fro 1 -mote ibland
 ```
 
 Kartbilden har tre bildpunkter per ruta: salarnas golv är grått, grottornas
-grönaktigt, trapporna gula och rämnan ett rött streck, och en rasad, låst
-och gömd korsning brun, blå och lila. Simuleringen bygger djupet för
-fröna i följd, så samma kommando ger samma resultat.
+grönaktigt, trapporna gula och rämnan ett rött streck, en rasad, låst
+och gömd korsning brun, blå och lila, och facklorna gula kors.
+Simuleringen bygger djupet för fröna i följd, så samma kommando ger samma
+resultat.
+
+För att se hur ofta två AI-vandrare möts, i varje mötesläge:
+
+```bash
+go run . -simulera 200 -ai 2 -fro 1
+```
+
+Den skriver hur många vandringar där de möttes och efter hur lång tid,
+hur långt från ingången de kom, hur många väggfacklor de tog, hur många
+som gick i mörker och hur länge vandringen varade. Ändra siffrorna i
+`data/sikten.json` (bland dem `ai_langst_bort`) och `data/djupet.json`
+och kör igen.
 
 ### Kontrollerna
 
@@ -191,9 +231,12 @@ Det bygger sidan, lämnar ut den och spelar i Chromium med spelledaren på
 en dator (1440 × 900) och den andra på en telefon (iPhone 13) som kommer
 med länken över WebRTC. Under vägen provar det att spelledaren kommer
 till skalet och värdsidan, att telefonen får en plats, Gå in själv, Redo
-och "Båda är redo", Gå ner, att gå med piltangenten på datorn och med ett
-tryck på telefonen, att telefonen ser spelledaren där hen står, hur lång
-tid en bildruta tar på telefonen, att skalet kan laddas om mitt i
+och "Båda är redo", Gå ner, att kartan ritas snett ovanifrån i hela
+fönstret, att gå med piltangenten på datorn och med ett tryck på
+telefonen, att det okända är svart och att telefonen inte får
+spelledaren förrän hen syns, att ta en fackla från väggen, att byta
+nivå med Z och knappen, hur lång tid en bildruta tar på telefonen (en
+observation, eftersom Chromium ritar WebGL i programvara), att skalet kan laddas om mitt i
 vandringen så att båda är kvar och takten fortsätter, att båda kan gå
 till sin ingång och upp och tillbaka till lobbyn, att telefonen får
 tillbaka sin plats när den laddar om, och Stäng kvällen. Det letar efter
@@ -235,13 +278,17 @@ svenska texten saknar.
   ingångarnas avstånd och mötesläget
 - `kartan.json` kartan snett ovanifrån: kamerans nivåer och tider,
   murarnas höjd, färgerna, ljuset och gränsen för när den går lättare
+- `sikten.json` facklans tid och radier, hur långt väggfacklorna lyser,
+  hur långt man högst ser, hur många facklor man bär, och när AI:n vänder
+  hem och tar en fackla
 - `natet.json` Nostr-reläerna; byt ut ett som slutar svara
 
 ## Struktur
 
 - `grund/` grunden i Go, som inte vet något om spelet: kvällen med
   platserna och platsnyckeln, takten med önskemålen (`takt.go`), AI som
-  tar över, pausen, fröet, simuleringen, datafilerna med språk,
+  tar över, pausen, åskådare, fröet med en slump per del av världen,
+  simuleringen, datafilerna med språk,
   inställningarna, ögonblicksbilden och den lokala servern med
   websocketen
 - `main.go` den lokala servern och flaggorna
@@ -251,7 +298,10 @@ svenska texten saknar.
   ingångarna, rämnan och korsningarna, med `kartbild.go` (`-karta`) och
   `djupsimulering.go` (`-simulera`)
 - `vandring.go` vandringen i djupet: önskemålen, stegen, vägen runt
-  väggarna, att gå upp och AI-kamraten
+  väggarna, facklan, att gå upp och AI:n som utforskar
+- `sikt.go` sikten: skuggkastningen, väggfacklornas ljus, det man ser och
+  det man har sett
+- `vandringssimulering.go` simuleringen av vandringar (`-simulera -ai 2`)
 - `vard.go` värdsidans adresser
 - `data.go`, `namn.go`, `installningar.go` datafilerna, namnen och
   spelledarens inställningar
@@ -261,8 +311,9 @@ svenska texten saknar.
     kvällen, skalet, workern, WebRTC, ljudet, och kameran och stilen för
     kartan som kommer
   - `index.html` och `src/spelarsida.ts` spelarsidan, `src/karta3d.ts`
-    kartan snett ovanifrån med `src/modeller.ts` (figurerna), och
-    `src/platt.ts` den platta kartan utan WebGL
+    kartan snett ovanifrån med `src/modeller.ts` (figurerna),
+    `src/minne.ts` det man ser och har sett, och `src/platt.ts` den platta
+    kartan utan WebGL
   - `vardsida.html` och `src/vardsida.ts` värdsidan
 - `wasm.go` Djupet i skalet, byggt till WebAssembly
   - `grund/wasm/` bryggan mellan workern och kvällen

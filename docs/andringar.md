@@ -4,6 +4,11 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Sikten, steg 5: robotarna, webbläsarprovet och dokumentationen.**
+  Robotarna kontrollerar att den andra bara kommer när den syns.
+  Webbläsarprovet provar sikten och att ta en fackla. Berget ritas med ett
+  material som sikten fungerar i. README och CLAUDE.md beskriver sikten,
+  facklan och provläget.
 - **Sikten, steg 4: provläget och AI:n som utforskar.** `-ai 2` med den
   lokala servern låter båda platserna vara AI-vandrare (`Regler.BaraAI` i
   grunden, där en människa då inte kan ta en AI:s plats). Värdsidan har

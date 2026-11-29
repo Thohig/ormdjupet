@@ -297,6 +297,29 @@ export class Karta3d implements Kartvy {
     this.aktorer.clear();
   }
 
+  // narmasteFackla ger rutan framför den väggfackla närmast (x, y) som man
+  // har sett och som sitter kvar (för webbläsarprovet).
+  narmasteFackla(x: number, y: number): [number, number] | null {
+    const l = this.lage;
+    if (!l) return null;
+    const n = l.chunkSida;
+    let bast: [number, number] | null = null;
+    let d = Infinity;
+    for (const c of this.data.values()) {
+      for (const [fx, fy, hall] of c.facklor) {
+        const wx = c.cx * n + fx, wy = c.cy * n + fy;
+        if (l.borta.has(wx + "," + wy) || !l.minne.harSett(wx, wy)) continue;
+        const fram: [number, number] = hall === SODER ? [wx, wy + 1] : [wx + 1, wy];
+        const dd = Math.abs(fram[0] - x) + Math.abs(fram[1] - y);
+        if (dd < d) {
+          d = dd;
+          bast = fram;
+        }
+      }
+    }
+    return bast;
+  }
+
   // skarmpunkt ger var en ruta syns på skärmen (för webbläsarprovet).
   skarmpunkt(x: number, y: number): { x: number; y: number } {
     return this.kamera.skarmpunkt(new THREE.Vector3(x + 0.5, 0, y + 0.5));
@@ -318,7 +341,9 @@ export class Karta3d implements Kartvy {
     if (m) return m;
     const farg = K.farger[sort][del];
     if (del === "berg") {
-      m = new THREE.MeshBasicMaterial({ color: farg });
+      // Berget lyser av sig självt och tar inget ljus, men har normaler som
+      // sikten behöver.
+      m = new THREE.MeshLambertMaterial({ color: 0x000000, emissive: farg });
       skugga(m, { uniforms: this.ljusbild, fragmentHuvud: SIKT_HUVUD, sist: siktKod(false), nyckel: "berg" });
     } else {
       const tex = del === "golv" || sort === "grottor" ? stengolv() : murverk();
