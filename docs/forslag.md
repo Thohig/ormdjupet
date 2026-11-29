@@ -1,6 +1,6 @@
 # Djupet – samlat förslag
 
-Nov 29, 2026 · @Stefan
+Nov 29, 2026 · @Thohig
 
 ## Sammanfattning
 
