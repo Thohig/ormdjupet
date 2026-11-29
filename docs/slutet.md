@@ -136,8 +136,10 @@ bestämt (fråga 6), eftersom repot, adressen och sidans titel bär namnet.
 - **Webbläsarprovet** tar en adress som tredje argument och provade hela
   kedjan mot Pages på båda språken utan fynd: skalet, länken över
   reläerna, en vandring, omladdningen och krönikan.
-- **Reläet** `wss://relay.primal.net/` svarade inte under provet, och de
-  andra räckte. Det bör bytas ut i `data/natet.json`.
+- **Reläet** `wss://relay.primal.net/` svarade inte under provet. Det
+  fungerade från en vanlig webbläsare men stängde ute Chromium utan
+  fönster, som `relay.damus.io`, så det byttes mot `wss://nos.lol` i
+  `data/natet.json`.
 - **Raden med ett namn** överst i `docs/forslag.md` och
   `.claude/launch.json` följde med, eftersom inget annat sades före
   första push.

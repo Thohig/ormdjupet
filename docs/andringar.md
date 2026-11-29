@@ -4,6 +4,8 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Reläet `relay.primal.net` byttes mot `nos.lol`.** Det stängde ute
+  webbläsarprovets Chromium utan fönster, men fungerade för spelarna.
 - **Ormdjupet ligger ute** på <https://thohig.github.io/ormdjupet/>, från
   det publika repot <https://github.com/Thohig/ormdjupet>. GitHub Actions
   kör kontrollerna och lägger ut sidan vid varje push till `main`.
