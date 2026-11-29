@@ -4,6 +4,14 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Generatorn, steg 2: generatorn.** `djupet.go` bygger djupet i chunks
+  på 32 × 32 rutor från fröet och chunkens läge: portar som grannarna är
+  överens om, salar med rum och korridorer, grottor som växer fram ur
+  slumpen, ingångsrummen 6–10 chunks isär, och rämnan mellan dem med
+  korsningar efter mötesläget (`data/djupet.json`). `go run . -karta
+  karta.png` ritar djupet som en bild, och `go run . -simulera 500`
+  skriver hur långt det är mellan ingångarna och till närmaste öppna
+  korsning. En chunk tar runt 50 µs att bygga.
 - **Takten, steg 4: robotarna, webbläsarprovet och dokumentationen.**
   Webbläsarprovet går ner, går med piltangenten på datorn och med ett
   tryck på telefonen, ser att telefonen ser spelledaren, mäter bildrutan

@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "ytan.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "ytan.json", "djupet.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -46,6 +46,7 @@ type Data struct {
 	Natet       Natet             `json:"natet"`
 	Takt        Taktdata          `json:"takt"`
 	Ytan        Ytdata            `json:"ytan"`
+	Djupet      Djupdata          `json:"djupet"`
 }
 
 // Taktdata är takten och rörelsen (vandring.go).
@@ -133,6 +134,9 @@ func laggTill(d, del *Data) {
 	if del.Ytan.Bredd != 0 {
 		d.Ytan = del.Ytan
 	}
+	if del.Djupet.Chunk != 0 {
+		d.Djupet = del.Djupet
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -195,6 +199,7 @@ func (d *Data) kontrollera() error {
 			}
 		}
 	}
+	d.Djupet.kontrollera(&k)
 	sett := map[string]bool{}
 	for _, r := range d.Natet.Relaer {
 		if !strings.HasPrefix(r, "wss://") || len(r) < 10 {

@@ -1,0 +1,38 @@
+{
+  "_om": "Djupet (djupet.go, docs/generatorn.md): chunks som byggs från fröet och chunkens läge. Varje kant mellan två chunks har portar som båda chunkarna är överens om, och allt inuti en chunk hänger ihop. Ingångarna ligger på chunkrad 0 på var sin sida om rämnan, som bara går att korsa vid korsningarna.",
+  "djupet": {
+    "chunk": 32,
+    "_portar": "Portarna på varje kant mellan två chunks: hur många och hur breda, lottat mellan lägst och högst.",
+    "portar": [1, 2],
+    "portbredd": [1, 2],
+    "_ingangar": "Avståndet mellan ingångarnas chunks, lottat mellan lägst och högst, och ingångsrummets storlek i rutor (udda, med trappan i mitten).",
+    "ingangar_avstand": [6, 10],
+    "ingangsrum": 7,
+    "_sorter": "Chunkarnas sorter. Salar är murade rum bundna med korridorer; grottor växer fram ur slumpen. vikter säger hur ofta varje sort lottas, från så många chunks från närmaste ingång och utåt.",
+    "salar": {
+      "rum": [2, 5],
+      "bredd": [5, 11],
+      "hojd": [4, 9],
+      "korridor": [1, 2],
+      "extra_korridorer": 0.2
+    },
+    "grottor": {
+      "vagg_fran_borjan": 0.46,
+      "varv": 5,
+      "minsta_grotta": 12
+    },
+    "vikter": [
+      { "fran": 0, "salar": 1, "grottor": 0 },
+      { "fran": 2, "salar": 3, "grottor": 1 },
+      { "fran": 4, "salar": 1, "grottor": 1 },
+      { "fran": 7, "salar": 1, "grottor": 3 }
+    ],
+    "_motet": "Mötesläget som spelledaren väljer. per_rader är hur många chunkrader det går på en korsning över rämnan, oppen hur ofta en korsning är öppen, och saker_inom att en öppen korsning alltid finns inom så många rader från ingångarna (0 för ingen). De som inte är öppna är rasade, låsta från andra sidan eller gömda, lottat med stangda.",
+    "motet": {
+      "sallan": { "per_rader": 10, "oppen": 0.3, "saker_inom": 0 },
+      "ibland": { "per_rader": 6, "oppen": 0.5, "saker_inom": 4 },
+      "ofta": { "per_rader": 3, "oppen": 0.8, "saker_inom": 2 }
+    },
+    "stangda": { "rasad": 1, "last": 1, "gomd": 1 }
+  }
+}

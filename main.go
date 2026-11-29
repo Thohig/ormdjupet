@@ -13,6 +13,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"slices"
 
 	"djupet/grund"
 )
@@ -28,6 +29,10 @@ func main() {
 	instFil := flag.String("installningar", grund.Installningsfil("Djupet"), "fil där spelledarens inställningar sparas (tom för att inte spara)")
 	kontrollera := flag.Bool("kontrollera", false, "kontrollera datafilerna och avsluta")
 	oppna := flag.Bool("oppna", false, "öppna värdsidan i webbläsaren när servern har startat")
+	karta := flag.String("karta", "", "rita djupet runt ingångarna för fröet (-fro) som en PNG i filen och avsluta")
+	sim := flag.Int("simulera", 0, "bygg djupet för så många frön från -fro och skriv hur det blev")
+	mote := flag.String("mote", "ibland", "mötesläget för -karta och -simulera: sallan, ibland eller ofta")
+	rader := flag.Int("rader", 6, "chunkrader åt varje håll från ingångarna för -karta och -simulera")
 	flag.Parse()
 
 	// De sparade inställningarna gäller, utom det som anges med flaggor:
@@ -63,6 +68,30 @@ func main() {
 			}
 			fmt.Print(status)
 		}
+		return
+	}
+
+	if *karta != "" || *sim > 0 {
+		if !slices.Contains(moteslagen, *mote) {
+			log.Fatalf("mötesläget ska vara ett av %v", moteslagen)
+		}
+		f := *fro
+		if f == 0 {
+			f = grund.SlumpatFro()
+		}
+		if *sim > 0 {
+			simuleraDjupet(&d.Djupet, *mote, *sim, f, *rader, os.Stdout)
+			return
+		}
+		fil, err := os.Create(*karta)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if err := ritaKarta(nyttDjup(f, &d.Djupet, *mote), fil, *rader, 3); err != nil {
+			log.Fatal(err)
+		}
+		fil.Close()
+		fmt.Printf("Djupet för fröet %d (%s) är ritat i %s.\n", f, *mote, *karta)
 		return
 	}
 

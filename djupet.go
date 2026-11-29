@@ -1,0 +1,644 @@
+package main
+
+// Djupet (docs/generatorn.md): en värld som aldrig tar slut, i chunks som
+// byggs från fröet och chunkens läge. Varje kant mellan två chunks har
+// portar som båda är överens om, eftersom de lottas från kanten själv, och
+// allt inuti en chunk binds ihop, så att hela djupet hänger ihop. Utom
+// över rämnan: en kant mellan två chunkkolumner, mitt mellan ingångarna,
+// som bara går att korsa vid korsningarna. Mötesläget bestämmer hur ofta
+// de finns och är öppna.
+
+import (
+	"math/rand/v2"
+	"sort"
+
+	"djupet/grund"
+)
+
+// Rutorna i en chunk.
+const (
+	rutaVagg   byte = '#'
+	rutaGolv   byte = '.'
+	rutaTrappa byte = '<' // ingången, där man går upp
+	rutaRas    byte = '%' // en rasad korsning
+	rutaGaller byte = '=' // en korsning låst från andra sidan
+	rutaDold   byte = '?' // en gömd korsning, som ser ut som vägg
+)
+
+// gangbar är sant för en ruta man kan stå på.
+func gangbar(r byte) bool { return r == rutaGolv || r == rutaTrappa }
+
+// Sorterna av chunks.
+const (
+	sortSalar   = "salar"
+	sortGrottor = "grottor"
+)
+
+// Det slumpen för olika delar av djupet lottas med, så att de aldrig får
+// samma slump (grund.Delslump).
+const (
+	delChunk int64 = iota + 1
+	delKant
+	delIngangar
+	delKorsning
+	delSakerKorsning
+)
+
+// Djupdata är djupets siffror ur data/djupet.json.
+type Djupdata struct {
+	Chunk           int                  `json:"chunk"`
+	Portar          [2]int               `json:"portar"`
+	Portbredd       [2]int               `json:"portbredd"`
+	IngangarAvstand [2]int               `json:"ingangar_avstand"`
+	Ingangsrum      int                  `json:"ingangsrum"`
+	Salar           Salardata            `json:"salar"`
+	Grottor         Grottdata            `json:"grottor"`
+	Vikter          []Sortvikt           `json:"vikter"`
+	Motet           map[string]Motesdata `json:"motet"`
+	Stangda         map[string]float64   `json:"stangda"`
+}
+
+// Salardata är siffrorna för salar: hur många rum, hur stora, och
+// korridorerna mellan dem.
+type Salardata struct {
+	Rum             [2]int  `json:"rum"`
+	Bredd           [2]int  `json:"bredd"`
+	Hojd            [2]int  `json:"hojd"`
+	Korridor        [2]int  `json:"korridor"`
+	ExtraKorridorer float64 `json:"extra_korridorer"`
+}
+
+// Grottdata är siffrorna för grottor: hur tätt det är från början, hur
+// många varv cellautomaten går, och hur små grottor som fylls igen.
+type Grottdata struct {
+	VaggFranBorjan float64 `json:"vagg_fran_borjan"`
+	Varv           int     `json:"varv"`
+	MinstaGrotta   int     `json:"minsta_grotta"`
+}
+
+// Sortvikt är hur ofta varje sort lottas från Fran chunks från ingången.
+type Sortvikt struct {
+	Fran    int     `json:"fran"`
+	Salar   float64 `json:"salar"`
+	Grottor float64 `json:"grottor"`
+}
+
+// Motesdata är ett mötesläge.
+type Motesdata struct {
+	PerRader  float64 `json:"per_rader"`
+	Oppen     float64 `json:"oppen"`
+	SakerInom int     `json:"saker_inom"`
+}
+
+// moteslagen är mötesläget i den ordning de visas.
+var moteslagen = []string{"sallan", "ibland", "ofta"}
+
+// Chunk är en byggd chunk.
+type Chunk struct {
+	CX, CY int
+	Sort   string
+	Rutor  []byte // n × n, rad för rad
+}
+
+// korsning är det som finns på en chunkrads kant över rämnan.
+type korsning struct {
+	finns bool
+	ruta  byte // golv för en öppen, annars ras, galler eller dold
+	y     int  // raden i chunken
+}
+
+// Djup är djupet för ett frö och ett mötesläge.
+type Djup struct {
+	fro    uint64
+	d      *Djupdata
+	mote   Motesdata
+	n      int
+	chunks map[[2]int]*Chunk
+	kors   map[int]korsning
+
+	// Ingångarnas chunks, på chunkrad 0, och rämnan: kanten mellan
+	// chunkkolumn ramna-1 och ramna.
+	ingangX [2]int
+	ramna   int
+}
+
+// nyttDjup lägger ut ingångarna och rämnan för fröet. Chunkarna byggs när
+// de behövs.
+func nyttDjup(fro uint64, d *Djupdata, mote string) *Djup {
+	m, ok := d.Motet[mote]
+	if !ok {
+		m = d.Motet["ibland"]
+	}
+	dj := &Djup{fro: fro, d: d, mote: m, n: d.Chunk, chunks: map[[2]int]*Chunk{}, kors: map[int]korsning{}}
+	r := dj.slump(delIngangar)
+	avst := mellan(r, d.IngangarAvstand)
+	dj.ingangX = [2]int{-avst / 2, -avst/2 + avst}
+	dj.ramna = dj.ingangX[0] + (avst+1)/2
+	return dj
+}
+
+func (dj *Djup) slump(delar ...int64) *rand.Rand { return grund.Delslump(dj.fro, delar...) }
+
+// mellan lottar ett heltal från lägst till högst.
+func mellan(r *rand.Rand, v [2]int) int { return v[0] + r.IntN(v[1]-v[0]+1) }
+
+// golvdiv delar och avrundar nedåt, också för negativa tal.
+func golvdiv(a, b int) int {
+	q := a / b
+	if a%b != 0 && (a < 0) != (b < 0) {
+		q--
+	}
+	return q
+}
+
+// Ingang ger ingångens ruta i hela djupet för plats nr (0 eller 1).
+func (dj *Djup) Ingang(nr int) [2]int {
+	c := dj.n / 2
+	return [2]int{dj.ingangX[nr%2]*dj.n + c, c}
+}
+
+// Avstand är hur många chunks det är till närmaste ingång.
+func (dj *Djup) Avstand(cx, cy int) int {
+	b := 1 << 30
+	for _, ix := range dj.ingangX {
+		b = min(b, max(abs(cx-ix), abs(cy)))
+	}
+	return b
+}
+
+// Ruta ger rutan i hela djupet.
+func (dj *Djup) Ruta(x, y int) byte {
+	cx, cy := golvdiv(x, dj.n), golvdiv(y, dj.n)
+	c := dj.Chunk(cx, cy)
+	return c.Rutor[(y-cy*dj.n)*dj.n+(x-cx*dj.n)]
+}
+
+// Gangbar är sant när man kan stå på rutan.
+func (dj *Djup) Gangbar(x, y int) bool { return gangbar(dj.Ruta(x, y)) }
+
+// Chunk ger chunken på läget, och bygger den första gången.
+func (dj *Djup) Chunk(cx, cy int) *Chunk {
+	if c := dj.chunks[[2]int{cx, cy}]; c != nil {
+		return c
+	}
+	c := dj.bygg(cx, cy)
+	dj.chunks[[2]int{cx, cy}] = c
+	return c
+}
+
+// port är en öppning på en kant: var längs kanten den börjar och hur bred
+// den är.
+type port struct{ fran, bredd int }
+
+// kantportar ger portarna på kanten öster om (cx, cy) när ost är sant,
+// annars söder om. Båda chunkarna vid kanten får samma.
+func (dj *Djup) kantportar(cx, cy int, ost bool) []port {
+	if ost && cx == dj.ramna-1 {
+		k := dj.korsning(cy)
+		if !k.finns {
+			return nil
+		}
+		return []port{{k.y, 1}}
+	}
+	riktning := int64(0)
+	if ost {
+		riktning = 1
+	}
+	r := dj.slump(delKant, int64(cx), int64(cy), riktning)
+	antal := mellan(r, dj.d.Portar)
+	var ut []port
+	for range antal * 4 { // några försök att få plats
+		if len(ut) == antal {
+			break
+		}
+		b := mellan(r, dj.d.Portbredd)
+		f := 2 + r.IntN(dj.n-3-b)
+		krock := false
+		for _, p := range ut {
+			if f < p.fran+p.bredd+2 && p.fran < f+b+2 {
+				krock = true
+			}
+		}
+		if !krock {
+			ut = append(ut, port{f, b})
+		}
+	}
+	return ut
+}
+
+// korsning ger korsningen på chunkradens kant över rämnan, om det finns
+// någon. Inom saker_inom rader från ingångarna finns alltid en öppen.
+func (dj *Djup) korsning(cy int) korsning {
+	if k, ok := dj.kors[cy]; ok {
+		return k
+	}
+	k := dj.lottaKorsning(cy)
+	if s := dj.mote.SakerInom; s > 0 && abs(cy) <= s && !(k.finns && k.ruta == rutaGolv) {
+		// Finns ingen öppen inom raderna läggs en på en lottad rad.
+		oppen := false
+		for y := -s; y <= s; y++ {
+			if l := dj.lottaKorsning(y); l.finns && l.ruta == rutaGolv {
+				oppen = true
+			}
+		}
+		if !oppen && cy == -s+dj.slump(delSakerKorsning).IntN(2*s+1) {
+			k = korsning{true, rutaGolv, 2 + dj.slump(delKorsning, int64(cy), 1).IntN(dj.n-4)}
+		}
+	}
+	dj.kors[cy] = k
+	return k
+}
+
+func (dj *Djup) lottaKorsning(cy int) korsning {
+	r := dj.slump(delKorsning, int64(cy))
+	if dj.mote.PerRader <= 0 || r.Float64() >= 1/dj.mote.PerRader {
+		return korsning{}
+	}
+	y := 2 + r.IntN(dj.n-4)
+	if r.Float64() < dj.mote.Oppen {
+		return korsning{true, rutaGolv, y}
+	}
+	// De stängda lottas med sina vikter, i en fast ordning.
+	sorter := []struct {
+		namn string
+		ruta byte
+	}{{"rasad", rutaRas}, {"last", rutaGaller}, {"gomd", rutaDold}}
+	summa := 0.0
+	for _, s := range sorter {
+		summa += dj.d.Stangda[s.namn]
+	}
+	v := r.Float64() * summa
+	for _, s := range sorter {
+		v -= dj.d.Stangda[s.namn]
+		if v < 0 {
+			return korsning{true, s.ruta, y}
+		}
+	}
+	return korsning{true, rutaDold, y}
+}
+
+// sort lottar chunkens sort efter avståndet till närmaste ingång.
+func (dj *Djup) sortFor(cx, cy int, r *rand.Rand) string {
+	if cy == 0 && (cx == dj.ingangX[0] || cx == dj.ingangX[1]) {
+		return sortSalar
+	}
+	a := dj.Avstand(cx, cy)
+	v := dj.d.Vikter[0]
+	for _, w := range dj.d.Vikter {
+		if a >= w.Fran {
+			v = w
+		}
+	}
+	if r.Float64()*(v.Salar+v.Grottor) < v.Salar {
+		return sortSalar
+	}
+	return sortGrottor
+}
+
+// bygget är en chunk under bygget.
+type bygget struct {
+	n     int
+	rutor []byte
+	r     *rand.Rand
+}
+
+func (b *bygget) satt(x, y int, v byte) {
+	if x >= 0 && y >= 0 && x < b.n && y < b.n {
+		b.rutor[y*b.n+x] = v
+	}
+}
+
+func (b *bygget) at(x, y int) byte { return b.rutor[y*b.n+x] }
+
+// inne är sant för en ruta som inte ligger på chunkens kant.
+func (b *bygget) inne(x, y int) bool { return x >= 1 && y >= 1 && x < b.n-1 && y < b.n-1 }
+
+// grav gräver golv i rektangeln, men aldrig på kanten.
+func (b *bygget) grav(x0, y0, x1, y1 int) {
+	for y := max(1, min(y0, y1)); y <= min(b.n-2, max(y0, y1)); y++ {
+		for x := max(1, min(x0, x1)); x <= min(b.n-2, max(x0, x1)); x++ {
+			if b.at(x, y) == rutaVagg {
+				b.rutor[y*b.n+x] = rutaGolv
+			}
+		}
+	}
+}
+
+// korridor gräver en vinkel mellan två punkter, först längs den ena axeln
+// och sedan den andra, bred rutor bred.
+func (b *bygget) korridor(a, c [2]int, bred int) {
+	if b.r.IntN(2) == 0 {
+		b.grav(a[0], a[1], c[0], a[1]+bred-1)
+		b.grav(c[0], a[1], c[0]+bred-1, c[1])
+	} else {
+		b.grav(a[0], a[1], a[0]+bred-1, c[1])
+		b.grav(a[0], c[1], c[0], c[1]+bred-1)
+	}
+}
+
+// bind binder ihop punkterna med korridorer: ett träd över de närmaste,
+// och några till som slingor.
+func (b *bygget) bind(punkter [][2]int, bred [2]int, extra float64) {
+	if len(punkter) < 2 {
+		return
+	}
+	type par struct{ a, c, d int }
+	var alla []par
+	for i := range punkter {
+		for j := i + 1; j < len(punkter); j++ {
+			d := abs(punkter[i][0]-punkter[j][0]) + abs(punkter[i][1]-punkter[j][1])
+			alla = append(alla, par{i, j, d})
+		}
+	}
+	sort.SliceStable(alla, func(i, j int) bool { return alla[i].d < alla[j].d })
+	grupp := make([]int, len(punkter))
+	for i := range grupp {
+		grupp[i] = i
+	}
+	var rot func(int) int
+	rot = func(i int) int {
+		for grupp[i] != i {
+			i = grupp[i]
+		}
+		return i
+	}
+	for _, p := range alla {
+		ra, rc := rot(p.a), rot(p.c)
+		if ra != rc {
+			grupp[ra] = rc
+			b.korridor(punkter[p.a], punkter[p.c], mellan(b.r, bred))
+		} else if b.r.Float64() < extra/float64(len(punkter)) {
+			b.korridor(punkter[p.a], punkter[p.c], mellan(b.r, bred))
+		}
+	}
+}
+
+// bygg bygger chunken (cx, cy).
+func (dj *Djup) bygg(cx, cy int) *Chunk {
+	n := dj.n
+	r := dj.slump(delChunk, int64(cx), int64(cy))
+	b := &bygget{n: n, rutor: make([]byte, n*n), r: r}
+	for i := range b.rutor {
+		b.rutor[i] = rutaVagg
+	}
+	sorten := dj.sortFor(cx, cy, r)
+
+	// Portarna: rutan på kanten blir golv, och punkten innanför binds ihop
+	// med resten.
+	var punkter [][2]int
+	oppna := func(x, y, ix, iy int, v byte) {
+		b.satt(x, y, v)
+		punkter = append(punkter, [2]int{ix, iy})
+	}
+	for _, p := range dj.kantportar(cx, cy-1, false) { // norr
+		for i := range p.bredd {
+			oppna(p.fran+i, 0, p.fran+i, 1, rutaGolv)
+		}
+	}
+	for _, p := range dj.kantportar(cx, cy, false) { // söder
+		for i := range p.bredd {
+			oppna(p.fran+i, n-1, p.fran+i, n-2, rutaGolv)
+		}
+	}
+	for _, p := range dj.kantportar(cx-1, cy, true) { // väster
+		v := rutaGolv
+		if cx == dj.ramna {
+			v = dj.korsning(cy).ruta // korsningens sort står på rämnans östra sida
+		}
+		for i := range p.bredd {
+			oppna(0, p.fran+i, 1, p.fran+i, v)
+		}
+	}
+	for _, p := range dj.kantportar(cx, cy, true) { // öster
+		for i := range p.bredd {
+			oppna(n-1, p.fran+i, n-2, p.fran+i, rutaGolv)
+		}
+	}
+	for _, p := range punkter {
+		b.grav(p[0], p[1], p[0], p[1])
+	}
+
+	ingang := cy == 0 && (cx == dj.ingangX[0] || cx == dj.ingangX[1])
+	switch sorten {
+	case sortSalar:
+		dj.salar(b, &punkter, ingang)
+	case sortGrottor:
+		dj.grottor(b, &punkter)
+	}
+	if ingang {
+		b.satt(n/2, n/2, rutaTrappa)
+	}
+	return &Chunk{CX: cx, CY: cy, Sort: sorten, Rutor: b.rutor}
+}
+
+// salar lägger ut rum och binder ihop dem och portarna med korridorer.
+func (dj *Djup) salar(b *bygget, punkter *[][2]int, ingang bool) {
+	s := dj.d.Salar
+	n := b.n
+	type rum struct{ x, y, w, h int }
+	var lagda []rum
+	if ingang {
+		g := dj.d.Ingangsrum
+		lagda = append(lagda, rum{n/2 - g/2, n/2 - g/2, g, g})
+	}
+	antal := mellan(b.r, s.Rum)
+	for range antal * 8 {
+		if len(lagda) >= antal+boolInt(ingang) {
+			break
+		}
+		w, h := mellan(b.r, s.Bredd), mellan(b.r, s.Hojd)
+		x, y := 2+b.r.IntN(n-3-w), 2+b.r.IntN(n-3-h)
+		krock := false
+		for _, o := range lagda {
+			if x < o.x+o.w+2 && o.x < x+w+2 && y < o.y+o.h+2 && o.y < y+h+2 {
+				krock = true
+			}
+		}
+		if !krock {
+			lagda = append(lagda, rum{x, y, w, h})
+		}
+	}
+	for _, o := range lagda {
+		b.grav(o.x, o.y, o.x+o.w-1, o.y+o.h-1)
+		*punkter = append(*punkter, [2]int{o.x + o.w/2, o.y + o.h/2})
+	}
+	b.bind(*punkter, s.Korridor, s.ExtraKorridorer)
+}
+
+// grottor låter grottorna växa fram, fyller igen de minsta och binder ihop
+// resten med portarna.
+func (dj *Djup) grottor(b *bygget, punkter *[][2]int) {
+	g := dj.d.Grottor
+	n := b.n
+	for y := 1; y < n-1; y++ {
+		for x := 1; x < n-1; x++ {
+			if b.at(x, y) == rutaVagg && b.r.Float64() >= g.VaggFranBorjan {
+				b.rutor[y*n+x] = rutaGolv
+			}
+		}
+	}
+	for range g.Varv {
+		ny := make([]byte, len(b.rutor))
+		copy(ny, b.rutor)
+		for y := 1; y < n-1; y++ {
+			for x := 1; x < n-1; x++ {
+				vaggar := 0
+				for dy := -1; dy <= 1; dy++ {
+					for dx := -1; dx <= 1; dx++ {
+						if (dx != 0 || dy != 0) && b.at(x+dx, y+dy) != rutaGolv {
+							vaggar++
+						}
+					}
+				}
+				if vaggar >= 5 {
+					ny[y*n+x] = rutaVagg
+				} else if vaggar <= 3 {
+					ny[y*n+x] = rutaGolv
+				}
+			}
+		}
+		b.rutor = ny
+	}
+	// Portarnas rutor på kanten och innanför står kvar.
+	for _, p := range *punkter {
+		b.grav(p[0], p[1], p[0], p[1])
+	}
+	// Grottorna: de små fylls igen, och en punkt i var och en av de andra
+	// binds ihop med portarna.
+	sett := make([]bool, n*n)
+	for y := 1; y < n-1; y++ {
+		for x := 1; x < n-1; x++ {
+			if sett[y*n+x] || b.at(x, y) != rutaGolv {
+				continue
+			}
+			grotta := fyllGrotta(b, x, y, sett)
+			harPort := false
+			for _, p := range *punkter {
+				for _, q := range grotta {
+					if q == p {
+						harPort = true
+					}
+				}
+			}
+			if len(grotta) < g.MinstaGrotta && !harPort {
+				for _, q := range grotta {
+					b.rutor[q[1]*n+q[0]] = rutaVagg
+				}
+				continue
+			}
+			if !harPort {
+				*punkter = append(*punkter, grotta[b.r.IntN(len(grotta))])
+			}
+		}
+	}
+	b.bind(*punkter, [2]int{1, 1}, 0)
+}
+
+// fyllGrotta ger alla golvrutor inne i chunken som hänger ihop med (x, y).
+func fyllGrotta(b *bygget, x, y int, sett []bool) [][2]int {
+	var ut [][2]int
+	ko := [][2]int{{x, y}}
+	sett[y*b.n+x] = true
+	for len(ko) > 0 {
+		p := ko[0]
+		ko = ko[1:]
+		ut = append(ut, p)
+		for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+			q := [2]int{p[0] + d[0], p[1] + d[1]}
+			if b.inne(q[0], q[1]) && !sett[q[1]*b.n+q[0]] && b.at(q[0], q[1]) == rutaGolv {
+				sett[q[1]*b.n+q[0]] = true
+				ko = append(ko, q)
+			}
+		}
+	}
+	return ut
+}
+
+func boolInt(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+// kontrollera letar efter värden i data/djupet.json som generatorn inte
+// klarar av.
+func (d *Djupdata) kontrollera(k *grund.Kontroll) {
+	const fil = "djupet.json"
+	par := func(namn string, v [2]int, lagst, hogst int) {
+		if v[0] < lagst || v[1] < v[0] || v[1] > hogst {
+			k.Fel(fil, "%s ska vara två tal från lägst till högst, %d–%d (%v)", namn, lagst, hogst, v)
+		}
+	}
+	if d.Chunk < 16 || d.Chunk > 64 {
+		k.Fel(fil, "chunk ska vara 16–64 (%d)", d.Chunk)
+		return
+	}
+	par("portar", d.Portar, 1, 4)
+	par("portbredd", d.Portbredd, 1, 3)
+	par("ingangar_avstand", d.IngangarAvstand, 2, 40)
+	if d.Ingangsrum < 3 || d.Ingangsrum%2 == 0 || d.Ingangsrum > d.Chunk-6 {
+		k.Fel(fil, "ingangsrum ska vara ett udda tal, 3–%d (%d)", d.Chunk-6, d.Ingangsrum)
+	}
+	s := d.Salar
+	par("salar.rum", s.Rum, 1, 12)
+	par("salar.bredd", s.Bredd, 2, d.Chunk/2)
+	par("salar.hojd", s.Hojd, 2, d.Chunk/2)
+	par("salar.korridor", s.Korridor, 1, 3)
+	if s.ExtraKorridorer < 0 || s.ExtraKorridorer > 5 {
+		k.Fel(fil, "salar.extra_korridorer ska vara 0–5 (%g)", s.ExtraKorridorer)
+	}
+	g := d.Grottor
+	if g.VaggFranBorjan < 0.2 || g.VaggFranBorjan > 0.7 {
+		k.Fel(fil, "grottor.vagg_fran_borjan ska vara 0,2–0,7 (%g)", g.VaggFranBorjan)
+	}
+	if g.Varv < 0 || g.Varv > 10 {
+		k.Fel(fil, "grottor.varv ska vara 0–10 (%d)", g.Varv)
+	}
+	if g.MinstaGrotta < 0 || g.MinstaGrotta > 200 {
+		k.Fel(fil, "grottor.minsta_grotta ska vara 0–200 (%d)", g.MinstaGrotta)
+	}
+	if len(d.Vikter) == 0 || d.Vikter[0].Fran != 0 {
+		k.Fel(fil, "vikter ska börja med fran 0")
+	}
+	for i, v := range d.Vikter {
+		if v.Salar < 0 || v.Grottor < 0 || v.Salar+v.Grottor <= 0 {
+			k.Fel(fil, "vikter %d: salar och grottor ska vara 0 eller mer, och inte båda 0", i+1)
+		}
+		if i > 0 && v.Fran <= d.Vikter[i-1].Fran {
+			k.Fel(fil, "vikter %d: fran ska öka (%d)", i+1, v.Fran)
+		}
+	}
+	for _, namn := range moteslagen {
+		m, ok := d.Motet[namn]
+		if !ok {
+			k.Fel(fil, "motet saknar %s", namn)
+			continue
+		}
+		if m.PerRader < 1 || m.PerRader > 100 {
+			k.Fel(fil, "motet.%s.per_rader ska vara 1–100 (%g)", namn, m.PerRader)
+		}
+		if m.Oppen < 0 || m.Oppen > 1 {
+			k.Fel(fil, "motet.%s.oppen ska vara 0–1 (%g)", namn, m.Oppen)
+		}
+		if m.SakerInom < 0 || m.SakerInom > 20 {
+			k.Fel(fil, "motet.%s.saker_inom ska vara 0–20 (%d)", namn, m.SakerInom)
+		}
+	}
+	if len(d.Motet) != len(moteslagen) {
+		k.Fel(fil, "motet ska ha precis %v", moteslagen)
+	}
+	summa := 0.0
+	for namn, v := range d.Stangda {
+		if namn != "rasad" && namn != "last" && namn != "gomd" {
+			k.Fel(fil, "stangda: okänd sort %q", namn)
+		}
+		if v < 0 {
+			k.Fel(fil, "stangda.%s ska vara 0 eller mer", namn)
+		}
+		summa += v
+	}
+	if summa <= 0 {
+		k.Fel(fil, "stangda: minst en sort behöver en vikt över 0")
+	}
+}

@@ -64,8 +64,12 @@ func (f *Fro) SattNasta(fro uint64) bool {
 // Delslump ger en slump som bara beror på fröet och delarna, till exempel
 // en nivå och ett läge i världen. Den är skild från Slump, så att det som
 // byggs med den blir likadant vilken ordning det byggs i.
-func (f *Fro) Delslump(delar ...int64) *rand.Rand {
-	a := blanda(f.Nu ^ 0x243f6a8885a308d3)
+func (f *Fro) Delslump(delar ...int64) *rand.Rand { return Delslump(f.Nu, delar...) }
+
+// Delslump ger slumpen för fröet fro och delarna, också utan en kväll,
+// till exempel för att rita en karta över ett frö.
+func Delslump(fro uint64, delar ...int64) *rand.Rand {
+	a := blanda(fro ^ 0x243f6a8885a308d3)
 	for _, d := range delar {
 		a = blanda(a ^ uint64(d))
 	}
