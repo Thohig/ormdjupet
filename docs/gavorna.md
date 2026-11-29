@@ -2,7 +2,8 @@
 
 Steg 3 i förslaget [ryggsacken.md](ryggsacken.md), det sista om
 föremålen, efter ryggsäcken och dockan i [foremalen.md](foremalen.md).
-Användaren bad om planen 2026-11-29. Inget är byggt än.
+Användaren bad om planen 2026-11-29 och svarade på frågorna samma dag
+(sist). Inget är byggt än.
 
 Det här steget handlar om det som sker mellan de två: att ge varandra
 det man har hittat, att hitta den andras saker efter en död, och att
@@ -31,16 +32,23 @@ ingen roll om det gör den andra för tung.
 Ebbe” nederst. På datorn drar man ett föremål dit; på telefonen får
 listan en knapp Ge. Fältet syns bara när det går att ge (fråga 1).
 
-**Guldet** går inte att ge (fråga 2): var och en har sin egen belöning.
+**Guldet** går också att ge (fråga 2): `gg:n` ger n guld till den
+andra bredvid, högst det man bär. I ryggsäcken står guldet med ett litet
+fält för hur mycket (förval 10) och en knapp Ge, när den andra står
+bredvid. Kortet och loggen säger hur mycket, och krönikan räknar det som
+en gåva. Guldet man fick räknas som ens eget när man bär upp det.
 
 ## 2. AI:n ger
 
-Vid mötet ger AI:n ibland ett föremål som är bättre för den andras klass
-än för sin egen (`aiPoang` i `ai.go`), eller som den inte har plats för
-på sig: högst ett per möte, och hur gärna följer en ny siffra per
-personlighet i `data/ai.json`, `ge` (0–1). Den nyfikna ger oftast, den
-giriga sällan (fråga 4). AI:n tar på sig det den får, om det är bättre,
-som med det den hittar.
+När den andra står bredvid ger AI:n ett föremål som är bättre för den
+andras klass än för sin egen (`aiPoang` i `ai.go`), så fort det passar,
+utan gräns per möte (fråga 4). Hur gärna följer en ny siffra per
+personlighet i `data/ai.json`, `ge` (0–1): den nyfikna ger oftast, den
+giriga sällan. Den ger aldrig tillbaka något den har fått, så att två
+AI-vandrare inte skickar samma sak fram och tillbaka. AI:n tar på sig
+det den får, om det är bättre, som med det den hittar.
+
+AI:n ger inget guld (fråga 5).
 
 ## 3. Den dödas hög
 
@@ -77,13 +85,17 @@ En commit för steget, och [todo.md](todo.md) och CLAUDE.md uppdateras.
 
 ## Frågor
 
-1. **Hur ger man?** *Förslag:* ett fält ”Ge till …” i ryggsäcken när den
-   andra står bredvid, att dra till på datorn och en knapp Ge på
-   telefonen. Att dra till den andras figur på kartan är svårare att
-   träffa medan hen rör sig.
-2. **Ska guldet gå att ge?** *Förslag:* nej. Var och en har sin egen
-   belöning, och det är föremålen som gör den andra starkare.
-3. **Kan man säga nej till en gåva?** *Förslag:* nej, den hamnar i
-   ryggsäcken, och man kan släppa den.
-4. **Hur ofta ger AI:n?** *Förslag:* bara vid ett möte, högst ett föremål
-   per möte, oftast den nyfikna och sällan den giriga.
+Besvarade av användaren 2026-11-29:
+
+1. **Hur ger man?** Ett fält ”Ge till …” i ryggsäcken när den andra står
+   bredvid, att dra till på datorn och en knapp Ge på telefonen.
+2. **Ska guldet gå att ge?** Ja, guldet också (inte förslaget).
+3. **Kan man säga nej till en gåva?** Nej, den hamnar i ryggsäcken, och
+   man kan släppa den.
+4. **Hur ofta ger AI:n?** När det passar, utan gräns per möte (inte
+   förslaget).
+
+Kvar:
+
+5. **Ger AI:n guld?** *Förslag:* nej. Det vore konstigt att en AI delade
+   med sig av guldet, och guldet är den andras poäng.
