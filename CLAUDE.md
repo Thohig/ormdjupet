@@ -244,3 +244,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   spelkorten: ett kort när något ändrar dig, i realtid, med Ormtornets ram
   och motiv i TypeScript och nya motiv för spåren och mötet. Allt är
   byggt.
+- [docs/ai.md](docs/ai.md): steg 8 i förslaget, AI-kamraten med
+  personligheter (försiktig, girig, nyfiken) i `data/ai.json`, som läser
+  tecknen, följer med vid mötet och känns som en person. Förslag; väntar
+  på godkännande.
