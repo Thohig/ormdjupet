@@ -46,7 +46,18 @@ type Kartdata struct {
 		Radie       float64           `json:"radie"`
 		Farger      map[string]string `json:"farger"`
 	} `json:"minikartan"`
+	Pergamentet struct {
+		Rutor    float64           `json:"rutor"`
+		RutorMin float64           `json:"rutor_min"`
+		RutorMax float64           `json:"rutor_max"`
+		Darr     float64           `json:"darr"`
+		FaraMs   float64           `json:"fara_ms"`
+		Farger   map[string]string `json:"farger"`
+	} `json:"pergamentet"`
 }
+
+// pergamentetsFarger är färgerna pergamentet behöver.
+var pergamentetsFarger = []string{"papper", "flack", "kant", "black", "golv", "ras", "galler", "kista", "falla"}
 
 // minikartansFarger är färgerna minikartan behöver.
 var minikartansFarger = []string{"bakgrund", "golv", "minne", "mur", "ras", "galler", "kista", "oppnad", "falla", "kant"}
@@ -118,6 +129,18 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 	}
 	if m.Radie < 5 || m.Radie > 80 {
 		k.Fel(fil, "minikartan: radie ska vara 5–80 (%g)", m.Radie)
+	}
+	p := d.Pergamentet
+	if p.RutorMin < 5 || p.Rutor < p.RutorMin || p.RutorMax < p.Rutor || p.RutorMax > 600 {
+		k.Fel(fil, "pergamentet: rutor_min ska vara 5 eller mer, rutor mellan rutor_min och rutor_max, och rutor_max högst 600")
+	}
+	if p.Darr < 0 || p.Darr > 0.5 || p.FaraMs < 0 || p.FaraMs > 20000 {
+		k.Fel(fil, "pergamentet: darr ska vara 0–0,5 och fara_ms 0–20000")
+	}
+	for _, namn := range pergamentetsFarger {
+		if !fargform.MatchString(p.Farger[namn]) {
+			k.Fel(fil, "pergamentet: färgen %s ska vara #rrggbb (%q)", namn, p.Farger[namn])
+		}
 	}
 	for _, namn := range minikartansFarger {
 		if !fargform.MatchString(m.Farger[namn]) {

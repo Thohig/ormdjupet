@@ -21,6 +21,7 @@ function avkoda(s: string, antal: number): Uint8Array {
 export class Minne {
   private sett = new Map<string, Uint8Array>(); // "cx,cy" → en byte per ruta
   private chunkar = new Map<string, Chunkvy>(); // "cx,cy" → chunken
+  private versioner = new Map<string, number>(); // "cx,cy" → ökar när chunken eller det man har sett i den ändras
   private ser: Siktvy | null = null;
   private serBitar: Uint8Array = new Uint8Array(0);
   version = 0; // ökar när något ändras, så att kartorna vet när de ska rita om
@@ -29,6 +30,7 @@ export class Minne {
   glom() {
     this.sett.clear();
     this.chunkar.clear();
+    this.versioner.clear();
     this.ser = null;
     this.version++;
   }
@@ -39,6 +41,7 @@ export class Minne {
     const b = avkoda(c.sett, n * n);
     const k = c.cx + "," + c.cy;
     this.chunkar.set(k, c);
+    this.versioner.set(k, (this.versioner.get(k) ?? 0) + 1);
     const har = this.sett.get(k);
     if (har) for (let i = 0; i < b.length; i++) har[i] |= b[i];
     else this.sett.set(k, b);
@@ -66,7 +69,10 @@ export class Minne {
       b = new Uint8Array(n * n);
       this.sett.set(k, b);
     }
-    b[(y - cy * n) * n + (x - cx * n)] = 1;
+    const i = (y - cy * n) * n + (x - cx * n);
+    if (b[i]) return;
+    b[i] = 1;
+    this.versioner.set(k, (this.versioner.get(k) ?? 0) + 1);
   }
 
   // ruta ger rutan på läget (djupet.go), eller "" när sidan inte har
@@ -81,6 +87,12 @@ export class Minne {
   // chunken ger chunken sidan har fått, om den finns.
   chunken(cx: number, cy: number): Chunkvy | undefined {
     return this.chunkar.get(cx + "," + cy);
+  }
+
+  // chunkVersion ökar när chunken eller det man har sett i den ändras, så
+  // att pergamentet vet när det ska rita om den.
+  chunkVersion(cx: number, cy: number): number {
+    return this.versioner.get(cx + "," + cy) ?? 0;
   }
 
   // allaChunkar ger chunkarna sidan har fått.

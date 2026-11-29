@@ -1,0 +1,373 @@
+// Pergamentet (docs/pergamentet.md): allt man har utforskat under vandringen,
+// ritat med bläck på gulnat papper över hela fönstret. Murarna är lite
+// darriga streck, och det okända är tomt papper. Det visar ingången, var man
+// står, rämnans rasade och låsta korsningar, kistorna och fällorna man
+// känner till. Man drar för att flytta det och nyper, rullar eller trycker
+// + och − för att zooma. Spelet går vidare medan det är öppet, och det
+// blir halvt genomskinligt när en varelse syns eller man blir träffad.
+import kartan from "../../data/kartan.json";
+import { platsfarg } from "./farger";
+import type { Chunkvy, Kartlage } from "./platt";
+
+const P = kartan.kartan.pergamentet;
+const F = P.farger;
+
+// bildpunkter per ruta i chunkarnas bläckbilder.
+const PPR = 8;
+
+const golv = (t: string) => t === "." || t === "<";
+
+// hash ger ett tal 0–1 från läget, så att samma mur darrar likadant varje
+// gång.
+function hash(x: number, y: number, s = 0): number {
+  let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+type Bild = { canvas: HTMLCanvasElement; version: string };
+
+export class Pergamentet {
+  private ctx: CanvasRenderingContext2D;
+  private lage: Kartlage | null = null;
+  private bilder = new Map<string, Bild>(); // "cx,cy" → chunkens bläck
+  private papper: HTMLCanvasElement | null = null;
+  private mitt = { x: 0, y: 0 }; // rutan i mitten av fönstret
+  private rutor = P.rutor; // så många rutor syns tvärs över den smalaste ledden
+  private ritas = false;
+  private pekare = new Map<number, { x: number; y: number }>();
+  private nyp = 0; // avståndet mellan två fingrar när nypet började
+  private nypRutor = 0;
+  private livForut = -1;
+  private traffadTid = 0;
+
+  constructor(
+    private rot: HTMLElement,
+    private canvas: HTMLCanvasElement,
+    stang: HTMLElement,
+  ) {
+    this.ctx = canvas.getContext("2d")!;
+    stang.addEventListener("click", () => this.stang());
+    canvas.addEventListener("pointerdown", (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      this.pekare.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (this.pekare.size === 2) {
+        this.nyp = this.avstand();
+        this.nypRutor = this.rutor;
+      }
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      const forut = this.pekare.get(e.pointerId);
+      if (!forut) return;
+      const nu = { x: e.clientX, y: e.clientY };
+      this.pekare.set(e.pointerId, nu);
+      if (this.pekare.size === 2) {
+        if (this.nyp > 0) this.zooma((this.nypRutor * this.nyp) / Math.max(1, this.avstand()));
+        return;
+      }
+      const r = this.storlek();
+      this.mitt.x -= (nu.x - forut.x) / r;
+      this.mitt.y -= (nu.y - forut.y) / r;
+      this.begar();
+    });
+    const slut = (e: PointerEvent) => {
+      this.pekare.delete(e.pointerId);
+      this.nyp = 0;
+    };
+    canvas.addEventListener("pointerup", slut);
+    canvas.addEventListener("pointercancel", slut);
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      this.zooma(this.rutor * Math.exp(e.deltaY * 0.0015));
+    }, { passive: false });
+    window.addEventListener("resize", () => {
+      this.papper = null;
+      this.begar();
+    });
+  }
+
+  private avstand(): number {
+    const [a, b] = [...this.pekare.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+  get oppet(): boolean {
+    return !this.rot.hidden;
+  }
+
+  // oppna visar pergamentet med den egna vandraren i mitten.
+  oppna() {
+    const l = this.lage;
+    const jag = l?.vandrare.find((v) => v.nr === l.du);
+    if (jag) this.mitt = { x: jag.x + 0.5, y: jag.y + 0.5 };
+    this.rutor = P.rutor;
+    this.rot.hidden = false;
+    this.begar();
+  }
+
+  stang() {
+    this.rot.hidden = true;
+    this.pekare.clear();
+  }
+
+  vaxla() {
+    if (this.oppet) this.stang();
+    else this.oppna();
+  }
+
+  // zooma ändrar hur många rutor som syns, inom gränserna (+ och −).
+  zooma(rutor: number) {
+    this.rutor = Math.max(P.rutor_min, Math.min(P.rutor_max, rutor));
+    this.begar();
+  }
+
+  steg(riktning: number) {
+    this.zooma(this.rutor * (riktning > 0 ? 1.4 : 1 / 1.4));
+  }
+
+  // glom glömmer bläcket, när en ny vandring börjar.
+  glom() {
+    this.bilder.clear();
+    this.lage = null;
+    this.livForut = -1;
+    this.stang();
+  }
+
+  // uppdatera tar emot ett nytt tillstånd.
+  uppdatera(lage: Kartlage) {
+    this.lage = lage;
+    const jag = lage.vandrare.find((v) => v.nr === lage.du);
+    if (jag) {
+      if (this.livForut >= 0 && jag.liv < this.livForut) this.traffadTid = performance.now();
+      this.livForut = jag.liv;
+    }
+    if (this.oppet) this.begar();
+  }
+
+  private begar() {
+    if (this.ritas || !this.oppet) return;
+    this.ritas = true;
+    requestAnimationFrame(() => {
+      this.ritas = false;
+      this.rita();
+    });
+  }
+
+  private storlek(): number {
+    return Math.min(this.canvas.clientWidth, this.canvas.clientHeight) / this.rutor;
+  }
+
+  // ritaPapper ritar papperet en gång för fönstrets storlek: färgen,
+  // fläckarna och de mörka kanterna.
+  private ritaPapper(w: number, h: number): HTMLCanvasElement {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d")!;
+    g.fillStyle = F.papper;
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 70; i++) {
+      const x = hash(i, 1) * w, y = hash(i, 2) * h, r = 20 + hash(i, 3) * Math.min(w, h) * 0.18;
+      const f = g.createRadialGradient(x, y, 0, x, y, r);
+      f.addColorStop(0, F.flack + "38");
+      f.addColorStop(1, F.flack + "00");
+      g.fillStyle = f;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    const kant = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.hypot(w, h) * 0.55);
+    kant.addColorStop(0, F.kant + "00");
+    kant.addColorStop(1, F.kant + "d0");
+    g.fillStyle = kant;
+    g.fillRect(0, 0, w, h);
+    return c;
+  }
+
+  // bild ger chunkens bläck, ritat om när chunken eller det man har sett i
+  // den har ändrats.
+  private bild(c: Chunkvy, n: number): HTMLCanvasElement {
+    const l = this.lage!;
+    const k = c.cx + "," + c.cy;
+    // Murarna vid kanten beror på grannarna, så bilden ritas också om när
+    // en granne kommer.
+    const m0 = l.minne;
+    const version = [m0.chunkVersion(c.cx, c.cy), ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => (m0.chunken(c.cx + dx, c.cy + dy) ? 1 : 0))].join(",");
+    const har = this.bilder.get(k);
+    if (har && har.version === version) return har.canvas;
+    const canvas = har?.canvas ?? document.createElement("canvas");
+    canvas.width = canvas.height = n * PPR;
+    const g = canvas.getContext("2d")!;
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    const m = l.minne;
+    const ox = c.cx * n, oy = c.cy * n;
+    // Golvet som en svag lavering.
+    g.fillStyle = F.golv;
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        if (!m.harSett(ox + x, oy + y)) continue;
+        const t = c.rutor[y * n + x];
+        if (golv(t)) g.fillRect(x * PPR, y * PPR, PPR, PPR);
+      }
+    }
+    // Murarna som darriga streck där golv möter något annat.
+    g.strokeStyle = F.black;
+    g.lineWidth = 1.3;
+    g.lineCap = "round";
+    g.beginPath();
+    const streck = (x0: number, y0: number, x1: number, y1: number) => {
+      const d = P.darr * PPR;
+      const mx = (x0 + x1) / 2 + (hash(ox * PPR + x0 + x1, oy * PPR + y0 + y1, 1) - 0.5) * 2 * d;
+      const my = (y0 + y1) / 2 + (hash(ox * PPR + x0 + x1, oy * PPR + y0 + y1, 2) - 0.5) * 2 * d;
+      g.moveTo(x0, y0);
+      g.quadraticCurveTo(mx, my, x1, y1);
+    };
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        const gx = ox + x, gy = oy + y;
+        if (!m.harSett(gx, gy) || !golv(c.rutor[y * n + x])) continue;
+        const px = x * PPR, py = y * PPR;
+        if (!golv(m.ruta(gx, gy - 1))) streck(px, py, px + PPR, py);
+        if (!golv(m.ruta(gx, gy + 1))) streck(px, py + PPR, px + PPR, py + PPR);
+        if (!golv(m.ruta(gx - 1, gy))) streck(px, py, px, py + PPR);
+        if (!golv(m.ruta(gx + 1, gy))) streck(px + PPR, py, px + PPR, py + PPR);
+      }
+    }
+    g.stroke();
+    // Rämnans rasade och låsta korsningar, och trapporna.
+    for (let y = 0; y < n; y++) {
+      for (let x = 0; x < n; x++) {
+        if (!m.harSett(ox + x, oy + y)) continue;
+        const t = c.rutor[y * n + x];
+        const px = x * PPR, py = y * PPR;
+        if (t === "%") {
+          g.strokeStyle = F.ras;
+          g.lineWidth = 1;
+          g.beginPath();
+          for (let i = 0; i < 3; i++) {
+            g.moveTo(px + i * 3, py + PPR);
+            g.lineTo(px + i * 3 + 3, py);
+          }
+          g.stroke();
+        } else if (t === "=") {
+          g.strokeStyle = F.galler;
+          g.lineWidth = 1.2;
+          g.beginPath();
+          for (let i = 1; i < 4; i++) {
+            g.moveTo(px + i * 2, py + 1);
+            g.lineTo(px + i * 2, py + PPR - 1);
+          }
+          g.stroke();
+        } else if (t === "<") {
+          g.strokeStyle = F.black;
+          g.lineWidth = 1;
+          g.beginPath();
+          for (let i = 1; i < 4; i++) {
+            g.moveTo(px + 1, py + i * 2);
+            g.lineTo(px + PPR - 1, py + i * 2);
+          }
+          g.stroke();
+        }
+      }
+    }
+    this.bilder.set(k, { canvas, version });
+    return canvas;
+  }
+
+  private rita() {
+    const l = this.lage;
+    if (!l || !this.oppet) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+    if (this.canvas.width !== Math.round(w * dpr) || this.canvas.height !== Math.round(h * dpr)) {
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
+      this.papper = null;
+    }
+    const c = this.ctx;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    if (!this.papper) this.papper = this.ritaPapper(this.canvas.width, this.canvas.height);
+    c.drawImage(this.papper, 0, 0);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const r = this.storlek();
+    const skarm = (x: number, y: number): [number, number] => [w / 2 + (x - this.mitt.x) * r, h / 2 + (y - this.mitt.y) * r];
+    const n = l.chunkSida;
+
+    // Bläcket per chunk, för de chunkar som syns.
+    const [vx, vy] = [this.mitt.x - w / 2 / r, this.mitt.y - h / 2 / r];
+    const [hx, hy] = [this.mitt.x + w / 2 / r, this.mitt.y + h / 2 / r];
+    c.globalAlpha = 0.92;
+    for (const ch of l.minne.allaChunkar()) {
+      if ((ch.cx + 1) * n < vx || ch.cx * n > hx || (ch.cy + 1) * n < vy || ch.cy * n > hy) continue;
+      const [sx, sy] = skarm(ch.cx * n, ch.cy * n);
+      c.drawImage(this.bild(ch, n), sx, sy, n * r, n * r);
+    }
+    c.globalAlpha = 1;
+
+    // Kistorna man har sett: fyllda tills de har öppnats.
+    for (const ch of l.minne.allaChunkar()) {
+      for (const [kx, ky] of ch.kistor ?? []) {
+        const x = ch.cx * n + kx, y = ch.cy * n + ky;
+        if (!l.minne.harSett(x, y)) continue;
+        const [sx, sy] = skarm(x + 0.5, y + 0.5);
+        const b = Math.max(3, r * 0.6);
+        c.strokeStyle = F.kista;
+        c.lineWidth = 1.5;
+        c.strokeRect(sx - b / 2, sy - b / 2, b, b * 0.75);
+        if (!l.borta.has(x + "," + y)) {
+          c.fillStyle = F.kista;
+          c.fillRect(sx - b / 2, sy - b / 2, b, b * 0.75);
+        }
+      }
+    }
+
+    // Fällorna man känner till.
+    c.strokeStyle = F.falla;
+    c.lineWidth = 1.6;
+    for (const f of l.fallor) {
+      const [sx, sy] = skarm(f.x + 0.5, f.y + 0.5);
+      const b = Math.max(2.5, r * 0.32);
+      c.globalAlpha = f.utlost ? 0.5 : 1;
+      c.beginPath();
+      c.moveTo(sx - b, sy - b);
+      c.lineTo(sx + b, sy + b);
+      c.moveTo(sx + b, sy - b);
+      c.lineTo(sx - b, sy + b);
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+
+    // Den egna ingången och var man står.
+    const jag = l.vandrare.find((v) => v.nr === l.du);
+    if (jag) {
+      const [ix, iy] = skarm(jag.ingang[0] + 0.5, jag.ingang[1] + 0.5);
+      c.strokeStyle = platsfarg(jag.nr);
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(ix, iy, Math.max(6, r * 0.9), 0, Math.PI * 2);
+      c.stroke();
+      if (!jag.uppe) {
+        const [sx, sy] = skarm(jag.x + 0.5, jag.y + 0.5);
+        c.beginPath();
+        c.arc(sx, sy, Math.max(4, r * 0.4), 0, Math.PI * 2);
+        c.fillStyle = platsfarg(jag.nr);
+        c.fill();
+        c.strokeStyle = F.black;
+        c.lineWidth = 1.5;
+        c.stroke();
+      }
+    }
+    // Den andra, när hen syns.
+    for (const v of l.vandrare) {
+      if (v.nr === l.du || v.uppe || v.dod) continue;
+      const [sx, sy] = skarm(v.x + 0.5, v.y + 0.5);
+      c.beginPath();
+      c.arc(sx, sy, Math.max(4, r * 0.4), 0, Math.PI * 2);
+      c.fillStyle = platsfarg(v.nr);
+      c.fill();
+    }
+
+    // Halvt genomskinligt när en varelse syns eller man nyss blev träffad.
+    const fara = l.varelser.some((e) => e.liv > 0) || performance.now() - this.traffadTid < P.fara_ms;
+    this.rot.classList.toggle("fara", fara);
+  }
+}

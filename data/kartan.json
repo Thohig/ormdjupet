@@ -52,6 +52,25 @@
         "falla": "#d0503f",
         "kant": "#c9b48a"
       }
+    },
+    "_pergamentet": "Pergamentet (klient/src/pergamentet.ts, docs/pergamentet.md): allt man har utforskat under vandringen, med bläck på gulnat papper. rutor är så många rutor som syns tvärs över den smalaste ledden när det öppnas, och rutor_min och rutor_max hur nära och långt man kan zooma. darr är hur mycket murarnas streck darrar, i rutor. fara_ms är hur länge det är halvt genomskinligt efter att man blivit träffad.",
+    "pergamentet": {
+      "rutor": 60,
+      "rutor_min": 16,
+      "rutor_max": 260,
+      "darr": 0.12,
+      "fara_ms": 2500,
+      "farger": {
+        "papper": "#e6d3a3",
+        "flack": "#c7ab73",
+        "kant": "#5b3d1e",
+        "black": "#3a2614",
+        "golv": "#d4bd88",
+        "ras": "#7a5230",
+        "galler": "#2f5f8a",
+        "kista": "#a8741c",
+        "falla": "#a8321f"
+      }
     }
   }
 }

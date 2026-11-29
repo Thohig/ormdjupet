@@ -13,6 +13,7 @@ import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Ka
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
+import { Pergamentet } from "./pergamentet";
 
 // Spelvy är Djupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -97,8 +98,10 @@ if (harWebGL()) {
   $("zoomknappar").hidden = true;
 }
 
-// Minikartan nere till höger. Ett tryck på den öppnar pergamentet.
-const minikartan = new Minikartan($<HTMLCanvasElement>("minikartan"), () => {});
+// Pergamentet över hela kartan, och minikartan nere till höger, som öppnar
+// pergamentet när man trycker på den.
+const pergamentet = new Pergamentet($("pergamentet"), $<HTMLCanvasElement>("pergamentCanvas"), $("stangPergamentet"));
+const minikartan = new Minikartan($<HTMLCanvasElement>("minikartan"), () => pergamentet.oppna());
 
 // visaNiva skriver kamerans nivå mellan knapparna, en stund efter bytet.
 let nivaTimer = 0;
@@ -133,6 +136,7 @@ const kanal = oppnaKanal({
           karta.glom();
           minne.glom();
           minikartan.glom();
+          pergamentet.glom();
         }
         if (spel.chunks) {
           for (const c of spel.chunks) minne.chunk(c, spel.chunkSida ?? 32);
@@ -193,6 +197,19 @@ const iVandringen = () => vy?.fas === "omgang" && !$("vandringen").hidden;
 window.addEventListener("keydown", (e) => {
   if (!iVandringen() || e.metaKey || e.ctrlKey || e.altKey) return;
   const hall = tangenter[e.key];
+  // Med pergamentet öppet zoomar + och − det, och Esc och K stänger det.
+  // Att gå stänger det också.
+  if (pergamentet.oppet) {
+    if (e.key === "+" || e.key === "-" || e.key === "−") {
+      pergamentet.steg(e.key === "+" ? -1 : 1);
+      return;
+    }
+    if (e.key === "Escape" || e.key === "k" || e.key === "K") {
+      pergamentet.stang();
+      return;
+    }
+    if (hall) pergamentet.stang();
+  }
   if (hall) {
     e.preventDefault();
     if (e.repeat) return;
@@ -210,6 +227,8 @@ window.addEventListener("keydown", (e) => {
     onska("ta");
   } else if (e.key === "t" || e.key === "T") {
     onska("tand");
+  } else if (e.key === "k" || e.key === "K") {
+    pergamentet.vaxla();
   } else if (e.key === "m" || e.key === "M") {
     minikartan.vaxla();
   } else if (e.key === "z" || e.key === "Z") {
@@ -289,7 +308,10 @@ function rita() {
   const iVandring = harPlats && vy!.fas !== "lobby" && !!spel?.chunkSida;
   $("vandringen").hidden = !iVandring;
   document.body.classList.toggle("nere", iVandring);
-  if (!iVandring) karta.stanna();
+  if (!iVandring) {
+    karta.stanna();
+    pergamentet.stang();
+  }
   $("loggen").hidden = !spel || spel.logg.length === 0;
   if (spel) $("logg").replaceChildren(...spel.logg.map((r) => el("li", "", r)));
   if (!vy || !spel || !harPlats) return;
@@ -311,6 +333,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   };
   karta.uppdatera(lage);
   minikartan.uppdatera(lage);
+  pergamentet.uppdatera(lage);
   const jag = vandrare.find((w) => w.nr === v.du);
   const slut = v.fas === "slut";
   const paIngangen = !!jag && !jag.uppe && jag.x === jag.ingang[0] && jag.y === jag.ingang[1];
@@ -405,6 +428,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   kartan: () => karta3d, // för att felsöka i konsolen
   niva: () => karta3d?.nivaNamn() ?? "",
   minikartan: () => minikartan.syns,
+  pergamentet: () => pergamentet.oppet,
   skarmpunkt: (x: number, y: number) => karta3d?.skarmpunkt(x, y),
   narmasteFackla: (x: number, y: number) => karta3d?.narmasteFackla(x, y) ?? null,
 };
