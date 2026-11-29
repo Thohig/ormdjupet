@@ -372,6 +372,7 @@ func (l *lobby) laggFackla(k *grund.Kvall, nr int, v *vandrare) {
 		}
 		l.loggaTill(nr, loggrad{Key: "logg_gav", Vars: []string{"namn", namn(n)}})
 		l.loggaTill(n, loggrad{Key: "logg_fick", Vars: []string{"namn", namn(nr)}})
+		l.kortUr(w, "fick_fackla", l.radFacklor(w))
 		return
 	}
 	v.Facklor--

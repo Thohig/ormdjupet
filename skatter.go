@@ -5,11 +5,7 @@ package main
 // den och trycka F, och står still medan den öppnas. Det man bär när man
 // går upp räknas.
 
-import (
-	"strconv"
-
-	"djupet/grund"
-)
+import "djupet/grund"
 
 // Skattdata är kistornas siffror ur data/skatter.json.
 type Skattdata struct {
@@ -131,5 +127,6 @@ func (l *lobby) oppna(nr int, v *vandrare, takt int) {
 	guld = max(1, int(float64(guld)*l.data.klass(v.Klass).varde("kistguld", 1)))
 	l.vand.taBort(p, false)
 	v.Guld += guld
-	l.loggaTill(nr, loggrad{Key: "logg_kista", Vars: []string{"guld", strconv.Itoa(guld)}})
+	l.loggaTill(nr, loggrad{Key: "logg_kista"})
+	l.kortUr(v, "kista", l.radGuld(v, guld))
 }

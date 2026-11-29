@@ -395,6 +395,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 					v.Anfaller = 0
 					if v.onska(o) {
 						l.logga("logg_upp", "namn", p.Namn, "guld", strconv.Itoa(v.Guld))
+						l.kortUr(v, "uppe", kortrad{l.data.Text("rad_uppe", "guld", strconv.Itoa(v.Guld)), "gold"})
 					}
 				}
 			}

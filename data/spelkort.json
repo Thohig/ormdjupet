@@ -68,6 +68,27 @@
         "slag": "doden",
         "bild": "dod",
         "stor": true
+      },
+      "kista": {
+        "slag": "guldet",
+        "bild": "kista"
+      },
+      "guld_golvet": {
+        "slag": "guldet",
+        "bild": "guld"
+      },
+      "packningen": {
+        "slag": "guldet",
+        "bild": "packning"
+      },
+      "fick_fackla": {
+        "slag": "facklan",
+        "bild": "fick_fackla"
+      },
+      "uppe": {
+        "slag": "uppe",
+        "bild": "ut",
+        "stor": true
       }
     }
   }

@@ -208,7 +208,23 @@ func (l *lobby) plockaHog(nr int, v *vandrare) {
 		v.Facklor += tar
 		h.Facklor -= tar
 		if h.Guld > 0 {
-			l.loggaTill(nr, loggrad{Key: "logg_guld", Vars: []string{"guld", strconv.Itoa(h.Guld)}})
+			l.loggaTill(nr, loggrad{Key: "logg_guld"})
+		}
+		// Kortet visar vad det blev (spelkort.go).
+		var rader []kortrad
+		if h.Guld > 0 {
+			rader = append(rader, l.radGuld(v, h.Guld))
+		}
+		if tar > 0 {
+			rader = append(rader, l.radFacklor(v))
+		}
+		switch {
+		case h.Dod > 0 && len(rader) > 0:
+			l.kortUr(v, "packningen", rader...)
+		case h.Guld > 0:
+			l.kortUr(v, "guld_golvet", rader...)
+		case tar > 0:
+			l.kortUr(v, "fackla_hittad", rader...)
 		}
 		h.Guld = 0
 		if h.Facklor == 0 {

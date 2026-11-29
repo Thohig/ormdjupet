@@ -133,6 +133,11 @@ func (l *lobby) radFacklor(v *vandrare) kortrad {
 	return kortrad{Text: l.data.Text("rad_facklor", "n", strconv.Itoa(v.Facklor))}
 }
 
+// radGuld är raden om guldet man fick, och det man bär.
+func (l *lobby) radGuld(v *vandrare, guld int) kortrad {
+	return kortrad{l.data.Text("rad_guld", "guld", strconv.Itoa(guld), "bar", strconv.Itoa(v.Guld)), "gold"}
+}
+
 // storForsta ger texten med stor första bokstav.
 func storForsta(s string) string {
 	for i, r := range s {

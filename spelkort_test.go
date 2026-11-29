@@ -80,3 +80,24 @@ func TestKortForStridOchDod(t *testing.T) {
 		t.Fatalf("rubriken börjar inte med stor bokstav: %q", kort[0].Rubrik)
 	}
 }
+
+func TestKortForGuldOchUppe(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	k.Gor(func() {
+		v := l.vand.V[0]
+		l.vand.Hogar = append(l.vand.Hogar, &hog{X: v.X, Y: v.Y, Guld: 20, Facklor: 1, Dod: 2})
+		l.plockaHog(0, v)
+	})
+	kort := kortAv(k, l, 0)
+	if len(kort) != 1 || kort[0].Rubrik != l.data.Text("kort_packningen") || len(kort[0].Rader) != 2 {
+		t.Fatalf("packningens kort blev %+v", kort)
+	}
+	// Vandraren står på sin ingång och går upp.
+	onska(t, a, k, "upp")
+	takter(k, 1)
+	kort = kortAv(k, l, 0)
+	sista := kort[len(kort)-1]
+	if !sista.Stor || sista.Slag != "uppe" || sista.Rader[0].Text != l.data.Text("rad_uppe", "guld", "20") {
+		t.Fatalf("kortet uppe blev %+v", sista)
+	}
+}
