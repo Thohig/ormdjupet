@@ -300,8 +300,12 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   först när användaren har sagt ja och namnet är bestämt. Allt är byggt,
   och spelet ligger ute.
 - [docs/losa-tradar.md](docs/losa-tradar.md): lösa trådar ur todo.md:
-  mötena, Tjuven, kortet på telefonen och ”Sparat”. Byggt; mötena i
-  Ibland och Ofta når inte målen än, och frågorna 4 och 5 väntar på svar.
+  mötena, Tjuven, kortet på telefonen och ”Sparat”, och samma frö som
+  ger samma vandring och mötesprovet. Allt är byggt.
 - [docs/ryggsacken.md](docs/ryggsacken.md): förslaget om ryggsäcken och
-  dockan i Ultima Onlines anda. Väntar på svar på frågorna; inget är
-  byggt.
+  dockan i Ultima Onlines anda, i tre steg.
+- [docs/foremalen.md](docs/foremalen.md): steg 1 och 2 i förslaget,
+  ryggsäcken med föremålen och dockan. Allt är byggt.
+- [docs/gavorna.md](docs/gavorna.md): steg 3 i förslaget, att ge
+  föremål, den dödas hög och krönikan. Väntar på svar på frågorna; inget
+  är byggt.
