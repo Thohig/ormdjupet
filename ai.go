@@ -9,6 +9,7 @@ package main
 import (
 	"fmt"
 	"slices"
+	"strconv"
 
 	"djupet/grund"
 )
@@ -30,6 +31,8 @@ type Personlighet struct {
 	Marginal    float64  `json:"marginal"`
 	FlyVid      float64  `json:"fly_vid"`
 	GuldOmvag   int      `json:"guld_omvag"`
+	TyngdOver   float64  `json:"tyngd_over"`
+	Ge          float64  `json:"ge"`
 	Leta        float64  `json:"leta"`
 	Folja       float64  `json:"folja"`
 	VantaSek    float64  `json:"vanta_sekunder"`
@@ -63,12 +66,12 @@ func (d *AIdata) kontrollera(k *grund.Kontroll, klasser []Klass) {
 			k.Fel(fil, "en personlighet saknar id eller namn, eller har samma id som en annan (%q)", p.ID)
 		}
 		sett[p.ID] = true
-		if p.LangstBort < 10 || p.Marginal < 1 || p.Marginal > 5 || p.FlyVid < 0 || p.FlyVid > 1 || p.GuldOmvag < 0 {
-			k.Fel(fil, "%s: langst_bort minst 10, marginal 1–5, fly_vid 0–1 och guld_omvag 0 eller mer", p.ID)
+		if p.LangstBort < 10 || p.Marginal < 1 || p.Marginal > 5 || p.FlyVid < 0 || p.FlyVid > 1 || p.GuldOmvag < 0 || p.TyngdOver < 0 || p.TyngdOver > 50 {
+			k.Fel(fil, "%s: langst_bort minst 10, marginal 1–5, fly_vid 0–1, guld_omvag 0 eller mer och tyngd_over 0–50", p.ID)
 		}
-		for _, v := range []float64{p.Leta, p.Folja, p.Lyssna, p.TittaRunt, p.Omvag} {
+		for _, v := range []float64{p.Leta, p.Folja, p.Lyssna, p.TittaRunt, p.Omvag, p.Ge} {
 			if v < 0 || v > 1 {
-				k.Fel(fil, "%s: leta, folja, lyssna, titta_runt och omvag ska vara 0–1", p.ID)
+				k.Fel(fil, "%s: leta, folja, lyssna, titta_runt, omvag och ge ska vara 0–1", p.ID)
 				break
 			}
 		}
@@ -236,7 +239,7 @@ func (w *vandring) aiPerson(k *grund.Kvall, v *vandrare, d *Data) {
 // bredvid och jagar den: ett steg till den ruta bredvid som ligger längst
 // från varelsen.
 func (w *vandring) aiBacka(nr int, v *vandrare, d *Data) string {
-	if d.klass(v.Klass).varde("avstand", 1) <= 1 {
+	if d.varde(v, "avstand", 1) <= 1 {
 		return ""
 	}
 	for _, e := range w.Varelser {
@@ -314,4 +317,71 @@ func (w *vandring) aiKorsning(k *grund.Kvall, v *vandrare, d *Data) string {
 		return fmt.Sprintf("m:%d,%d", bast[0], bast[1])
 	}
 	return ""
+}
+
+// aiTaForemal tar ett föremål ur en hög eller kista bredvid, om det inte
+// gör AI:n tyngre än gränsen och personlighetens tyngd_over. Den som flyr
+// tar ingenting.
+func (w *vandring) aiTaForemal(v *vandrare, d *Data) string {
+	if v.AIFlydde {
+		return ""
+	}
+	// Det som är bättre än det den har på sig tar den på, utom det som
+	// släcker facklan (dockan.go).
+	for _, f := range v.Ryggsack {
+		t := d.foremalstyp(f.Typ)
+		if t == nil || t.blockerar() {
+			continue
+		}
+		if aiVinst(t, v, d) > 0 {
+			return "pa:" + strconv.Itoa(f.ID)
+		}
+	}
+	tal := v.tyngd(d)
+	for _, h := range w.hogarBredvid(v) {
+		for _, f := range h.Foremal {
+			t := d.foremalstyp(f.Typ)
+			if t != nil && tal+t.Tyngd <= d.Foremal.TyngdGrans+v.pers(d).TyngdOver {
+				return "k:" + strconv.Itoa(f.ID)
+			}
+		}
+	}
+	return ""
+}
+
+// aiVinst är hur mycket bättre vandraren blir av att ta på föremålet,
+// mot det hen har på sig på samma plats.
+func aiVinst(t *Foremalstyp, v *vandrare, d *Data) float64 {
+	vinst := aiPoang(t, v, d)
+	for _, g := range v.Pa {
+		if gt := d.foremalstyp(g.Typ); gt != nil && overlappar(platserFor(t.Plats), platserFor(gt.Plats)) {
+			vinst -= aiPoang(gt, v, d)
+		}
+	}
+	return vinst
+}
+
+// aiVikter är hur mycket AI:n bryr sig om varje värde; för en faktor
+// räknas hur långt den är från 1.
+var aiVikter = map[string]float64{
+	"kraft": 2, "forsvar": 2, "liv": 3, "radie": 1, "sikt": 1, "syn_mot": -1, "kistguld": 2,
+	"brinntid": 2, "vila": -2, "fast": -1, "ljud": -0.5,
+}
+
+// aiPoang är hur bra föremålet är för AI-vandraren och dess klass.
+func aiPoang(t *Foremalstyp, v *vandrare, d *Data) float64 {
+	p := 0.0
+	for _, varden := range []map[string]float64{t.Varden, t.Straff[v.Klass]} {
+		for namn, x := range varden {
+			if faktorVarden[namn] {
+				x--
+			}
+			vikt := aiVikter[namn]
+			if namn == "avstand" && d.klass(v.Klass).varde("avstand", 0) > 0 {
+				vikt = 1
+			}
+			p += vikt * x
+		}
+	}
+	return p
 }

@@ -220,6 +220,21 @@ type spelarvy struct {
 	Guld           int         `json:"guld"`               // guldet den egna vandraren bär
 	Hogar          []hog       `json:"hogar,omitempty"`    // guld och packningar man ser
 	Fallor         []fallvy    `json:"fallor,omitempty"`   // fällorna man känner till
+	// Ryggsäcken, det man bär, gränsen och föremålen i en hög eller en
+	// öppen kista bredvid (foremal.go).
+	Ryggsack   []foremalvy `json:"ryggsack,omitempty"`
+	Tyngd      float64     `json:"tyngd,omitempty"`
+	TyngdGrans float64     `json:"tyngdGrans,omitempty"`
+	Bredvid    []foremalvy `json:"bredvid,omitempty"`
+	// Pa är det man har på sig, och Slackt sant när facklan släcktes av
+	// något i vänster hand (dockan.go).
+	Pa     []foremalvy `json:"pa,omitempty"`
+	Slackt bool        `json:"slackt,omitempty"`
+	// KanGe är namnet på den andra när hen står bredvid och kan få en
+	// gåva, och BredvidDod namnet på den döda vars packning ligger
+	// bredvid (gavor.go).
+	KanGe      string `json:"kanGe,omitempty"`
+	BredvidDod string `json:"bredvidDod,omitempty"`
 }
 
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
@@ -260,6 +275,12 @@ type vandrarvy struct {
 	DogTakt int  `json:"dogTakt,omitempty"`
 	Slag    int  `json:"slag"`
 	Traffad int  `json:"traffad,omitempty"`
+	// Tid är hur många takter det senaste steget tog, 0 för som vanligt.
+	Tid int `json:"tid,omitempty"`
+	// Bar är det vandraren har på sig, som figuren visar, och Slocknad
+	// sant när facklan inte brinner (dockan.go).
+	Bar      []string `json:"bar,omitempty"`
+	Slocknad bool     `json:"slocknad,omitempty"`
 }
 
 func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
@@ -436,7 +457,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 				// F öppnar en kista bredvid, tar en väggfackla, eller sätter
 				// upp en fackla ur packningen på muren.
 				if l.vand.borjaOppna(v, takt, l.data) {
-				} else if l.vand.ta(v, l.data) {
+				} else if _, vagg := l.vand.vaggfackla(v); vagg && l.taVaggfackla(v) {
 					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
 				} else if !l.taTillbaka(p.Nr, v) {
 					if l.vand.sattUpp(p.Nr, v, takt, l.data) {
@@ -446,9 +467,30 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 			case "l":
 				l.laggFackla(k, p.Nr, v)
 			case "tand":
-				v.tand(l.data)
+				l.tandFacklan(v)
 			default:
-				if typ, ok := tolkaRista(o); ok {
+				if sort, n, ok := tolkaGava(o); ok {
+					if sort == "ge" {
+						l.geForemal(k, p.Nr, v, n)
+					} else {
+						l.geGuld(k, p.Nr, v, n)
+					}
+				} else if sort, id, ok := tolkaDockan(o); ok {
+					if sort == "pa" {
+						l.taPa(v, id)
+					} else {
+						l.taAv(v, id)
+					}
+				} else if sort, id, x, y, ok := tolkaForemal(o); ok {
+					switch sort {
+					case "k":
+						l.taForemal(v, id)
+					case "p":
+						v.flyttaForemal(id, x, y)
+					case "s":
+						l.slappaForemal(v, id)
+					}
+				} else if typ, ok := tolkaRista(o); ok {
 					l.vand.rista(p.Nr, v, typ, l.data)
 				} else if id, ok := tolkaAnfall(o); ok {
 					v.Anfaller = id
@@ -547,13 +589,13 @@ func (l *lobby) TillstandFor(k *grund.Kvall, kl *grund.Klient) any {
 		return v
 	}
 	if p != nil {
-		l.sikt(&v, kl, p.Nr, k.Takt())
+		l.sikt(k, &v, kl, p.Nr, k.Takt())
 	} else if nr, ok := l.tittar[kl]; ok && l.provlage {
 		// Åskådaren ser loggen för vandraren den följer.
 		v = l.Tillstand(k, k.Plats(nr)).(spelarvy)
 		v.Spelledare = false
 		v.Tittar = &nr
-		l.sikt(&v, kl, nr, k.Takt())
+		l.sikt(k, &v, kl, nr, k.Takt())
 	}
 	return v
 }
@@ -572,7 +614,7 @@ func (l *lobby) glomStangda() {
 // sikt lägger det platsens vandrare ser i vyn: chunkarna den inte har
 // fått, sikten när den har ändrats, den andra bara när den syns, och
 // skenet från den andras fackla när den syns på avstånd.
-func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
+func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int) {
 	jag := l.vand.V[nr]
 	if jag == nil {
 		return
@@ -605,6 +647,22 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	}
 	v.Varelser = l.syndaVarelser(jag, takt)
 	v.Guld = jag.Guld
+	// Ryggsäcken och det som ligger bredvid i en hög eller en öppen kista
+	// (foremal.go). Den andra får aldrig ens ryggsäck.
+	v.Ryggsack = l.data.foremalvyer(jag.Ryggsack)
+	v.Pa, v.Slackt = l.data.foremalvyer(jag.Pa), jag.Slackt > 0
+	v.Tyngd, v.TyngdGrans = jag.tyngd(l.data), l.data.Foremal.TyngdGrans
+	if !jag.Uppe && !jag.Dod {
+		for _, h := range l.vand.hogarBredvid(jag) {
+			v.Bredvid = append(v.Bredvid, l.data.foremalvyer(h.Foremal)...)
+			if h.Dod > 0 {
+				v.BredvidDod = platsnamn(k, h.Dod-1)
+			}
+		}
+		if n, _ := l.vand.bredvid(nr, jag); n >= 0 {
+			v.KanGe = platsnamn(k, n)
+		}
+	}
 	v.Fallor = l.kandaFallor(jag)
 	for _, h := range l.vand.Hogar {
 		if jag.ser(h.X, h.Y) {
@@ -636,7 +694,8 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 		}
 		v.Vandrare = append(v.Vandrare, vandrarvy{
 			Nr: n, Klass: w.Klass, X: w.X, Y: w.Y, FranX: w.FranX, FranY: w.FranY, Steg: w.Steg, Uppe: w.Uppe, Ingang: w.Ingang,
-			Liv: w.Liv, MaxLiv: w.MaxLiv, Dod: w.Dod, DogTakt: w.DogTakt, Slag: w.Slag, Traffad: w.Traffad,
+			Liv: w.Liv, MaxLiv: w.MaxLiv, Dod: w.Dod, DogTakt: w.DogTakt, Slag: w.Slag, Traffad: w.Traffad, Tid: w.StegTakter,
+			Bar: w.bar(), Slocknad: w.Fackla <= 0,
 		})
 	}
 	sort.Slice(v.Vandrare, func(i, j int) bool { return v.Vandrare[i].Nr < v.Vandrare[j].Nr })

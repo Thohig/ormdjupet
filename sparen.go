@@ -396,7 +396,7 @@ func (l *lobby) taTillbaka(nr int, v *vandrare) bool {
 		}
 		h.Facklor--
 		v.Facklor++
-		if h.Facklor == 0 && h.Guld == 0 {
+		if h.Facklor == 0 && h.Guld == 0 && len(h.Foremal) == 0 {
 			l.vand.Hogar = append(l.vand.Hogar[:i], l.vand.Hogar[i+1:]...)
 		}
 		return true
@@ -457,6 +457,10 @@ func vaderstreck(dx, dy int) string {
 func (l *lobby) hor(k *grund.Kvall, sort string, x, y, kalla int) {
 	d := l.data.Sparen
 	rackvidd := d.Ljud[sort]
+	// Det man har på sig hörs längre eller kortare (ljud i foremal.json).
+	if v := l.vand.V[kalla]; v != nil {
+		rackvidd = int(float64(rackvidd)*l.data.varde(v, "ljud", 1) + 0.5)
+	}
 	takt := k.Takt()
 	for nr, v := range l.vand.vandrare() {
 		if nr == kalla || v.Uppe || v.Dod || v.ser(x, y) {
@@ -653,6 +657,10 @@ func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool
 			v.AIGav++
 			return "l"
 		}
+	}
+	// Ett föremål som är bättre för den andra (gavor.go).
+	if o := w.aiGe(k, nr, v, d); o != "" {
+		return o
 	}
 	if v.AIHem {
 		return ""

@@ -156,7 +156,7 @@ func (w *vandring) upptacka(v *vandrare, d *Data, l *lobby) {
 	dj := w.djup
 	n := dj.n
 	radie := v.radie(d)
-	serGomda := max(1, int(d.klass(v.Klass).varde("ser_fallor", 1)))
+	serGomda := max(1, int(d.varde(v, "ser_fallor", 1)))
 	cx, cy := golvdiv(v.X, n), golvdiv(v.Y, n)
 	for by := cy - 1; by <= cy+1; by++ {
 		for bx := cx - 1; bx <= cx+1; bx++ {
@@ -225,7 +225,7 @@ func (l *lobby) utlos(k *grund.Kvall, nr int, v *vandrare) {
 	l.kortFalla(v, t, false, l.data.fallaText(t.ID, takt), rader...)
 	v.Hall, v.Mal, v.vag = "", nil, nil
 	if t.FastSek > 0 {
-		v.FastTill = takt + l.data.takter(t.FastSek)
+		v.FastTill = takt + l.data.takter(t.FastSek*l.data.varde(v, "fast", 1))
 	}
 	if t.LangsSek > 0 {
 		v.LangsamTill = takt + l.data.takter(t.LangsSek)

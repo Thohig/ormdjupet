@@ -1,0 +1,87 @@
+{
+  "_om": "The items, with only the texts. Each is matched to the Swedish one by id.",
+  "foremal": {
+    "typer": [
+      {
+        "id": "laderhuva",
+        "namn": "leather hood",
+        "kort": "A hood of stiff leather, sewn for a head a little bigger than yours."
+      },
+      {
+        "id": "jarnhjalm",
+        "namn": "iron helmet",
+        "kort": "Heavy and cold. It guards your head, but it hides what you see from the corner of your eye."
+      },
+      {
+        "id": "benamulett",
+        "namn": "bone amulet",
+        "kort": "A carved bone on a thin strap. Whoever wears it seems harder to kill."
+      },
+      {
+        "id": "laderjacka",
+        "namn": "leather jacket",
+        "kort": "Worn and stained, but the leather blunts a bite."
+      },
+      {
+        "id": "ringbrynja",
+        "namn": "chain mail",
+        "kort": "Thousands of iron rings. It holds, but it is heavy, and it rattles."
+      },
+      {
+        "id": "mork_mantel",
+        "namn": "dark cloak",
+        "kort": "So dark it seems to draw in the shadows. The creatures see you later."
+      },
+      {
+        "id": "kortsvard",
+        "namn": "short sword",
+        "kort": "A straight blade, just long enough for narrow passages."
+      },
+      {
+        "id": "stridsyxa",
+        "namn": "battle axe",
+        "kort": "It needs both hands, and then there is no hand left for the torch."
+      },
+      {
+        "id": "rund_skold",
+        "namn": "round shield",
+        "kort": "Wood with an iron rim. It takes the left hand, where the torch would be."
+      },
+      {
+        "id": "oljelykta",
+        "namn": "oil lantern",
+        "kort": "A lantern with glass around the flame. It shines like a torch but burns twice as long."
+      },
+      {
+        "id": "trollstav",
+        "namn": "wizard's staff",
+        "kort": "A crooked staff with a stone at the top. In the right hands the words reach further."
+      },
+      {
+        "id": "mjuka_stovlar",
+        "namn": "soft boots",
+        "kort": "Soles of felt. Your steps carry only half as far through the walls."
+      },
+      {
+        "id": "jarnskodda_kangor",
+        "namn": "iron-shod boots",
+        "kort": "Clumsy and loud, but a trap meant to hold you finds no grip."
+      },
+      {
+        "id": "kopparring",
+        "namn": "copper ring",
+        "kort": "A plain ring, warm to the touch. Rest comes quicker with it."
+      },
+      {
+        "id": "guldpung",
+        "namn": "coin pouch",
+        "kort": "A pouch with many pockets. It is easier to see what a chest is hiding."
+      },
+      {
+        "id": "ljuskupa",
+        "namn": "torch reflector",
+        "kort": "A cup of polished metal set behind the torch. It throws the light further."
+      }
+    ]
+  }
+}

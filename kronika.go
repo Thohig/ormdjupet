@@ -59,6 +59,8 @@ type kronvandrare struct {
 	Guld         int      `json:"guld"`
 	LangstBort   int      `json:"langstBort"`
 	Takter       int      `json:"takter"` // hur länge hen var nere
+	// Foremal är föremålen hen bar upp, i ryggsäcken och på sig.
+	Foremal []foremalvy `json:"foremal,omitempty"`
 }
 
 // kronhandelse är det som står mitt emellan spalterna: mötet, en
@@ -68,7 +70,10 @@ type kronhandelse struct {
 	Typ  string `json:"typ"` // mote, korsning eller narmast
 	X    int    `json:"x"`
 	Y    int    `json:"y"`
-	Tal  int    `json:"tal,omitempty"` // takter emellan för en korsning, rutor för närmast
+	Tal  int    `json:"tal,omitempty"` // takter emellan för en korsning, rutor för närmast, guldet i en gåva
+	// En gåva (gavor.go): platsen plus ett för den som gav, och föremålet.
+	Fran int    `json:"fran,omitempty"`
+	Sak  string `json:"sak,omitempty"`
 }
 
 // kronika är krönikan som den byggdes när vandringen tog slut.
@@ -119,6 +124,7 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 			kv.Orsak = l.data.orsak(v.DogAv)
 		case v.Uppe:
 			kv.Takter = v.UppeTakt
+			kv.Foremal = l.data.foremalvyer(slices.Concat(v.Pa, v.Ryggsack))
 		}
 		c.Vandrare = append(c.Vandrare, kv)
 	}
@@ -133,7 +139,14 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 		if h, ok := vagarnasKorsning(a, b); ok {
 			c.Mitt = append(c.Mitt, h)
 		}
-		sort.Slice(c.Mitt, func(i, j int) bool { return c.Mitt[i].Takt < c.Mitt[j].Takt })
+		for _, g := range w.Gavor {
+			h := kronhandelse{Takt: g.Takt, Typ: "gava", X: g.X, Y: g.Y, Tal: g.Guld, Fran: g.Fran + 1}
+			if t := l.data.foremalstyp(g.Typ); t != nil {
+				h.Sak = t.Namn
+			}
+			c.Mitt = append(c.Mitt, h)
+		}
+		sort.SliceStable(c.Mitt, func(i, j int) bool { return c.Mitt[i].Takt < c.Mitt[j].Takt })
 	}
 	w.Kronika = c
 }

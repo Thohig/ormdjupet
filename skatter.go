@@ -94,7 +94,7 @@ func (w *vandring) borjaOppna(v *vandrare, takt int, d *Data) bool {
 
 // OppnaSek är hur många takter det tar för vandraren att öppna en kista.
 func (d *Data) OppnaSek(v *vandrare) int {
-	return d.takter(d.Skatter.OppnaSek * d.klass(v.Klass).varde("kisttid", 1))
+	return d.takter(d.Skatter.OppnaSek * d.varde(v, "kisttid", 1))
 }
 
 // oppning är en kista som vandraren håller på att öppna.
@@ -124,9 +124,15 @@ func (l *lobby) oppna(nr int, v *vandrare, takt int) {
 	if !ok || p != o.Kista {
 		return
 	}
-	guld = max(1, int(float64(guld)*l.data.klass(v.Klass).varde("kistguld", 1)))
+	guld = max(1, int(float64(guld)*l.data.varde(v, "kistguld", 1)))
 	l.vand.taBort(p, false)
 	v.Guld += guld
 	l.loggaTill(nr, loggrad{Key: "logg_kista"})
 	l.kortUr(v, "kista", l.radGuld(v, guld))
+	// Föremålet ligger kvar i den öppna kistan, och fönstret visar det
+	// (foremal.go).
+	if typ := l.vand.djup.kistansForemal(p); typ != "" {
+		l.vand.Hogar = append(l.vand.Hogar, &hog{X: p[0], Y: p[1], Kista: true, Foremal: []foremal{l.vand.nyttForemal(typ)}})
+		l.loggaTill(nr, loggrad{Key: "logg_kista_foremal"})
+	}
 }

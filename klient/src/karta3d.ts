@@ -718,10 +718,10 @@ export class Karta3d implements Kartvy {
     for (const v of l.vandrare) {
       if (v.uppe || !this.ruta(v.x, v.y)) continue;
       sedda.add(v.nr);
-      const f = Math.max(0, Math.min(1, (takt - v.steg) / l.takterPerSteg));
+      const f = Math.max(0, Math.min(1, (takt - v.steg) / (v.tid || l.takterPerSteg)));
       const p = new THREE.Vector3(v.franX + (v.x - v.franX) * f + 0.5, 0, v.franY + (v.y - v.franY) * f + 0.5);
       if (v.nr === l.du) jag = p;
-      this.figur(v.nr, v.klass, p, f < 1 && (v.x !== v.franX || v.y !== v.franY), t, l.namn.get(v.nr) ?? "", v.nr === l.du);
+      this.figur(v.nr, v.klass, v.bar ?? [], p, f < 1 && (v.x !== v.franX || v.y !== v.franY), t, l.namn.get(v.nr) ?? "", v.nr === l.du);
       const a = this.aktorer.get(v.nr)!;
       this.strid(a.figur, a.vinkel, takt, v.slag, v.traffad ?? -1e9, l.taktMs);
       // Den döda faller framåt och ligger kvar.
@@ -798,7 +798,9 @@ export class Karta3d implements Kartvy {
       if (!ljus) break;
       ljus.position.set(a.figur.grupp.position.x, 1.7, a.figur.grupp.position.z);
       // Den egna facklan lyser så långt den räcker; den andras som full.
-      const kvar = nr === l.du ? Math.max(0.12, l.radie / K.vandrarens_fackla.radie) : 1;
+      // Den andras släckta fackla lyser inte, som när en sköld tagit handen.
+      const slocknad = l.vandrare.find((v) => v.nr === nr)?.slocknad;
+      const kvar = nr === l.du ? Math.max(0.12, l.radie / K.vandrarens_fackla.radie) : slocknad ? 0 : 1;
       ljus.distance = K.vandrarens_fackla.radie * (nr === l.du ? Math.max(0.3, kvar) : 1);
       ljus.intensity = K.vandrarens_fackla.styrka * kvar * (0.9 + 0.1 * Math.sin(t / 83 + nr));
     }
@@ -1063,7 +1065,7 @@ export class Karta3d implements Kartvy {
 
   // ritaHogar ritar guldet och packningarna man ser, när de har ändrats.
   private ritaHogar(l: Kartlage) {
-    const nyckel = l.hogar.map((h) => `${h.x},${h.y},${h.guld},${h.facklor}`).join(";");
+    const nyckel = l.hogar.map((h) => `${h.x},${h.y},${h.guld},${h.facklor},${h.foremal?.length ?? 0}`).join(";");
     if (nyckel === this.hogNyckel) return;
     this.hogNyckel = nyckel;
     this.hogGrupp.clear();
@@ -1075,6 +1077,14 @@ export class Karta3d implements Kartvy {
         packe.position.y = 0.13;
         packe.rotation.y = 0.5;
         g.add(packe);
+      }
+      // Föremål någon har släppt eller som en varelse tappade, som ett litet
+      // knyte; i en öppen kista ligger de i kistan.
+      if (!h.kista && !h.dod && (h.foremal?.length ?? 0) > 0) {
+        const knyte = new THREE.Mesh(geo("knyte", () => new THREE.DodecahedronGeometry(0.16, 0)), this.enkel("knyte", "#9a7a4a"));
+        knyte.position.set(-0.12, 0.13, 0.1);
+        knyte.scale.y = 0.75;
+        g.add(knyte);
       }
       if (h.guld > 0) {
         const mynt = this.enkel("guld", "#e8b84a");
@@ -1098,10 +1108,12 @@ export class Karta3d implements Kartvy {
 
   // figur flyttar vandrarens figur dit den är, vänder den åt det håll den
   // går och låter den gå.
-  private figur(nr: number, klass: string, p: THREE.Vector3, gar: boolean, t: number, namn: string, egen: boolean) {
+  private figur(nr: number, klass: string, bar: string[], p: THREE.Vector3, gar: boolean, t: number, namn: string, egen: boolean) {
     let a = this.aktorer.get(nr);
-    if (a && a.klass !== klass) {
-      // En ny vandring med en annan klass: en ny figur.
+    const nyckel = klass + "|" + bar.join(",");
+    if (a && a.klass !== nyckel) {
+      // En ny vandring med en annan klass, eller något nytt på sig
+      // (dockan): en ny figur.
       this.scene.remove(a.figur.grupp);
       a.skylt.remove();
       this.aktorer.delete(nr);
@@ -1109,14 +1121,14 @@ export class Karta3d implements Kartvy {
     }
     if (!a) {
       const farg = platsfarg(nr);
-      const figur = M.miniatyr(M.vandrare(klass, farg), farg);
+      const figur = M.miniatyr(M.vandrare(klass, farg, bar), farg);
       figur.grupp.traverse((o) => (o.castShadow = true));
       this.scene.add(figur.grupp);
       const skylt = document.createElement("div");
       skylt.className = "skylt" + (egen ? " egen" : "");
       skylt.textContent = namn;
       this.skyltar.append(skylt);
-      a = { figur, skylt, vinkel: Math.PI / 4, forra: null, klass };
+      a = { figur, skylt, vinkel: Math.PI / 4, forra: null, klass: nyckel };
       this.aktorer.set(nr, a);
     }
     if (a.forra && gar) {

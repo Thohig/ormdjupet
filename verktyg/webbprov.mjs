@@ -12,6 +12,7 @@
 //   telefonen, och att båda ser samma sak om varandra,
 // - att det okända är svart och att man ser runt sig,
 // - att ta en fackla från väggen,
+// - att öppna och stänga ryggsäcken och dockan på datorn och telefonen,
 // - hur lång tid en bildruta tar på telefonen,
 // - att skalet kan laddas om mitt i vandringen utan att kvällen stänger,
 //   och att takten fortsätter med båda där de stod,
@@ -389,6 +390,37 @@ await telefon.page.click("#stangPergamentet");
 await vanta(300);
 if (await ramen(dator).evaluate(() => window.djupet.pergamentet())) fynna("spelledaren", "K stängde inte pergamentet");
 if (await telefon.page.evaluate(() => window.djupet.pergamentet())) fynna("telefonen", "krysset stängde inte pergamentet");
+
+// Ryggsäcken: I öppnar den på datorn och knappen på telefonen, och I
+// respektive krysset stänger den (docs/foremalen.md).
+logga("spelledaren och telefonen öppnar ryggsäcken");
+await dator.page.keyboard.press("i");
+await vantaPa("ryggsäcken hos spelledaren", () => ramen(dator), () => window.djupet.ryggsacken() && !document.getElementById("ryggsacken").hidden, null, 5);
+await telefon.page.click("#oppnaSacken");
+await vantaPa("ryggsäcken hos telefonen", () => telefon.page.mainFrame(), () => window.djupet.ryggsacken() && !document.getElementById("ryggsacken").hidden, null, 5);
+await granska(dator, ramen(dator), "ryggsäcken");
+await granska(telefon, telefon.page.mainFrame(), "ryggsäcken");
+await bild("ryggsacken");
+await dator.page.keyboard.press("i");
+await telefon.page.click("#stangSacken");
+await vanta(300);
+if (await ramen(dator).evaluate(() => window.djupet.ryggsacken())) fynna("spelledaren", "I stängde inte ryggsäcken");
+if (await telefon.page.evaluate(() => window.djupet.ryggsacken())) fynna("telefonen", "krysset stängde inte ryggsäcken");
+
+// Dockan: P öppnar den på datorn och knappen på telefonen.
+logga("spelledaren och telefonen öppnar dockan");
+await dator.page.keyboard.press("p");
+await vantaPa("dockan hos spelledaren", () => ramen(dator), () => window.djupet.dockan() && !document.getElementById("dockan").hidden, null, 5);
+await telefon.page.click("#oppnaDockan");
+await vantaPa("dockan hos telefonen", () => telefon.page.mainFrame(), () => window.djupet.dockan() && !document.getElementById("dockan").hidden, null, 5);
+await granska(dator, ramen(dator), "dockan");
+await granska(telefon, telefon.page.mainFrame(), "dockan");
+await bild("dockan");
+await dator.page.keyboard.press("p");
+await telefon.page.click("#stangDockan");
+await vanta(300);
+if (await ramen(dator).evaluate(() => window.djupet.dockan())) fynna("spelledaren", "P stängde inte dockan");
+if (await telefon.page.evaluate(() => window.djupet.dockan())) fynna("telefonen", "krysset stängde inte dockan");
 
 // Spelledaren ristar ett tecken med R, och telefonen med knappen.
 logga("spelledaren och telefonen ristar ett tecken");

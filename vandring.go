@@ -83,9 +83,11 @@ type vandrare struct {
 	AIRistade  int `json:"aiRistade,omitempty"`
 	AISatteUpp int `json:"aiSatteUpp,omitempty"`
 	AIGav      int `json:"aiGav,omitempty"`
-	AIFoljde   int `json:"aiFoljde,omitempty"`
-	AILaste    int `json:"aiLaste,omitempty"` // tecken den andra ristade som AI:n läste
-	AIBackade  int `json:"aiBackade,omitempty"`
+	// AIGavForemal är hur många föremål AI:n har gett (gavor.go).
+	AIGavForemal int `json:"aiGavForemal,omitempty"`
+	AIFoljde     int `json:"aiFoljde,omitempty"`
+	AILaste      int `json:"aiLaste,omitempty"` // tecken den andra ristade som AI:n läste
+	AIBackade    int `json:"aiBackade,omitempty"`
 	// Varför AI:n vände hem: flykt, facklorna eller längst bort.
 	AIVande map[string]int `json:"aiVande,omitempty"`
 
@@ -119,6 +121,17 @@ type vandrare struct {
 	// hur många släckta vandraren bär.
 	Fackla  int `json:"fackla"`
 	Facklor int `json:"facklor"`
+	// Ryggsack är föremålen vandraren bär (foremal.go), och StegTakter hur
+	// många takter det senaste steget tog, så att sidan låter figuren glida
+	// lika länge.
+	Ryggsack   []foremal `json:"ryggsack,omitempty"`
+	StegTakter int       `json:"stegTakter,omitempty"`
+	// Pa är det vandraren har på sig (dockan.go), Slackt takterna som är
+	// kvar på facklan som släcktes när vänster hand togs, och Brann hur
+	// långt facklan har kommit mot nästa takt när den brinner långsammare.
+	Pa     []foremal `json:"pa,omitempty"`
+	Slackt int       `json:"slackt,omitempty"`
+	Brann  float64   `json:"brann,omitempty"`
 
 	// vag är vägen till målet, som söks en gång och följs steg för steg,
 	// och sikt det vandraren ser. De sparas inte i bilden; de räknas igen
@@ -146,7 +159,9 @@ type vandrare struct {
 	aiFoljaTill int
 	// aiKorsningar är de öppna korsningarna AI:n har väntat vid.
 	aiKorsningar map[[2]int]bool
-	aiHorde      int // det senaste ljudet AI:n har hört
+	// aiProvatGe är föremålen AI:n har prövat att ge (gavor.go).
+	aiProvatGe []int
+	aiHorde    int // det senaste ljudet AI:n har hört
 	// kort är de senaste spelkorten (spelkort.go), och sparKort när
 	// vandraren senast fick ett kort för den andras fotspår.
 	kort     []spelkort
@@ -175,6 +190,10 @@ type vandring struct {
 	// Utlosta fällorna som har slagit till (fallor.go).
 	Hogar   []*hog          `json:"hogar,omitempty"`
 	Utlosta map[string]bool `json:"utlosta,omitempty"`
+	// NastaForemal är numret det senaste föremålet fick (foremal.go), och
+	// Gavor det vandrarna har gett varandra (gavor.go).
+	NastaForemal int    `json:"nastaForemal,omitempty"`
+	Gavor        []gava `json:"gavor,omitempty"`
 	// Uppsatta är facklorna vandrarna har satt upp på murarna (sparen.go).
 	Uppsatta []*uppsatt `json:"uppsatta,omitempty"`
 	// Kronika är krönikan, byggd när vandringen tog slut (kronika.go).
@@ -223,6 +242,7 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup.varelser = &d.Varelser
 	w.djup.skatter = &d.Skatter
 	w.djup.fallor = &d.Fallor
+	w.djup.foremal = &d.Foremal
 	for _, e := range w.Varelser {
 		w.nastaID = max(w.nastaID, e.ID)
 	}
@@ -246,12 +266,18 @@ func (d *Data) takter(s float64) int { return int(s*float64(d.Takt.TakterISekund
 // packningen.
 func (v *vandrare) branna(d *Data) {
 	if v.Fackla > 0 {
-		v.Fackla--
+		// En lykta brinner långsammare (brinntid i foremal.json).
+		v.Brann += 1 / max(0.1, d.varde(v, "brinntid", 1))
+		for v.Brann >= 1 && v.Fackla > 0 {
+			v.Fackla--
+			v.Brann--
+		}
 	}
-	if v.Fackla == 0 && v.Facklor == 0 {
+	if v.Fackla == 0 && v.Facklor == 0 && v.Slackt == 0 {
 		v.Morker = true
 	}
-	if v.Fackla == 0 && v.Facklor > 0 {
+	// Med en sköld i vänster hand tänds ingen ny av sig själv.
+	if v.Fackla == 0 && v.Facklor > 0 && !v.handenUpptagen(d) {
 		v.Facklor--
 		v.Fackla = d.takter(d.Sikten.Brinntid)
 	}
@@ -328,7 +354,7 @@ func (w *vandring) plocka(v *vandrare, d *Data) bool {
 
 // sikten ger det vandraren ser, och räknar det om det behövs.
 func (w *vandring) sikten(v *vandrare, d *Data) *sikt {
-	w.uppdateraSikt(v, v.radie(d), d.Sikten.SiktMax)
+	w.uppdateraSikt(v, v.radie(d), max(2, d.Sikten.SiktMax+int(d.varde(v, "sikt", 0))))
 	return v.sikt
 }
 
@@ -341,10 +367,11 @@ func (v *vandrare) radie(d *Data) int {
 		return s.RadieSlocknad
 	}
 	sista := d.takter(s.SlocknarSista)
+	full := min(s.SiktMax, s.Radie+int(d.varde(v, "radie", 0)))
 	if v.Fackla >= sista || sista == 0 {
-		return s.Radie
+		return full
 	}
-	return s.RadieSlocknande + ((s.Radie-s.RadieSlocknande)*v.Fackla+sista-1)/sista
+	return s.RadieSlocknande + ((full-s.RadieSlocknande)*v.Fackla+sista-1)/sista
 }
 
 // lotta ger ett tal mellan de två, med fröets slump.
@@ -367,6 +394,15 @@ func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	case strings.HasPrefix(o, "a:"):
 		_, ok := tolkaAnfall(o)
 		return "a", "", ruta, ok
+	case strings.HasPrefix(o, "ge:") || strings.HasPrefix(o, "gg:"):
+		sort, _, ok := tolkaGava(o)
+		return sort, "", ruta, ok
+	case strings.HasPrefix(o, "pa:") || strings.HasPrefix(o, "av:"):
+		sort, _, ok := tolkaDockan(o)
+		return sort, "", ruta, ok
+	case strings.HasPrefix(o, "k:") || strings.HasPrefix(o, "p:") || strings.HasPrefix(o, "s:"):
+		sort, _, _, _, ok := tolkaForemal(o)
+		return sort, "", ruta, ok
 	case strings.HasPrefix(o, "g:"):
 		h := o[2:]
 		_, ok := hallen[h]
@@ -462,6 +498,7 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 	if takt < v.LangsamTill {
 		tps *= 2
 	}
+	tps += v.extraTakter(d) // den som bär för mycket
 	if v.Uppe || v.Dod || takt < v.FastTill || takt-v.Steg < tps {
 		return nil
 	}
@@ -479,6 +516,7 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 		return nil
 	}
 	w.flytta(v, x, y, takt)
+	v.StegTakter = tps
 	return nil
 }
 
@@ -496,6 +534,7 @@ func (w *vandring) forbi(nr int, v *vandrare, x, y, takt int, d *Data) {
 		vx, vy := v.X, v.Y
 		w.flytta(v, x, y, takt)
 		w.flytta(o, vx, vy, takt)
+		v.StegTakter, o.StegTakter = d.Takt.TakterPerSteg, d.Takt.TakterPerSteg
 		return
 	}
 }
@@ -589,6 +628,10 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	if k.Takt() < v.aiVantaTill {
 		return ""
 	}
+	// Ett föremål bredvid tar den, om det inte gör den för tung.
+	if o := w.aiTaForemal(v, d); o != "" {
+		return o
+	}
 	if v.AIHem {
 		if v.paIngangen() {
 			// Den som flydde vilar vid ingången tills liven är tillbaka,
@@ -647,7 +690,7 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 // jagar den, eller står bredvid, eller för Magikern finns inom räckhåll.
 // På väg hem slår den bara mot den som står bredvid, eller på avstånd.
 func (w *vandring) aiMotstandare(nr int, v *vandrare, d *Data, hem bool) int {
-	rackvidd := int(d.klass(v.Klass).varde("avstand", 1))
+	rackvidd := int(d.varde(v, "avstand", 1))
 	jaktAvst := 6
 	if hem {
 		jaktAvst = 1

@@ -186,6 +186,26 @@ senare steg fylls i när stegen byggs.
   med guldet och facklorna, som varelsernas guld.
 - **kistorna** och **guldet** (`skatter.go`, `data/skatter.json`): F
   öppnar en kista man står vid, och bara guldet man bär upp räknas.
+- **ryggsäcken** och **föremålen** (`foremal.go`, `data/foremal.json`,
+  `klient/src/ryggsacken.ts`): det man hittar i kistorna, hos varelserna
+  och i högarna. **Kistans fönster** visar det som ligger i en öppen kista
+  eller en hög bredvid; man **tar** det (`k:id`, `k:alla`). I öppnar
+  ryggsäcken, där föremålen ligger fritt (`p:id,x,y`) och dras ut för att
+  **släppas** på golvet (`s:id`). **Tyngden** är föremålen, facklorna och
+  guldet; över gränsen går man långsammare. Den andra ser aldrig ens
+  ryggsäck.
+- **dockan** (`dockan.go`, `klient/src/dockan.ts`): det man **har på sig**
+  (`pa:id`, `av:id`), öppnad med P, på **platserna** huvudet, halsen,
+  axlarna (manteln), kroppen, vänster och höger hand (eller båda),
+  fingret, bältet och fötterna. Det lägger sina **värden** till klassens
+  (`d.varde`), med **straff** för vissa klasser, och syns på figuren för
+  båda. **Facklan sitter i vänster hand**: en sköld eller ett vapen för
+  båda händerna **släcker** den, och T tänder den igen och tar av det.
+- **gåvorna** (`gavor.go`, `docs/gavorna.md`): den som står bredvid den
+  andra kan **ge** ett föremål (`ge:id`, fältet Ge till … i ryggsäcken)
+  eller guld (`gg:n`). AI:n ger det den andra blir bättre av. Den dödas
+  hög visas som hens **packning** i kistans fönster, och krönikan säger
+  vad var och en gav och **bar upp**.
 - **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång och syns sedan för båda.
@@ -285,8 +305,11 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   först när användaren har sagt ja och namnet är bestämt. Allt är byggt,
   och spelet ligger ute.
 - [docs/losa-tradar.md](docs/losa-tradar.md): lösa trådar ur todo.md:
-  mötena, Tjuven, kortet på telefonen och ”Sparat”. Byggt; mötena i
-  Ibland och Ofta når inte målen än, och frågorna 4 och 5 väntar på svar.
+  mötena, Tjuven, kortet på telefonen och ”Sparat”, och samma frö som
+  ger samma vandring och mötesprovet. Allt är byggt.
 - [docs/ryggsacken.md](docs/ryggsacken.md): förslaget om ryggsäcken och
-  dockan i Ultima Onlines anda. Väntar på svar på frågorna; inget är
-  byggt.
+  dockan i Ultima Onlines anda, i tre steg.
+- [docs/foremalen.md](docs/foremalen.md): steg 1 och 2 i förslaget,
+  ryggsäcken med föremålen och dockan. Allt är byggt.
+- [docs/gavorna.md](docs/gavorna.md): steg 3 i förslaget, att ge
+  föremål och guld, den dödas packning och krönikan. Allt är byggt.

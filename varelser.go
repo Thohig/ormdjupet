@@ -24,6 +24,7 @@ type Varelsetyp struct {
 	Kraft    int        `json:"kraft"`
 	Forsvar  int        `json:"forsvar"`
 	Guld     int        `json:"guld"`
+	Tappar   float64    `json:"tappar,omitempty"` // chansen att den tappar ett föremål (foremal.go)
 	StegSek  float64    `json:"steg_sekunder"`
 	SlagSek  float64    `json:"slag_sekunder"`
 	Syn      int        `json:"syn"`
@@ -280,7 +281,7 @@ func (w *vandring) serVandrare(e *varelse, t *Varelsetyp, d *Data) int {
 		if v.Uppe || v.Dod {
 			continue
 		}
-		syn := max(1, t.Syn+int(d.klass(v.Klass).varde("syn_mot", 0)))
+		syn := max(1, t.Syn+int(d.varde(v, "syn_mot", 0)))
 		if v.Fackla <= 0 {
 			syn = min(syn, 2)
 		}

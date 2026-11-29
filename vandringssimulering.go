@@ -39,6 +39,9 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 			narmast       int
 		}
 		var medMote, nara *kortast
+		// Föremålen de bar upp, det de hade på sig, och hur många som gick
+		// långsammare.
+		uppburna, pa, tunga, gavor := 0, 0, 0, 0
 		// Per personlighet: hur många, döda, guldet och hur långt de kom.
 		type perPers struct {
 			alla, doda   int
@@ -97,11 +100,19 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 				ristade += v.AIRistade
 				satteUpp += v.AISatteUpp
 				gav += v.AIGav
+				gavor += v.AIGavForemal
 				foljde += v.AIFoljde
 				langst = append(langst, v.LangstBort)
 				facklor = append(facklor, v.TogFacklor)
 				if v.Morker {
 					morker++
+				}
+				if v.Uppe {
+					uppburna += len(v.Ryggsack) + len(v.Pa)
+					pa += len(v.Pa)
+				}
+				if v.extraTakter(d) > 0 {
+					tunga++
 				}
 				allaKlass[v.Klass]++
 				if v.Dod {
@@ -155,6 +166,7 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 			fmt.Fprintf(ut, " %s %d av %d.", c.Namn, dodaKlass[c.ID], allaKlass[c.ID])
 		}
 		fmt.Fprintf(ut, "\n  Guld upp per vandrare som gick upp: %s.\n", spann(guld))
+		fmt.Fprintf(ut, "  Föremål upp: %d, av dem på sig %d. Gav varandra: %d. Bar för mycket i slutet: %d av %d vandrare.\n", uppburna, pa, gavor, tunga, 2*antal)
 		for _, p := range d.AI.Personligheter {
 			if pp := perP[p.ID]; pp != nil {
 				fmt.Fprintf(ut, "  %s: dog %d av %d, guld upp %s, längst bort %s.\n", storForsta(p.Namn), pp.doda, pp.alla, spann(pp.guld), spann(pp.langst))
