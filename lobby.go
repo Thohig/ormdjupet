@@ -54,6 +54,10 @@ type loggrad struct {
 	// Tecken ett ristat tecken vandraren hittade (sparen.go).
 	Falla  string `json:"falla,omitempty"`
 	Tecken string `json:"tecken,omitempty"`
+	// Ljud är ett ljud genom väggarna, med hållet och avståndet.
+	Ljud string `json:"ljud,omitempty"`
+	Hall string `json:"hall,omitempty"`
+	Avst string `json:"avst,omitempty"`
 }
 
 func nyLobby(d *Data, min int) *lobby {
@@ -181,6 +185,7 @@ type spelarvy struct {
 	KanSatta      bool        `json:"kanSatta,omitempty"` // F sätter upp en fackla på muren
 	Tecken        []teckenvy  `json:"tecken,omitempty"`   // tecknen man har ristat eller sett, nära
 	Teckenlista   []Teckentyp `json:"teckenlista,omitempty"`
+	Ljud          []ljudvy    `json:"ljud,omitempty"`     // de senaste ljuden genom väggarna
 	Varelser      []varelsevy `json:"varelser,omitempty"` // varelserna man ser
 	Guld          int         `json:"guld"`               // guldet den egna vandraren bär
 	Hogar         []hog       `json:"hogar,omitempty"`    // guld och packningar man ser
@@ -240,6 +245,8 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 			v.Logg = append(v.Logg, l.data.varelseText(r.Varelse, r.Text, r.Nr))
 		} else if r.Falla != "" {
 			v.Logg = append(v.Logg, l.data.fallaText(r.Falla, r.Nr))
+		} else if r.Ljud != "" {
+			v.Logg = append(v.Logg, l.data.ljudText(r))
 		} else if r.Tecken != "" {
 			if t := l.data.teckentyp(r.Tecken); t != nil {
 				v.Logg = append(v.Logg, l.data.Text("logg_tecken", "text", t.Text))
@@ -477,6 +484,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	v.Spar = l.syndaSpar(jag, nr, takt)
 	v.Uppsatta = l.uppsattaNara(jag)
 	v.Tecken = l.kandaTecken(jag)
+	v.Ljud = jag.ljud
 	if !jag.Uppe && !jag.Dod && !v.KanTa && !v.KanOppna && jag.Facklor > 0 {
 		_, v.KanSatta = l.vand.murForFackla(jag)
 	}

@@ -49,6 +49,7 @@ func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse, narstrid
 	c := d.klass(v.Klass)
 	t := d.varelsetyp(e.Typ)
 	v.Slag, v.Strid = takt, takt
+	l.hor(k, "strid", e.X, e.Y, nr)
 	kraft := c.Kraft
 	if narstrid {
 		kraft += int(c.varde("narstrid", 0))
@@ -126,6 +127,7 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	}
 	e.Slag = takt
 	v.Strid = takt
+	l.hor(k, "strid", v.X, v.Y, e.Jagar)
 	kraft := t.Kraft
 	if v.Fackla <= 0 {
 		kraft += d.Strid.MorkerKraft
@@ -137,6 +139,8 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	v.Traffad = takt
 	if v.Liv <= 0 {
 		l.vandrarenDor(k, e.Jagar, v)
+	} else if v.Liv == 1 {
+		l.hor(k, "skrik", v.X, v.Y, e.Jagar)
 	}
 }
 
@@ -146,6 +150,7 @@ func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare) {
 	v.Hall, v.Mal, v.vag = "", nil, nil
 	v.FranX, v.FranY = v.X, v.Y
 	v.DogTakt = k.Takt()
+	l.hor(k, "dor", v.X, v.Y, nr)
 	if v.Guld > 0 || v.Facklor > 0 {
 		l.vand.Hogar = append(l.vand.Hogar, &hog{X: v.X, Y: v.Y, Guld: v.Guld, Facklor: v.Facklor, Dod: nr + 1})
 	}

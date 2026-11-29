@@ -14,6 +14,7 @@ import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
 import { Pergamentet } from "./pergamentet";
+import { Ljuden, type Ljudvy } from "./ljuden";
 
 // Spelvy är Djupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -35,6 +36,7 @@ type Spelvy = {
   kanSatta?: boolean;
   tecken?: Teckenvy[];
   teckenlista?: Teckentyp[];
+  ljud?: Ljudvy[];
   uppsatta?: Uppsattvy[];
   oppnar?: number;
   ser?: Siktvy;
@@ -108,6 +110,7 @@ if (harWebGL()) {
 // Pergamentet över hela kartan, och minikartan nere till höger, som öppnar
 // pergamentet när man trycker på den.
 const pergamentet = new Pergamentet($("pergamentet"), $<HTMLCanvasElement>("pergamentCanvas"), $("stangPergamentet"), $("nalval"), (o) => onska(o));
+const ljuden = new Ljuden();
 const minikartan = new Minikartan($<HTMLCanvasElement>("minikartan"), () => pergamentet.oppna());
 
 // visaNiva skriver kamerans nivå mellan knapparna, en stund efter bytet.
@@ -144,12 +147,14 @@ const kanal = oppnaKanal({
           minne.glom();
           minikartan.glom();
           pergamentet.glom();
+          ljuden.glom();
         }
         if (spel.chunks) {
           for (const c of spel.chunks) minne.chunk(c, spel.chunkSida ?? 32);
           karta.nyaChunks(spel.chunks);
         }
         if (spel.ser) minne.nyttSer(spel.ser, spel.chunkSida ?? 32);
+        if (vy.fas === "omgang") ljuden.nya(spel.ljud ?? []);
         if (vy.du >= 0) besked = "";
         byttSprak("spelarsidan", spel.sprak).then((bytt) => bytt && rita());
         rita();

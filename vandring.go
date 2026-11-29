@@ -95,6 +95,10 @@ type vandrare struct {
 	vag    [][2]int
 	vagMal [2]int
 	sikt   *sikt
+	// hort är när vandraren senast hörde varje sorts ljud från varje håll,
+	// och ljud de senaste ljuden, som sidan spelar (sparen.go).
+	hort map[string]int
+	ljud []ljudvy
 }
 
 func (v *vandrare) paIngangen() bool { return [2]int{v.X, v.Y} == v.Ingang }

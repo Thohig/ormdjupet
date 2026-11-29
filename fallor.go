@@ -199,6 +199,11 @@ func (l *lobby) utlos(k *grund.Kvall, nr int, v *vandrare) {
 	}
 	l.vand.Utlosta[nyckel] = true
 	takt := k.Takt()
+	if t.Larm {
+		l.hor(k, "klocka", v.X, v.Y, nr)
+	} else {
+		l.hor(k, "falla", v.X, v.Y, nr)
+	}
 	l.loggaTill(nr, loggrad{Falla: t.ID, Nr: takt})
 	v.Hall, v.Mal, v.vag = "", nil, nil
 	if t.FastSek > 0 {

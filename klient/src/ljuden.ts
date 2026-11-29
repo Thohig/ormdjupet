@@ -1,0 +1,70 @@
+// Ljuden genom väggarna (docs/sparen.md), gjorda i kod med grundens Web
+// Audio: strid, ett skrik, en fälla, en klocka och ett rop som tystnar.
+// De hörs svagare ju längre bort, och från vänster eller höger efter var de
+// är på skärmen. Webbläsaren tillåter ljud först när man har tryckt på
+// något, så ljudet startar vid första trycket.
+import { Ljud } from "./grund/ljud";
+
+// Ljudvy är ett ljud vandraren hör (ljudvy i sparen.go).
+export type Ljudvy = { sort: string; takt: number; styrka: number; dx: number; dy: number };
+
+export class Ljuden {
+  private ljud = new Ljud();
+  private senast = -1; // takten för det senaste ljudet som har spelats
+
+  constructor() {
+    const starta = () => this.ljud.start();
+    window.addEventListener("pointerdown", starta);
+    window.addEventListener("keydown", starta);
+  }
+
+  // glom glömmer vilka ljud som har spelats, när en ny vandring börjar.
+  glom() {
+    this.senast = -1;
+  }
+
+  // nya spelar ljuden som har kommit sedan förra gången. De som redan
+  // fanns när sidan kom in spelas inte.
+  nya(ljud: Ljudvy[]) {
+    if (this.senast < 0) {
+      this.senast = Math.max(0, ...ljud.map((l) => l.takt));
+      return;
+    }
+    for (const l of ljud) {
+      if (l.takt <= this.senast) continue;
+      this.senast = l.takt;
+      this.spela(l);
+    }
+  }
+
+  private spela(l: Ljudvy) {
+    const lj = this.ljud;
+    if (!lj.igang()) return;
+    // Kartan ses snett: öster är åt höger och söder åt vänster.
+    const a = Math.abs(l.dx) + Math.abs(l.dy) || 1;
+    const till = lj.riktning(((l.dx - l.dy) / a) * 0.8, 0.25 + 0.75 * l.styrka);
+    const nu = lj.nu() + 0.02;
+    switch (l.sort) {
+      case "strid":
+        for (let i = 0; i < 3; i++) {
+          lj.brus("highpass", 2200, nu + i * 0.22, 0.08, 0.5, till);
+          lj.glidton("triangle", 180, 70, nu + i * 0.22 + 0.02, 0.15, 0.5, 900, till);
+        }
+        break;
+      case "skrik":
+        lj.glidton("sawtooth", 760, 320, nu, 0.6, 0.35, 1600, till);
+        break;
+      case "falla":
+        lj.brus("lowpass", 420, nu, 0.7, 0.8, till);
+        lj.glidton("square", 120, 50, nu, 0.3, 0.4, 600, till);
+        break;
+      case "klocka":
+        lj.klocka(196, nu, 0.9, till);
+        lj.klocka(196, nu + 1.4, 0.7, till);
+        break;
+      case "dor":
+        lj.glidton("sine", 330, 90, nu, 1.3, 0.45, 1200, till);
+        break;
+    }
+  }
+}

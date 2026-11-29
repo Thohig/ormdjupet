@@ -229,3 +229,38 @@ func TestAttLaggaOchGeFacklor(t *testing.T) {
 		t.Fatalf("F tog inte tillbaka facklan: %d", v.Facklor)
 	}
 }
+
+func TestLjudGenomVaggarna(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	takter(k, 1)
+	hort := func(nr int) int { return gor(k, func() int { return len(l.vand.V[nr].ljud) }) }
+	k.Gor(func() {
+		v := l.vand.V[0]
+		// Ett ljud 20 rutor österut, där vandraren inte ser.
+		l.hor(k, "strid", v.X+20, v.Y, 1)
+		l.hor(k, "strid", v.X+20, v.Y, 1) // samma håll strax efter hörs inte igen
+		l.hor(k, "strid", v.X+200, v.Y, 1)
+	})
+	if n := hort(0); n != 1 {
+		t.Fatalf("vandraren hörde %d ljud", n)
+	}
+	if n := hort(1); n != 0 {
+		t.Fatalf("den andra hörde sitt eget ljud, eller ett långt bort: %d", n)
+	}
+	l0 := gor(k, func() vandrare { return *l.vand.V[0] })
+	if s := l0.ljud[0]; s.Sort != "strid" || s.DX != 20 || s.Styrka <= 0 {
+		t.Fatalf("ljudet blev %+v", s)
+	}
+	rad := gor(k, func() loggrad { return l.logg[len(l.logg)-1] })
+	if rad.Ljud != "strid" || rad.Hall != "o" || rad.Till != 1 {
+		t.Fatalf("loggen fick %+v", rad)
+	}
+	for _, f := range []struct {
+		dx, dy int
+		hall   string
+	}{{0, -5, "n"}, {5, 5, "so"}, {-5, 0, "v"}, {-4, -5, "nv"}} {
+		if h := vaderstreck(f.dx, f.dy); h != f.hall {
+			t.Errorf("%d,%d gav %q, inte %q", f.dx, f.dy, h, f.hall)
+		}
+	}
+}

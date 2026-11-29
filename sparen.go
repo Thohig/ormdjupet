@@ -5,6 +5,7 @@ package main
 // efter fotspar_sekunder; man ser bara den andras, och bara där man ser.
 
 import (
+	"math"
 	"sort"
 	"strconv"
 	"strings"
@@ -14,11 +15,17 @@ import (
 
 // Spardata är spårens siffror ur data/sparen.json.
 type Spardata struct {
-	FotsparSek      float64     `json:"fotspar_sekunder"`
-	UppsattBrinntid float64     `json:"uppsatt_brinntid"`
-	TeckenMax       int         `json:"tecken_max"`
-	Tecken          []Teckentyp `json:"tecken"`
+	FotsparSek      float64        `json:"fotspar_sekunder"`
+	UppsattBrinntid float64        `json:"uppsatt_brinntid"`
+	TeckenMax       int            `json:"tecken_max"`
+	Tecken          []Teckentyp    `json:"tecken"`
+	Ljud            map[string]int `json:"ljud"`
+	LjudVarSek      float64        `json:"ljud_var_sekunder"`
 }
+
+// ljudsorter är ljuden som hörs genom väggarna, med en text ljud_<sort> i
+// spelarsidan.json.
+var ljudsorter = []string{"strid", "skrik", "falla", "klocka", "dor"}
 
 // Teckentyp är ett tecken man kan rista ur data/sparen.json.
 type Teckentyp struct {
@@ -48,6 +55,17 @@ func (d *Spardata) kontrollera(k *grund.Kontroll) {
 	}
 	if len(d.Tecken) == 0 {
 		k.Fel(fil, "inga tecken")
+	}
+	for _, s := range ljudsorter {
+		if r := d.Ljud[s]; r < 1 || r > 300 {
+			k.Fel(fil, "ljud.%s ska vara 1–300 rutor (%d)", s, r)
+		}
+	}
+	if len(d.Ljud) != len(ljudsorter) {
+		k.Fel(fil, "ljud ska ha precis %v", ljudsorter)
+	}
+	if d.LjudVarSek < 0 || d.LjudVarSek > 120 {
+		k.Fel(fil, "ljud_var_sekunder ska vara 0–120 (%g)", d.LjudVarSek)
 	}
 }
 
@@ -375,4 +393,90 @@ func (l *lobby) taTillbaka(nr int, v *vandrare) bool {
 		return true
 	}
 	return false
+}
+
+// ljudText ger loggraden för ett ljud genom väggarna. Nycklarna byggs
+// ihop, så kontrollen av datafilerna ser att de finns (kontrolleraLjud).
+func (d *Data) ljudText(r loggrad) string {
+	sort, hall, avst := "ljud_"+r.Ljud, "hall_"+r.Hall, "avstand_"+r.Avst
+	return d.Text(sort, "hall", d.Text(hall), "avstand", d.Text(avst))
+}
+
+// kontrolleraLjud ser att varje sorts ljud, väderstreck och avstånd har en
+// text i spelarsidan.json.
+func (d *Data) kontrolleraLjud(k *grund.Kontroll) {
+	var nycklar []string
+	for _, s := range ljudsorter {
+		nycklar = append(nycklar, "ljud_"+s)
+	}
+	for _, h := range []string{"n", "no", "o", "so", "s", "sv", "v", "nv"} {
+		nycklar = append(nycklar, "hall_"+h)
+	}
+	for _, a := range []string{"nara", "bit", "langt"} {
+		nycklar = append(nycklar, "avstand_"+a)
+	}
+	for _, n := range nycklar {
+		if _, ok := d.Spelarsidan[n]; !ok {
+			k.Fel("spelarsidan.json", "texten %s saknas", n)
+		}
+	}
+}
+
+// ljudvy är ett ljud vandraren hör genom väggarna: sorten, takten, hur
+// starkt (0–1) och åt vilket håll, som sidan spelar.
+type ljudvy struct {
+	Sort   string  `json:"sort"`
+	Takt   int     `json:"takt"`
+	Styrka float64 `json:"styrka"`
+	DX     int     `json:"dx"`
+	DY     int     `json:"dy"`
+}
+
+// vaderstreck ger hållet från (dx, dy) som ett av de åtta väderstrecken,
+// med texten hall_<streck> i spelarsidan.json.
+func vaderstreck(dx, dy int) string {
+	streck := []string{"o", "so", "s", "sv", "v", "nv", "n", "no"}
+	v := math.Atan2(float64(dy), float64(dx))
+	i := int(math.Round(v/(math.Pi/4))+8) % 8
+	return streck[i]
+}
+
+// hor låter vandrarna höra ett ljud vid (x, y) genom väggarna: de som är
+// inom räckvidden och inte ser det som händer. Den som ljudet kommer från
+// (kalla, eller -1) hör det inte. Samma sorts ljud från samma håll hörs
+// högst var ljud_var_sekunder.
+func (l *lobby) hor(k *grund.Kvall, sort string, x, y, kalla int) {
+	d := l.data.Sparen
+	rackvidd := d.Ljud[sort]
+	takt := k.Takt()
+	for nr, v := range l.vand.V {
+		if nr == kalla || v.Uppe || v.Dod || v.ser(x, y) {
+			continue
+		}
+		dx, dy := x-v.X, y-v.Y
+		a := math.Hypot(float64(dx), float64(dy))
+		if a > float64(rackvidd) {
+			continue
+		}
+		hall := vaderstreck(dx, dy)
+		nyckel := sort + "," + hall
+		if v.hort == nil {
+			v.hort = map[string]int{}
+		}
+		if senast, ok := v.hort[nyckel]; ok && takt-senast < l.data.takter(d.LjudVarSek) {
+			continue
+		}
+		v.hort[nyckel] = takt
+		avst := "langt"
+		if a < float64(rackvidd)/3 {
+			avst = "nara"
+		} else if a < float64(rackvidd)*2/3 {
+			avst = "bit"
+		}
+		l.loggaTill(nr, loggrad{Ljud: sort, Hall: hall, Avst: avst})
+		v.ljud = append(v.ljud, ljudvy{sort, takt, 1 - a/float64(rackvidd+1), dx, dy})
+		if len(v.ljud) > 6 {
+			v.ljud = v.ljud[len(v.ljud)-6:]
+		}
+	}
 }

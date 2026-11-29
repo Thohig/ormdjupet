@@ -225,6 +225,7 @@ func (d *Data) kontrollera() error {
 	d.Varelser.kontrollera(&k)
 	d.Skatter.kontrollera(&k)
 	d.Sparen.kontrollera(&k)
+	d.kontrolleraLjud(&k)
 	d.Fallor.kontrollera(&k)
 	if d.Strid.Liv < 1 || d.Strid.Liv > 20 {
 		k.Fel("strid.json", "liv ska vara 1–20 (%d)", d.Strid.Liv)
