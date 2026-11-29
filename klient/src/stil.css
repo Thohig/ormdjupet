@@ -224,8 +224,12 @@ details[open] > summary { margin-bottom: 8px; }
   position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center;
   gap: 8px; text-align: center; background: rgba(13, 11, 17, .9); overflow-y: auto; padding: 24px 12px 40px;
 }
-/* Loggen döljs medan krönikan står uppe; den har det loggen sa. */
-body.slut #loggen { display: none; }
+/* Loggen döljs medan krönikan står uppe; den har det loggen sa. Det
+   som ligger ovanpå kartan döljs också, så att det inte syns genom. */
+body.slut #loggen,
+body.slut .facklan, body.slut .status, body.slut .kartrad, body.slut .styrning,
+body.slut .zoomknappar, body.slut .zoomniva, body.slut .minikartan,
+body.slut .spelkort, body.slut .storkort, body.slut .teckenval { display: none; }
 /* Krönikan (src/kronikan.ts): kartan, en rad per händelse med var sin spalt
    och mitten emellan, och hur det slutade. */
 .kronikan { width: min(900px, 100%); text-align: left; }

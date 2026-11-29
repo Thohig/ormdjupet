@@ -16,5 +16,3 @@ viktigaste först.
    i webbläsaren. Mötesprovet ([losa-tradar.md](losa-tradar.md)) provar
    mötet och krönikan, men AI:n ger sällan, och viskningen kräver att
    någon dör efter mötet.
-4. **Krönikan på telefonen** visar sidans knappar och hjärtan svagt
-   genom sig.
