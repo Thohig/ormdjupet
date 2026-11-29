@@ -17,16 +17,26 @@ import (
 )
 
 // simuleraVandringar spelar antal vandringar i varje mötesläge.
-func simuleraVandringar(d *Data, antal int, fro uint64, ut io.Writer) error {
+func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Writer) error {
+	provPers := map[int]string{}
+	for i, p := range pers {
+		provPers[i] = p
+	}
 	fmt.Fprintf(ut, "%d vandringar per mötesläge från fröet %d, två AI-vandrare.\n", antal, fro)
 	for _, mote := range moteslagen {
 		var motTider, langst, facklor, takter, guld []int
 		morker, doda, borjan := 0, 0, time.Now()
 		ristade, satteUpp, gav, foljde, motesUtan := 0, 0, 0, 0, 0
+		// Per personlighet: hur många, döda, guldet och hur långt de kom.
+		type perPers struct {
+			alla, doda   int
+			guld, langst []int
+		}
+		perP := map[string]*perPers{}
 		dodaKlass, allaKlass := map[string]int{}, map[string]int{}
 		nytt := func() grund.Spel {
 			l := nyLobby(d, 1)
-			l.mote, l.provlage = mote, true
+			l.mote, l.provlage, l.provPers = mote, true, provPers
 			return l
 		}
 		r := nyLobby(d, 1).regler(0)
@@ -38,6 +48,18 @@ func simuleraVandringar(d *Data, antal int, fro uint64, ut io.Writer) error {
 			}
 			takter = append(takter, k.Takt())
 			for _, v := range l.vand.V {
+				pp := perP[v.Personlighet]
+				if pp == nil {
+					pp = &perPers{}
+					perP[v.Personlighet] = pp
+				}
+				pp.alla++
+				pp.langst = append(pp.langst, v.LangstBort)
+				if v.Dod {
+					pp.doda++
+				} else {
+					pp.guld = append(pp.guld, v.Guld)
+				}
 				ristade += v.AIRistade
 				satteUpp += v.AISatteUpp
 				gav += v.AIGav
@@ -85,6 +107,11 @@ func simuleraVandringar(d *Data, antal int, fro uint64, ut io.Writer) error {
 			fmt.Fprintf(ut, " %s %d av %d.", c.Namn, dodaKlass[c.ID], allaKlass[c.ID])
 		}
 		fmt.Fprintf(ut, "\n  Guld upp per vandrare som gick upp: %s.\n", spann(guld))
+		for _, p := range d.AI.Personligheter {
+			if pp := perP[p.ID]; pp != nil {
+				fmt.Fprintf(ut, "  %s: dog %d av %d, guld upp %s, längst bort %s.\n", storForsta(p.Namn), pp.doda, pp.alla, spann(pp.guld), spann(pp.langst))
+			}
+		}
 		fmt.Fprintf(ut, "  Vandringens längd i sekunder: %s. Tog %s att simulera.\n", spann(sekunderAv(takter, d)), time.Since(borjan).Round(time.Millisecond))
 	}
 	return nil

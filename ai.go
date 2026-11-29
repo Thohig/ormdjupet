@@ -96,6 +96,9 @@ func (d *AIdata) personlighet(id string) *Personlighet {
 func (l *lobby) aiVal(fro uint64, nr int, valt map[int]string) (string, string) {
 	r := grund.Delslump(fro, 8, int64(nr))
 	pers := l.personlighet
+	if p, ok := l.provPers[nr]; ok {
+		pers = p // simuleringen väljer för varje plats
+	}
 	if pers == "" || pers == slumpPersonlighet || !slices.ContainsFunc(l.data.AI.Personligheter, func(p Personlighet) bool { return p.ID == pers }) {
 		pers = l.data.AI.Personligheter[r.IntN(len(l.data.AI.Personligheter))].ID
 	}

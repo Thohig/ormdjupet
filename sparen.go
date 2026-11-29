@@ -670,6 +670,9 @@ func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool
 		for _, l := range v.ljud {
 			if (l.Sort == "strid" || l.Sort == "skrik") && l.Takt > v.aiLjud && takt-l.Takt < d.takter(5) {
 				v.aiLjud, v.aiFoljTakt = l.Takt, takt
+				if k.Fro.Slump.Float64() >= v.pers(d).Folja {
+					continue // personligheten bryr sig inte om det
+				}
 				v.AIFoljde++
 				return fmt.Sprintf("m:%d,%d", v.X+l.DX, v.Y+l.DY)
 			}
@@ -695,6 +698,9 @@ func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool
 	}
 	if bastTakt > v.aiSpar {
 		v.aiSpar = bastTakt
+		if k.Fro.Slump.Float64() >= v.pers(d).Folja {
+			return "" // personligheten bryr sig inte om spåret
+		}
 		mal := bast
 		for i := 1; i <= 8; i++ {
 			p := [2]int{bast[0] + bastHall[0]*i, bast[1] + bastHall[1]*i}

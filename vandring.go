@@ -496,12 +496,14 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	lag := float64(v.Fackla) < d.AI.TaFackla*float64(full)
 
 	// Hem när facklorna inte räcker längre, eller liven börjar ta slut.
-	if !v.AIHem && (w.dagsAttVanda(v, d) || v.Liv <= max(1, v.MaxLiv/2)) {
+	// Liven den flyr vid kommer från personligheten (ai.go).
+	flyr := v.Liv <= max(1, int(v.pers(d).FlyVid*float64(v.MaxLiv)+0.5))
+	if !v.AIHem && (w.dagsAttVanda(v, d) || flyr) {
 		v.AIHem = true
 		v.Mal = nil
 		// Den ristar varför den vänder (sparen.go).
 		v.aiRista = "hem"
-		if v.Liv <= max(1, v.MaxLiv/2) {
+		if flyr {
 			v.aiRista = "fara"
 		}
 	}
@@ -649,13 +651,16 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
 		if losa[p] && !harLos && v.Facklor < d.Sikten.FacklorMax && s < 40 {
 			los, harLos = p, true
 		}
-		if kistor[p] && !harKista && s < 40 {
+		// Kistor ur vägen går den efter så långt personligheten vill.
+		if kistor[p] && !harKista && s < max(1, v.pers(d).GuldOmvag) {
 			kista, harKista = p, true
 		}
 		for _, h := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 			q := [2]int{p[0] + h[0], p[1] + h[1]}
 			if !v.harSett(n, q[0], q[1]) {
-				dit := (p[0] - v.Ingang[0]) * at // hur långt åt den andras håll
+				// Hur långt åt den andras håll, så mycket som personligheten
+				// letar efter henom.
+				dit := int(float64((p[0]-v.Ingang[0])*at) * 2 * v.pers(d).Leta)
 				if poang := s*2 - avstand(p, v.Ingang) - dit; p != start && poang < bastKant {
 					kant, bastKant, harKant = p, poang, true
 				}

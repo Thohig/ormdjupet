@@ -28,6 +28,9 @@ type lobby struct {
 	// personlighet är AI-kamratens personlighet nästa vandring, eller
 	// slump (ai.go).
 	personlighet string
+	// provPers är personligheten för varje plats i simuleringen
+	// (-personlighet), som går före personlighet.
+	provPers map[int]string
 	// skickat är chunkarna varje sida har fått, så att de bara skickas en
 	// gång, och serSkickad sikten den senast fick. En sida som ansluter
 	// igen är en ny sida och får allt på nytt.

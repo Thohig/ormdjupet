@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/exec"
 	"slices"
+	"strings"
 
 	"djupet/grund"
 )
@@ -33,6 +34,7 @@ func main() {
 	sim := flag.Int("simulera", 0, "bygg djupet för så många frön från -fro och skriv hur det blev")
 	mote := flag.String("mote", "ibland", "mötesläget för -karta och -simulera: sallan, ibland eller ofta")
 	rader := flag.Int("rader", 6, "chunkrader åt varje håll från ingångarna för -karta och -simulera")
+	personlighet := flag.String("personlighet", "", "AI-vandrarnas personligheter för -simulera -ai 2, som forsiktig,girig (tom för slumpen)")
 	flag.Parse()
 
 	// De sparade inställningarna gäller, utom det som anges med flaggor:
@@ -83,7 +85,11 @@ func main() {
 			aiAngiven := false
 			flag.Visit(func(fl *flag.Flag) { aiAngiven = aiAngiven || fl.Name == "ai" })
 			if aiAngiven && *ai == 2 {
-				if err := simuleraVandringar(d, *sim, f, os.Stdout); err != nil {
+				var pers []string
+				if *personlighet != "" {
+					pers = strings.Split(*personlighet, ",")
+				}
+				if err := simuleraVandringar(d, *sim, f, pers, os.Stdout); err != nil {
 					log.Fatalf("simuleringen: %v", err)
 				}
 				return
