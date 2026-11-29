@@ -24,7 +24,7 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 	}
 	fmt.Fprintf(ut, "%d vandringar per mötesläge från fröet %d, två AI-vandrare.\n", antal, fro)
 	for _, mote := range moteslagen {
-		var motTider, langst, facklor, takter, guld []int
+		var motTider, langst, facklor, takter, guld, narmaste []int
 		morker, doda, borjan := 0, 0, time.Now()
 		ristade, satteUpp, gav, foljde, motesUtan := 0, 0, 0, 0, 0
 		// Per personlighet: hur många, döda, guldet och hur långt de kom.
@@ -45,6 +45,10 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 			l := k.Spel().(*lobby)
 			if l.vand.Motet > 0 {
 				motTider = append(motTider, l.vand.Motet/d.Takt.TakterISekunden)
+			} else if len(l.vand.V) == 2 {
+				// Hur nära de kom varandra när de inte möttes (kronika.go).
+				h, _ := narmast(l.vand.V[0], l.vand.V[1], 1<<30)
+				narmaste = append(narmaste, h.Tal)
 			}
 			takter = append(takter, k.Takt())
 			for _, v := range l.vand.V {
@@ -97,6 +101,7 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		}
 		fmt.Fprintf(ut, "\n%s:\n", mote)
 		fmt.Fprintf(ut, "  Möttes i %d av %d (%.0f %%). Sekunder till mötet: %s.\n", len(motTider), antal, 100*float64(len(motTider))/float64(antal), spann(motTider))
+		fmt.Fprintf(ut, "  När de inte möttes var de som närmast, i rutor: %s.\n", spann(narmaste))
 		fmt.Fprintf(ut, "  Utan att följa spår möttes de i %d av %d (%.0f %%).\n", motesUtan, antal, 100*float64(motesUtan)/float64(antal))
 		fmt.Fprintf(ut, "  AI:n ristade %d tecken, satte upp %d facklor, gav %d och följde spår eller ljud %d gånger.\n", ristade, satteUpp, gav, foljde)
 		fmt.Fprintf(ut, "  Längst från ingången, i rutor: %s.\n", spann(langst))

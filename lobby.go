@@ -35,8 +35,12 @@ type lobby struct {
 	// gång, och serSkickad sikten den senast fick. En sida som ansluter
 	// igen är en ny sida och får allt på nytt.
 	skickat map[*grund.Klient]map[[2]int]bool
-	// kortNr är numret det senaste spelkortet fick (spelkort.go).
-	kortNr int
+	// kortNr är numret det senaste spelkortet fick (spelkort.go), och
+	// vandTakt takten just nu, för höjdpunkterna i krönikan.
+	kortNr   int
+	vandTakt int
+	// kronikaSkickad är sidorna som har fått krönikans karta (kronika.go).
+	kronikaSkickad map[*grund.Klient]bool
 	// utanSpar stänger av att AI:n följer spår, för simuleringen.
 	utanSpar bool
 	// avritatSkickad är när varje sida senast fick det avritade.
@@ -120,6 +124,7 @@ func (l *lobby) Meddelande(k *grund.Kvall, kl *grund.Klient, typ string, raw []b
 			l.tittar[kl] = m.Nr
 			delete(l.skickat, kl)
 			delete(l.serSkickad, kl)
+			delete(l.kronikaSkickad, kl)
 			k.Sand()
 		}
 		return
@@ -204,13 +209,17 @@ type spelarvy struct {
 	KanSatta      bool        `json:"kanSatta,omitempty"` // F sätter upp en fackla på muren
 	Tecken        []teckenvy  `json:"tecken,omitempty"`   // tecknen man har ristat eller sett, nära
 	Teckenlista   []Teckentyp `json:"teckenlista,omitempty"`
-	Ljud          []ljudvy    `json:"ljud,omitempty"`     // de senaste ljuden genom väggarna
-	Kort          []spelkort  `json:"kort,omitempty"`     // de senaste spelkorten (spelkort.go)
-	Avritat       []avritatvy `json:"avritat,omitempty"`  // det man har ritat av vid mötena, när det har ändrats
-	Varelser      []varelsevy `json:"varelser,omitempty"` // varelserna man ser
-	Guld          int         `json:"guld"`               // guldet den egna vandraren bär
-	Hogar         []hog       `json:"hogar,omitempty"`    // guld och packningar man ser
-	Fallor        []fallvy    `json:"fallor,omitempty"`   // fällorna man känner till
+	Ljud          []ljudvy    `json:"ljud,omitempty"` // de senaste ljuden genom väggarna
+	Kort          []spelkort  `json:"kort,omitempty"` // de senaste spelkorten (spelkort.go)
+	// Kronika är krönikan när vandringen är slut, och KronikaChunkar det
+	// båda har utforskat; båda skickas en gång (kronika.go).
+	Kronika        *kronika    `json:"kronika,omitempty"`
+	KronikaChunkar []chunkvy   `json:"kronikaChunkar,omitempty"`
+	Avritat        []avritatvy `json:"avritat,omitempty"`  // det man har ritat av vid mötena, när det har ändrats
+	Varelser       []varelsevy `json:"varelser,omitempty"` // varelserna man ser
+	Guld           int         `json:"guld"`               // guldet den egna vandraren bär
+	Hogar          []hog       `json:"hogar,omitempty"`    // guld och packningar man ser
+	Fallor         []fallvy    `json:"fallor,omitempty"`   // fällorna man känner till
 }
 
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
@@ -356,6 +365,7 @@ func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 	l.vand.utanSpar = l.utanSpar
 	l.skickat = nil
 	l.serSkickad = nil
+	l.kronikaSkickad = nil
 	l.logga("logg_gar_ner")
 }
 
@@ -404,6 +414,7 @@ func (l *lobby) AIOnskan(k *grund.Kvall, p *grund.Plats) string {
 // dags, i platsernas ordning så att samma önskemål ger samma vandring.
 func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 	takt := k.Takt()
+	l.vandTakt = takt
 	slut := true
 	for _, p := range k.Platser() {
 		v := l.vandrare(p)
@@ -445,6 +456,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 				} else {
 					v.Anfaller = 0
 					if v.onska(o) {
+						v.UppeTakt = takt
 						l.logga("logg_upp", "namn", p.Namn, "guld", strconv.Itoa(v.Guld))
 						l.kortUr(v, "uppe", kortrad{l.data.Text("rad_uppe", "guld", strconv.Itoa(v.Guld)), "gold"})
 					}
@@ -498,6 +510,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 	}
 	if slut {
 		l.logga("logg_slut")
+		l.byggKronika(k)
 	}
 	return slut
 }
@@ -568,6 +581,14 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	v.Borta = l.vand.Borta
 	v.Senast, v.Nalar = jag.Senast, jag.Nalar
 	v.Spar = l.syndaSpar(jag, nr, takt)
+	// Krönikan och dess karta, en gång till varje sida (kronika.go).
+	if l.vand.Kronika != nil && !l.kronikaSkickad[kl] {
+		if l.kronikaSkickad == nil {
+			l.kronikaSkickad = map[*grund.Klient]bool{}
+		}
+		l.kronikaSkickad[kl] = true
+		v.Kronika, v.KronikaChunkar = l.vand.Kronika, l.kronikaChunkar()
+	}
 	v.Uppsatta = l.uppsattaNara(jag)
 	v.Tecken = l.kandaTecken(jag)
 	v.Ljud = jag.ljud
@@ -697,6 +718,7 @@ func (l *lobby) avsluta(k *grund.Kvall) error {
 		return grund.ErrInteNu
 	}
 	l.logga("logg_avslutad")
+	l.byggKronika(k)
 	k.AvslutaNu()
 	return nil
 }

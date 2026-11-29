@@ -89,6 +89,11 @@ type vandrare struct {
 	// nålarna hen har satt på pergamentet (pergamentet.go).
 	Senast *senast `json:"senast,omitempty"`
 	Nalar  []nal   `json:"nalar,omitempty"`
+	// Vag är vandrarens väg, en ruta per steg med takten, Hojd spelkorten
+	// hen fick, och UppeTakt när hen gick upp (kronika.go).
+	Vag      [][3]int `json:"vag,omitempty"`
+	Hojd     []hojd   `json:"hojd,omitempty"`
+	UppeTakt int      `json:"uppeTakt,omitempty"`
 	// Spar är vandrarens fotspår, ett per ruta (sparen.go).
 	Spar map[string]fotspar `json:"spar,omitempty"`
 	// KandaTecken är tecknen vandraren har ristat eller sett (sparen.go).
@@ -164,6 +169,8 @@ type vandring struct {
 	Utlosta map[string]bool `json:"utlosta,omitempty"`
 	// Uppsatta är facklorna vandrarna har satt upp på murarna (sparen.go).
 	Uppsatta []*uppsatt `json:"uppsatta,omitempty"`
+	// Kronika är krönikan, byggd när vandringen tog slut (kronika.go).
+	Kronika *kronika `json:"kronika,omitempty"`
 	// Tecken är tecknen vandrarna har ristat.
 	Tecken  []*tecken `json:"tecken,omitempty"`
 	nastaID int
@@ -479,6 +486,7 @@ func (w *vandring) flytta(v *vandrare, x, y, takt int) {
 	v.X, v.Y = x, y
 	v.Steg = takt
 	v.laggSpar(takt)
+	v.laggVag(takt)
 	v.LangstBort = max(v.LangstBort, avstand([2]int{x, y}, v.Ingang))
 	if len(v.vag) > 0 && v.vag[0] == [2]int{x, y} {
 		v.vag = v.vag[1:]

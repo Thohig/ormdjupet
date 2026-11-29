@@ -109,6 +109,9 @@ func (l *lobby) laggKort(v *vandrare, c spelkort) {
 	c.Nr = l.kortNr
 	c.Rubrik = storForsta(c.Rubrik)
 	v.kort = append(v.kort, c)
+	if len(v.Hojd) < hojdMax {
+		v.Hojd = append(v.Hojd, hojd{l.vandTakt, c})
+	}
 	if len(v.kort) > kortMax {
 		v.kort = v.kort[len(v.kort)-kortMax:]
 	}
