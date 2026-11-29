@@ -32,9 +32,9 @@
     ],
     "_motet": "Mötesläget som spelledaren väljer. per_rader är hur många chunkrader det går på en korsning över rämnan, oppen hur ofta en korsning är öppen, saker_inom att en öppen korsning alltid finns inom så många rader från ingångarna (0 för ingen), och ingangar_avstand hur många chunks isär ingångarna ligger, lottat mellan lägst och högst. De som inte är öppna är rasade, låsta från andra sidan eller gömda, lottat med stangda.",
     "motet": {
-      "sallan": { "per_rader": 10, "oppen": 0.3, "saker_inom": 2, "ingangar_avstand": [5, 8] },
+      "sallan": { "per_rader": 10, "oppen": 0.3, "saker_inom": 2, "ingangar_avstand": [4, 7] },
       "ibland": { "per_rader": 6, "oppen": 0.5, "saker_inom": 1, "ingangar_avstand": [4, 6] },
-      "ofta": { "per_rader": 3, "oppen": 0.8, "saker_inom": 1, "ingangar_avstand": [3, 5] }
+      "ofta": { "per_rader": 3, "oppen": 0.8, "saker_inom": 1, "ingangar_avstand": [3, 4] }
     },
     "stangda": { "rasad": 1, "last": 1, "gomd": 1 }
   }

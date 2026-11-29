@@ -130,7 +130,7 @@ senare steg fylls i när stegen byggs.
   byggd från fröet och chunkens läge (`grund.Delslump`). Varje kant mellan
   två chunks har **portar** som båda är överens om. En chunk är **salar**
   (rum och korridorer) eller **grottor**. Varje vandrare har en **ingång**,
-  en trappa mitt i sitt **ingångsrum**, 3–8 chunks från den andra.
+  en trappa mitt i sitt **ingångsrum**, 3–7 chunks från den andra.
   **Gå ner** tar båda dit från lobbyn; **gå upp** gör man på sin egen
   ingång, och vandringen är slut när båda är uppe.
 - **rämnan** och **korsningarna**: rämnan går mellan ingångarna, oändligt

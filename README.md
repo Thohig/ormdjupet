@@ -71,7 +71,7 @@ webbläsare, får tillbaka sin plats. Med `-ai 1` tar AI-kamraten den andra
 platsen.
 
 När båda är redo trycker spelledaren Gå ner, i lobbyn eller på värdsidan.
-Var och en börjar i sitt ingångsrum, 3–8 chunks från den andra (närmare i
+Var och en börjar i sitt ingångsrum, 3–7 chunks från den andra (närmare i
 mötesläget Ofta, längre i Sällan). Nere går
 man med piltangenterna eller WASD så länge de hålls, eller till en ruta
 med ett tryck, runt väggarna; Esc stannar. På sin egen ingång går man upp med
