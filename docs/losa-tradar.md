@@ -237,3 +237,38 @@ syns. Ingen ändring i `stil.ts` förrän felet går att få fram.
 **Prova:** `-simulera 60 -ai 2` med fröna 1001 och 2001 före och efter
 varje del, och tabellen ovan uppdateras. Sedan `verktyg/kontroll.sh`,
 robotarna och webbläsarprovet på båda språken. En commit för varje del.
+
+### Byggt i Nästa
+
+**1 och 2** (db82ad9, 8f7c3af). Mötesläget styr avståndet mellan
+ingångarna, och Ormynglet tar ett steg på 0,4 sekunder. Efter mätningen
+blev avstånden Sällan 4–7 (5–8 gav 5–7 % möten med ynglet), Ibland 4–6
+och Ofta 3–4 (3–5 gav 47–55 %). Mätt med `-simulera 60 -ai 2`, fröna 1001
+och 2001:
+
+| Mötesläge | Möttes | Målet | Dog |
+| --- | --- | --- | --- |
+| Sällan | 18–22 % | 10–20 % | 24–31 av 120 |
+| Ibland | 32–38 % | 35–50 % | 22–23 av 120 |
+| Ofta | 55–62 % | 60–75 % | 14–17 av 120 |
+
+Alla tre ligger vid målen, och (c) behövdes inte. Ynglet gjorde att färre
+dör, men bara Magikern: hon dog i 30 av 225 (förut 68), Tjuven i 93 av 276
+som förut. Skillnaden mellan dem är alltså större nu. Tjuven ändras inte
+utan att användaren säger till.
+
+**4** (abbf93c). three.js skriver shaderfel med `console.error`, som
+webbläsarprovet redan räknar som fynd, så felet hade synts. Provet räknar
+nu också three.js varningar om shaderprogrammen. Inget fynd på svenska
+eller engelska.
+
+**3 väntar.** Simuleringen ger inte samma resultat två gånger med samma
+frö när den kör fler än en vandring (`-simulera 2 -ai 2 -fro 2001` gav
+två olika svar på tre körningar), men en vandring för sig ger samma svar
+varje gång. Orsaken är inte hittad: antingen följer något med från en
+vandring till nästa, eller så beror något på ordningen i en map, som
+vandrarna i `vandring.V`, som spelet går igenom på ett trettiotal ställen.
+Ett frö som
+möts tidigt i simuleringen möts då inte säkert i webbläsaren, så det
+behöver rättas först. Det gör också mätningarna brusigare än de behöver
+vara.
