@@ -1,0 +1,37 @@
+package main
+
+// Spelledarens inställningar, som sparas till nästa gång: i en fil med den
+// lokala servern, och i webbläsaren när spelet körs i skalet.
+
+import "djupet/grund"
+
+// maxPlatser är antalet platser en kväll har: två vandrare.
+const maxPlatser = 2
+
+// franvaroval är valen för Frånvarande vandrare, i sekunder. 0 betyder att
+// AI:n aldrig tar över.
+var franvaroval = []int{15, 30, 60, 0}
+
+// Installningar är det spelledaren väljer under Inför nästa vandring.
+type Installningar struct {
+	AI       int    `json:"ai"`       // AI-kamraten, 0 eller 1
+	Franvaro int    `json:"franvaro"` // sekunder borta innan AI tar över, 0 = aldrig
+	Sprak    string `json:"sprak"`    // "sv" eller "en"
+}
+
+var standard = Installningar{AI: 0, Franvaro: 30, Sprak: grund.Grundsprak}
+
+// normalisera håller värdena inom det spelet klarar av. En plats måste
+// alltid finnas kvar åt en människa.
+func (s Installningar) normalisera() Installningar {
+	s.AI = max(0, min(maxPlatser-1, s.AI))
+	ok := false
+	for _, v := range franvaroval {
+		ok = ok || v == s.Franvaro
+	}
+	if !ok {
+		s.Franvaro = standard.Franvaro
+	}
+	s.Sprak = sprakEllerSvenska(s.Sprak)
+	return s
+}

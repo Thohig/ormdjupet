@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "djupet",
+      "runtimeExecutable": "go",
+      "runtimeArgs": ["run", ".", "-addr", "0.0.0.0:8091", "-installningar", ""],
+      "port": 8091
+    },
+    {
+      "name": "sida",
+      "runtimeExecutable": "verktyg/servera.sh",
+      "runtimeArgs": ["8000"],
+      "port": 8000
+    }
+  ]
+}

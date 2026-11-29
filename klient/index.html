@@ -6,8 +6,37 @@
 <title>Djupet</title>
 </head>
 <body>
-<!-- Spelarsidan. Lobbyn kommer i steg 3 (docs/grunden.md). -->
-<main id="sidan"></main>
+<!-- Spelarsidan (src/spelarsida.ts): lobbyn med en prick och ett namn för
+     var och en av de två och knappen Redo. -->
+<main>
+  <header>
+    <div>
+      <h1 data-t="rubrik">Djupet</h1>
+      <div class="svag" data-t="underrubrik"></div>
+    </div>
+    <a class="knapp andra liten" id="tillVard" href="vardsida.html" data-t="vardsidan" hidden></a>
+  </header>
+
+  <section id="lobbyn" hidden>
+    <h2 data-t="lobby_rubrik"></h2>
+    <p class="svag" data-t="lobby_text"></p>
+    <div class="prickar" id="prickar"></div>
+    <div class="rad">
+      <button id="redo" data-t="redo"></button>
+      <span id="redoText" class="svag"></span>
+    </div>
+  </section>
+
+  <section id="besked" hidden>
+    <p id="beskedText" class="stor"></p>
+    <button id="taTillbaka" data-t="ta_tillbaka" hidden></button>
+  </section>
+
+  <section id="loggen" hidden>
+    <ul class="logg" id="logg"></ul>
+  </section>
+</main>
+<div id="lage" role="status" hidden></div>
 <script type="module" src="./src/spelarsida.ts"></script>
 </body>
 </html>

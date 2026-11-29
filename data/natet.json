@@ -1,0 +1,13 @@
+{
+  "_om": "Nätet när spelet körs i skalet (docs/grunden.md). Reläerna är publika Nostr-reläer som skalet och spelarna hittar varandra genom; de ser aldrig spelet, bara krypterade adressuppgifter i början. Alla i listan används, så håll den kort. Byggs in i sidorna (klient/src/installning.ts), eftersom spelaren behöver dem innan hen hittar spelledaren. Reläerna är andras och kan försvinna: byt ut ett som slutar svara. Minst tre, alla med wss://.",
+  "natet": {
+    "relaer": [
+      "wss://relay.primal.net",
+      "wss://relay.snort.social",
+      "wss://relay.nostr.net",
+      "wss://relay.nostrhub.fr",
+      "wss://relay.ditto.pub",
+      "wss://yabu.me"
+    ]
+  }
+}

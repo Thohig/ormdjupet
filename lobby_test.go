@@ -1,0 +1,273 @@
+package main
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"djupet/grund"
+)
+
+func provdata(t *testing.T, sprak string) *Data {
+	t.Helper()
+	d, _, err := lasData("", sprak)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return d
+}
+
+func TestDatafilernaPaBadaSpraken(t *testing.T) {
+	for _, s := range sprakkoder {
+		d := provdata(t, s)
+		if d.Sprak != s || d.Text("redo") == "" || d.Vardtext("rubrik") == "" {
+			t.Errorf("%s: texterna saknas", s)
+		}
+	}
+}
+
+func TestAlltArOversatt(t *testing.T) {
+	kalla := datakalla("")
+	for _, s := range sprakkoder[1:] {
+		for _, namn := range datafiler {
+			orig, _, _ := kalla.LasFil(namn)
+			tr, _, _ := kalla.LasOversattning(s, namn)
+			rp, err := grund.JamforOversattning(orig, tr, oversattning)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(rp.Saknas) > 0 {
+				t.Errorf("%s/%s är inte översatt: %s", s, namn, strings.Join(rp.Saknas, ", "))
+			}
+		}
+	}
+}
+
+func TestNamnenArOlika(t *testing.T) {
+	l := nyLobby(provdata(t, "sv"), 2)
+	k := grund.NyKvall(l, l.regler(), 1)
+	k.Gor(func() { k.SattAI(1) })
+	forn := map[string]bool{}
+	for _, p := range k.Platser() {
+		f := strings.SplitN(p.Namn, " ", 2)[0]
+		if forn[f] {
+			t.Fatalf("två har förnamnet %s", f)
+		}
+		forn[f] = true
+	}
+}
+
+// provanslutning är en anslutning genom kanaler, för att prova lobbyn utan
+// nätverk.
+type provanslutning struct {
+	in     chan []byte
+	ut     chan []byte
+	stangd chan struct{}
+}
+
+func nyAnslutning() *provanslutning {
+	return &provanslutning{in: make(chan []byte, 16), ut: make(chan []byte, 1000), stangd: make(chan struct{})}
+}
+
+func (a *provanslutning) LasMeddelande() ([]byte, error) {
+	select {
+	case b := <-a.in:
+		return b, nil
+	case <-a.stangd:
+		return nil, http.ErrServerClosed
+	}
+}
+
+func (a *provanslutning) SkrivText(b []byte) error {
+	a.ut <- append([]byte(nil), b...)
+	return nil
+}
+
+func (a *provanslutning) Stang() error {
+	select {
+	case <-a.stangd:
+	default:
+		close(a.stangd)
+	}
+	return nil
+}
+
+func (a *provanslutning) skicka(s string) { a.in <- []byte(s) }
+
+// vanta läser tills ett tillstånd uppfyller ok.
+func (a *provanslutning) vanta(t *testing.T, ok func(grund.Vy, spelarvy) bool) (grund.Vy, spelarvy) {
+	t.Helper()
+	slut := time.After(3 * time.Second)
+	for {
+		select {
+		case b := <-a.ut:
+			var m struct {
+				T     string   `json:"t"`
+				Grund grund.Vy `json:"grund"`
+				Spel  spelarvy `json:"spel"`
+			}
+			json.Unmarshal(b, &m)
+			if m.T == "tillstand" && ok(m.Grund, m.Spel) {
+				return m.Grund, m.Spel
+			}
+		case <-slut:
+			t.Fatal("tillståndet kom aldrig")
+		}
+	}
+}
+
+func TestAllaRedo(t *testing.T) {
+	l := nyLobby(provdata(t, "sv"), 2)
+	k := grund.NyKvall(l, l.regler(), 1)
+	a, b := nyAnslutning(), nyAnslutning()
+	go k.Betjana(a, false)
+	go k.Betjana(b, false)
+	a.skicka(`{"t":"anslut"}`)
+	b.skicka(`{"t":"anslut"}`)
+	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return len(g.Platser) == 2 })
+	a.skicka(`{"t":"redo"}`)
+	_, s := a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return len(s.Redo) == 1 })
+	if s.AllaRedo {
+		t.Fatal("alla är redo fast en inte har tryckt")
+	}
+	b.skicka(`{"t":"redo"}`)
+	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.AllaRedo })
+	// Den som går räknas inte, men då är de för få.
+	b.Stang()
+	a.vanta(t, func(g grund.Vy, s spelarvy) bool { return len(s.Redo) == 1 && !s.AllaRedo })
+	a.Stang()
+}
+
+// Med AI-kamraten räcker det att människan är redo.
+func TestRedoMedAIKamraten(t *testing.T) {
+	l := nyLobby(provdata(t, "sv"), 2)
+	k := grund.NyKvall(l, l.regler(), 1)
+	k.Gor(func() { k.SattAI(1) })
+	a := nyAnslutning()
+	go k.Betjana(a, false)
+	a.skicka(`{"t":"anslut"}`)
+	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return len(g.Platser) == 2 && g.Du >= 0 })
+	a.skicka(`{"t":"redo"}`)
+	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.AllaRedo })
+	// En tredje kommer inte in: AI-kamraten kliver åt sidan.
+	b := nyAnslutning()
+	go k.Betjana(b, false)
+	b.skicka(`{"t":"anslut"}`)
+	g, _ := b.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
+	for _, p := range g.Platser {
+		if p.AI {
+			t.Fatal("AI-kamraten är kvar fast två människor har kommit")
+		}
+	}
+	a.Stang()
+	b.Stang()
+}
+
+func TestLoggenFoljerSpraket(t *testing.T) {
+	l := nyLobby(provdata(t, "sv"), 2)
+	k := grund.NyKvall(l, l.regler(), 1)
+	k.Gor(func() { k.SattAI(1) })
+	l.data = provdata(t, "en")
+	var v spelarvy
+	k.Gor(func() { v = l.Tillstand(k, nil).(spelarvy) })
+	if len(v.Logg) == 0 || !strings.Contains(v.Logg[0], "came in") {
+		t.Fatalf("loggen är inte på engelska: %v", v.Logg)
+	}
+}
+
+// provvard ger värdsidans adresser för en kväll.
+func provvard(t *testing.T) (*vard, *http.ServeMux) {
+	l := nyLobby(provdata(t, "sv"), 2)
+	k := grund.NyKvall(l, l.regler(), 1)
+	v := &vard{
+		k: k, l: l, inst: standard,
+		spara:    func(Installningar) error { return nil },
+		adresser: func() []string { return []string{"http://192.168.1.2:8080/"} },
+		stang:    func() {},
+	}
+	mux := http.NewServeMux()
+	v.rutter(mux)
+	return v, mux
+}
+
+func fraga(mux *http.ServeMux, metod, vag, kropp, adress string) *httptest.ResponseRecorder {
+	r := httptest.NewRequest(metod, vag, strings.NewReader(kropp))
+	r.RemoteAddr = adress
+	if metod == "POST" {
+		r.Header.Set(grund.Spelledarhuvud, "1")
+	}
+	w := httptest.NewRecorder()
+	mux.ServeHTTP(w, r)
+	return w
+}
+
+func TestVardsidan(t *testing.T) {
+	v, mux := provvard(t)
+	if w := fraga(mux, "GET", "/spelledare/status", "", "192.0.2.1:1"); w.Code != http.StatusForbidden {
+		t.Fatalf("en spelare fick se värdsidan: %d", w.Code)
+	}
+	w := fraga(mux, "POST", "/spelledare/installningar", `{"ai":3,"franvaro":15,"sprak":"en"}`, "127.0.0.1:1")
+	if w.Code != http.StatusOK {
+		t.Fatalf("inställningarna: %d %s", w.Code, w.Body)
+	}
+	var vy Vardvy
+	json.Unmarshal(w.Body.Bytes(), &vy)
+	if len(vy.Platser) != 1 || vy.Installningar.AI != 1 || vy.Installningar.Sprak != "en" || vy.Installningar.Franvaro != 15 {
+		t.Fatalf("inställningarna gällde inte: %+v", vy)
+	}
+	if w := fraga(mux, "GET", "/texter/spelarsidan.json", "", "192.0.2.1:1"); !strings.Contains(w.Body.String(), `"sprak":"en"`) {
+		t.Fatalf("texterna är inte på engelska: %s", w.Body)
+	}
+	if w := fraga(mux, "POST", "/spelledare/fro", `{"fro":1000000000}`, "127.0.0.1:1"); w.Code != http.StatusBadRequest {
+		t.Fatalf("ett för stort frö gick igenom: %d", w.Code)
+	}
+	fraga(mux, "POST", "/spelledare/fro", `{"fro":4711}`, "127.0.0.1:1")
+	if v.k.Fro.Nasta != 4711 {
+		t.Fatalf("nästa frö var %d", v.k.Fro.Nasta)
+	}
+	// Ett okänt val av frånvaro blir standard.
+	w = fraga(mux, "POST", "/spelledare/installningar", `{"ai":0,"franvaro":7,"sprak":"sv"}`, "127.0.0.1:1")
+	json.Unmarshal(w.Body.Bytes(), &vy)
+	if vy.Installningar.Franvaro != standard.Franvaro || len(vy.Platser) != 0 {
+		t.Fatalf("inställningarna: %+v", vy.Installningar)
+	}
+}
+
+func TestLobbynIBilden(t *testing.T) {
+	d := provdata(t, "sv")
+	l := nyLobby(d, 2)
+	k := grund.NyKvall(l, l.regler(), 1)
+	a := nyAnslutning()
+	go k.Betjana(a, true)
+	a.skicka(`{"t":"anslut"}`)
+	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
+	a.skicka(`{"t":"redo"}`)
+	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return len(s.Redo) == 1 })
+	var bild []byte
+	var err error
+	rader := 0
+	k.Gor(func() {
+		bild, err = k.Bild()
+		rader = len(l.logg)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.Stang()
+
+	l2 := nyLobby(d, 2)
+	k2 := grund.NyKvall(l2, l2.regler(), 1)
+	k2.Gor(func() { err = k2.Atersta(bild) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(l2.logg) != rader || rader == 0 {
+		t.Fatalf("loggen följde inte med: %d rader, ville ha %d", len(l2.logg), rader)
+	}
+	if len(l2.redo) != 1 {
+		t.Fatalf("Redo följde inte med: %v", l2.redo)
+	}
+}

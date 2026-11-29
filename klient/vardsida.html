@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Djupet – värd</title>
+</head>
+<body>
+<!-- Värdsidan (src/vardsida.ts): det spelledaren ser och gör. Avsnitten
+     står alltid i samma ordning. -->
+<main class="bred">
+  <header>
+    <h1 data-t="rubrik">DJUPET · VÄRD</h1>
+    <span class="svag" data-t="bara_din_dator"></span>
+  </header>
+
+  <div class="raden">
+    <span id="radText"></span>
+  </div>
+  <p id="vardFel" class="fel" hidden></p>
+  <p id="sidaFlik" class="svag" data-t="sida_flik" hidden></p>
+
+  <div class="kolumner">
+    <div>
+      <section>
+        <h2 data-t="bjud_in"></h2>
+        <p class="svag" id="bjudInText"></p>
+        <div class="rad">
+          <button id="kopieraInbjudan" data-t="kopiera_inbjudan"></button>
+          <button id="kopieraAdressen" class="andra" data-t="kopiera_adressen"></button>
+          <button id="visaAdressen" class="andra liten" data-t="visa_adressen"></button>
+          <span id="kopierat" class="svag"></span>
+        </div>
+        <div id="adresser" class="adresser" hidden style="margin-top:10px"></div>
+      </section>
+
+      <section>
+        <h2 data-t="vid_dorren"></h2>
+        <ul class="platslista" id="platser"></ul>
+        <p id="ingen" class="svag" data-t="ingen_an" hidden></p>
+      </section>
+    </div>
+
+    <div>
+      <section>
+        <h2 data-t="infor"></h2>
+        <div class="falt">
+          <label for="ai" data-t="ai_spelare"></label>
+          <select id="ai"></select>
+        </div>
+        <div class="falt">
+          <label for="franvaro" data-t="franvarande"></label>
+          <select id="franvaro"></select>
+        </div>
+        <div class="falt">
+          <label for="sprak" data-t="sprak"></label>
+          <select id="sprak">
+            <option value="sv" data-t="sprak_sv"></option>
+            <option value="en" data-t="sprak_en"></option>
+          </select>
+        </div>
+        <span id="sparat" class="svag"></span>
+        <details style="margin-top:10px">
+          <summary data-t="forkl_rubrik"></summary>
+          <p class="svag" data-t="forkl_ai"></p>
+          <p class="svag" data-t="forkl_franvaro"></p>
+          <p class="svag" data-t="forkl_sprak"></p>
+        </details>
+      </section>
+
+      <section>
+        <h2 data-t="frot"></h2>
+        <p class="svag" data-t="frot_text"></p>
+        <p id="frotNu" class="svag" hidden></p>
+        <div class="falt">
+          <label for="frotNasta" data-t="frot_nasta"></label>
+          <div class="rad">
+            <input id="frotNasta" inputmode="numeric" size="11">
+            <button id="anvandFro" class="andra liten" data-t="anvand"></button>
+            <button id="slumpaFro" class="andra liten" data-t="slumpa"></button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <a class="knapp" href="./" data-t="ga_in"></a>
+      </section>
+
+      <section>
+        <details id="kommerInteIn">
+          <summary data-t="kommer_inte_in"></summary>
+          <div class="svag" id="kommerInteInText"></div>
+        </details>
+      </section>
+
+      <button id="stang" class="andra liten" data-t="stang"></button>
+    </div>
+  </div>
+</main>
+<div id="lage" role="status" hidden></div>
+<script type="module" src="./src/vardsida.ts"></script>
+</body>
+</html>

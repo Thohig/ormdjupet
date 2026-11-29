@@ -1,0 +1,101 @@
+/* Gemensam stil för spelarsidan och värdsidan. Mörkt som ett slott i
+   levande ljus, med guld för det som går att trycka på. */
+:root {
+  --bg: #14111a;
+  --yta: #1e1a26;
+  --yta2: #2a2434;
+  --linje: #3b3347;
+  --text: #e9e3d6;
+  --svag: #a59d8f;
+  --guld: #d9b25f;
+  --guld2: #f0d58e;
+  --varn: #e0a060;
+  --ok: #8fc38a;
+  --radie: 10px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body {
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  min-height: 100vh;
+}
+h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; letter-spacing: .02em; }
+h1 { font-size: 30px; margin: 0; color: var(--guld2); }
+h2 { font-size: 19px; margin: 0 0 10px; color: var(--guld); }
+p { margin: 0 0 10px; }
+.svag { color: var(--svag); font-size: 14px; }
+main { max-width: 760px; margin: 0 auto; padding: 18px 16px 60px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+section {
+  background: var(--yta); border: 1px solid var(--linje); border-radius: var(--radie);
+  padding: 16px; margin-bottom: 14px;
+}
+[hidden] { display: none !important; }
+button, .knapp {
+  font: inherit; color: var(--bg); background: var(--guld); border: 0; border-radius: 8px;
+  padding: 9px 16px; cursor: pointer; text-decoration: none; display: inline-block;
+}
+button:hover, .knapp:hover { background: var(--guld2); }
+button:disabled { opacity: .45; cursor: default; }
+button.andra, .knapp.andra { background: transparent; color: var(--guld); border: 1px solid var(--guld); }
+button.andra:hover, .knapp.andra:hover { background: var(--yta2); }
+button.vald { outline: 3px solid var(--guld2); outline-offset: 2px; }
+button.liten { padding: 5px 10px; font-size: 14px; }
+.rad { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+select, input {
+  font: inherit; color: var(--text); background: var(--yta2); border: 1px solid var(--linje);
+  border-radius: 6px; padding: 6px 8px;
+}
+details > summary { cursor: pointer; color: var(--guld); }
+details[open] > summary { margin-bottom: 8px; }
+
+/* Lägesraden längst ned, när anslutningen bryts. */
+#lage {
+  position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px; text-align: center;
+  font-size: 14px; color: var(--varn); background: rgba(0, 0, 0, .85); z-index: 10;
+}
+
+/* Prickarna: en för var och en, i platsens färg. */
+.prickar { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 12px 0; }
+.prick {
+  display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 8px;
+  background: var(--yta2); border: 1px solid transparent; min-width: 0;
+}
+.prick.du { border-color: var(--guld); }
+.prick.borta { opacity: .5; }
+.prick .punkt {
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  border: 3px solid var(--farg); background: transparent;
+}
+.prick.fylld .punkt { background: var(--farg); }
+.prick .namn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prick .marken { font-size: 12px; color: var(--svag); }
+
+.logg { list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--svag); }
+.logg li { padding: 2px 0; }
+.logg li:last-child { color: var(--text); }
+
+.stor { font-size: 18px; }
+.tid { font-variant-numeric: tabular-nums; color: var(--guld2); }
+
+/* Värdsidan */
+.kolumner { display: grid; gap: 14px; }
+@media (min-width: 1100px) {
+  main.bred { max-width: 1180px; }
+  .kolumner { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+.raden {
+  position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center;
+  justify-content: space-between; flex-wrap: wrap; background: var(--yta2);
+  border: 1px solid var(--linje); border-radius: var(--radie); padding: 10px 14px; margin-bottom: 14px;
+}
+.platslista { list-style: none; margin: 0; padding: 0; }
+.platslista li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--linje); }
+.platslista li:last-child { border-bottom: 0; }
+.platslista .punkt { width: 14px; height: 14px; border-radius: 50%; background: var(--farg); flex: none; }
+.platslista .status { margin-left: auto; font-size: 14px; color: var(--svag); }
+.adresser { font-family: ui-monospace, Menlo, monospace; font-size: 14px; word-break: break-all; }
+.falt { display: grid; gap: 4px; margin-bottom: 10px; }
+.falt label { font-size: 14px; color: var(--svag); }
+.fel { color: var(--varn); }

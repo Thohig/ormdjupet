@@ -4,6 +4,14 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Grunden, steg 3: lobbyn lokalt.** `./starta.sh` öppnar värdsidan,
+  och två flikar ser varandra i lobbyn med var sin prick, ett slumpat
+  namn och Redo. Kvällen har två platser, och AI-kamraten kan ta den
+  andra. Värdsidan har Bjud in, Vid ingången, Inför nästa vandring
+  (AI-kamrat, Frånvarande vandrare i sekunder och Språk), Fröet, Kommer
+  någon inte in? och Stäng kvällen. Texterna finns på svenska och
+  engelska, och vandrarna får nordiska namn som Agnes Askhand. Robotarna
+  trycker Redo, går och kommer tillbaka till samma plats.
 - **Grunden, steg 2: grunden.** `grund/` och `klient/src/grund/` är
   kopierade med sina tester: kvällen med platserna och platsnyckeln,
   rundorna, övertagandet och pausen, fröet, simuleringen, datafilerna med

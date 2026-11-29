@@ -1,0 +1,111 @@
+//go:build !js
+
+package main
+
+// Djupet med den lokala servern: för att prova och utveckla på spelledarens
+// dator, utan skalet. Den andra öppnar, på samma wifi, en av adresserna som
+// skrivs ut, och värdsidan ligger på /vardsida.html.
+
+import (
+	"flag"
+	"fmt"
+	"log"
+	"net"
+	"os"
+	"os/exec"
+
+	"djupet/grund"
+)
+
+func main() {
+	addr := flag.String("addr", "0.0.0.0:8080", "adress och port att lyssna på")
+	mapp := flag.String("data", "data", "mapp med datafilerna (de inbyggda används när en fil saknas)")
+	klient := flag.String("klient", "klient/dist", "mapp med den byggda klienten")
+	fro := flag.Uint64("fro", 0, "frö för första vandringen; samma frö och samma önskemål ger samma vandring (0 = slumpat)")
+	minst := flag.Int("min", 2, "så många som behövs för att båda ska vara redo, AI-kamraten inräknad (1 för att prova ensam)")
+	ai := flag.Int("ai", standard.AI, "AI-kamraten: 0 eller 1")
+	sprak := flag.String("sprak", standard.Sprak, "språket: sv eller en")
+	instFil := flag.String("installningar", grund.Installningsfil("Djupet"), "fil där spelledarens inställningar sparas (tom för att inte spara)")
+	kontrollera := flag.Bool("kontrollera", false, "kontrollera datafilerna och avsluta")
+	oppna := flag.Bool("oppna", false, "öppna värdsidan i webbläsaren när servern har startat")
+	flag.Parse()
+
+	// De sparade inställningarna gäller, utom det som anges med flaggor:
+	// det gäller bara den här gången.
+	inst := standard
+	if err := grund.LasJSONFil(*instFil, &inst); err != nil {
+		fmt.Printf("Kunde inte läsa de sparade inställningarna (%v). Använder standard.\n", err)
+		inst = standard
+	}
+	flag.Visit(func(f *flag.Flag) {
+		switch f.Name {
+		case "ai":
+			inst.AI = *ai
+		case "sprak":
+			inst.Sprak = *sprak
+		}
+	})
+	inst = inst.normalisera()
+
+	d, kalla, err := lasData(*mapp, inst.Sprak)
+	if err != nil {
+		log.Fatalf("datafilerna: %v", err)
+	}
+	if *kontrollera {
+		fmt.Println("Datafilerna är i ordning:", kalla)
+		for _, s := range sprakkoder[1:] {
+			if _, _, err := lasData(*mapp, s); err != nil {
+				log.Fatalf("översättningen till %s: %v", s, err)
+			}
+			status, err := oversattningsstatus(*mapp, s)
+			if err != nil {
+				log.Fatal(err)
+			}
+			fmt.Print(status)
+		}
+		return
+	}
+
+	l := nyLobby(d, *minst)
+	k := grund.NyKvall(l, l.regler(), *fro)
+	k.Gor(func() { k.SattAI(inst.AI) })
+
+	srv := grund.NyServer(k, *klient)
+	_, port, _ := net.SplitHostPort(*addr)
+	adresser := func() []string {
+		var ut []string
+		for _, ip := range grund.LanAdresser() {
+			ut = append(ut, "http://"+ip+":"+port+"/")
+		}
+		return append(ut, "http://localhost:"+port+"/")
+	}
+	v := &vard{
+		k: k, l: l, mapp: *mapp, inst: inst,
+		spara:    func(s Installningar) error { return grund.SparaJSONFil(*instFil, s) },
+		adresser: adresser,
+		stang:    srv.Stang,
+	}
+	v.rutter(srv.Mux)
+
+	fmt.Println("Djupet är öppet.")
+	fmt.Println("Texter från:", kalla)
+	fmt.Println()
+	fmt.Println("Den andra öppnar, på samma wifi:")
+	for _, a := range adresser() {
+		fmt.Println(" ", a)
+	}
+	fmt.Println()
+	fmt.Println("Värdsidan (bara på den här datorn):")
+	fmt.Printf("  http://localhost:%s/vardsida.html\n", port)
+	fmt.Println()
+	fmt.Println("Stäng kvällen med Ctrl+C eller knappen på värdsidan.")
+	if *oppna {
+		if err := exec.Command("open", "http://localhost:"+port+"/vardsida.html").Start(); err != nil {
+			fmt.Println("Kunde inte öppna webbläsaren.")
+		}
+	}
+	if err := srv.Lyssna(*addr); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
