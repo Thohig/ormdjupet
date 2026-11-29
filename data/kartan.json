@@ -1,13 +1,12 @@
 {
   "_om": "Kartan snett ovanifrån (klient/src/karta3d.ts, docs/kartan.md). Byggs in i spelarsidan, och Go kontrollerar värdena (kartan.go).",
   "kartan": {
-    "_nivaer": "Kamerans nivåer: så många rutor syns tvärs över den smalaste ledden. Allt är det man har utforskat runt vandraren, med det som tak. Den som har bara_smal finns bara på en smal skärm (en telefon på höjden). forval är nivån en dator börjar på; en smal skärm börjar på den närmaste.",
+    "_nivaer": "Kamerans nivåer: så många rutor syns tvärs över den smalaste ledden. Allt man har utforskat visar pergamentet (K). Den som har bara_smal finns bara på en smal skärm (en telefon på höjden). forval är nivån en dator börjar på; en smal skärm börjar på den närmaste.",
     "nivaer": [
       { "namn": "zoom_rummet", "rutor": 9, "bara_smal": true },
       { "namn": "zoom_nara", "rutor": 13 },
       { "namn": "zoom_mellan", "rutor": 21 },
-      { "namn": "zoom_langt", "rutor": 35 },
-      { "namn": "zoom_allt", "rutor": 60 }
+      { "namn": "zoom_langt", "rutor": 35 }
     ],
     "forval": "zoom_nara",
     "_tider": "zoom_ms är den mjuka zoomen mellan nivåerna, folj_ms hur fort kameran glider efter vandraren (tidskonstanten), båda i millisekunder.",

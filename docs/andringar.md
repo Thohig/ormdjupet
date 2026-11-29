@@ -4,6 +4,14 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Kartan, steg 5c: minikartan och pergamentet** (docs/pergamentet.md).
+  Minikartan nere till höger visar det man har sett runt vandraren, med
+  en pil hem i kanten (M). Pergamentet (K, eller ett tryck på
+  minikartan) visar allt man har utforskat med bläck på papper, med
+  kistorna, fällorna och var man senast såg den andra, och går att dra
+  och zooma. Ett långt tryck eller högerklick sätter en nål, ett tryck
+  tar bort den. Efter en omladdning kommer det utforskade tillbaka.
+  Kamerans nivå Allt är borta.
 - **Varelserna, steg 6: provet och dokumentationen.** Robotarna
   kontrollerar att varelserna bara kommer när de syns, och
   webbläsarprovet att hjärtana och guldet syns och att G slår mot en

@@ -47,7 +47,7 @@ Det kopierade skrivs om så att det står på egna ben, som i grunden.
   Mellan nivåerna är det en lång mjuk zoom (1,1 s); hjulet och två fingrar
   följer direkt. Knapparna + och − uppe till höger, och tangenterna Z, +
   och −. Nivån sparas i webbläsaren. Ormtornets Allt, "allt du har
-  utforskat", kommer när det utforskade finns i steg 5.
+  utforskat", blev pergamentet i steg 5c ([pergamentet.md](pergamentet.md)).
 - **Ett tryck på golvet** går dit, som nu.
 - **Den platta kartan** finns kvar för den som saknar WebGL.
 - **Går det trögt** slås konturerna och skuggorna av och upplösningen

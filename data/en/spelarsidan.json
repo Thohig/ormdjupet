@@ -61,7 +61,6 @@
     "zoom_nara": "Near",
     "zoom_mellan": "Middle",
     "zoom_langt": "Far",
-    "zoom_allt": "Everything",
     "zoom_in": "Closer",
     "zoom_ut": "Further out",
     "inget_webgl": "This browser cannot draw the map from above at an angle, so it is shown flat.",

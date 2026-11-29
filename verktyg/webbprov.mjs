@@ -340,6 +340,28 @@ const nivaIn = await ramen(dator).evaluate(() => window.djupet.niva());
 if (nivaIn === nivaZ) fynna("spelledaren", `knappen + bytte inte nivå (${nivaZ})`);
 logga(`nivåerna: ${nivaFore}, ${nivaZ}, ${nivaIn}`);
 
+// Minikartan syns, K och ett tryck på den öppnar pergamentet, ett
+// högerklick sätter en nål, och K och krysset stänger det.
+logga("spelledaren och telefonen öppnar pergamentet");
+const mini = await ramen(dator).evaluate(() => window.djupet.minikartan() && !document.getElementById("minikartan").hidden);
+if (!mini) fynna("spelledaren", "minikartan syns inte");
+await dator.page.keyboard.press("k");
+await vantaPa("pergamentet hos spelledaren", () => ramen(dator), () => window.djupet.pergamentet(), null, 5);
+await telefon.page.click("#minikartan");
+await vantaPa("pergamentet hos telefonen", () => telefon.page.mainFrame(), () => window.djupet.pergamentet(), null, 5);
+await ramen(dator).click("#pergamentCanvas", { button: "right", position: { x: 760, y: 420 } });
+await ramen(dator).click("#nalval button");
+const nal = await vantaPa("nålen på pergamentet", () => ramen(dator), () => (window.djupet.spel().nalar || []).length > 0, null, 5);
+if (nal) logga("spelledaren satte en nål");
+await granska(dator, ramen(dator), "pergamentet");
+await granska(telefon, telefon.page.mainFrame(), "pergamentet");
+await bild("pergamentet");
+await dator.page.keyboard.press("k");
+await telefon.page.click("#stangPergamentet");
+await vanta(300);
+if (await ramen(dator).evaluate(() => window.djupet.pergamentet())) fynna("spelledaren", "K stängde inte pergamentet");
+if (await telefon.page.evaluate(() => window.djupet.pergamentet())) fynna("telefonen", "krysset stängde inte pergamentet");
+
 // De står långt isär, så telefonen får inte spelledaren förrän hen syns.
 const andra = await telefon.page.evaluate(() => {
   const d = window.djupet;
@@ -380,6 +402,7 @@ if (tillbaka) {
 const gar = await vantaPa("takten går igen hos telefonen", () => telefon.page.mainFrame(),
   (t) => document.getElementById("lage").hidden && !window.djupet.vy().pausad && window.djupet.vy().takt > t + 10, fore.takt, 60);
 if (gar) logga("vandringen fortsätter efter omladdningen");
+if (nal && !(await ramen(dator).evaluate(() => (window.djupet.spel().nalar || []).length))) fynna("spelledaren", "nålen var borta efter omladdningen");
 const efterOmladdning = (await vandrarna(telefon.page.mainFrame())).jag;
 if (!efterOmladdning || !fore.jag) {
   fynna("telefonen", `har ingen egen vandrare: före ${JSON.stringify(fore)}, efter ${JSON.stringify(await telefon.page.evaluate(() => ({ vy: window.djupet.vy(), antal: window.djupet.spel()?.vandrare?.length })))}`);

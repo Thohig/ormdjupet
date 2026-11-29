@@ -1,7 +1,6 @@
 # Minikartan och pergamentet
 
-Status: förslagen godkända 2026-11-29 (”låter bra”); planen väntar på
-godkännande.
+Status: godkänd 2026-11-29. Allt är byggt.
 
 Det här är ett litet steg, **5c**, före spåren i steg 6
 ([sparen.md](sparen.md)). Användaren bad om en kartfunktion, som ett
@@ -108,6 +107,19 @@ Varje delsteg blir en commit, och jag stannar när allt är byggt.
    nålarna.**
 4. **Robotarna, webbläsarprovet och dokumentationen,** och nivån Allt tas
    bort.
+
+## Så blev det
+
+- **Minikartan** ligger nere till höger, på telefonen ovanför raden med
+  knapparna. Den ritas högst tio gånger i sekunden.
+- **Kistorna:** kvällen skickar nu alla kistor med chunken, också de
+  öppnade, så att kartorna kan visa de öppnade för sig.
+- **Efter en omladdning** kommer de utforskade chunkarna, tre i taget,
+  närmast först, som vanliga chunkar.
+- **Ett kort tryck på en nål** tar bort den, ett långt tryck på en annan
+  ruta sätter en ny, och en ny nål på samma ruta ersätter den gamla.
+- **Stängknappen** sitter under Värdsidan, så att de inte täcker varandra.
+- **Loggen** syns ovanpå pergamentet, som ovanpå kartan.
 
 ## Frågor och förslag
 

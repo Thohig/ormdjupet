@@ -175,6 +175,14 @@ senare steg fylls i när stegen byggs.
 - **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång och syns sedan för båda.
+- **minikartan** (`klient/src/minikartan.ts`): det runda fältet nere till
+  höger med det man har sett runt vandraren, norr uppåt, och **pilen hem**
+  i kanten. M döljer och visar den.
+- **pergamentet** (`klient/src/pergamentet.ts`, `pergamentet.go`): allt
+  man har utforskat under vandringen med bläck på papper, öppnat med K
+  eller ett tryck på minikartan. Det visar också var man **senast såg**
+  den andra. **Nålarna** (`nal:x,y,typ`) sätts med ett långt tryck eller
+  högerklick och är bara ens egna. Kameran har inte längre nivån Allt.
 - **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
   samma vandring.
 - **tillståndet i fliken** eller **bilden**: en ögonblicksbild av
@@ -212,8 +220,8 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   de tre klasserna, varelserna, striden, döden, guldet och fällorna.
   Allt är byggt.
 - [docs/pergamentet.md](docs/pergamentet.md): steg 5c, minikartan och
-  pergamentet, byggda från minnet, med pilen hem och nålar. Förslagen är
-  godkända; planen väntar på godkännande.
+  pergamentet, byggda från minnet, med pilen hem och nålar. Allt är
+  byggt.
 - [docs/sparen.md](docs/sparen.md): steg 6 i förslaget, spåren av den
   andra: fotspåren, det som blir kvar, facklor på väggen, tecknen, ljuden
   genom väggarna, viskningen och mötet med kartorna som ritas av. Förslag; väntar på godkännande.

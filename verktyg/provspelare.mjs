@@ -197,8 +197,19 @@ function lobbyn(g, s) {
 // vandringen går åt slumpade håll och till slumpade rutor, går en gång
 // och kommer tillbaka, och går till sin ingång och upp när det är dags. Den
 // räknar takterna och ser att den egna pricken aldrig hoppar.
+// Nålarna roboten har satt på pergamentet. Den får bara sina egna.
+const minaNalar = new Set();
+let fickNal = false;
+
 function vandringen(g, s) {
   for (const c of s.chunks || []) chunks.set(c.cx + "," + c.cy, c.rutor);
+  for (const n of s.nalar || []) {
+    if (!minaNalar.has(n.x + "," + n.y)) fel(`fick en nål på ${n.x},${n.y} som roboten inte har satt`);
+    else if (!fickNal) {
+      fickNal = true;
+      skriv(`fick tillbaka sin nål på ${n.x},${n.y}`);
+    }
+  }
   if (s.ser) ser = { ...s.ser, bitar: Buffer.from(s.ser.bitar, "base64") };
   // Den andra får bara synas där roboten ser, så länge roboten är nere;
   // den som har gått upp ser den andra fortsätta.
@@ -273,8 +284,20 @@ function vandringen(g, s) {
     nastaOnskan = nu + 600 + Math.random() * 1400;
     const r = Math.random();
     let o = "sta";
-    if (r < 0.5) o = "g:" + "nosv"[Math.floor(Math.random() * 4)];
-    else if (r < 0.9) o = `m:${jag.x + Math.floor(Math.random() * 41) - 20},${jag.y + Math.floor(Math.random() * 41) - 20}`;
+    if (r < 0.45) o = "g:" + "nosv"[Math.floor(Math.random() * 4)];
+    else if (r < 0.65) {
+      // En nål där roboten står, eller bort med en den har satt.
+      const k = jag.x + "," + jag.y;
+      if (minaNalar.has(k) || minaNalar.size >= 5) {
+        const bort = minaNalar.has(k) ? k : [...minaNalar][0];
+        minaNalar.delete(bort);
+        o = `nal:${bort},-`;
+      } else {
+        minaNalar.add(k);
+        skriv(`sätter en nål på ${k}`);
+        o = `nal:${k},${["fraga", "fara", "skatt", "mal"][Math.floor(Math.random() * 4)]}`;
+      }
+    } else if (r < 0.9) o = `m:${jag.x + Math.floor(Math.random() * 41) - 20},${jag.y + Math.floor(Math.random() * 41) - 20}`;
     skicka({ t: "onskan", onskan: o });
   }
 }

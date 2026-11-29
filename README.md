@@ -25,7 +25,9 @@ och varje steg har en egen plan i `docs/`. Det här är byggt:
   ner; ett provläge med två AI-vandrare som utforskar,
 - och vandraren och varelserna ([varelserna.md](docs/varelserna.md)):
   tre klasser, varelser som jagar, striden, döden, guldet och kistorna,
-  och fällorna.
+  och fällorna,
+- och kartan ([pergamentet.md](docs/pergamentet.md)): minikartan och
+  pergamentet med allt man har utforskat, pilen hem och nålar.
 
 Nästa steg är steg 6 i förslaget: spåren av den andra. Vad som är nytt står i
 [docs/andringar.md](docs/andringar.md).
@@ -90,6 +92,15 @@ träffar varelserna lättare. Den som dör faller, och guldet och facklorna
 blir liggande där den andra kan ta dem. F öppnar en kista man står vid,
 och bara guldet man bär upp räknas. Fällor syns inom facklans radie,
 gömda först bredvid (för Tjuven två rutor bort), och slår till en gång.
+
+Minikartan nere till höger visar det man har sett runt vandraren, med
+norr uppåt och en pil i kanten som pekar hem; M döljer och visar den. K,
+eller ett tryck på minikartan, öppnar pergamentet: allt man har utforskat
+under vandringen, med bläck på gulnat papper, kistorna, fällorna och var
+man senast såg den andra. Man drar, nyper, rullar eller trycker + och −
+för att zooma, och spelet går vidare medan det är öppet. Ett långt tryck
+eller högerklick sätter en nål (Fråga, Fara, Skatt eller Mål), och ett
+tryck tar bort den. Nålarna är bara ens egna.
 
 ### Provläget
 
@@ -214,7 +225,8 @@ den på den första platsen tar båda ner. Nere går den åt slumpade håll och
 till slumpade rutor, går en gång och kommer tillbaka med sin platsnyckel,
 och går till sin ingång och upp efter drygt halva tiden. Den räknar
 takterna och ser att pricken aldrig hoppar, och att den andra och
-varelserna bara kommer när de syns. Den skriver allt den får till
+varelserna bara kommer när de syns. Den sätter och tar bort nålar och ser
+att den bara får sina egna. Den skriver allt den får till
 en fil, och trasiga texter märks med `MISSTÄNKT`, fel som en ny plats
 efter återkomsten, för få takter i sekunden eller en prick som hoppar med
 `FEL`.
@@ -251,7 +263,9 @@ fönstret, att gå med piltangenten på datorn och med ett tryck på
 telefonen, att det okända är svart och att telefonen inte får
 spelledaren förrän hen syns, att ta en fackla från väggen, att
 hjärtana och guldet syns och ett slag med G mot en varelse som syns (en
-observation när ingen gör det, som oftast vid ingången), att byta
+observation när ingen gör det, som oftast vid ingången), minikartan,
+att öppna pergamentet med K och ett tryck på minikartan, sätta en nål med
+ett högerklick och stänga det med K och krysset, att byta
 nivå med Z och knappen, hur lång tid en bildruta tar på telefonen (en
 observation, eftersom Chromium ritar WebGL i programvara), att skalet kan laddas om mitt i
 vandringen så att båda är kvar och takten fortsätter, att båda kan gå
@@ -294,7 +308,8 @@ svenska texten saknar.
   och grottorna, hur ofta de kommer efter avståndet från ingångarna,
   ingångarnas avstånd och mötesläget
 - `kartan.json` kartan snett ovanifrån: kamerans nivåer och tider,
-  murarnas höjd, färgerna, ljuset och gränsen för när den går lättare
+  murarnas höjd, färgerna, ljuset och gränsen för när den går lättare,
+  och minikartan, pergamentet och nålarna
 - `sikten.json` facklans tid och radier, hur långt väggfacklorna lyser,
   hur långt man högst ser, hur många facklor man bär, och när AI:n vänder
   hem och tar en fackla
@@ -326,6 +341,8 @@ svenska texten saknar.
   väggarna, facklan, att gå upp och AI:n som utforskar
 - `sikt.go` sikten: skuggkastningen, väggfacklornas ljus, det man ser och
   det man har sett
+- `pergamentet.go` det kartorna behöver av kvällen: nålarna, var man
+  senast såg den andra och de utforskade chunkarna efter en omladdning
 - `klasser.go`, `varelser.go`, `strid.go`, `skatter.go` och `fallor.go`
   klasserna, varelserna, striden och döden, kistorna och guldet, och
   fällorna
@@ -340,8 +357,9 @@ svenska texten saknar.
     kartan som kommer
   - `index.html` och `src/spelarsida.ts` spelarsidan, `src/karta3d.ts`
     kartan snett ovanifrån med `src/modeller.ts` (figurerna),
-    `src/minne.ts` det man ser och har sett, och `src/platt.ts` den platta
-    kartan utan WebGL
+    `src/minne.ts` det man ser och har sett, `src/minikartan.ts` och
+    `src/pergamentet.ts` minikartan och pergamentet, och `src/platt.ts`
+    den platta kartan utan WebGL
   - `vardsida.html` och `src/vardsida.ts` värdsidan
 - `wasm.go` Djupet i skalet, byggt till WebAssembly
   - `grund/wasm/` bryggan mellan workern och kvällen
