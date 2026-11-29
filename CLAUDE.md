@@ -191,6 +191,12 @@ senare steg fylls i när stegen byggs.
 - **mötet**: när båda ser varandra. Första gången står det stort på
   skärmen, och vid varje möte **ritar** de **av** varandras kartor till
   pergamentet. Två som står nära varandra **vilar tillsammans**, fortare.
+- **spelkortet** (`spelkort.go`, `klient/src/spelkort.ts`,
+  `data/spelkort.json`): kortet som vänds upp när något ändrar vandraren,
+  med **motivet** (`klient/src/kortbilder.ts`), rubriken och siffrorna.
+  Kort nära varandra hamnar i **raden**; de **stora korten** (mötet,
+  döden, uppe) står mitt på kartan, och **minikorten** visar sig stora vid
+  ett tryck. **Klasskorten** i lobbyn är spelkort.
 - **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
   samma vandring.
 - **tillståndet i fliken** eller **bilden**: en ögonblicksbild av
@@ -236,5 +242,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   byggt.
 - [docs/spelkorten.md](docs/spelkorten.md): steg 7 i förslaget,
   spelkorten: ett kort när något ändrar dig, i realtid, med Ormtornets ram
-  och motiv i TypeScript och nya motiv för spåren och mötet. Förslag;
-  väntar på godkännande.
+  och motiv i TypeScript och nya motiv för spåren och mötet. Allt är
+  byggt.

@@ -30,9 +30,11 @@ och varje steg har en egen plan i `docs/`. Det här är byggt:
   pergamentet med allt man har utforskat, pilen hem och nålar,
 - och spåren av den andra ([sparen.md](docs/sparen.md)): fotspår,
   facklor på väggen, ristade tecken, lämnade facklor, ljud genom väggarna,
-  mötet med kartorna som ritas av, och den dödas viskning.
+  mötet med kartorna som ritas av, och den dödas viskning,
+- och spelkorten ([spelkorten.md](docs/spelkorten.md)): ett kort när
+  något ändrar dig, och klasskorten i lobbyn.
 
-Nästa steg är steg 7 i förslaget: spelkorten. Vad som är nytt står i
+Nästa steg är steg 8 i förslaget: AI-kamraten med personligheter. Vad som är nytt står i
 [docs/andringar.md](docs/andringar.md).
 
 Djupet är inspirerat av två tidigare projekt, Ormtornet och Balen.
@@ -116,6 +118,14 @@ och avstånd men utan namn. När ni ser varandra står det stort på skärmen,
 och ni ritar av varandras kartor till pergamentet. Två som står nära
 varandra vilar dubbelt så fort, och den som når en död vandrare får en
 sista viskning. Öppnade kistor och fallna varelser ligger kvar.
+
+Loggen berättar vad som hände, och ett spelkort visar vad det gjorde med
+dig: det vänds upp till höger ovanför minikartan med en bild, en rubrik och
+siffrorna, och glider undan efter några sekunder eller vid ett tryck. Kort
+som kommer nära varandra hamnar i samma rad, det viktigaste först; på
+telefonen står de andra som minikort, som visar sig stora vid ett tryck.
+Mötet, döden och att komma upp står stort mitt på kartan. Alla motiv syns
+på `kortbilder.html` (bredvid spelarsidan, inte länkad).
 
 ### Provläget
 
@@ -285,7 +295,8 @@ hjärtana och guldet syns och ett slag med G mot en varelse som syns (en
 observation när ingen gör det, som oftast vid ingången), minikartan,
 att öppna pergamentet med K och ett tryck på minikartan, sätta en nål med
 ett högerklick och stänga det med K och krysset, att rista ett tecken med
-R och med knappen, att byta
+R och med knappen, att ett spelkort vänds upp när telefonen tar en fackla
+och försvinner vid ett tryck, att byta
 nivå med Z och knappen, hur lång tid en bildruta tar på telefonen (en
 observation, eftersom Chromium ritar WebGL i programvara), att skalet kan laddas om mitt i
 vandringen så att båda är kvar och takten fortsätter, att båda kan gå
@@ -341,6 +352,9 @@ svenska texten saknar.
 - `skatter.json` kistorna: hur ofta, hur mycket guld och hur länge de tar
   att öppna
 - `fallor.json` fällorna: hur många, vad de gör och hur gömda de är
+- `spelkort.json` spelkorten: ordningen, hur länge de står, motiven som
+  finns och korten som inte kommer från en varelse, fälla eller klass
+  (rubrikerna står i `spelarsidan.json` som `kort_<id>`)
 - `sparen.json` spåren: fotspårens tid, hur länge en uppsatt fackla
   brinner, tecknen, ljudens räckvidd och vila tillsammans
 - `natet.json` Nostr-reläerna; byt ut ett som slutar svara
@@ -366,6 +380,8 @@ svenska texten saknar.
 - `sparen.go` spåren av den andra: fotspåren, de uppsatta facklorna,
   tecknen, de lämnade facklorna, ljuden, mötet, avritningen, viskningen
   och AI:ns spår
+- `spelkort.go` spelkorten: vad som ger ett kort, och kontrollen av
+  motiven
 - `pergamentet.go` det kartorna behöver av kvällen: nålarna, var man
   senast såg den andra och de utforskade chunkarna efter en omladdning
 - `klasser.go`, `varelser.go`, `strid.go`, `skatter.go` och `fallor.go`
@@ -384,7 +400,8 @@ svenska texten saknar.
     kartan snett ovanifrån med `src/modeller.ts` (figurerna),
     `src/minne.ts` det man ser och har sett, `src/minikartan.ts` och
     `src/pergamentet.ts` minikartan och pergamentet, `src/ljuden.ts` ljuden
-    genom väggarna, och `src/platt.ts`
+    genom väggarna, `src/spelkort.ts` och `src/kortbilder.ts` spelkorten
+    och deras motiv (alla syns på `kortbilder.html`), och `src/platt.ts`
     den platta kartan utan WebGL
   - `vardsida.html` och `src/vardsida.ts` värdsidan
 - `wasm.go` Djupet i skalet, byggt till WebAssembly

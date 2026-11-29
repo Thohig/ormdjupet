@@ -304,8 +304,16 @@ if (!fackla) {
     await telefon.page.click("#taFacklan");
     const tagen = await vantaPa("facklan tagen", () => telefon.page.mainFrame(), (n) => (window.djupet.spel().borta?.length ?? 0) > n && window.djupet.spel().fackla > 0.99, fore);
     if (tagen) logga("facklan är tagen och den egna är full");
+    // Ett spelkort vänds upp, och ett tryck tar bort det.
+    const kortet = await vantaPa("spelkortet för facklan", () => telefon.page.mainFrame(), () => !document.getElementById("spelkort").hidden && !!document.querySelector("#spelkort .okort.vand"), null, 5);
+    if (kortet) logga("telefonen fick ett spelkort");
   }
   await bild("facklan");
+  if (!(await telefon.page.evaluate(() => document.getElementById("spelkort").hidden))) {
+    await telefon.page.click("#spelkort .okort").catch((e) => fynna("telefonen", `spelkortet gick inte att trycka på: ${e.message.split("\n")[0]}`));
+    const borta = await vantaPa("spelkortet borta efter ett tryck", () => telefon.page.mainFrame(), () => document.getElementById("spelkort").hidden, null, 3);
+    if (borta) logga("ett tryck tog bort spelkortet");
+  }
 }
 
 // Hjärtana och guldet syns, och en varelse i närheten anfalls med G.

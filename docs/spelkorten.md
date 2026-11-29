@@ -1,6 +1,6 @@
 # Spelkorten
 
-Status: förslag, väntar på godkännande.
+Status: godkänd 2026-11-29 med förslagen på frågorna. Allt är byggt.
 
 Det här är steg **7** i [forslag.md](forslag.md). Målet är detsamma som i
 Ormtornet (`docs/spelkort.md` där): spelet säger varje sak på två ställen.
@@ -119,6 +119,24 @@ Varje delsteg blir en commit, och jag stannar när allt är byggt.
 4. **Spåren och mötet,** med de nya motiven och mötets stora kort.
 5. **Klasskorten, klicka upp och `kortbilder.html`.**
 6. **Robotarna, webbläsarprovet och dokumentationen.**
+
+## Så blev det
+
+- **AI-vandrarna får också kort,** eftersom åskådaren i provläget ska se
+  korten för den den följer. Det är bara en kort lista per vandrare.
+- **Rubrikerna och texterna** för korten som inte kommer från en varelse,
+  fälla eller klass står i `data/spelarsidan.json` som `kort_<id>` och
+  `kort_<id>_text`, så att de översätts som de andra texterna;
+  `data/spelkort.json` har sorten, motivet och om kortet är stort.
+- **Mötets kort** ersätter rubriken ”Ni har mötts” från steg 6.
+- **Fotspåren** ger ett kort högst varannan minut, när spåren är färskare
+  än halva sin tid.
+- **Ett ljud genom väggen** ger ett kort med samma text som loggen, högst
+  var tionde sekund från samma håll, som ljuden.
+- **Korten vänds med en timer** i stället för bildrutor, så att de vänds
+  också när fliken inte ritar.
+- **Siffrorna** lämnade loggen för kistorna och guldet. Raden om att gå
+  upp behåller guldet, eftersom den också säger det till den andra.
 
 ## Frågor och förslag
 

@@ -4,6 +4,12 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Spelkorten, steg 7** (docs/spelkorten.md). Ett kort när något ändrar
+  dig, med Ormtornets ram och motiv i TypeScript och nya motiv: facklan,
+  varelserna, striden, fällorna, guldet, spåren, mötet, döden och att gå
+  upp. Kort nära varandra hamnar i en rad, de stora står mitt på kartan,
+  och minikorten visar sig stora vid ett tryck. Klasskorten i lobbyn är
+  spelkort, och `kortbilder.html` visar alla motiv.
 - **Spåren av den andra, steg 6** (docs/sparen.md). Fotspår i den
   andras färg som bleknar, facklor man sätter upp på muren (F), tomma
   fästen, öppna kistor och fallna varelser som ligger kvar, sju ristade
