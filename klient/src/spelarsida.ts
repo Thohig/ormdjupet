@@ -16,6 +16,7 @@ import { Minikartan } from "./minikartan";
 import { Pergamentet } from "./pergamentet";
 import { Ljuden, type Ljudvy } from "./ljuden";
 import { Spelkort, type Kortvy } from "./spelkort";
+import { bild } from "./kortbilder";
 
 // Spelvy är Djupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -54,7 +55,7 @@ type Spelvy = {
   nalar?: Nal[];
   senast?: Senast;
   spar?: Sparvy[];
-  klasser?: { id: string; namn: string; text: string; styrka: string; svaghet: string }[];
+  klasser?: { id: string; bild: string; namn: string; text: string; styrka: string; svaghet: string }[];
   klass?: Record<string, string>;
 };
 
@@ -441,14 +442,17 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   const min = s.klass?.[String(v.du)];
   $("klasser").replaceChildren(
     ...(s.klasser ?? []).map((c) => {
-      const k = el("button", "klasskort" + (c.id === min ? " vald" : ""));
+      // Klassen som ett spelkort: namnet, bilden, texten, styrkan och
+      // svagheten.
+      const k = el("button", "klasskort okort" + (c.id === min ? " vald" : ""));
       k.dataset.klass = c.id;
-      k.append(el("div", "namn", c.namn), el("div", "svag", c.text));
-      const st = el("div", "rad2");
-      st.append(el("span", "etikett", t("styrka") + ": "), c.styrka);
-      const sv = el("div", "rad2");
-      sv.append(el("span", "etikett", t("svaghet") + ": "), c.svaghet);
-      k.append(st, sv);
+      const fram = el("div", "ok-front");
+      const b = el("div", "ok-bild");
+      b.innerHTML = bild(c.bild);
+      const rader = el("div", "ok-rader");
+      rader.append(el("div", "styrka", t("styrka") + ": " + c.styrka), el("div", "svaghet", t("svaghet") + ": " + c.svaghet));
+      fram.append(el("div", "ok-namn", c.namn), b, el("div", "ok-text", c.text), rader);
+      k.append(fram);
       k.onclick = () => kanal.skicka({ t: "klass", klass: c.id });
       return k;
     }),

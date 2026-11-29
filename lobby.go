@@ -247,7 +247,7 @@ type vandrarvy struct {
 func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 	v := spelarvy{Sprak: l.data.Sprak, Redo: []int{}, Minst: l.min, AllaRedo: l.allaRedo(k), Logg: []string{}, Provlage: l.provlage, Klass: l.klass}
 	for _, c := range l.data.Klasser {
-		v.Klasser = append(v.Klasser, klassvy{c.ID, c.Namn, c.Text, c.Styrka, c.Svaghet})
+		v.Klasser = append(v.Klasser, klassvy{c.ID, motivFor(c.Bild, c.ID), c.Namn, c.Text, c.Styrka, c.Svaghet})
 	}
 	v.Teckenlista = l.data.Sparen.Tecken
 	for _, r := range l.logg {

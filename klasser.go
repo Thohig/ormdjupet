@@ -79,6 +79,7 @@ func (c *Klass) varde(namn string, annars float64) float64 {
 // klassvy är det lobbyn visar om en klass.
 type klassvy struct {
 	ID      string `json:"id"`
+	Bild    string `json:"bild"`
 	Namn    string `json:"namn"`
 	Text    string `json:"text"`
 	Styrka  string `json:"styrka"`

@@ -32,6 +32,7 @@ const sidor = {
   spelarsidan: "index.html",
   vardsidan: "vardsida.html",
   skal: "skal.html",
+  kortbilder: "kortbilder.html",
 };
 
 // version är byggets versionsnummer: början av commiten på GitHub, annars

@@ -47,7 +47,8 @@ export function byggKort(k: Kortvy): HTMLElement {
   }
   inner.append(el("div", "ok-back"), fram);
   kort.append(inner);
-  requestAnimationFrame(() => requestAnimationFrame(() => kort.classList.add("vand")));
+  // Kortet vänds strax efter att det har lagts ut, så att vändningen syns.
+  window.setTimeout(() => kort.classList.add("vand"), 40);
   return kort;
 }
 

@@ -162,6 +162,8 @@ details[open] > summary { margin-bottom: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .okort .ok-inner { transition: none; }
 }
+/* Sidan med alla motiv (kortbilder.html). */
+.motiven { display: grid; grid-template-columns: repeat(auto-fill, 165px); gap: 16px; }
 /* Minikartan nere till höger (src/minikartan.ts). */
 .minikartan {
   position: absolute; right: 14px; bottom: 14px; z-index: 3; border-radius: 50%; cursor: pointer;
@@ -255,17 +257,20 @@ body.nere .logg li:nth-last-child(n+6) { display: none; }
 .styrning { right: 14px; top: auto; bottom: 74px; text-align: center; }
 }
 
-/* Klasserna i lobbyn: ett kort för var och en. */
-.klasser { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+/* Klasserna i lobbyn: ett spelkort för var och en (src/spelkort.ts), med
+   styrkan i grönt och svagheten i rött. */
+.klasser { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin: 8px 0 14px; }
 .klasskort {
-  text-align: left; color: var(--text); background: var(--yta2); border: 1px solid var(--linje);
-  border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.35;
+  text-align: left; padding: 0; background: none; border: 0; border-radius: 10px; font: inherit;
+  transition: transform .2s;
 }
-.klasskort:hover { background: var(--yta2); border-color: var(--guld); }
-.klasskort.vald { border-color: var(--guld2); outline: 2px solid var(--guld); }
-.klasskort .namn { color: var(--guld2); font-size: 16px; margin-bottom: 4px; }
-.klasskort .rad2 { margin-top: 6px; }
-.klasskort .etikett { color: var(--svag); }
+.klasskort .ok-front { height: 100%; box-shadow: 0 4px 14px rgba(0, 0, 0, .6); border-radius: 10px; }
+.klasskort .ok-text { font-size: 12px; }
+.klasskort .ok-rader { font-size: 12px; }
+.klasskort:hover { transform: translateY(-3px); background: none; }
+.klasskort.vald .ok-front { outline: 3px solid var(--guld2); outline-offset: 2px; }
+.klasskort .styrka { color: #2e4a1a; }
+.klasskort .svaghet { color: #8a2a18; }
 
 .logg { list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--svag); }
 .logg li { padding: 2px 0; }
