@@ -66,6 +66,7 @@ type Salardata struct {
 	Hojd            [2]int  `json:"hojd"`
 	Korridor        [2]int  `json:"korridor"`
 	ExtraKorridorer float64 `json:"extra_korridorer"`
+	Facklor         [2]int  `json:"facklor"`
 }
 
 // Grottdata är siffrorna för grottor: hur tätt det är från början, hur
@@ -98,7 +99,18 @@ type Chunk struct {
 	CX, CY int
 	Sort   string
 	Rutor  []byte // n × n, rad för rad
+	// Facklor är facklorna på murarna: x och y i chunken, och åt vilket
+	// håll de vetter (facklaSoder eller facklaOster), mot kameran.
+	Facklor [][3]int
 }
+
+// Hållen en fackla vetter åt. Kameran tittar från sydost, så facklorna
+// sitter på murarnas södra och östra sidor, på rummens norra och västra
+// murar.
+const (
+	facklaSoder = 0
+	facklaOster = 1
+)
 
 // korsning är det som finns på en chunkrads kant över rämnan.
 type korsning struct {
@@ -297,9 +309,10 @@ func (dj *Djup) sortFor(cx, cy int, r *rand.Rand) string {
 
 // bygget är en chunk under bygget.
 type bygget struct {
-	n     int
-	rutor []byte
-	r     *rand.Rand
+	n       int
+	rutor   []byte
+	r       *rand.Rand
+	facklor [][3]int
 }
 
 func (b *bygget) satt(x, y int, v byte) {
@@ -428,7 +441,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	if ingang {
 		b.satt(n/2, n/2, rutaTrappa)
 	}
-	return &Chunk{CX: cx, CY: cy, Sort: sorten, Rutor: b.rutor}
+	return &Chunk{CX: cx, CY: cy, Sort: sorten, Rutor: b.rutor, Facklor: b.facklor}
 }
 
 // salar lägger ut rum och binder ihop dem och portarna med korridorer.
@@ -463,6 +476,39 @@ func (dj *Djup) salar(b *bygget, punkter *[][2]int, ingang bool) {
 		*punkter = append(*punkter, [2]int{o.x + o.w/2, o.y + o.h/2})
 	}
 	b.bind(*punkter, s.Korridor, s.ExtraKorridorer)
+
+	// Facklorna sitter på rummens norra och västra murar, där muren har golv
+	// framför sig, och aldrig två bredvid varandra.
+	for _, o := range lagda {
+		var platser [][3]int
+		for x := o.x; x < o.x+o.w; x++ {
+			if y := o.y - 1; b.at(x, y) == rutaVagg && b.at(x, y+1) == rutaGolv {
+				platser = append(platser, [3]int{x, y, facklaSoder})
+			}
+		}
+		for y := o.y; y < o.y+o.h; y++ {
+			if x := o.x - 1; b.at(x, y) == rutaVagg && b.at(x+1, y) == rutaGolv {
+				platser = append(platser, [3]int{x, y, facklaOster})
+			}
+		}
+		antal := mellan(b.r, s.Facklor)
+		for range antal {
+			if len(platser) == 0 {
+				break
+			}
+			i := b.r.IntN(len(platser))
+			f := platser[i]
+			b.facklor = append(b.facklor, f)
+			// Platserna bredvid den här tas bort.
+			kvar := platser[:0]
+			for _, p := range platser {
+				if abs(p[0]-f[0])+abs(p[1]-f[1]) > 1 {
+					kvar = append(kvar, p)
+				}
+			}
+			platser = kvar
+		}
+	}
 }
 
 // grottor låter grottorna växa fram, fyller igen de minsta och binder ihop
@@ -585,6 +631,7 @@ func (d *Djupdata) kontrollera(k *grund.Kontroll) {
 	par("salar.bredd", s.Bredd, 2, d.Chunk/2)
 	par("salar.hojd", s.Hojd, 2, d.Chunk/2)
 	par("salar.korridor", s.Korridor, 1, 3)
+	par("salar.facklor", s.Facklor, 0, 6)
 	if s.ExtraKorridorer < 0 || s.ExtraKorridorer > 5 {
 		k.Fel(fil, "salar.extra_korridorer ska vara 0–5 (%g)", s.ExtraKorridorer)
 	}

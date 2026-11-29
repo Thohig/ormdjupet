@@ -104,9 +104,11 @@ type spelarvy struct {
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
 // (rutorna i djupet.go). En gömd korsning skickas som vägg.
 type chunkvy struct {
-	CX    int    `json:"cx"`
-	CY    int    `json:"cy"`
-	Rutor string `json:"rutor"`
+	CX      int      `json:"cx"`
+	CY      int      `json:"cy"`
+	Sort    string   `json:"sort"`
+	Rutor   string   `json:"rutor"`
+	Facklor [][3]int `json:"facklor"` // x och y i chunken, och hållet (djupet.go)
 }
 
 // chunkRadie är hur många chunks åt varje håll från den egna vandraren
@@ -255,13 +257,18 @@ func (l *lobby) nyaChunks(p *grund.Plats) []chunkvy {
 				continue
 			}
 			har[[2]int{x, y}] = true
-			rutor := []byte(string(dj.Chunk(x, y).Rutor))
+			c := dj.Chunk(x, y)
+			rutor := []byte(string(c.Rutor))
 			for i, r := range rutor {
 				if r == rutaDold {
 					rutor[i] = rutaVagg
 				}
 			}
-			ut = append(ut, chunkvy{x, y, string(rutor)})
+			facklor := c.Facklor
+			if facklor == nil {
+				facklor = [][3]int{}
+			}
+			ut = append(ut, chunkvy{x, y, c.Sort, string(rutor), facklor})
 		}
 	}
 	return ut

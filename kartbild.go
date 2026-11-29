@@ -22,10 +22,11 @@ var kartfarger = map[byte]color.RGBA{
 }
 
 var (
-	golvSalar   = color.RGBA{120, 112, 100, 255}
-	golvGrottor = color.RGBA{92, 104, 96, 255}
-	ramnansFarg = color.RGBA{200, 60, 60, 255}
-	kantFarg    = color.RGBA{44, 38, 52, 255}
+	golvSalar    = color.RGBA{120, 112, 100, 255}
+	golvGrottor  = color.RGBA{92, 104, 96, 255}
+	ramnansFarg  = color.RGBA{200, 60, 60, 255}
+	kantFarg     = color.RGBA{44, 38, 52, 255}
+	facklansFarg = color.RGBA{255, 190, 80, 255}
 )
 
 // kartomrade ger chunkarna kartan visar: två kolumner utanför ingångarna
@@ -67,6 +68,19 @@ func ritaKarta(dj *Djup, w io.Writer, rader, punkter int) error {
 			}
 		}
 	}
+	// Facklorna, som en gul prick på muren.
+	for cy := cy0; cy <= cy1; cy++ {
+		for cx := cx0; cx <= cx1; cx++ {
+			for _, f := range dj.Chunk(cx, cy).Facklor {
+				px, py := ((cx-cx0)*n+f[0])*punkter, ((cy-cy0)*n+f[1])*punkter
+				for d := range punkter {
+					bild.SetRGBA(px+d, py+punkter/2, facklansFarg)
+					bild.SetRGBA(px+punkter/2, py+d, facklansFarg)
+				}
+			}
+		}
+	}
+
 	// Rämnan, utom där en korsning går över.
 	rx := (dj.ramna - cx0) * n * punkter
 	for py := range hojd {

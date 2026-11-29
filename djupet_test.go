@@ -193,3 +193,40 @@ func TestEnChunkGarFortAttBygga(t *testing.T) {
 		t.Fatalf("en chunk tar %s", per)
 	}
 }
+
+func TestFacklornaSitterPaMurarMotGolv(t *testing.T) {
+	antal := 0
+	for fro := uint64(1); fro <= 20; fro++ {
+		dj := provdjup(t, fro, "ibland")
+		for cy := -2; cy <= 2; cy++ {
+			for cx := dj.ingangX[0] - 1; cx <= dj.ingangX[1]+1; cx++ {
+				c := dj.Chunk(cx, cy)
+				n := dj.n
+				for i, f := range c.Facklor {
+					antal++
+					if c.Sort != sortSalar {
+						t.Fatalf("en fackla i %s", c.Sort)
+					}
+					if c.Rutor[f[1]*n+f[0]] != rutaVagg {
+						t.Fatalf("fackla %v sitter inte på en mur", f)
+					}
+					fx, fy := f[0], f[1]+1
+					if f[2] == facklaOster {
+						fx, fy = f[0]+1, f[1]
+					}
+					if !gangbar(c.Rutor[fy*n+fx]) {
+						t.Fatalf("fackla %v har inget golv framför sig", f)
+					}
+					for _, g := range c.Facklor[:i] {
+						if abs(g[0]-f[0])+abs(g[1]-f[1]) <= 1 {
+							t.Fatalf("två facklor bredvid varandra, %v och %v", g, f)
+						}
+					}
+				}
+			}
+		}
+	}
+	if antal == 0 {
+		t.Fatal("inga facklor alls")
+	}
+}

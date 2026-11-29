@@ -4,6 +4,10 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Kartan, steg 1: facklorna i generatorn.** Salarnas rum får 1–3
+  facklor på sina norra och västra murar, som vetter mot kameran, aldrig
+  två bredvid varandra (`salar.facklor` i `data/djupet.json`). Facklorna
+  skickas med chunken, och `-karta` ritar dem som gula kors.
 - **Generatorn, steg 4: kartan i hela fönstret.** Under vandringen fyller
   den platta kartan hela fönstret, med loggens senaste rader, Gå upp och
   styrningen ovanpå. Webbläsarprovet går i djupet på dator och telefon,

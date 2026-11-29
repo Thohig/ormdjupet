@@ -14,7 +14,9 @@
       "bredd": [5, 11],
       "hojd": [4, 9],
       "korridor": [1, 2],
-      "extra_korridorer": 0.2
+      "extra_korridorer": 0.2,
+      "_facklor": "Facklor per rum, på rummets norra och västra murar, som vetter mot kameran.",
+      "facklor": [1, 3]
     },
     "grottor": {
       "vagg_fran_borjan": 0.46,
