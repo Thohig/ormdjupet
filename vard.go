@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
+	"time"
 
 	"djupet/grund"
 )
@@ -25,6 +26,12 @@ type vard struct {
 	// sida är sant när kvällen körs i skalet, och spelarna kommer med
 	// länken i stället för en adress på samma wifi.
 	sida bool
+
+	// matt är takten och tiden vid förra frågan om läget, för att visa
+	// hur många takter i sekunden kvällen hinner.
+	mattTakt int
+	mattTid  time.Time
+	takterPS float64
 }
 
 func (v *vard) rutter(mux *http.ServeMux) {
@@ -32,6 +39,10 @@ func (v *vard) rutter(mux *http.ServeMux) {
 	mux.HandleFunc("GET /spelledare/status", grund.BaraLokal(v.status))
 	mux.HandleFunc("/spelledare/installningar", grund.Atgard(v.installningar))
 	mux.HandleFunc("/spelledare/fro", grund.Atgard(v.fro))
+	mux.HandleFunc("/spelledare/ner", grund.Atgard(v.gor(func() error { return v.l.gaNer(v.k) })))
+	mux.HandleFunc("/spelledare/avsluta", grund.Atgard(v.gor(func() error { return v.l.avsluta(v.k) })))
+	mux.HandleFunc("/spelledare/lobby", grund.Atgard(v.gor(func() error { return v.l.tillLobbyn(v.k) })))
+	mux.HandleFunc("/spelledare/taover", grund.Atgard(v.taOver))
 	mux.HandleFunc("/spelledare/stang", grund.Atgard(func(w http.ResponseWriter, r *http.Request) {
 		v.k.Gor(func() { v.l.logga("logg_stanger"); v.k.Sand() })
 		grund.SkrivJSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -64,16 +75,50 @@ func (v *vard) fel(w http.ResponseWriter, key string, vars ...string) {
 	grund.SkrivJSON(w, http.StatusBadRequest, map[string]string{"fel": text})
 }
 
+// gor kör f med låset taget och svarar med läget, eller med ett besked när
+// det inte gick.
+func (v *vard) gor(f func() error) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var err error
+		v.k.Gor(func() { err = f() })
+		if err != nil {
+			v.fel(w, "server_inte_nu")
+			return
+		}
+		v.status(w, r)
+	}
+}
+
+// taOver låter AI:n ta över en frånvarande vandrare direkt.
+func (v *vard) taOver(w http.ResponseWriter, r *http.Request) {
+	var b struct {
+		Nr int `json:"nr"`
+	}
+	ok := false
+	if json.NewDecoder(r.Body).Decode(&b) == nil {
+		v.k.Gor(func() { ok = v.k.TaOverNu(b.Nr) })
+	}
+	if !ok {
+		v.fel(w, "server_inte_nu")
+		return
+	}
+	v.status(w, r)
+}
+
 // Vardplats är en plats som värdsidan visar den.
 type Vardplats struct {
 	grund.PlatsVy
 	Redo bool `json:"redo,omitempty"`
+	Uppe bool `json:"uppe,omitempty"`
 }
 
 // Vardvy är läget på värdsidan. Den visar inget av vandringen, så att
 // spelledaren kan spela med.
 type Vardvy struct {
 	Fas           grund.Fas     `json:"fas"`
+	Tid           float64       `json:"tid"`      // sekunder sedan vandringen började, i takter
+	TakterPS      float64       `json:"takterPS"` // takter i sekunden sedan förra frågan
+	Pausad        bool          `json:"pausad"`
 	AllaRedo      bool          `json:"allaRedo"`
 	Minst         int           `json:"minst"`
 	Platser       []Vardplats   `json:"platser"`
@@ -93,17 +138,18 @@ func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
 	v.k.Gor(func() {
 		k := v.k
 		vy = Vardvy{
-			Fas: k.Fas(), AllaRedo: v.l.allaRedo(k), Minst: v.l.min,
+			Fas: k.Fas(), Pausad: k.Pausad(), AllaRedo: v.l.allaRedo(k), Minst: v.l.min,
+			Tid:     (time.Duration(k.Takt()) * k.Regler().Takt).Seconds(),
 			Platser: []Vardplats{}, Installningar: v.inst, Stangd: k.Stangd(),
 		}
+		v.matTakten(k)
+		vy.TakterPS = v.takterPS
 		for _, p := range k.Platser() {
-			vy.Platser = append(vy.Platser, Vardplats{
-				PlatsVy: grund.PlatsVy{
-					Nr: p.Nr, Namn: p.Namn, AI: p.AI, Overtagen: p.Overtagen,
-					Ansluten: p.AI || p.Ansluten(), Spelledare: p.Spelledare(),
-				},
-				Redo: v.l.arRedo(p),
-			})
+			vp := Vardplats{PlatsVy: p.Vy(), Redo: v.l.arRedo(p)}
+			if w := v.l.vandrare(p); w != nil && k.Fas() != grund.FasLobby {
+				vp.Uppe = w.Uppe
+			}
+			vy.Platser = append(vy.Platser, vp)
 		}
 		vy.Fro.Nu, vy.Fro.Nasta, vy.Fro.Max = k.Fro.Nu, k.Fro.Nasta, grund.MaxFro
 	})
@@ -112,9 +158,27 @@ func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
 	grund.SkrivJSON(w, http.StatusOK, vy)
 }
 
+// matTakten räknar hur många takter i sekunden kvällen har hunnit sedan
+// förra mätningen, högst en gång i halvsekunden. Anropas med låset taget.
+func (v *vard) matTakten(k *grund.Kvall) {
+	nu := time.Now()
+	if k.Fas() != grund.FasOmgang || k.Pausad() {
+		v.mattTid, v.takterPS = time.Time{}, 0
+		return
+	}
+	if v.mattTid.IsZero() || k.Takt() < v.mattTakt {
+		v.mattTakt, v.mattTid = k.Takt(), nu
+		return
+	}
+	if d := nu.Sub(v.mattTid); d >= time.Second/2 {
+		v.takterPS = float64(k.Takt()-v.mattTakt) / d.Seconds()
+		v.mattTakt, v.mattTid = k.Takt(), nu
+	}
+}
+
 // installningar tar emot det spelledaren valde under Inför nästa vandring.
-// AI-kamraten gäller direkt i lobbyn, och språket i lobbyn och slutet.
-// Frånvaron sparas och gäller när vandringen finns (steg 2).
+// AI-kamraten gäller direkt i lobbyn, och frånvaron och språket direkt.
+// Språket går inte att byta mitt i en vandring.
 func (v *vard) installningar(w http.ResponseWriter, r *http.Request) {
 	var ny Installningar
 	if json.NewDecoder(r.Body).Decode(&ny) != nil {
@@ -140,6 +204,7 @@ func (v *vard) installningar(w http.ResponseWriter, r *http.Request) {
 			v.l.data = data
 		}
 		v.inst = ny
+		v.k.SattFranvaro(time.Duration(ny.Franvaro) * time.Second)
 		v.k.SattAI(ny.AI)
 		v.k.Sand()
 	})

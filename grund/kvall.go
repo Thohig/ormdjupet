@@ -108,6 +108,9 @@ func (k *Kvall) Gor(f func()) {
 	f()
 }
 
+// Spel ger spelet som kvällen kör.
+func (k *Kvall) Spel() Spel { return k.spel }
+
 // Regler ger kvällens regler.
 func (k *Kvall) Regler() Regler { return k.regler }
 

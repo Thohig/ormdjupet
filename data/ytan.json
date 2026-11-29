@@ -1,0 +1,8 @@
+{
+  "_om": "Den tillfälliga ytan som vandrarna går på i steg 2, innan djupet finns (docs/takten.md). Rutorna räknas från 0 i det övre vänstra hörnet. Ingångarna är rutor på ytan, en för varje plats i ordning; vandraren börjar där och går upp därifrån.",
+  "ytan": {
+    "bredd": 32,
+    "hojd": 32,
+    "ingangar": [[2, 2], [29, 29]]
+  }
+}

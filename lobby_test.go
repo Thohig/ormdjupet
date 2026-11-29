@@ -48,7 +48,7 @@ func TestAlltArOversatt(t *testing.T) {
 
 func TestNamnenArOlika(t *testing.T) {
 	l := nyLobby(provdata(t, "sv"), 2)
-	k := grund.NyKvall(l, l.regler(), 1)
+	k := grund.NyKvall(l, l.regler(30), 1)
 	k.Gor(func() { k.SattAI(1) })
 	forn := map[string]bool{}
 	for _, p := range k.Platser() {
@@ -69,7 +69,7 @@ type provanslutning struct {
 }
 
 func nyAnslutning() *provanslutning {
-	return &provanslutning{in: make(chan []byte, 16), ut: make(chan []byte, 1000), stangd: make(chan struct{})}
+	return &provanslutning{in: make(chan []byte), ut: make(chan []byte, 1000), stangd: make(chan struct{})}
 }
 
 func (a *provanslutning) LasMeddelande() ([]byte, error) {
@@ -121,7 +121,7 @@ func (a *provanslutning) vanta(t *testing.T, ok func(grund.Vy, spelarvy) bool) (
 
 func TestAllaRedo(t *testing.T) {
 	l := nyLobby(provdata(t, "sv"), 2)
-	k := grund.NyKvall(l, l.regler(), 1)
+	k := grund.NyKvall(l, l.regler(30), 1)
 	a, b := nyAnslutning(), nyAnslutning()
 	go k.Betjana(a, false)
 	go k.Betjana(b, false)
@@ -144,7 +144,7 @@ func TestAllaRedo(t *testing.T) {
 // Med AI-kamraten räcker det att människan är redo.
 func TestRedoMedAIKamraten(t *testing.T) {
 	l := nyLobby(provdata(t, "sv"), 2)
-	k := grund.NyKvall(l, l.regler(), 1)
+	k := grund.NyKvall(l, l.regler(30), 1)
 	k.Gor(func() { k.SattAI(1) })
 	a := nyAnslutning()
 	go k.Betjana(a, false)
@@ -168,7 +168,7 @@ func TestRedoMedAIKamraten(t *testing.T) {
 
 func TestLoggenFoljerSpraket(t *testing.T) {
 	l := nyLobby(provdata(t, "sv"), 2)
-	k := grund.NyKvall(l, l.regler(), 1)
+	k := grund.NyKvall(l, l.regler(30), 1)
 	k.Gor(func() { k.SattAI(1) })
 	l.data = provdata(t, "en")
 	var v spelarvy
@@ -181,7 +181,7 @@ func TestLoggenFoljerSpraket(t *testing.T) {
 // provvard ger värdsidans adresser för en kväll.
 func provvard(t *testing.T) (*vard, *http.ServeMux) {
 	l := nyLobby(provdata(t, "sv"), 2)
-	k := grund.NyKvall(l, l.regler(), 1)
+	k := grund.NyKvall(l, l.regler(30), 1)
 	v := &vard{
 		k: k, l: l, inst: standard,
 		spara:    func(Installningar) error { return nil },
@@ -239,7 +239,7 @@ func TestVardsidan(t *testing.T) {
 func TestLobbynIBilden(t *testing.T) {
 	d := provdata(t, "sv")
 	l := nyLobby(d, 2)
-	k := grund.NyKvall(l, l.regler(), 1)
+	k := grund.NyKvall(l, l.regler(30), 1)
 	a := nyAnslutning()
 	go k.Betjana(a, true)
 	a.skicka(`{"t":"anslut"}`)
@@ -259,7 +259,7 @@ func TestLobbynIBilden(t *testing.T) {
 	a.Stang()
 
 	l2 := nyLobby(d, 2)
-	k2 := grund.NyKvall(l2, l2.regler(), 1)
+	k2 := grund.NyKvall(l2, l2.regler(30), 1)
 	k2.Gor(func() { err = k2.Atersta(bild) })
 	if err != nil {
 		t.Fatal(err)

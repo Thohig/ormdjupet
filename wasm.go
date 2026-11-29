@@ -29,7 +29,7 @@ func main() {
 		return
 	}
 	l := nyLobby(d, 2)
-	k := grund.NyKvall(l, l.regler(), 0)
+	k := grund.NyKvall(l, l.regler(inst.Franvaro), 0)
 	k.Gor(func() { k.SattAI(inst.AI) })
 
 	mux := http.NewServeMux()

@@ -1,15 +1,18 @@
 // Provspelare: ansluter till kvällen som en människa över websocketen. Den
-// trycker Redo i lobbyn, går en gång och kommer tillbaka med sin
-// platsnyckel, och ser att den får samma plats och kan bli redo igen.
+// trycker Redo i lobbyn, och den på den första platsen tar båda ner som
+// spelledaren. Nere går den åt slumpade håll och till slumpade rutor, går
+// en gång och kommer tillbaka med sin platsnyckel och ser att den får
+// samma plats, och går till sin ingång och upp efter drygt halva tiden. Den
+// räknar takterna och ser att pricken aldrig hoppar mer än en ruta.
 // Alla rader den får skrivs till en fil (eller terminalen), och texter som
 // ser trasiga ut märks med MISSTÄNKT och regeln (textkontroll.mjs). Ett fel i kvällen, som en annan plats
 // efter återkomsten, står på en rad som börjar med FEL.
 //
 //   node verktyg/provspelare.mjs <port> <namn> [sekunder] [loggfil]
 //
-// Den spelar så länge som sekunder säger (förval 60) och slutar med 1 om
-// den hittade något. Kör två robotar mot samma kväll, eller en med
-// AI-kamraten på. Kräver Node 22 eller senare (inbyggd WebSocket).
+// Den slutar när vandringen är slut, eller efter så många sekunder som
+// sägs (förval 60), och slutar med 1 om den hittade något. Kör två
+// robotar mot samma kväll, eller en med AI-kamraten på. Kräver Node 22 eller senare (inbyggd WebSocket).
 import fs from "node:fs";
 import { kontrollera, texterI } from "./textkontroll.mjs";
 
@@ -26,10 +29,21 @@ let nyckel = "";
 let nr = -1;
 let sprak = "sv";
 let fynd = 0;
+let slutat = false;
 let redoGanger = 0; // så många gånger roboten har sett sig själv redo
 let gick = false; // har gått och kommit tillbaka en gång
 let varRedo = false;
 let vantarRedo = false; // ett Redo är på väg
+let nerBett = false; // har bett spelledaren ta dem ner
+let vandrade = false; // vandringen tog slut medan roboten var med
+let varUppe = false; // roboten har gått upp
+let nereSedan = 0; // när roboten kom ner
+let nastaOnskan = 0;
+let pavagHem = false;
+let bettUpp = false;
+let forra = null; // förra takten roboten såg: takten, rutan och tiden
+let takter = 0; // takter och millisekunder medan roboten var ansluten
+let tid = 0;
 let ws = null;
 let sistaFas = "";
 const sett = new Set();
@@ -109,27 +123,22 @@ function tillstand(g, s) {
   }
   if (g.fas !== sistaFas) {
     skriv(`fasen är ${g.fas}`);
+    if (g.fas === "slut" && sistaFas === "omgang") {
+      vandrade = true;
+      setTimeout(sluta, 500);
+    }
     sistaFas = g.fas;
   }
   if (g.du < 0) return;
-  if (g.fas !== "lobby") return;
+  if (g.fas === "lobby") lobbyn(g, s);
+  if (g.fas === "omgang") vandringen(g, s);
+}
+
+function lobbyn(g, s) {
   const redo = s.redo.includes(g.du);
   if (redo && !varRedo) {
     redoGanger++;
     skriv(`redo, ${s.allaRedo ? "båda är redo" : "väntar på den andra"}`);
-    // En gång, en stund efter att den blev redo, går roboten och kommer
-    // tillbaka.
-    if (!gick) {
-      gick = true;
-      setTimeout(() => {
-        skriv("går");
-        ws.close();
-        setTimeout(() => {
-          skriv("kommer tillbaka");
-          anslut(true);
-        }, 1000 + Math.random() * 2000);
-      }, 1500 + Math.random() * 2000);
-    }
   }
   varRedo = redo;
   if (!redo && !vantarRedo) {
@@ -139,6 +148,80 @@ function tillstand(g, s) {
       skicka({ t: "redo" });
     }, 200 + Math.random() * 800);
   }
+  // Den som har den första platsen med en människa tar båda ner, som
+  // spelledaren.
+  const forsta = g.platser.find((p) => !p.ai);
+  if (s.allaRedo && forsta && forsta.nr === g.du && !nerBett) {
+    nerBett = true;
+    setTimeout(() => {
+      fetch(`http://127.0.0.1:${port}/spelledare/ner`, { method: "POST", headers: { "X-Spelledare": "1" } })
+        .then((r) => r.ok || fel(`Gå ner svarade ${r.status}`))
+        .catch((e) => fel("Gå ner: " + e.message));
+    }, 500);
+  }
+}
+
+// vandringen går åt slumpade håll och till slumpade rutor, går en gång
+// och kommer tillbaka, och går till sin ingång och upp när det är dags. Den
+// räknar takterna och ser att den egna pricken aldrig hoppar.
+function vandringen(g, s) {
+  const jag = (s.vandrare || []).find((v) => v.nr === g.du);
+  if (!jag || !s.ytan) return;
+  const nu = performance.now();
+  if (!nereSedan) {
+    nereSedan = nu;
+    skriv(`nere vid ${jag.x},${jag.y}`);
+  }
+  if (forra && !g.pausad && !forra.pausad) {
+    const dt = g.takt - forra.takt;
+    if (dt === 1 && Math.abs(jag.x - forra.x) + Math.abs(jag.y - forra.y) > 1) {
+      fel(`pricken hoppade från ${forra.x},${forra.y} till ${jag.x},${jag.y} på en takt`);
+    }
+    if (dt > 0) {
+      takter += dt;
+      tid += nu - forra.nu;
+    }
+  }
+  forra = { takt: g.takt, x: jag.x, y: jag.y, nu, pausad: g.pausad };
+  if (jag.uppe) {
+    if (!varUppe) skriv(`uppe i takt ${g.takt}`);
+    varUppe = true;
+    return;
+  }
+
+  const nere = (nu - nereSedan) / 1000;
+  // En gång, efter några sekunder, går roboten och kommer tillbaka.
+  if (!gick && nere > 3 + Math.random() * 3) {
+    gick = true;
+    skriv(`går i takt ${g.takt}`);
+    forra = null;
+    ws.close();
+    setTimeout(() => {
+      skriv("kommer tillbaka");
+      anslut(true);
+    }, 1000 + Math.random() * 2000);
+    return;
+  }
+  if (nere > sekunder * 0.6) {
+    // Hem och upp.
+    if (jag.x === jag.ingang[0] && jag.y === jag.ingang[1]) {
+      if (!bettUpp) skriv("går upp");
+      bettUpp = true;
+      skicka({ t: "onskan", onskan: "upp" });
+    } else if (!pavagHem) {
+      pavagHem = true;
+      skicka({ t: "onskan", onskan: `m:${jag.ingang[0]},${jag.ingang[1]}` });
+    }
+    return;
+  }
+  if (nu > nastaOnskan) {
+    nastaOnskan = nu + 600 + Math.random() * 1400;
+    const r = Math.random();
+    let o = "sta";
+    if (r < 0.5) o = "g:" + "nosv"[Math.floor(Math.random() * 4)];
+    else if (r < 0.9) o = `m:${Math.floor(Math.random() * s.ytan.bredd)},${Math.floor(Math.random() * s.ytan.hojd)}`;
+    skicka({ t: "onskan", onskan: o });
+  }
 }
 
 function skicka(m) {
@@ -146,8 +229,14 @@ function skicka(m) {
 }
 
 function sluta() {
+  if (slutat) return;
+  slutat = true;
   if (!gick) fel("hann aldrig gå och komma tillbaka");
-  skriv(`RESULTAT plats ${nr}, redo ${redoGanger} gånger, ${fynd} fynd`);
+  if (!varUppe) fel("gick aldrig upp");
+  const perSek = tid > 0 ? (takter * 1000) / tid : 0;
+  if (tid > 2000 && perSek < 8) fel(`bara ${perSek.toFixed(1)} takter i sekunden`);
+  const slutet = vandrade ? "vandringen tog slut" : "vandringen pågår";
+  skriv(`RESULTAT plats ${nr}, redo ${redoGanger} gånger, ${perSek.toFixed(1)} takter/s, ${slutet}, ${fynd} fynd`);
   ut.end(() => process.exit(fynd ? 1 : 0));
 }
 

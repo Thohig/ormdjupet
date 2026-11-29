@@ -1,12 +1,12 @@
 package main
 
-// Lobbyn: Djupet som spel ovanpå grunden (grund.Spel). Det enda som finns
-// än är lobbyn, där var och en av de två har en prick och ett slumpat namn
-// och trycker Redo. Vandringen kommer med takten i steg 2
-// (docs/grunden.md), så metoderna för omgången gör inget än.
+// Lobbyn: Djupet som spel ovanpå grunden (grund.Spel). I lobbyn har var
+// och en av de två en prick och ett slumpat namn och trycker Redo, och
+// spelledaren tar er ner. Vandringen på ytan står i vandring.go.
 
 import (
 	"encoding/json"
+	"time"
 
 	"djupet/grund"
 )
@@ -19,6 +19,7 @@ type lobby struct {
 	min  int          // så många som behövs för att båda ska vara redo
 	redo map[int]bool // platserna som har tryckt Redo
 	logg []loggrad
+	vand *vandring // vandringen, nil innan den första
 }
 
 // loggrad är en rad i loggen: nyckeln och värdena, så att raden skrivs
@@ -32,10 +33,14 @@ func nyLobby(d *Data, min int) *lobby {
 	return &lobby{data: d, min: max(1, min), redo: map[int]bool{}}
 }
 
-// regler ger kvällens regler. Frånvaron räknas i sekunder från steg 2,
-// när takten finns; till dess finns inga rundor att räkna.
-func (l *lobby) regler() grund.Regler {
-	return grund.Regler{MaxPlatser: maxPlatser}
+// regler ger kvällens regler. franvaro är sekunder innan AI:n tar över en
+// frånvarande vandrare, 0 för aldrig.
+func (l *lobby) regler(franvaro int) grund.Regler {
+	return grund.Regler{
+		MaxPlatser: maxPlatser,
+		Takt:       l.data.Takt.takt(),
+		Franvaro:   time.Duration(franvaro) * time.Second,
+	}
 }
 
 func (l *lobby) logga(key string, vars ...string) {
@@ -84,6 +89,24 @@ type spelarvy struct {
 	Minst      int      `json:"minst"`
 	AllaRedo   bool     `json:"allaRedo,omitempty"`
 	Logg       []string `json:"logg"`
+
+	// Under vandringen och i slutet.
+	Ytan          *Ytdata     `json:"ytan,omitempty"`
+	TakterPerSteg int         `json:"takterPerSteg,omitempty"`
+	Vandrare      []vandrarvy `json:"vandrare,omitempty"`
+}
+
+// vandrarvy är det sidan behöver för att rita en vandrare och låta den
+// glida från rutan före steget.
+type vandrarvy struct {
+	Nr     int    `json:"nr"`
+	X      int    `json:"x"`
+	Y      int    `json:"y"`
+	FranX  int    `json:"franX"`
+	FranY  int    `json:"franY"`
+	Steg   int    `json:"steg"`
+	Uppe   bool   `json:"uppe,omitempty"`
+	Ingang [2]int `json:"ingang"`
 }
 
 func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
@@ -99,16 +122,70 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 	if p != nil {
 		v.Spelledare = p.Spelledare()
 	}
+	if k.Fas() != grund.FasLobby && l.vand != nil {
+		v.Ytan = &l.data.Ytan
+		v.TakterPerSteg = l.data.Takt.TakterPerSteg
+		for _, q := range k.Platser() {
+			if w := l.vand.V[q.Nr]; w != nil {
+				v.Vandrare = append(v.Vandrare, vandrarvy{
+					Nr: q.Nr, X: w.X, Y: w.Y, FranX: w.FranX, FranY: w.FranY, Steg: w.Steg, Uppe: w.Uppe, Ingang: w.Ingang,
+				})
+			}
+		}
+	}
 	return v
 }
 
-// Omgången finns inte än; ingen startar den.
+// BorjaOmgang ställer var och en vid sin ingång.
+func (l *lobby) BorjaOmgang(k *grund.Kvall) {
+	l.redo = map[int]bool{}
+	l.vand = nyVandring(k, l.data)
+	l.logga("logg_gar_ner")
+}
 
-func (l *lobby) BorjaOmgang(*grund.Kvall)                             {}
-func (l *lobby) ArKvar(*grund.Kvall, *grund.Plats) bool               { return false }
-func (l *lobby) GiltigOnskan(*grund.Kvall, *grund.Plats, string) bool { return false }
-func (l *lobby) AIOnskan(*grund.Kvall, *grund.Plats) string           { return "" }
-func (l *lobby) Takt(*grund.Kvall, map[int]string) bool               { return true }
+// vandrare ger platsens vandrare, eller nil.
+func (l *lobby) vandrare(p *grund.Plats) *vandrare {
+	if l.vand == nil {
+		return nil
+	}
+	return l.vand.V[p.Nr]
+}
+
+func (l *lobby) ArKvar(_ *grund.Kvall, p *grund.Plats) bool {
+	v := l.vandrare(p)
+	return v != nil && !v.Uppe
+}
+
+func (l *lobby) GiltigOnskan(_ *grund.Kvall, _ *grund.Plats, onskan string) bool {
+	_, _, _, ok := tolkaOnskan(onskan, l.data.Ytan)
+	return ok
+}
+
+func (l *lobby) AIOnskan(k *grund.Kvall, p *grund.Plats) string {
+	return l.vand.aiOnskan(k, p, l.data)
+}
+
+// Takt tar de nya önskemålen och låter var och en ta ett steg om det är
+// dags, i platsernas ordning så att samma önskemål ger samma vandring.
+func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
+	takt := k.Takt()
+	slut := true
+	for _, p := range k.Platser() {
+		v := l.vandrare(p)
+		if v == nil {
+			continue
+		}
+		if o, ok := onskan[p.Nr]; ok && !v.Uppe && v.onska(o, l.data.Ytan) {
+			l.logga("logg_upp", "namn", p.Namn)
+		}
+		l.vand.stega(p.Nr, v, takt, l.data)
+		slut = slut && v.Uppe
+	}
+	if slut {
+		l.logga("logg_slut")
+	}
+	return slut
+}
 
 func (l *lobby) Handelse(_ *grund.Kvall, h grund.Handelse) {
 	namn := h.Plats.Namn
@@ -123,19 +200,53 @@ func (l *lobby) Handelse(_ *grund.Kvall, h grund.Handelse) {
 		l.logga("logg_borta", "namn", namn)
 	case grund.HandelseTillbaka:
 		l.logga("logg_tillbaka", "namn", namn)
+	case grund.HandelseOvertagen:
+		l.logga("logg_overtagen", "namn", namn)
+	case grund.HandelseAterfick:
+		l.logga("logg_aterfick", "namn", namn)
 	case grund.HandelseAnnanFlik:
 		l.logga("logg_annanflik", "namn", namn)
 	}
+}
+
+// tillLobbyn tar kvällen från slutet till lobbyn. Anropas med låset taget.
+func (l *lobby) tillLobbyn(k *grund.Kvall) error {
+	if k.Fas() != grund.FasSlut {
+		return grund.ErrInteNu
+	}
+	l.redo = map[int]bool{}
+	l.logga("logg_lobbyn")
+	k.TillLobby()
+	return nil
+}
+
+// avsluta gör slut på vandringen åt spelledaren. Anropas med låset taget.
+func (l *lobby) avsluta(k *grund.Kvall) error {
+	if k.Fas() != grund.FasOmgang {
+		return grund.ErrInteNu
+	}
+	l.logga("logg_avslutad")
+	k.AvslutaNu()
+	return nil
+}
+
+// gaNer tar båda ner när de är redo. Anropas med låset taget.
+func (l *lobby) gaNer(k *grund.Kvall) error {
+	if k.Fas() != grund.FasLobby || !l.allaRedo(k) {
+		return grund.ErrInteNu
+	}
+	return k.StartaOmgang()
 }
 
 // lobbybild är lobbyns del av ögonblicksbilden (grund/bild.go).
 type lobbybild struct {
 	Redo []int     `json:"redo"`
 	Logg []loggrad `json:"logg"`
+	Vand *vandring `json:"vandring,omitempty"`
 }
 
 func (l *lobby) Bild(*grund.Kvall) (json.RawMessage, error) {
-	b := lobbybild{Redo: []int{}, Logg: l.logg}
+	b := lobbybild{Redo: []int{}, Logg: l.logg, Vand: l.vand}
 	for nr, r := range l.redo {
 		if r {
 			b.Redo = append(b.Redo, nr)
@@ -154,5 +265,6 @@ func (l *lobby) Atersta(_ *grund.Kvall, raw json.RawMessage) error {
 		l.redo[nr] = true
 	}
 	l.logg = b.Logg
+	l.vand = b.Vand
 	return nil
 }

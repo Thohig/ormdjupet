@@ -67,7 +67,7 @@ func main() {
 	}
 
 	l := nyLobby(d, *minst)
-	k := grund.NyKvall(l, l.regler(), *fro)
+	k := grund.NyKvall(l, l.regler(inst.Franvaro), *fro)
 	k.Gor(func() { k.SattAI(inst.AI) })
 
 	srv := grund.NyServer(k, *klient)

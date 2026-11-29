@@ -1,0 +1,10 @@
+{
+  "_om": "Takten och rörelsen (docs/takten.md). Spelledarens flik avgör världen så många gånger i sekunden, och allt i spelet räknas i takter. En vandrare tar ett steg på så många takter; med 10 takter i sekunden och 3 takter per steg blir det drygt tre rutor i sekunden.",
+  "takt": {
+    "takter_i_sekunden": 10,
+    "takter_per_steg": 3,
+    "_ai": "AI-kamraten: hur länge den är nere innan den går tillbaka och upp, och hur länge den står still när den har kommit fram innan den väljer en ny ruta. Båda i sekunder, som ett lägsta och ett högsta värde som lottas mellan.",
+    "ai_nere_sekunder": [45, 90],
+    "ai_vantar_sekunder": [0.5, 2.5]
+  }
+}

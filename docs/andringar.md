@@ -4,6 +4,17 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Takten, steg 2: vandringen på ytan.** Spelledaren tar båda ner när
+  de är redo, och var och en börjar vid sin ingång på en tom yta på
+  32 × 32 rutor (`data/ytan.json`). Önskemålen är att gå åt ett håll, gå
+  till en ruta, stanna och gå upp; ett steg tar tre takter
+  (`data/takt.json`), och två vandrare kan inte stå på samma ruta. Den
+  som står på sin ingång kan gå upp, och vandringen är slut när båda är
+  uppe. AI-kamraten går till slumpade rutor och går upp efter en stund;
+  den som AI:n har tagit över står still och väntar. Värdsidan kan ta er
+  ner, avsluta vandringen, ta er till lobbyn och låta AI:n ta över.
+  Robotarna går ner, vandrar, går och kommer tillbaka, och går upp, och
+  räknar takterna.
 - **Takten, steg 1: takten i grunden.** Rundorna är borta ur `grund/`.
   Kvällen avgör en takt i taget, tio i sekunden, utan att vänta på någon.
   Sidan skickar önskemål (`onskan`), och grunden lämnar över det senaste
