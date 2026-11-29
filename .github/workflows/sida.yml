@@ -1,0 +1,48 @@
+# Bygger spelet som en sida med verktyg/bygg-sida.sh och lägger ut den på
+# GitHub Pages vid varje push till main (docs/slutet.md). Kvällen körs då
+# i spelledarens flik, och den andra ansluter med länken över WebRTC.
+# Inget byggt checkas in.
+name: Sida
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bygg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: klient/package-lock.json
+      - run: npm ci --prefix klient
+      - run: verktyg/bygg-sida.sh sida
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sida
+
+  lagg-ut:
+    needs: bygg
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.ut.outputs.page_url }}
+    steps:
+      - id: ut
+        uses: actions/deploy-pages@v4

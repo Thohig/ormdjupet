@@ -4,6 +4,9 @@ Nyast först.
 
 ## 2026-11-29
 
+- **GitHub och Pages förberett.** Arbetsflödena `kontroll.yml` och
+  `sida.yml` är skrivna, och README säger var spelet spelas. Repot är
+  inte skapat än.
 - **Spelet heter Ormdjupet.** Titlarna, sidhuvudet, värdsidan, skalet,
   utskrifterna, README och CLAUDE.md säger Ormdjupet på båda språken.
   Spelledarens inställningar sparas nu i

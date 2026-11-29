@@ -1,0 +1,28 @@
+# Kör verktyg/kontroll.sh vid varje push och pull request (docs/slutet.md):
+# gofmt, go vet, testerna, att grunden inte vet något om spelet, att
+# spelet är fristående, datafilerna, tsc och Vite-bygget, textkontrollen
+# och textnycklarna.
+name: Kontroll
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kontroll:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: klient/package-lock.json
+      - run: npm ci --prefix klient
+      - run: verktyg/kontroll.sh

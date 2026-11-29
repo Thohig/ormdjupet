@@ -43,6 +43,8 @@ Det som är kvar av steg 9 är GitHub och Pages (del B), som väntar på ett
 ja. Vad som är nytt står i
 [docs/andringar.md](docs/andringar.md).
 
+Spela på <https://thohig.github.io/ormdjupet/> (se Spela från en länk).
+
 Ormdjupet är inspirerat av två tidigare projekt, Ormtornet och Balen.
 
 ## Vad som behövs
@@ -187,10 +189,18 @@ flaggor; annars gäller det som är sparat från värdsidan.
 
 ## Spela från en länk
 
-Ormdjupet ska spelas från en länk på GitHub Pages (kommer senare, se
-[docs/grunden.md](docs/grunden.md)). Då körs kvällen i spelledarens
-flik, **skalet**, i stället för på en server, och den andra ansluter med
-WebRTC var hen än är. Samma sak går att prova lokalt:
+Ormdjupet spelas från <https://thohig.github.io/ormdjupet/>. Spelledaren
+öppnar adressen på en dator, kopierar inbjudan under Bjud in och skickar
+den till den andra, som öppnar länken på en dator, telefon eller platta.
+Kvällen körs i spelledarens flik, **skalet**, i stället för på en server,
+och den andra ansluter med WebRTC var hen än är. Med AI-kamraten räcker
+det att spelledaren går in själv.
+
+Sidan byggs och läggs ut av GitHub Actions vid varje push till `main`
+(`.github/workflows/sida.yml`), och `.github/workflows/kontroll.yml` kör
+kontrollerna vid varje push och pull request. Inget byggt checkas in.
+
+Samma sak går att prova lokalt:
 
 ```bash
 verktyg/bygg-sida.sh
@@ -436,6 +446,7 @@ svenska texten saknar.
 - `wasm.go` Ormdjupet i skalet, byggt till WebAssembly
   - `grund/wasm/` bryggan mellan workern och kvällen
   - `klient/skal.html` och `src/skal.ts` skalet
+- `.github/workflows/` kontrollerna och sidan på GitHub Pages
 - `verktyg/` kontrollerna, robotarna, textkontrollen, webbläsarprovet
   (`webbprov.mjs`), `bygg-sida.sh` och `servera.sh`
 - `docs/` förslaget, planerna och ändringarna

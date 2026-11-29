@@ -1,6 +1,6 @@
 # Slutet: krönikan och GitHub Pages
 
-Status: A godkänd 2026-11-29 med förslagen på frågorna och byggd. B väntar på namnet och på ett ja.
+Status: A godkänd 2026-11-29 med förslagen på frågorna och byggd. B förbereds lokalt (användaren 2026-11-29: ”Ja, förbered B”); repot skapas och pushas först efter ett ja till det.
 
 Det här är steg **9**, det sista i [forslag.md](forslag.md): ”krönikan
 med båda vägarna, och GitHub Pages”. Det har två delar som inte hänger
@@ -126,6 +126,17 @@ bestämt (fråga 6), eftersom repot, adressen och sidans titel bär namnet.
   hel vandring fungerar därifrån.
 - **TURN** väntar fortfarande. Utan den kommer vissa mobil- och jobbnät
   inte fram, som i Ormtornet; README säger det.
+
+### Förberett
+
+- `.github/workflows/kontroll.yml` och `.github/workflows/sida.yml` är
+  skrivna och committade, och README har adressen
+  <https://thohig.github.io/ormdjupet/> och hur man spelar därifrån.
+- Kvar, och det som syns utåt: skapa repot `Thohig/ormdjupet` som publikt,
+  pusha `main`, slå på Pages med GitHub Actions som källa, och köra
+  webbläsarprovet mot adressen. Före första push: om raden med ett namn
+  överst i `docs/forslag.md` ska bort, och om `.claude/launch.json` ska
+  följa med.
 
 ## Frågor och förslag
 
