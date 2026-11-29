@@ -156,5 +156,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   byggt.
 - [docs/generatorn.md](docs/generatorn.md): steg 3 i förslaget, djupet i
   chunks från fröet, ingångarna, rämnan och korsningarna, med en platt
-  karta och simulering. Allt är byggt. Nästa steg är kartan snett
-  ovanifrån; skriv en plan och vänta på godkännande.
+  karta och simulering. Allt är byggt.
+- [docs/kartan.md](docs/kartan.md): steg 4 i förslaget, kartan snett
+  ovanifrån i three.js med kameran som följer vandraren nära, murarna,
+  golvet och facklorna. Väntar på godkännande.
