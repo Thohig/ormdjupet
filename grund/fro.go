@@ -1,6 +1,6 @@
 package grund
 
-// Fröet: samma frö och samma drag ger samma
+// Fröet: samma frö och samma önskemål ger samma
 // omgång. Kvällen vet alltid vilket frö nästa omgång får, så att
 // spelledaren kan se det, skriva in ett eget eller slumpa ett nytt.
 

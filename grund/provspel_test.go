@@ -1,8 +1,10 @@
 package grund
 
-// Provspelet: det minsta spel som har rundor, så att kvällen, platserna,
-// övertagandet och pausen går att prova utan spelet. Dragen är vanta,
-// vinka och ut; den som väljer ut är inte längre med i omgången.
+// Provspelet: det minsta spel som går i takt, så att kvällen, platserna,
+// övertagandet och pausen går att prova utan spelet. Varje plats är en
+// prick på en linje som går ett steg per takt åt det håll den senast
+// önskade: h (höger), v (vänster) eller sta (stanna). ut tar pricken ur
+// omgången. AI:n önskar ett nytt håll var femte takt.
 
 import (
 	"encoding/json"
@@ -10,18 +12,23 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 type provspel struct {
-	rundor    int // omgången slutar efter så många rundor
+	takter    int // omgången slutar efter så många takter
 	namn      int
 	ute       map[int]bool
-	historia  []string
+	hall      map[int]string // det senaste önskemålet, som gäller tills ett nytt kommer
+	x         map[int]int
+	historia  []string // var prickarna stod efter varje takt
 	handelser []Handelse
 	meddelat  []string
 }
 
-func nyttProvspel(rundor int) *provspel { return &provspel{rundor: rundor, ute: map[int]bool{}} }
+func nyttProvspel(takter int) *provspel {
+	return &provspel{takter: takter, ute: map[int]bool{}, hall: map[int]string{}, x: map[int]int{}}
+}
 
 func (s *provspel) NyttNamn(*Kvall) string {
 	s.namn++
@@ -33,41 +40,53 @@ func (s *provspel) Meddelande(_ *Kvall, _ *Klient, typ string, _ []byte) {
 }
 
 func (s *provspel) Tillstand(_ *Kvall, p *Plats) any {
-	return map[string]any{"rundor": len(s.historia), "harPlats": p != nil}
+	return map[string]any{"takter": len(s.historia), "harPlats": p != nil}
 }
 
 func (s *provspel) BorjaOmgang(*Kvall) {
-	s.ute = map[int]bool{}
+	s.ute, s.hall, s.x = map[int]bool{}, map[int]string{}, map[int]int{}
 	s.historia = nil
 }
 
 func (s *provspel) ArKvar(_ *Kvall, p *Plats) bool { return !s.ute[p.Nr] }
 
-func (s *provspel) GiltigtDrag(_ *Kvall, _ *Plats, drag string) bool {
-	return drag == "vanta" || drag == "vinka" || drag == "ut"
+func (s *provspel) GiltigOnskan(_ *Kvall, _ *Plats, onskan string) bool {
+	return onskan == "h" || onskan == "v" || onskan == "sta" || onskan == "ut"
 }
 
-func (s *provspel) AIDrag(k *Kvall, _ *Plats) string {
-	return []string{"vanta", "vinka"}[k.Fro.Slump.IntN(2)]
+func (s *provspel) AIOnskan(k *Kvall, _ *Plats) string {
+	if k.Takt()%5 != 1 {
+		return ""
+	}
+	return []string{"h", "v", "sta"}[k.Fro.Slump.IntN(3)]
 }
 
-func (s *provspel) Avgor(k *Kvall, drag map[int]string) bool {
-	var rad []string
-	for nr, d := range drag {
-		rad = append(rad, fmt.Sprintf("%d:%s", nr, d))
-		if d == "ut" {
+func (s *provspel) Takt(k *Kvall, onskan map[int]string) bool {
+	for nr, o := range onskan {
+		if o == "ut" {
 			s.ute[nr] = true
+		} else {
+			s.hall[nr] = o
 		}
+	}
+	var rad []string
+	kvar := 0
+	for _, p := range k.Platser() {
+		if s.ute[p.Nr] {
+			continue
+		}
+		kvar++
+		switch s.hall[p.Nr] {
+		case "h":
+			s.x[p.Nr]++
+		case "v":
+			s.x[p.Nr]--
+		}
+		rad = append(rad, fmt.Sprintf("%d:%d", p.Nr, s.x[p.Nr]))
 	}
 	slices.Sort(rad)
 	s.historia = append(s.historia, strings.Join(rad, " "))
-	kvar := 0
-	for _, p := range k.Platser() {
-		if !s.ute[p.Nr] {
-			kvar++
-		}
-	}
-	return k.Runda() >= s.rundor || kvar == 0
+	return k.Takt() >= s.takter || kvar == 0
 }
 
 func (s *provspel) Handelse(_ *Kvall, h Handelse) { s.handelser = append(s.handelser, h) }
@@ -84,12 +103,31 @@ func (tyst) LasMeddelande() ([]byte, error) { select {} }
 func (tyst) SkrivText([]byte) error         { return nil }
 func (tyst) Stang() error                   { return nil }
 
-// provkvall ger en kväll med provspelet. Klockan är avstängd, så rundorna
-// avgörs bara när alla har valt eller med AvgorNu.
+// provkvall ger en kväll med provspelet. Klockan är avstängd, så takterna
+// kommer bara med TaktNu (takter). En takt är en sekund, så att
+// frånvaron räknas i hela takter.
 func provkvall(t *testing.T, r Regler) (*Kvall, *provspel) {
 	t.Helper()
-	s := nyttProvspel(5)
+	s := nyttProvspel(100)
+	r.UtanKlocka = true
+	if r.Takt == 0 {
+		r.Takt = time.Second
+	}
 	return NyKvall(s, r, 42), s
+}
+
+// takter avgör n takter.
+func takter(k *Kvall, n int) {
+	for range n {
+		k.Gor(k.TaktNu)
+	}
+}
+
+func starta(t *testing.T, k *Kvall) {
+	t.Helper()
+	if err := gor(k, k.StartaOmgang); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // sida är en ansluten sida i testerna.
@@ -126,7 +164,7 @@ func (s *sida) lanad(nyckel string) *sida {
 	return s
 }
 
-func (s *sida) drag(d string) { s.skicka(fmt.Sprintf(`{"t":"drag","drag":%q}`, d)) }
+func (s *sida) onska(o string) { s.skicka(fmt.Sprintf(`{"t":"onskan","onskan":%q}`, o)) }
 
 func (s *sida) lamna() {
 	s.k.Gor(func() {

@@ -6,9 +6,9 @@ package grund
 // har laddats om startar kvällen från den. Spelarnas sidor hittar skalet
 // igen och tar tillbaka sina platser med platsnyckeln.
 //
-// Bilden har allt grunden vet: platserna med nycklarna, fasen, rundan,
-// dragen, tiden som var kvar och fröets slump, så att omgången fortsätter
-// som om inget hänt. Spelets egen del kommer från Spel, om spelet har en
+// Bilden har allt grunden vet: platserna med nycklarna, fasen, takten,
+// önskemålen som inte är avgjorda och fröets slump, så att omgången
+// fortsätter som om inget hänt. Spelets egen del kommer från Spel, om spelet har en
 // (Bildbar).
 
 import (
@@ -19,7 +19,7 @@ import (
 )
 
 // bildversion ändras när bilden ändras så att en gammal inte går att läsa.
-const bildversion = 1
+const bildversion = 2
 
 // Bildbar är det spel som har något eget att spara i ögonblicksbilden.
 // Båda anropas med låset taget.
@@ -35,8 +35,7 @@ type platsbild struct {
 	Overtagen     bool   `json:"overtagen,omitempty"`
 	VarSpelledare bool   `json:"varSpelledare,omitempty"`
 	Nyckel        string `json:"nyckel,omitempty"`
-	BortaRunda    int    `json:"bortaRunda,omitempty"`
-	Stilla        int    `json:"stilla,omitempty"`
+	BortaTakt     int    `json:"bortaTakt,omitempty"`
 	Ansluten      bool   `json:"ansluten,omitempty"`
 }
 
@@ -49,23 +48,22 @@ type frobild struct {
 type kvallsbild struct {
 	Version  int             `json:"version"`
 	Fas      Fas             `json:"fas"`
-	Runda    int             `json:"runda,omitempty"`
-	Drag     map[int]string  `json:"drag,omitempty"`
-	Kvar     int64           `json:"kvarMs,omitempty"` // tiden som var kvar av rundan
+	Takt     int             `json:"takt,omitempty"`
+	Onskan   map[int]string  `json:"onskan,omitempty"`
 	AIAntal  int             `json:"aiAntal"`
 	Platser  []platsbild     `json:"platser"`
 	Fro      frobild         `json:"fro"`
 	Spel     json.RawMessage `json:"spel,omitempty"`
-	Franvaro int             `json:"franvaro"`
+	Franvaro int64           `json:"franvaroMs"`
 }
 
 // Bild ger kvällen som JSON. Anropas med låset taget.
 func (k *Kvall) Bild() ([]byte, error) {
 	o := &k.omgang
 	b := kvallsbild{
-		Version: bildversion, Fas: o.fas, Runda: o.runda, Drag: o.drag,
-		Kvar: k.Kvar().Milliseconds(), AIAntal: k.aiAntal, Platser: []platsbild{},
-		Fro: frobild{Nu: k.Fro.Nu, Nasta: k.Fro.Nasta}, Franvaro: k.regler.Franvaro,
+		Version: bildversion, Fas: o.fas, Takt: o.takt, Onskan: o.onskan,
+		AIAntal: k.aiAntal, Platser: []platsbild{},
+		Fro: frobild{Nu: k.Fro.Nu, Nasta: k.Fro.Nasta}, Franvaro: k.regler.Franvaro.Milliseconds(),
 	}
 	slump, err := k.Fro.pcg.MarshalBinary()
 	if err != nil {
@@ -75,7 +73,7 @@ func (k *Kvall) Bild() ([]byte, error) {
 	for _, p := range k.Platser() {
 		b.Platser = append(b.Platser, platsbild{
 			Nr: p.Nr, Namn: p.Namn, AI: p.AI, Overtagen: p.Overtagen, VarSpelledare: p.varSpelledare,
-			Nyckel: p.nyckel, BortaRunda: p.bortaRunda, Stilla: p.stilla, Ansluten: p.Ansluten(),
+			Nyckel: p.nyckel, BortaTakt: p.bortaTakt, Ansluten: p.Ansluten(),
 		})
 	}
 	if s, ok := k.spel.(Bildbar); ok {
@@ -88,7 +86,7 @@ func (k *Kvall) Bild() ([]byte, error) {
 
 // Atersta läser in en ögonblicksbild i en ny kväll, innan någon sida har
 // anslutit. Alla människor är då borta tills de ansluter igen; under en
-// omgång står rundan pausad tills någon gör det. Anropas med låset taget.
+// omgång står takten pausad tills någon gör det. Anropas med låset taget.
 func (k *Kvall) Atersta(raw []byte) error {
 	var b kvallsbild
 	if err := json.Unmarshal(raw, &b); err != nil {
@@ -112,13 +110,13 @@ func (k *Kvall) Atersta(raw []byte) error {
 		}
 		p := &Plats{
 			Nr: pb.Nr, Namn: pb.Namn, AI: pb.AI, Overtagen: pb.Overtagen, varSpelledare: pb.VarSpelledare,
-			nyckel: pb.Nyckel, bortaRunda: pb.BortaRunda, stilla: pb.Stilla,
+			nyckel: pb.Nyckel, bortaTakt: pb.BortaTakt,
 		}
 		// Den som satt här när fliken laddades om räknas som borta från
-		// den rundan, så att AI:n tar över som vanligt om hen inte kommer
+		// den takten, så att AI:n tar över som vanligt om hen inte kommer
 		// tillbaka.
-		if pb.Ansluten && b.Fas == FasOmgang && p.bortaRunda == 0 {
-			p.bortaRunda = max(1, b.Runda)
+		if pb.Ansluten && b.Fas == FasOmgang && p.bortaTakt == 0 {
+			p.bortaTakt = max(1, b.Takt)
 		}
 		platser[pb.Nr] = p
 	}
@@ -128,27 +126,24 @@ func (k *Kvall) Atersta(raw []byte) error {
 	}
 	k.platser = platser
 	k.aiAntal = b.AIAntal
-	k.regler.Franvaro = max(0, b.Franvaro)
-	k.omgang = omgangsdata{fas: b.Fas, runda: b.Runda, drag: b.Drag}
+	k.regler.Franvaro = max(0, time.Duration(b.Franvaro)*time.Millisecond)
+	gang := k.omgang.gang
+	k.omgang = omgangsdata{fas: b.Fas, takt: b.Takt, onskan: b.Onskan, gang: gang}
 	if s, ok := k.spel.(Bildbar); ok && len(b.Spel) > 0 {
 		if err := s.Atersta(k, b.Spel); err != nil {
 			return fmt.Errorf("spelets del: %w", err)
 		}
 	}
 	if b.Fas == FasOmgang {
-		if k.omgang.drag == nil {
-			k.omgang.drag = map[int]string{}
+		if k.omgang.onskan == nil {
+			k.omgang.onskan = map[int]string{}
 		}
-		// Rundan står pausad med tiden som var kvar, tills en människa
-		// ansluter (kollaPaus). En omgång med bara AI-spelare fortsätter.
-		kvar := time.Duration(b.Kvar) * time.Millisecond
-		if kvar <= 0 {
-			kvar = k.regler.Turtid
-		}
-		k.omgang.borjade = time.Time{}
-		k.startaKlockan(kvar)
+		// Takten står pausad tills en människa ansluter (kollaPaus). En
+		// omgång med bara AI-spelare fortsätter.
 		k.kollaPaus()
-		k.fortsatt()
+		if !k.omgang.pausad {
+			k.startaKlockan()
+		}
 	}
 	return nil
 }

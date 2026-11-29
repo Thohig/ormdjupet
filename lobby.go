@@ -104,11 +104,11 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 
 // Omgången finns inte än; ingen startar den.
 
-func (l *lobby) BorjaOmgang(*grund.Kvall)                            {}
-func (l *lobby) ArKvar(*grund.Kvall, *grund.Plats) bool              { return false }
-func (l *lobby) GiltigtDrag(*grund.Kvall, *grund.Plats, string) bool { return false }
-func (l *lobby) AIDrag(*grund.Kvall, *grund.Plats) string            { return "" }
-func (l *lobby) Avgor(*grund.Kvall, map[int]string) bool             { return true }
+func (l *lobby) BorjaOmgang(*grund.Kvall)                             {}
+func (l *lobby) ArKvar(*grund.Kvall, *grund.Plats) bool               { return false }
+func (l *lobby) GiltigOnskan(*grund.Kvall, *grund.Plats, string) bool { return false }
+func (l *lobby) AIOnskan(*grund.Kvall, *grund.Plats) string           { return "" }
+func (l *lobby) Takt(*grund.Kvall, map[int]string) bool               { return true }
 
 func (l *lobby) Handelse(_ *grund.Kvall, h grund.Handelse) {
 	namn := h.Plats.Namn

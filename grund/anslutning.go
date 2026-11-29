@@ -55,8 +55,8 @@ type meddelande struct {
 	Nyckel string `json:"nyckel,omitempty"`
 	// Egen är sant när nyckeln är flikens egen. En lånad nyckel, från en
 	// annan flik i samma webbläsare, ger bara platsen om ingen sitter där.
-	Egen bool   `json:"egen,omitempty"`
-	Drag string `json:"drag,omitempty"`
+	Egen   bool   `json:"egen,omitempty"`
+	Onskan string `json:"onskan,omitempty"`
 }
 
 // Betjana tar hand om en sida tills den stänger. lokal är sant när sidan
@@ -94,8 +94,8 @@ func (k *Kvall) Betjana(a Anslutning, lokal bool) {
 	a.Stang()
 }
 
-// taEmot tar hand om ett meddelande. Grunden känner till anslut, drag och
-// puls; resten går till spelet.
+// taEmot tar hand om ett meddelande. Grunden känner till anslut, onskan
+// och puls; resten går till spelet.
 func (k *Kvall) taEmot(kl *Klient, m meddelande, raw []byte) {
 	if k.stangd {
 		return
@@ -103,8 +103,8 @@ func (k *Kvall) taEmot(kl *Klient, m meddelande, raw []byte) {
 	switch m.T {
 	case "anslut":
 		k.anslut(kl, m.Nyckel, m.Egen)
-	case "drag":
-		k.valjDrag(kl, m.Drag)
+	case "onskan":
+		k.valjOnskan(kl, m.Onskan)
 	case "puls":
 		// sidan syns; inget mer än så än
 	default:

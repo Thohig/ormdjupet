@@ -8,20 +8,28 @@ import (
 
 // bildbart provspel: historien följer med i bilden.
 func (s *provspel) Bild(*Kvall) (json.RawMessage, error) {
-	return json.Marshal(map[string]any{"historia": s.historia, "ute": s.ute})
+	return json.Marshal(map[string]any{"historia": s.historia, "ute": s.ute, "hall": s.hall, "x": s.x})
 }
 
 func (s *provspel) Atersta(_ *Kvall, raw json.RawMessage) error {
 	var b struct {
-		Historia []string     `json:"historia"`
-		Ute      map[int]bool `json:"ute"`
+		Historia []string       `json:"historia"`
+		Ute      map[int]bool   `json:"ute"`
+		Hall     map[int]string `json:"hall"`
+		X        map[int]int    `json:"x"`
 	}
 	if err := json.Unmarshal(raw, &b); err != nil {
 		return err
 	}
-	s.historia, s.ute = b.Historia, b.Ute
+	s.historia, s.ute, s.hall, s.x = b.Historia, b.Ute, b.Hall, b.X
 	if s.ute == nil {
 		s.ute = map[int]bool{}
+	}
+	if s.hall == nil {
+		s.hall = map[int]string{}
+	}
+	if s.x == nil {
+		s.x = map[int]int{}
 	}
 	return nil
 }
@@ -34,7 +42,11 @@ func omladdad(t *testing.T, k *Kvall, r Regler) (*Kvall, *provspel) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := nyttProvspel(5)
+	s := nyttProvspel(100)
+	r.UtanKlocka = true
+	if r.Takt == 0 {
+		r.Takt = time.Second
+	}
 	ny := NyKvall(s, r, 1)
 	var fel error
 	ny.Gor(func() { fel = ny.Atersta(b) })
@@ -73,85 +85,75 @@ func TestBildenILobbyn(t *testing.T) {
 }
 
 func TestBildenUnderOmgangen(t *testing.T) {
-	r := Regler{Franvaro: 2, Turtid: time.Minute}
+	r := Regler{Franvaro: 5 * time.Second}
 	k, s := provkvall(t, r)
 	a := ny(t, k, true).anslut("")
 	b := ny(t, k, false).anslut("")
 	na, nb := a.nyckel(), b.nyckel()
 	starta(t, k)
-	for i := 0; i < 2; i++ {
-		a.drag("vinka")
-		b.drag("vanta")
-	}
-	a.drag("vinka") // ett drag i runda 3 som ska följa med; b har inte valt
-	if gor(k, k.Runda) != 3 {
-		t.Fatalf("runda %d", gor(k, k.Runda))
+	a.onska("h")
+	b.onska("v")
+	takter(k, 3)
+	a.onska("v") // ett önskemål som inte är avgjort ska följa med
+	if gor(k, k.Takt) != 3 {
+		t.Fatalf("takt %d", gor(k, k.Takt))
 	}
 
 	k2, s2 := omladdad(t, k, r)
-	if gor(k2, k2.Fas) != FasOmgang || gor(k2, k2.Runda) != 3 || len(s2.historia) != 2 {
-		t.Fatalf("fasen %s, runda %d, %d rader historia", gor(k2, k2.Fas), gor(k2, k2.Runda), len(s2.historia))
+	if gor(k2, k2.Fas) != FasOmgang || gor(k2, k2.Takt) != 3 || len(s2.historia) != 3 {
+		t.Fatalf("fasen %s, takt %d, %d rader historia", gor(k2, k2.Fas), gor(k2, k2.Takt), len(s2.historia))
 	}
 	if !gor(k2, k2.Pausad) {
-		t.Fatal("rundan står inte pausad när ingen människa är ansluten")
+		t.Fatal("takten står inte pausad när ingen människa är ansluten")
 	}
-	if kvar := gor(k2, k2.Kvar); kvar < 50*time.Second || kvar > time.Minute {
-		t.Fatalf("%s kvar av rundan", kvar)
+	if gor(k2, func() time.Duration { return k2.Regler().Franvaro }) != 5*time.Second {
+		t.Fatal("frånvaron följde inte med")
 	}
 	a2 := ny(t, k2, true).anslut(na)
 	if gor(k2, k2.Pausad) {
 		t.Fatal("pausen släppte inte när spelaren kom tillbaka")
 	}
-	pa := a2.plats()
-	if d, _ := gor2(k2, func() (string, bool) { return k2.Drag(pa) }); d != "vinka" {
-		t.Fatalf("draget i rundan följde inte med: %q", d)
-	}
 	b2 := ny(t, k2, false).anslut(nb)
 
-	// Samma drag efteråt ger samma omgång som om fliken aldrig laddades
-	// om: fröets slump följde med.
-	b.drag("vinka")
-	b2.drag("vinka")
-	for i := 0; i < 2; i++ {
-		for _, par := range [][2]*sida{{a, b}, {a2, b2}} {
-			par[0].drag("vanta")
-			par[1].drag("vinka")
-		}
+	// Samma önskemål efteråt ger samma vandring som om fliken aldrig
+	// laddades om: önskemålet och fröets slump följde med.
+	for _, k := range []*Kvall{k, k2} {
+		takter(k, 2)
+	}
+	for _, par := range [][2]*sida{{a, b}, {a2, b2}} {
+		par[0].onska("sta")
+		par[1].onska("h")
+	}
+	for _, k := range []*Kvall{k, k2} {
+		takter(k, 3)
 	}
 	k.Gor(func() {
 		k2.Gor(func() {
-			if len(s.historia) != 5 || len(s.historia) != len(s2.historia) {
-				t.Fatalf("%d och %d rundor", len(s.historia), len(s2.historia))
+			if len(s.historia) != 8 || len(s.historia) != len(s2.historia) {
+				t.Fatalf("%d och %d takter", len(s.historia), len(s2.historia))
 			}
 			for i := range s.historia {
 				if s.historia[i] != s2.historia[i] {
-					t.Fatalf("runda %d skiljer: %q och %q", i+1, s.historia[i], s2.historia[i])
+					t.Fatalf("takt %d skiljer: %q och %q", i+1, s.historia[i], s2.historia[i])
 				}
 			}
 		})
 	})
 }
 
-func gor2[A, B any](k *Kvall, f func() (A, B)) (A, B) {
-	var a A
-	var b B
-	k.Gor(func() { a, b = f() })
-	return a, b
-}
-
 func TestDenSomSattInneArBortaEfterOmladdningen(t *testing.T) {
-	r := Regler{Franvaro: 1}
+	r := Regler{Franvaro: 2 * time.Second}
 	k, _ := provkvall(t, r)
 	a := ny(t, k, false).anslut("")
 	b := ny(t, k, false).anslut("")
 	nyckel := a.nyckel()
 	q := b.plats()
 	starta(t, k)
+	takter(k, 1)
 	k2, _ := omladdad(t, k, r)
-	// a kommer tillbaka, b gör det inte: AI:n tar över b efter en runda.
-	a2 := ny(t, k2, false).anslut(nyckel)
-	a2.drag("vanta")
-	k2.Gor(k2.AvgorNu)
+	// a kommer tillbaka, b gör det inte: AI:n tar över b efter två sekunder.
+	ny(t, k2, false).anslut(nyckel)
+	takter(k2, 2)
 	if p := gor(k2, func() *Plats { return k2.Plats(q.Nr) }); !gor(k2, func() bool { return p.Overtagen }) {
 		t.Fatal("AI:n tog inte över den som inte kom tillbaka")
 	}

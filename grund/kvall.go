@@ -2,8 +2,8 @@ package grund
 
 // Kvällen: allt som händer så länge skalet (eller den lokala servern) är
 // öppet. Den håller platserna, vilka sidor som är anslutna, omgångens
-// rundor, fröet och AI som tar över en frånvarande spelare. Spelet kopplas
-// in genom Spel och vet själv vad ett drag gör.
+// takt, fröet och AI som tar över en frånvarande spelare. Spelet kopplas
+// in genom Spel och vet själv vad ett önskemål gör.
 //
 // Allt i en kväll sker med låset taget. Gor tar låset; metoderna som spelet
 // anropar från sina egna anrop (de i Spel) förutsätter att det redan är
@@ -23,7 +23,7 @@ type Fas string
 
 const (
 	FasLobby  Fas = "lobby"  // innan en omgång; platser kommer och går
-	FasOmgang Fas = "omgang" // en omgång pågår, runda för runda
+	FasOmgang Fas = "omgang" // en omgång pågår, takt för takt
 	FasSlut   Fas = "slut"   // omgången är slut; nästa kan börja
 )
 
@@ -40,16 +40,18 @@ type Spel interface {
 	Tillstand(k *Kvall, p *Plats) any
 	// BorjaOmgang körs när en omgång börjar, efter att fröet är satt.
 	BorjaOmgang(k *Kvall)
-	// ArKvar säger om platsen fortfarande är med i omgången och ska välja
-	// drag. Den som har tagit sig ut eller är utkastad är inte kvar.
+	// ArKvar säger om platsen fortfarande är med i omgången. Den som har
+	// gått upp är inte kvar.
 	ArKvar(k *Kvall, p *Plats) bool
-	// GiltigtDrag säger om p får välja drag just nu.
-	GiltigtDrag(k *Kvall, p *Plats, drag string) bool
-	// AIDrag väljer ett drag åt en plats som AI:n spelar.
-	AIDrag(k *Kvall, p *Plats) string
-	// Avgor avgör rundan. drag har ett drag för varje plats som är kvar,
-	// tomt för den som inte valde något. Svarar sant när omgången är slut.
-	Avgor(k *Kvall, drag map[int]string) bool
+	// GiltigOnskan säger om p får önska det här just nu.
+	GiltigOnskan(k *Kvall, p *Plats, onskan string) bool
+	// AIOnskan ger ett önskemål åt en plats som AI:n spelar, precis före
+	// varje takt. Tomt betyder att fortsätta som förut.
+	AIOnskan(k *Kvall, p *Plats) string
+	// Takt avgör en takt. onskan har de nya önskemålen sedan förra takten,
+	// bara för de platser som har något nytt. Svarar sant när omgången är
+	// slut.
+	Takt(k *Kvall, onskan map[int]string) bool
 	// Handelse säger att något har hänt med en plats, så att spelet kan
 	// berätta det.
 	Handelse(k *Kvall, h Handelse)
@@ -58,12 +60,11 @@ type Spel interface {
 // Regler är det kvällen behöver veta från början.
 type Regler struct {
 	MaxPlatser int           // högst så många platser, förval 8
-	Franvaro   int           // rundor innan AI tar över; 0 = aldrig
-	Turtid     time.Duration // längsta tid för en runda; 0 = ingen gräns
-	// MinstaRunda är den kortaste tid en runda står, även när alla har valt.
-	// Med bara AI-spelare går omgången annars på ett ögonblick. 0 i
-	// simuleringen och testerna.
-	MinstaRunda time.Duration
+	Takt       time.Duration // en takts längd, förval 100 ms
+	Franvaro   time.Duration // så länge en sida får vara borta innan AI tar över; 0 = aldrig
+	// UtanKlocka stänger av klockan: takterna kommer bara med TaktNu. För
+	// testerna och simuleringen.
+	UtanKlocka bool
 }
 
 // Kvall är kvällen.
@@ -86,6 +87,9 @@ func NyKvall(spel Spel, r Regler, fro uint64) *Kvall {
 	if r.MaxPlatser <= 0 {
 		r.MaxPlatser = 8
 	}
+	if r.Takt <= 0 {
+		r.Takt = 100 * time.Millisecond
+	}
 	k := &Kvall{
 		spel:     spel,
 		regler:   r,
@@ -107,11 +111,9 @@ func (k *Kvall) Gor(f func()) {
 // Regler ger kvällens regler.
 func (k *Kvall) Regler() Regler { return k.regler }
 
-// SattFranvaro ändrar hur många rundor det tar innan AI:n tar över.
-func (k *Kvall) SattFranvaro(rundor int) { k.regler.Franvaro = max(0, rundor) }
-
-// SattTurtid ändrar den längsta tiden för en runda, från nästa runda.
-func (k *Kvall) SattTurtid(d time.Duration) { k.regler.Turtid = max(0, d) }
+// SattFranvaro ändrar hur länge en sida får vara borta innan AI:n tar
+// över, 0 för aldrig.
+func (k *Kvall) SattFranvaro(d time.Duration) { k.regler.Franvaro = max(0, d) }
 
 // Plats är en av kvällens platser, som en människa eller en AI-spelare
 // sitter på.
@@ -120,8 +122,7 @@ type Plats struct {
 	Namn string // slumpat av spelet
 	// AI är sant för en AI-spelare, som datorn spelar från början.
 	AI bool
-	// Overtagen är sant när AI:n spelar åt en människa som har gått eller
-	// står still.
+	// Overtagen är sant när AI:n spelar åt en människa som har gått.
 	Overtagen bool
 
 	// varSpelledare är sant när sidan som senast satt här var
@@ -130,8 +131,7 @@ type Plats struct {
 	varSpelledare bool
 	nyckel        string  // platsnyckeln; bara den spelarens webbläsare har den
 	klient        *Klient // sidan som sitter här, nil när den är borta
-	bortaRunda    int     // rundan människan gick, 0 när hen är här
-	stilla        int     // rundor i rad utan eget drag
+	bortaTakt     int     // takten människan gick, 0 när hen är här
 }
 
 // Ansluten är sant när en sida sitter på platsen.
@@ -143,7 +143,7 @@ func (p *Plats) Klient() *Klient { return p.klient }
 // Spelledare är sant när sidan på platsen kommer från spelledarens dator.
 func (p *Plats) Spelledare() bool { return p.klient != nil && p.klient.Lokal }
 
-// AIStyr är sant när datorn väljer platsens drag.
+// AIStyr är sant när datorn ger platsens önskemål.
 func (p *Plats) AIStyr() bool { return p.AI || p.Overtagen }
 
 // Platser ger alla platser som någon sitter på, i ordning.
@@ -265,7 +265,7 @@ func (k *Kvall) tillbaka(kl *Klient, p *Plats) {
 	varBorta := p.klient == nil
 	p.klient, kl.plats = kl, p
 	p.varSpelledare = kl.Lokal
-	p.bortaRunda, p.stilla = 0, 0
+	p.bortaTakt = 0
 	kl.Skicka(map[string]any{"t": "plats", "nr": p.Nr, "nyckel": p.nyckel})
 	if p.Overtagen {
 		p.Overtagen = false
@@ -322,7 +322,7 @@ func (k *Kvall) lamna(kl *Klient) {
 	}
 	p.klient, kl.plats = nil, nil
 	if k.omgang.fas == FasOmgang {
-		p.bortaRunda = max(1, k.omgang.runda)
+		p.bortaTakt = max(1, k.omgang.takt)
 	}
 	k.handelse(HandelseBorta, p)
 	k.kollaPaus()

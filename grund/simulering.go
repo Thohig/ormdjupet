@@ -1,13 +1,10 @@
 package grund
 
-// Simuleringen kör omgångar med bara AI-spelare, utan klocka och utan att
-// vänta, för att se hur siffrorna i spelets data verkar. Varje omgång får
+// Simuleringen kör omgångar med bara AI-spelare, med takterna direkt efter
+// varandra utan klocka, för att se hur siffrorna i spelets data verkar. Varje omgång får
 // en egen kväll och ett frö i följd, så samma anrop ger samma utfall.
 
-import (
-	"fmt"
-	"time"
-)
+import "fmt"
 
 // Simulera kör antal omgångar med ai AI-spelare. nytt ger ett nytt spel
 // för varje omgång. efter får varje kväll när omgången är slut, så att
@@ -16,14 +13,16 @@ func Simulera(nytt func() Spel, r Regler, antal, ai int, fro uint64, efter func(
 	if fro == 0 {
 		fro = SlumpatFro()
 	}
-	r.MinstaRunda = 0
-	r.Turtid = time.Hour // rundorna avgörs ändå direkt, eftersom alla är AI
+	r.UtanKlocka = true
 	for i := 0; i < antal; i++ {
 		k := NyKvall(nytt(), r, 1+(fro-1+uint64(i))%MaxFro)
 		var err error
 		k.Gor(func() {
 			k.SattAI(ai)
 			err = k.StartaOmgang()
+			for err == nil && k.Fas() == FasOmgang && !k.Pausad() {
+				k.TaktNu()
+			}
 			if err == nil && k.Fas() != FasSlut {
 				err = fmt.Errorf("omgången stannade i fasen %s", k.Fas())
 			}

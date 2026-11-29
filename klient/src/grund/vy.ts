@@ -1,11 +1,10 @@
-// Grundens del av tillståndet som varje sida får (grund/rundor.go, Vy).
+// Grundens del av tillståndet som varje sida får (grund/takt.go, Vy).
 export type PlatsVy = {
   nr: number;
   namn: string;
   ai?: boolean;
   overtagen?: boolean;
   ansluten: boolean;
-  valt?: boolean;
   spelledare?: boolean;
 };
 
@@ -13,8 +12,8 @@ export type Fas = "lobby" | "omgang" | "slut";
 
 export type Vy = {
   fas: Fas;
-  runda?: number;
-  kvar?: number; // sekunder kvar av rundan
+  takt?: number; // taktens nummer under vandringen
+  taktMs: number; // en takts längd, så att sidan kan glida mellan takterna
   pausad?: boolean;
   du: number; // ens egen plats, -1 utan plats
   platser: PlatsVy[];

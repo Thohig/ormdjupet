@@ -3,7 +3,7 @@
 // WebAssembly (grund/wasm).
 //
 // Webbläsare saktar ner timers i flikar som inte syns, efter en stund till
-// en gång i minuten. Rundornas tid och pulsen till sidorna går med timers,
+// en gång i minuten. Takten och pulsen till sidorna går med timers,
 // och i en worker saktas de inte ner på det sättet. Skalet för bara vidare
 // meddelanden, och det går lika fort i en dold flik.
 //

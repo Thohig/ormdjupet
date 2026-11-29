@@ -4,6 +4,15 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Takten, steg 1: takten i grunden.** Rundorna är borta ur `grund/`.
+  Kvällen avgör en takt i taget, tio i sekunden, utan att vänta på någon.
+  Sidan skickar önskemål (`onskan`), och grunden lämnar över det senaste
+  för varje plats till nästa takt. AI:n tar över den vars sida har varit
+  borta så länge som spelledaren har valt, i sekunder; den som står still
+  tas inte över. Takten står still när ingen människa är ansluten, och
+  klockan rusar inte ikapp efter att fliken har sovit. Bilden har version
+  2 med takten och önskemålen. Testerna går mot ett provspel med prickar
+  som går på en linje.
 - **Grunden, steg 5: webbläsarprovet.** `verktyg/webbprov.mjs` bygger
   sidan och provar hela kedjan i Chromium, med spelledaren på en dator och
   den andra på en telefon som kommer med länken: skalet, lobbyn, Gå in
