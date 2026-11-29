@@ -169,5 +169,8 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   karta och simulering. Allt är byggt.
 - [docs/kartan.md](docs/kartan.md): steg 4 i förslaget, kartan snett
   ovanifrån i three.js med kameran som följer vandraren nära, murarna,
-  golvet och facklorna. Allt är byggt. Nästa steg är vandraren och
-  varelserna; skriv en plan och vänta på godkännande.
+  golvet och facklorna. Allt är byggt.
+- [docs/sikten.md](docs/sikten.md): steg 5a, den första delen av steg 5
+  i förslaget: sikten, minnet, facklan som brinner ner och provläget med
+  två AI-vandrare. Godkänd; byggs nu. Del 5b, klasserna, varelserna,
+  fällorna och striden, får en egen plan.
