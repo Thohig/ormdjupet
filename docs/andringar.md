@@ -4,6 +4,12 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Spelet heter Ormdjupet.** Titlarna, sidhuvudet, värdsidan, skalet,
+  utskrifterna, README och CLAUDE.md säger Ormdjupet på båda språken.
+  Spelledarens inställningar sparas nu i
+  `~/Library/Application Support/Ormdjupet/`, så de som var sparade under
+  Djupet gäller inte längre. Mappen, Go-modulen och de interna namnen
+  heter som förut.
 - **Krönikan, steg 9 del A** (docs/slutet.md). När vandringen är slut
   står krönikan över spelarsidan: kartan med båda vägarna, mötet,
   korsningen och närmast, var och ens höjdpunkter med minikort i

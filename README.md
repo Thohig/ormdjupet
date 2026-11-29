@@ -1,12 +1,12 @@
-# Djupet
+# Ormdjupet
 
 En oändlig dungeon crawler för två spelare, eller en spelare och en AI, i
 webbläsaren. Två vandrare går ner samma natt, var och en genom sin egen
 ingång, och vet bara att den andra finns där nere någonstans. Spelet går
 i realtid på ett rutnät, och världen genereras från fröet.
 
-Djupet är ett arbetsnamn. Idén står i [docs/forslag.md](docs/forslag.md),
-och varje steg har en egen plan i `docs/`. Det här är byggt:
+Idén står i [docs/forslag.md](docs/forslag.md), och varje steg har en
+egen plan i `docs/`. Det här är byggt:
 
 - grunden ([grunden.md](docs/grunden.md)): skalet, länken över WebRTC,
   lobbyn med två platser, AI-kamraten, värdsidan och kvällen som finns kvar
@@ -39,11 +39,11 @@ och varje steg har en egen plan i `docs/`. Det här är byggt:
 - och krönikan ([slutet.md](docs/slutet.md), del A): när vandringen är
   slut berättar den båda vägarna bredvid varandra.
 
-Det som är kvar av steg 9 är GitHub och Pages (del B), som väntar på att
-namnet är bestämt. Vad som är nytt står i
+Det som är kvar av steg 9 är GitHub och Pages (del B), som väntar på ett
+ja. Vad som är nytt står i
 [docs/andringar.md](docs/andringar.md).
 
-Djupet är inspirerat av två tidigare projekt, Ormtornet och Balen.
+Ormdjupet är inspirerat av två tidigare projekt, Ormtornet och Balen.
 
 ## Vad som behövs
 
@@ -169,7 +169,7 @@ Provläget finns bara med den lokala servern.
 - `-ai 0` AI-kamraten: `0` eller `1`
 - `-sprak sv` språket: `sv` eller `en`
 - `-installningar fil` var spelledarens inställningar sparas (standard
-  `~/Library/Application Support/Djupet/installningar.json`, tom för att
+  `~/Library/Application Support/Ormdjupet/installningar.json`, tom för att
   inte spara)
 - `-kontrollera` kontrollerar datafilerna och översättningen och avslutar
 - `-oppna` öppnar värdsidan i webbläsaren
@@ -187,7 +187,7 @@ flaggor; annars gäller det som är sparat från värdsidan.
 
 ## Spela från en länk
 
-Djupet ska spelas från en länk på GitHub Pages (kommer senare, se
+Ormdjupet ska spelas från en länk på GitHub Pages (kommer senare, se
 [docs/grunden.md](docs/grunden.md)). Då körs kvällen i spelledarens
 flik, **skalet**, i stället för på en server, och den andra ansluter med
 WebRTC var hen än är. Samma sak går att prova lokalt:
@@ -262,7 +262,7 @@ verktyg/kontroll.sh
 ```
 
 Kör formateringen, go vet, testerna med race-detektorn, att grunden inte
-vet något om spelet, att Djupet är fristående, datafilerna, tsc och
+vet något om spelet, att Ormdjupet är fristående, datafilerna, tsc och
 Vite-bygget, textkontrollen och att alla textnycklar finns. Kör det innan
 varje commit.
 
@@ -392,7 +392,7 @@ svenska texten saknar.
   inställningarna, ögonblicksbilden och den lokala servern med
   websocketen
 - `main.go` den lokala servern och flaggorna
-- `lobby.go` lobbyn, Djupet ovanpå grunden
+- `lobby.go` lobbyn, Ormdjupet ovanpå grunden
 - `kartan.go` kontrollen av `data/kartan.json`
 - `djupet.go` generatorn: chunkarna, portarna, salarna, grottorna, facklorna,
   ingångarna, rämnan och korsningarna, med `kartbild.go` (`-karta`) och
@@ -433,7 +433,7 @@ svenska texten saknar.
     och deras motiv (alla syns på `kortbilder.html`), och `src/platt.ts`
     den platta kartan utan WebGL
   - `vardsida.html` och `src/vardsida.ts` värdsidan
-- `wasm.go` Djupet i skalet, byggt till WebAssembly
+- `wasm.go` Ormdjupet i skalet, byggt till WebAssembly
   - `grund/wasm/` bryggan mellan workern och kvällen
   - `klient/skal.html` och `src/skal.ts` skalet
 - `verktyg/` kontrollerna, robotarna, textkontrollen, webbläsarprovet

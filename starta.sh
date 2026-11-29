@@ -1,5 +1,5 @@
 #!/bin/sh
-# Startar Djupet med den lokala servern: bygger klienten om källkoden är
+# Startar Ormdjupet med den lokala servern: bygger klienten om källkoden är
 # nyare än bygget, bygger Go-programmet och öppnar värdsidan.
 #
 #   ./starta.sh            vanliga inställningar
@@ -25,6 +25,6 @@ if [ ! -f klient/dist/index.html ] || [ -n "$(find klient/src klient/*.html klie
 	npm run --silent --prefix klient bygg
 fi
 
-echo "Bygger Djupet ..."
+echo "Bygger Ormdjupet ..."
 go build -o djupet .
 exec ./djupet -oppna "$@"

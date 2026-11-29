@@ -2,7 +2,7 @@
 
 package main
 
-// Djupet med den lokala servern: för att prova och utveckla på spelledarens
+// Ormdjupet med den lokala servern: för att prova och utveckla på spelledarens
 // dator, utan skalet. Den andra öppnar, på samma wifi, en av adresserna som
 // skrivs ut, och värdsidan ligger på /vardsida.html.
 
@@ -27,7 +27,7 @@ func main() {
 	minst := flag.Int("min", 2, "så många som behövs för att båda ska vara redo, AI-kamraten inräknad (1 för att prova ensam)")
 	ai := flag.Int("ai", standard.AI, "AI-kamraten: 0 eller 1, eller 2 för provläget med två AI-vandrare (och med -simulera, vandringar)")
 	sprak := flag.String("sprak", standard.Sprak, "språket: sv eller en")
-	instFil := flag.String("installningar", grund.Installningsfil("Djupet"), "fil där spelledarens inställningar sparas (tom för att inte spara)")
+	instFil := flag.String("installningar", grund.Installningsfil("Ormdjupet"), "fil där spelledarens inställningar sparas (tom för att inte spara)")
 	kontrollera := flag.Bool("kontrollera", false, "kontrollera datafilerna och avsluta")
 	oppna := flag.Bool("oppna", false, "öppna värdsidan i webbläsaren när servern har startat")
 	karta := flag.String("karta", "", "rita djupet runt ingångarna för fröet (-fro) som en PNG i filen och avsluta")
@@ -137,7 +137,7 @@ func main() {
 	}
 	v.rutter(srv.Mux)
 
-	fmt.Println("Djupet är öppet.")
+	fmt.Println("Ormdjupet är öppet.")
 	fmt.Println("Texter från:", kalla)
 	fmt.Println()
 	fmt.Println("Den andra öppnar, på samma wifi:")

@@ -2,7 +2,7 @@
 
 package main
 
-// Djupet i skalet: samma lobby som med den lokala servern, men kvällen körs
+// Ormdjupet i skalet: samma lobby som med den lokala servern, men kvällen körs
 // i en Web Worker i spelledarens flik (grund/wasm). Inställningarna sparas
 // i skalets localStorage, och datafilerna är de inbyggda.
 

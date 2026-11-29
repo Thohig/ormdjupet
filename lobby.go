@@ -1,6 +1,6 @@
 package main
 
-// Lobbyn: Djupet som spel ovanpå grunden (grund.Spel). I lobbyn har var
+// Lobbyn: Ormdjupet som spel ovanpå grunden (grund.Spel). I lobbyn har var
 // och en av de två en prick och ett slumpat namn och trycker Redo, och
 // spelledaren tar er ner. Vandringen i djupet står i vandring.go.
 
@@ -171,7 +171,7 @@ func (l *lobby) allaRedo(k *grund.Kvall) bool {
 	return (manniskor > 0 || l.provlage) && antal >= l.min
 }
 
-// spelarvy är Djupets del av det spelarsidan får.
+// spelarvy är Ormdjupets del av det spelarsidan får.
 type spelarvy struct {
 	Sprak      string         `json:"sprak"`
 	Spelledare bool           `json:"spelledare,omitempty"`

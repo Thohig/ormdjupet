@@ -1,4 +1,4 @@
-// Skalet för Djupet: spelledarens flik när spelet kommer som en sida
+// Skalet för Ormdjupet: spelledarens flik när spelet kommer som en sida
 // (grund/skal.ts). Det visar värdsidan först.
 import "./stil.css";
 import vardsidan from "../../data/vardsidan.json";

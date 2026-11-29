@@ -203,7 +203,7 @@ B.tjuv = () => `${ljus}
 <path d="M10 30q14 2 24 10l10 8q4 4 0 7q-4 2 -8 -2l-4 -3 6 8q2 5 -3 5l-8 -8q-12 -6 -17 -14z" fill="#4a3a2c" stroke="${BLAECK}" stroke-width="1"/>
 <path d="M36 46l8 -2M38 50l7 0" stroke="${BLAECK}" stroke-width="1" opacity="0.6"/>`;
 
-// ---- Djupets egna ----
+// ---- Ormdjupets egna ----
 
 // Facklan slocknar: en fackla där lågan har blivit en glöd och rök.
 B.slocknad = () => `<rect x="4" y="4" width="92" height="92" rx="6" fill="#1a130c" opacity="0.7"/>

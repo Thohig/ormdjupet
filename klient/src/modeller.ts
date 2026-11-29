@@ -3,7 +3,7 @@
 // kod. Varje modell tittar mot +z och står på golvet (y = 0); kartan
 // vrider och flyttar den.
 //
-// Klasserna har egna former och det de bär. Djupets klasser kommer i
+// Klasserna har egna former och det de bär. Ormdjupets klasser kommer i
 // steg 5; till dess får alla den vanliga huvan. Varelserna kommer då
 // också.
 import * as THREE from "three";

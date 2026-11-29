@@ -1,5 +1,5 @@
 #!/bin/sh
-# Bygger Djupet som en sida, som på GitHub Pages (docs/grunden.md): sidorna
+# Bygger Ormdjupet som en sida, som på GitHub Pages (docs/grunden.md): sidorna
 # från klient/ med Vite i läget sida, spelet byggt till WebAssembly
 # (djupet.wasm) och Go:s wasm_exec.js, i en mapp. Kvällen körs då i
 # spelledarens flik, skalet, och den andra ansluter med länken över WebRTC.
@@ -18,4 +18,4 @@ mapp=$(cd "$mapp" && pwd) # hela sökvägen, eftersom Vite bygger från klient/
 (cd klient && npx tsc --noEmit && npx vite build --mode sida --outDir "$mapp" --emptyOutDir)
 GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o "$mapp/djupet.wasm" .
 cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" "$mapp/"
-echo "Djupet är byggt i $mapp/ ($(du -h "$mapp/djupet.wasm" | cut -f1) för djupet.wasm)."
+echo "Ormdjupet är byggt i $mapp/ ($(du -h "$mapp/djupet.wasm" | cut -f1) för djupet.wasm)."

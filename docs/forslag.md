@@ -166,6 +166,7 @@ Senare: fler nivåer med egen karaktär, fler klasser ur Ormtornet, föremål me
 ## Frågor och förslag
 
 1. **Vad ska spelet heta?** *Förslag:* Djupet tills ni bestämt.
+   *Bestämt 2026-11-29:* Ormdjupet.
 2. **Realtid eller samtidiga drag?** *Förslag:* realtid på rutnät, eftersom drag skulle låta den ena vänta på den andra.
 3. **Samarbete eller tävling?** *Förslag:* samarbete med egna belöningar, så att mötet blir en lättnad.
 4. **Vad tvingar en upp?** *Förslag:* facklan som brinner ner, i stället för Ormtornets sol.

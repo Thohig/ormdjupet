@@ -19,7 +19,7 @@ import { Spelkort, type Kortvy } from "./spelkort";
 import { bild } from "./kortbilder";
 import { Kronikan, type Kronika } from "./kronikan";
 
-// Spelvy är Djupets del av tillståndet (spelarvy i lobby.go).
+// Spelvy är Ormdjupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
   sprak: string;
   spelledare?: boolean;

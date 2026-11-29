@@ -1,6 +1,6 @@
 package main
 
-// Djupets datafiler i data/, med översättningarna i data/en/ (grund/sprak.go).
+// Ormdjupets datafiler i data/, med översättningarna i data/en/ (grund/sprak.go).
 // De är inbyggda i programmet och kan också läsas från en mapp med -data,
 // så att en ändring syns utan att bygga om.
 
@@ -21,10 +21,10 @@ const langstaNamn = 16
 //go:embed data
 var inbyggdData embed.FS
 
-// sprakkoder är språken Djupet kan visas på, med grundspråket först.
+// sprakkoder är språken Ormdjupet kan visas på, med grundspråket först.
 var sprakkoder = []string{grund.Grundsprak, "en"}
 
-// sprakEllerSvenska ger sprak om Djupet kan visas på det, annars svenska.
+// sprakEllerSvenska ger sprak om Ormdjupet kan visas på det, annars svenska.
 func sprakEllerSvenska(sprak string) string {
 	for _, s := range sprakkoder {
 		if s == sprak {

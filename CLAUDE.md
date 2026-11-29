@@ -1,16 +1,21 @@
-# Djupet
+# Ormdjupet
 
-Djupet (arbetsnamn) är en oändlig dungeon crawler för två spelare, eller
+Ormdjupet är en oändlig dungeon crawler för två spelare, eller
 en spelare och en AI, i webbläsaren. Spelet går i realtid på ett rutnät,
 och världen genereras i chunks från fröet. Det körs i spelledarens flik
 utan server, och den andra ansluter med en länk över WebRTC.
 
-Djupet är fristående. Det är inspirerat av två tidigare projekt,
+Ormdjupet är fristående. Det är inspirerat av två tidigare projekt,
 Ormtornet och Balen, och delar ur dem har kopierats hit och skrivits om,
-men inget i Djupet beror på dem. Kod, kommentarer, data, sidorna och
+men inget i Ormdjupet beror på dem. Kod, kommentarer, data, sidorna och
 README hänvisar inte till dem, utom README:s rad om inspirationen. Bara
 förslaget och planerna i `docs/` säger varifrån något kopierades, så att
 det går att följa. `verktyg/kontroll.sh` stoppar namnen utanför `docs/`.
+
+**Namnet** är Ormdjupet (användaren 2026-11-29); arbetsnamnet var Djupet.
+Namnet nickar mot Ormtornet, men det är bara namnet. Mappen, Go-modulen
+`djupet`, programmet, appens id för reläerna och nycklarna i webbläsaren
+heter som förut, och ”djupet” i texterna är världen, inte spelet.
 
 Hela idén står i [docs/forslag.md](docs/forslag.md). README beskriver hur
 man startar, provar och bygger.

@@ -111,7 +111,7 @@ Det här börjar först när du har sagt ja (fråga 7), och när namnet är
 bestämt (fråga 6), eftersom repot, adressen och sidans titel bär namnet.
 
 - **Repot** skapas publikt på GitHub, som `docs/grunden.md` säger
-  (`Thohig/djupet`, eller det nya namnet), och historiken pushas dit.
+  (`Thohig/ormdjupet`), och historiken pushas dit.
   Inget byggt checkas in, och inget i `data/` är hemligt.
 - **Två arbetsflöden** i `.github/workflows/`:
   - `kontroll.yml` kör `verktyg/kontroll.sh` vid varje push och pull
@@ -143,12 +143,11 @@ bestämt (fråga 6), eftersom repot, adressen och sidans titel bär namnet.
 5. **Värdsidan.** *Förslag:* den visar bara resultatet (uppe eller död,
    och guldet), inte krönikan, eftersom spelledaren ser den på
    spelarsidan när hen spelar med.
-6. **Namnet.** Spelet heter fortfarande Djupet som arbetsnamn, och mina
-   förslag var Skenet, Två facklor, Djupet, Nedstigningen, Ekot och
-   Djupvandrarna. *Förslag:* bestäm namnet innan B, så att repot och
-   adressen inte behöver byta namn efteråt. Det byts i titlarna, texterna
-   på båda språken, README och CLAUDE.md, men inte i koden (modulen
-   `djupet` och mappen kan heta som de gör).
+6. **Namnet.** *Förslag:* bestäm namnet innan B, så att repot och
+   adressen inte behöver byta namn efteråt. *Bestämt 2026-11-29:*
+   Ormdjupet. Det byttes i titlarna, texterna på båda språken, README och
+   CLAUDE.md, men inte i koden (modulen `djupet` och mappen heter som
+   förut).
 7. **Får jag skapa repot, pusha och slå på Pages?** Det är publikt och
    syns utåt, så jag gör det bara när du säger ja till det, och frågar
    vilket konto det ska ligga på. *Förslag:* `Thohig`, som i

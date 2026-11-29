@@ -41,7 +41,7 @@ if [ -n "$fel$fel2" ]; then
 fi
 echo "ok"
 
-# Djupet är fristående: de tidigare projekten nämns bara i docs/, i
+# Ormdjupet är fristående: de tidigare projekten nämns bara i docs/, i
 # CLAUDE.md och på README:s rad om inspirationen. Namnen skrivs i delar
 # så att raden här inte hittar sig själv.
 steg "Fristående"
@@ -49,7 +49,7 @@ namn="$(printf 'ba%s' 'len')|$(printf 'orm%s' 'tornet')"
 fel=$(git ls-files --cached --others --exclude-standard \
   | grep -vE '^(docs/|CLAUDE\.md$|klient/package-lock\.json$)' \
   | while read -r f; do [ -f "$f" ] && grep -niHE "$namn" "$f" || true; done \
-  | grep -viE '^README\.md:[0-9]+:Djupet är inspirerat av' || true)
+  | grep -viE '^README\.md:[0-9]+:Ormdjupet är inspirerat av' || true)
 if [ -n "$fel" ]; then
   echo "De tidigare projekten nämns här:"
   echo "$fel"
