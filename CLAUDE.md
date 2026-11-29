@@ -211,3 +211,6 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/varelserna.md](docs/varelserna.md): steg 5b, resten av steg 5:
   de tre klasserna, varelserna, striden, döden, guldet och fällorna.
   Allt är byggt.
+- [docs/sparen.md](docs/sparen.md): steg 6 i förslaget, spåren av den
+  andra: fotspåren, det som blir kvar, facklor på väggen, tecknen, ljuden
+  genom väggarna, viskningen och mötet. Förslag; väntar på godkännande.
