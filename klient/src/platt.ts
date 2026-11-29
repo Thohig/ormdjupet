@@ -38,6 +38,9 @@ export type Varelsevy = {
   traffad: number;
 };
 
+// Fallvy är en fälla man känner till (fallvy i fallor.go).
+export type Fallvy = { x: number; y: number; typ: string; utlost?: boolean };
+
 // Hog är guld eller en död vandrares packning på golvet (hog i strid.go).
 export type Hog = { x: number; y: number; guld: number; facklor: number; dod?: number };
 
@@ -67,6 +70,7 @@ export type Kartlage = {
   fackla: number; // hur mycket som är kvar av den egna facklan, 0–1
   varelser: Varelsevy[];
   hogar: Hog[];
+  fallor: Fallvy[];
   radie: number; // hur långt den egna facklan lyser
   vandrare: Vandrarvy[];
   namn: Map<number, string>;
@@ -259,6 +263,22 @@ export class PlattKarta implements Kartvy {
           }
         }
       }
+    }
+    c.globalAlpha = 1;
+
+    // Fällorna man känner till, som ett kryss.
+    c.strokeStyle = "#c4483a";
+    c.lineWidth = 2;
+    for (const f of l.fallor) {
+      const [sx, sy] = skarm(f.x, f.y);
+      const b = r * 0.22;
+      c.globalAlpha = f.utlost ? 0.4 : 1;
+      c.beginPath();
+      c.moveTo(sx - b, sy - b);
+      c.lineTo(sx + b, sy + b);
+      c.moveTo(sx + b, sy - b);
+      c.lineTo(sx - b, sy + b);
+      c.stroke();
     }
     c.globalAlpha = 1;
 

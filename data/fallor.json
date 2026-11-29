@@ -1,0 +1,159 @@
+{
+  "_om": "Fällorna (fallor.go, docs/varelserna.md). Generatorn lägger ut dem per chunk, fler längre bort (per_chunk och varje fällas vikter). En fälla syns när den ligger inom den egna facklans radie; en gömd (chansen gomd) syns först när man står bredvid den, och för den som har ser_fallor inom så många rutor. Den som kliver på en fälla utlöser den en gång: skada tar liv, fast_sekunder håller en kvar, langsam_sekunder gör stegen dubbelt så långa, slack släcker facklan, och larm väcker varelserna inom larm_radie.",
+  "fallor": {
+    "per_chunk": {
+      "bas": 0.4,
+      "per_chunk_bort": 0.15,
+      "hogst": 4
+    },
+    "larm_radie": 15,
+    "typer": [
+      {
+        "id": "pilar",
+        "namn": "Pilarna",
+        "kort": "pilar ur små hål i väggen",
+        "skada": 2,
+        "gomd": 0.5,
+        "vikter": [
+          {
+            "fran": 1,
+            "vikt": 3
+          }
+        ],
+        "texter": [
+          "Något klickar under foten, och pilar visslar ut ur små hål i väggen.",
+          "En platta sjunker, och ur väggen skjuter en skur av korta pilar."
+        ]
+      },
+      {
+        "id": "rasande_golv",
+        "namn": "Det rasande golvet",
+        "kort": "ett golv som ger efter",
+        "skada": 1,
+        "fast_sekunder": 2,
+        "gomd": 0.6,
+        "vikter": [
+          {
+            "fran": 1,
+            "vikt": 2
+          }
+        ],
+        "texter": [
+          "Golvet ger efter, och du faller en bit innan du får fäste.",
+          "Plattorna sjunker som om de vore mjuka. Det tar en stund att ta sig upp."
+        ]
+      },
+      {
+        "id": "ormgrop",
+        "namn": "Ormgropen",
+        "kort": "en grop full av små ormar",
+        "skada": 2,
+        "gomd": 0.4,
+        "vikter": [
+          {
+            "fran": 2,
+            "vikt": 2
+          }
+        ],
+        "texter": [
+          "Du kliver ner i en grop full av små ormar. De biter innan du hinner ut.",
+          "Golvet var en tunn hinna över en grop. I den ringlar små ormar."
+        ]
+      },
+      {
+        "id": "dimma",
+        "namn": "Dimman",
+        "kort": "en söt, gulgrön dimma",
+        "skada": 1,
+        "langsam_sekunder": 8,
+        "gomd": 0.5,
+        "vikter": [
+          {
+            "fran": 2,
+            "vikt": 2
+          }
+        ],
+        "texter": [
+          "En söt, gulgrön dimma väller upp ur golvet. Det svider i lungorna, och benen blir tunga.",
+          "Ett väsande, och dimman sluter sig om dig. Varje steg går trögt en stund."
+        ]
+      },
+      {
+        "id": "morker",
+        "namn": "Vindpusten",
+        "kort": "en varm vindpust som släcker lågan",
+        "slack": true,
+        "gomd": 0.7,
+        "vikter": [
+          {
+            "fran": 2,
+            "vikt": 2
+          },
+          {
+            "fran": 6,
+            "vikt": 3
+          }
+        ],
+        "texter": [
+          "En varm vindpust sveper genom gången, och facklan slocknar.",
+          "Något andas ut ur väggen, varmt och fuktigt. Lågan dör."
+        ]
+      },
+      {
+        "id": "fallgaller",
+        "namn": "Fallgallret",
+        "kort": "ett galler av spetsiga järnstänger",
+        "fast_sekunder": 4,
+        "gomd": 0.5,
+        "vikter": [
+          {
+            "fran": 1,
+            "vikt": 2
+          }
+        ],
+        "texter": [
+          "Ett gnissel ovanför dig, och ett galler av spetsiga järnstänger rasar ner. Det tar tid att bända upp det.",
+          "Gallret slår ner med en smäll. Du sitter fast en stund."
+        ]
+      },
+      {
+        "id": "klocka",
+        "namn": "Klockan",
+        "kort": "en väldig klocka i taket",
+        "larm": true,
+        "gomd": 0.6,
+        "vikter": [
+          {
+            "fran": 2,
+            "vikt": 1
+          },
+          {
+            "fran": 5,
+            "vikt": 2
+          }
+        ],
+        "texter": [
+          "En lina vid foten, och högt ovanför slår en väldig klocka. Ljudet rullar genom djupet. Något har hört det.",
+          "Klockan i taket ljuder, en gång, tungt. Långt borta rör sig något."
+        ]
+      },
+      {
+        "id": "skinn",
+        "namn": "Skinnet",
+        "kort": "ett väldigt, genomskinligt skinn",
+        "fast_sekunder": 5,
+        "gomd": 0.5,
+        "vikter": [
+          {
+            "fran": 3,
+            "vikt": 2
+          }
+        ],
+        "texter": [
+          "Du kliver rakt in i ett väldigt, genomskinligt skinn som klistrar sig fast. Det tar tid att slita sig loss.",
+          "Något klibbigt och nästan osynligt lindar sig om benen. Du står fast."
+        ]
+      }
+    ]
+  }
+}

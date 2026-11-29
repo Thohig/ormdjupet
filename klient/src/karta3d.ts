@@ -155,6 +155,8 @@ export class Karta3d implements Kartvy {
   private skenGrupp = new THREE.Group(); // skenet från den andras fackla på avstånd
   private varelser = new Map<number, { figur: M.Figur; vinkel: number; forra: THREE.Vector3 | null; dog: number | null }>();
   private hogGrupp = new THREE.Group(); // guld och packningar på golvet
+  private fallGrupp = new THREE.Group(); // fällorna man känner till
+  private fallNyckel = "";
   private hogNyckel = "";
   private material = new Map<string, THREE.Material>();
   private flamma = new THREE.MeshBasicMaterial({ color: K.farger.flamma });
@@ -193,7 +195,7 @@ export class Karta3d implements Kartvy {
 
     this.sol.castShadow = true;
     this.sol.shadow.mapSize.set(1024, 1024);
-    this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp, this.hogGrupp);
+    this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp, this.hogGrupp, this.fallGrupp);
     const antal = this.smal.matches ? Math.ceil(K.ljuskallor / 2) : K.ljuskallor;
     for (let i = 0; i < antal; i++) {
       const l = new THREE.PointLight(0xffa64a, 0, K.fackla_radie, 1.6);
@@ -662,6 +664,7 @@ export class Karta3d implements Kartvy {
     }
     this.ritaVarelser(l, takt, t);
     this.ritaHogar(l);
+    this.ritaFallor(l);
     for (const [nr, a] of this.aktorer) {
       if (sedda.has(nr)) continue;
       this.scene.remove(a.figur.grupp);
@@ -819,6 +822,31 @@ export class Karta3d implements Kartvy {
       if (sedda.has(id)) continue;
       this.scene.remove(v.figur.grupp);
       this.varelser.delete(id);
+    }
+  }
+
+  // ritaFallor ritar fällorna man känner till: en utlöst som den ser ut
+  // när den har slagit till, och en som väntar som en mörk platta med röd
+  // kant.
+  private ritaFallor(l: Kartlage) {
+    const nyckel = l.fallor.map((f) => `${f.x},${f.y},${f.utlost ? 1 : 0}`).join(";");
+    if (nyckel === this.fallNyckel) return;
+    this.fallNyckel = nyckel;
+    this.fallGrupp.clear();
+    for (const f of l.fallor) {
+      let g: THREE.Object3D | null = f.utlost ? M.falla(f.typ) : null;
+      if (!g) {
+        const platta = new THREE.Mesh(geo("fallans platta", () => new THREE.BoxGeometry(0.7, 0.02, 0.7)), this.enkel("fallplatta", "#2a1c1c"));
+        const kant = new THREE.Mesh(geo("fallans kant", () => new THREE.TorusGeometry(0.34, 0.025, 4, 4)), this.enkel("fallkant", "#a8402c"));
+        kant.rotation.x = Math.PI / 2;
+        kant.rotation.z = Math.PI / 4;
+        kant.position.y = 0.02;
+        const grupp = new THREE.Group();
+        grupp.add(platta, kant);
+        g = grupp;
+      }
+      g.position.set(f.x + 0.5, 0.01, f.y + 0.5);
+      this.fallGrupp.add(g);
     }
   }
 

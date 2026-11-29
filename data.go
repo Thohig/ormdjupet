@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -52,6 +52,7 @@ type Data struct {
 	Strid       Striddata         `json:"strid"`
 	Varelser    Varelsedata       `json:"varelser"`
 	Skatter     Skattdata         `json:"skatter"`
+	Fallor      Falldata          `json:"fallor"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -95,7 +96,7 @@ var oversattning = grund.Oversattningsregler{
 	Kod: func(s string) bool {
 		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") ||
 			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden")) ||
-			strings.HasPrefix(s, ".varelser.typer[") && strings.HasSuffix(s, "].id")
+			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id")
 	},
 	Utan: func(s string) bool { return s == ".namn.fornamn" },
 }
@@ -164,6 +165,9 @@ func laggTill(d, del *Data) {
 	if del.Skatter.OppnaSek != 0 {
 		d.Skatter = del.Skatter
 	}
+	if len(del.Fallor.Typer) > 0 {
+		d.Fallor = del.Fallor
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -215,6 +219,7 @@ func (d *Data) kontrollera() error {
 	kontrolleraKlasser(&k, d.Klasser)
 	d.Varelser.kontrollera(&k)
 	d.Skatter.kontrollera(&k)
+	d.Fallor.kontrollera(&k)
 	if d.Strid.Liv < 1 || d.Strid.Liv > 20 {
 		k.Fel("strid.json", "liv ska vara 1–20 (%d)", d.Strid.Liv)
 	}

@@ -9,7 +9,7 @@ import { atgard, oppnaKanal, tillSkalet, type Lage, type Meddelande } from "./gr
 import { byttSprak, forval, laddade, laddaTexter, t } from "./grund/texter";
 import { el, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
-import { PlattKarta, type Chunkvy, type Hog, type Kartvy, type Vandrarvy, type Varelsevy } from "./platt";
+import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartvy, type Vandrarvy, type Varelsevy } from "./platt";
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 
@@ -38,6 +38,7 @@ type Spelvy = {
   tittar?: number;
   varelser?: Varelsevy[];
   hogar?: Hog[];
+  fallor?: Fallvy[];
   guld?: number;
   klasser?: { id: string; namn: string; text: string; styrka: string; svaghet: string }[];
   klass?: Record<string, string>;
@@ -299,7 +300,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     takterPerSteg: s.takterPerSteg ?? 1, pausad: !!v.pausad || v.fas !== "omgang",
     namn: new Map(v.platser.map((p) => [p.nr, p.namn])),
     minne, borta: new Set((s.borta ?? []).map(([x, y]) => x + "," + y)), sken: s.sken ?? [],
-    fackla: s.fackla ?? 0, radie: s.radie ?? 1, varelser: s.varelser ?? [], hogar: s.hogar ?? [],
+    fackla: s.fackla ?? 0, radie: s.radie ?? 1, varelser: s.varelser ?? [], hogar: s.hogar ?? [], fallor: s.fallor ?? [],
   });
   const jag = vandrare.find((w) => w.nr === v.du);
   const slut = v.fas === "slut";

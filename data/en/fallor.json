@@ -1,0 +1,79 @@
+{
+  "_om": "The traps, with only the texts. Each is matched to the Swedish one by id.",
+  "fallor": {
+    "typer": [
+      {
+        "id": "pilar",
+        "namn": "The Arrows",
+        "kort": "arrows from small holes in the wall",
+        "texter": [
+          "Something clicks under your foot, and arrows whistle out of small holes in the wall.",
+          "A slab sinks, and a volley of short arrows shoots out of the wall."
+        ]
+      },
+      {
+        "id": "rasande_golv",
+        "namn": "The Collapsing Floor",
+        "kort": "a floor that gives way",
+        "texter": [
+          "The floor gives way, and you fall a little before you find a hold.",
+          "The slabs sink as if they were soft. It takes a while to climb out."
+        ]
+      },
+      {
+        "id": "ormgrop",
+        "namn": "The Snake Pit",
+        "kort": "a pit full of small snakes",
+        "texter": [
+          "You step into a pit full of small snakes. They bite before you get out.",
+          "The floor was a thin skin over a pit. Small snakes writhe in it."
+        ]
+      },
+      {
+        "id": "dimma",
+        "namn": "The Mist",
+        "kort": "a sweet, yellow-green mist",
+        "texter": [
+          "A sweet, yellow-green mist wells up from the floor. It stings in the lungs, and the legs grow heavy.",
+          "A hiss, and the mist closes around you. Every step is slow for a while."
+        ]
+      },
+      {
+        "id": "morker",
+        "namn": "The Gust",
+        "kort": "a warm gust that puts out the flame",
+        "texter": [
+          "A warm gust sweeps through the passage, and the torch goes out.",
+          "Something breathes out of the wall, warm and damp. The flame dies."
+        ]
+      },
+      {
+        "id": "fallgaller",
+        "namn": "The Portcullis",
+        "kort": "a grate of spiked iron bars",
+        "texter": [
+          "A screech above you, and a grate of spiked iron bars crashes down. It takes time to prise it open.",
+          "The grate slams down. You are stuck for a while."
+        ]
+      },
+      {
+        "id": "klocka",
+        "namn": "The Bell",
+        "kort": "a huge bell in the ceiling",
+        "texter": [
+          "A line at your foot, and high above a huge bell strikes. The sound rolls through the deep. Something has heard it.",
+          "The bell in the ceiling tolls, once, heavily. Far away, something stirs."
+        ]
+      },
+      {
+        "id": "skinn",
+        "namn": "The Skin",
+        "kort": "a huge, transparent skin",
+        "texter": [
+          "You walk straight into a huge, transparent skin that sticks to you. It takes time to tear free.",
+          "Something sticky and almost invisible winds around your legs. You are stuck."
+        ]
+      }
+    ]
+  }
+}

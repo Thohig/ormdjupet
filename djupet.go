@@ -114,6 +114,8 @@ type Chunk struct {
 	Varelser []ChunkVarelse
 	// Kistor är kistorna i salarnas rum: x och y i chunken, och guldet.
 	Kistor [][3]int
+	// Fallor är fällorna på golvet.
+	Fallor []ChunkFalla
 }
 
 // Hållen en fackla vetter åt. Kameran tittar från sydost, så facklorna
@@ -161,6 +163,8 @@ type Djup struct {
 	varelser *Varelsedata
 	// skatter är kistornas siffror, nil för ett djup utan kistor.
 	skatter *Skattdata
+	// fallor är fällornas siffror, nil för ett djup utan fällor.
+	fallor *Falldata
 }
 
 // nyttDjup lägger ut ingångarna och rämnan för fröet. Chunkarna byggs när
@@ -476,9 +480,10 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	if ingang {
 		b.satt(n/2, n/2, rutaTrappa)
 	}
+	losa := dj.losaFacklor(b, cx, cy)
 	return &Chunk{
 		CX: cx, CY: cy, Sort: sorten, Rutor: b.rutor, Facklor: b.facklor, Kistor: b.kistor,
-		Losa: dj.losaFacklor(b, cx, cy), Varelser: dj.lottaVarelser(b, cx, cy),
+		Losa: losa, Varelser: dj.lottaVarelser(b, cx, cy), Fallor: dj.lottaFallor(b, cx, cy, losa),
 	}
 }
 

@@ -53,6 +53,11 @@ type vandrare struct {
 	DogTakt  int `json:"dogTakt,omitempty"`
 	Anfaller int `json:"anfaller,omitempty"`
 	Guld     int `json:"guld,omitempty"`
+	// Fällorna: de vandraren känner till, och till vilken takt hen sitter
+	// fast eller går långsamt (fallor.go).
+	Kanda       map[string]bool `json:"kanda,omitempty"`
+	FastTill    int             `json:"fastTill,omitempty"`
+	LangsamTill int             `json:"langsamTill,omitempty"`
 	// Oppnar är kistan vandraren håller på att öppna (skatter.go).
 	Oppnar *oppning `json:"oppnar,omitempty"`
 	Ingang [2]int   `json:"ingang"`
@@ -100,8 +105,10 @@ type vandring struct {
 	// har vaknat, och NastaID numret nästa varelse får.
 	Varelser []*varelse      `json:"varelser,omitempty"`
 	Vakna    map[string]bool `json:"vakna,omitempty"`
-	// Hogar är guld och packningar som ligger på golvet (strid.go).
-	Hogar   []*hog `json:"hogar,omitempty"`
+	// Hogar är guld och packningar som ligger på golvet (strid.go), och
+	// Utlosta fällorna som har slagit till (fallor.go).
+	Hogar   []*hog          `json:"hogar,omitempty"`
+	Utlosta map[string]bool `json:"utlosta,omitempty"`
 	nastaID int
 	djup    *Djup
 }
@@ -129,6 +136,7 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup.vaggfacklaRadie = d.Sikten.VaggfacklaRadie
 	w.djup.varelser = &d.Varelser
 	w.djup.skatter = &d.Skatter
+	w.djup.fallor = &d.Fallor
 	for _, e := range w.Varelser {
 		w.nastaID = max(w.nastaID, e.ID)
 	}
@@ -329,11 +337,14 @@ func (w *vandring) nastaRuta(v *vandrare) (int, int, bool) {
 			v.Mal, v.vag = nil, nil // en mur går man inte till
 			return 0, 0, false
 		}
-		vag, ok := w.djup.vagen(har, *v.Mal)
+		// Vägen går runt fällor vandraren känner till och som inte har
+		// slagit till.
+		undvik := func(p [2]int) bool { return v.Kanda[chunkNyckel(p[0], p[1])] && !w.Utlosta[chunkNyckel(p[0], p[1])] }
+		vag, ok := w.djup.vagenUndvik(har, *v.Mal, undvik)
 		if !ok {
 			// Ingen hel väg inom sökgränsen: gå mot den ruta som ligger
 			// närmast målet, och sök igen därifrån.
-			vag = w.djup.narmare(har, *v.Mal)
+			vag = w.djup.narmare(har, *v.Mal, undvik)
 			if len(vag) == 0 {
 				v.Mal, v.vag = nil, nil
 				return 0, 0, false
@@ -347,7 +358,11 @@ func (w *vandring) nastaRuta(v *vandrare) (int, int, bool) {
 // stega tar ett steg för vandraren om det är dags och rutan är fri. Står
 // en varelse där svarar den med varelsen, som vandraren då anfaller.
 func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
-	if v.Uppe || v.Dod || takt-v.Steg < d.Takt.TakterPerSteg {
+	tps := d.Takt.TakterPerSteg
+	if takt < v.LangsamTill {
+		tps *= 2
+	}
+	if v.Uppe || v.Dod || takt < v.FastTill || takt-v.Steg < tps {
 		return nil
 	}
 	x, y, ska := w.nastaRuta(v)
@@ -596,7 +611,11 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag bool) ([2]int, bool) {
 
 // vagen ger den kortaste vägen från a till b runt väggarna (A*), utan a
 // och med b, och om det finns någon väg inom sökgränsen.
-func (dj *Djup) vagen(a, b [2]int) ([][2]int, bool) {
+func (dj *Djup) vagen(a, b [2]int) ([][2]int, bool) { return dj.vagenUndvik(a, b, nil) }
+
+// vagenUndvik är vagen, men går inte genom rutor där undvik är sant, utom
+// målet självt.
+func (dj *Djup) vagenUndvik(a, b [2]int, undvik func([2]int) bool) ([][2]int, bool) {
 	if a == b || !dj.Gangbar(b[0], b[1]) {
 		return nil, false
 	}
@@ -617,7 +636,7 @@ func (dj *Djup) vagen(a, b [2]int) ([][2]int, bool) {
 		}
 		for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 			q := [2]int{p[0] + d[0], p[1] + d[1]}
-			if !dj.Gangbar(q[0], q[1]) {
+			if !dj.Gangbar(q[0], q[1]) || undvik != nil && q != b && undvik(q) {
 				continue
 			}
 			ny := kostnad[p] + 1
@@ -634,7 +653,7 @@ func (dj *Djup) vagen(a, b [2]int) ([][2]int, bool) {
 // narmare ger vägen till den ruta inom sökgränsen som ligger närmast b,
 // för ett mål som ligger för långt bort för att hitta hela vägen, eller
 // ingenting om ingen ruta ligger närmare än a.
-func (dj *Djup) narmare(a, b [2]int) [][2]int {
+func (dj *Djup) narmare(a, b [2]int, undvik func([2]int) bool) [][2]int {
 	fran := map[[2]int][2]int{a: a}
 	ko := [][2]int{a}
 	bast, bastAvst := a, avstand(a, b)
@@ -646,7 +665,7 @@ func (dj *Djup) narmare(a, b [2]int) [][2]int {
 		}
 		for _, h := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 			q := [2]int{p[0] + h[0], p[1] + h[1]}
-			if _, sett := fran[q]; sett || !dj.Gangbar(q[0], q[1]) {
+			if _, sett := fran[q]; sett || !dj.Gangbar(q[0], q[1]) || undvik != nil && undvik(q) {
 				continue
 			}
 			fran[q] = p

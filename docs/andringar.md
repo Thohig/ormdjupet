@@ -4,6 +4,14 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Varelserna, steg 5: fällorna.** Åtta fällor (`data/fallor.json`):
+  pilar, ett golv som ger efter, en ormgrop, dimma, en vindpust som
+  släcker facklan, ett fallgaller, en klocka som väcker varelserna inom
+  15 rutor och ett skinn som klistrar fast. Generatorn lägger ut dem,
+  fler längre bort. En fälla syns inom den egna facklans radie; en gömd
+  först bredvid, och för Tjuven två rutor bort. Den slår till en gång,
+  och syns sedan för båda som den ser ut när den har slagit till.
+  Vägsökningen går runt fällor man känner till.
 - **Varelserna, steg 4: guldet och kistorna.** Salarnas rum har kistor
   mot en mur, oftare och rikare längre bort (`data/skatter.json`). Man
   öppnar en med F när man står på eller bredvid den, och står still några

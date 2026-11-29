@@ -50,6 +50,8 @@ type loggrad struct {
 	Varelse string `json:"varelse,omitempty"`
 	Text    string `json:"text,omitempty"`
 	Nr      int    `json:"nr,omitempty"`
+	// Falla är en rad ur data/fallor.json, när en fälla slog till.
+	Falla string `json:"falla,omitempty"`
 }
 
 func nyLobby(d *Data, min int) *lobby {
@@ -173,6 +175,7 @@ type spelarvy struct {
 	Varelser      []varelsevy `json:"varelser,omitempty"` // varelserna man ser
 	Guld          int         `json:"guld"`               // guldet den egna vandraren bär
 	Hogar         []hog       `json:"hogar,omitempty"`    // guld och packningar man ser
+	Fallor        []fallvy    `json:"fallor,omitempty"`   // fällorna man känner till
 }
 
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
@@ -225,6 +228,8 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 		}
 		if r.Varelse != "" {
 			v.Logg = append(v.Logg, l.data.varelseText(r.Varelse, r.Text, r.Nr))
+		} else if r.Falla != "" {
+			v.Logg = append(v.Logg, l.data.fallaText(r.Falla, r.Nr))
 		} else {
 			v.Logg = append(v.Logg, l.data.Text(r.Key, r.Vars...))
 		}
@@ -349,6 +354,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		l.vand.plocka(v, l.data)
 		l.plockaHog(p.Nr, v)
 		l.vand.sikten(v, l.data)
+		l.vand.upptacka(v, l.data)
+		l.utlos(k, p.Nr, v)
 	}
 	l.vand.vakna(l.data)
 	l.vand.varelsernasTakt(k, l.data)
@@ -439,6 +446,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	v.Borta = l.vand.Borta
 	v.Varelser = l.syndaVarelser(jag, takt)
 	v.Guld = jag.Guld
+	v.Fallor = l.kandaFallor(jag)
 	for _, h := range l.vand.Hogar {
 		if jag.ser(h.X, h.Y) {
 			v.Hogar = append(v.Hogar, *h)
