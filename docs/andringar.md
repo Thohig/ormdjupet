@@ -4,6 +4,11 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Kartan, steg 4: webbläsarprovet och dokumentationen.** Kartan går
+  lättare när det går trögt, och utan WebGL ritas den platta kartan.
+  Webbläsarprovet provar kartan snett ovanifrån på dator och telefon,
+  trycker genom kameran och byter nivå. README och CLAUDE.md beskriver
+  kartan.
 - **Kartan, steg 3: kartan snett ovanifrån.** `klient/src/karta3d.ts`
   ritar djupet i three.js i hela fönstret: stengolv, låga murar av
   murverk med ljusare toppar, berget bakom dem, trappan upp med ett ljus i

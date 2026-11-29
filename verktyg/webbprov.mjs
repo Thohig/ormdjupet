@@ -241,12 +241,14 @@ const startDator = (await vandrarna(ramen(dator))).jag;
 const startTelefon = (await vandrarna(telefon.page.mainFrame())).jag;
 await bild("nere");
 
-// Kartan fyller hela fönstret.
+// Kartan ritas snett ovanifrån och fyller hela fönstret.
+const kartyta = () => document.querySelector(".karta3d") || document.getElementById("karta");
 for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.page.mainFrame()]]) {
-  const m = await fran().evaluate(() => {
-    const r = document.getElementById("karta").getBoundingClientRect();
+  if (!(await fran().evaluate(() => window.djupet.karta3d()))) fynna(w.namn, "kartan ritas platt, utan WebGL");
+  const m = await fran().evaluate((sel) => {
+    const r = (document.querySelector(".karta3d") || document.getElementById("karta")).getBoundingClientRect();
     return { w: r.width, h: r.height, fw: innerWidth, fh: innerHeight };
-  });
+  }, null);
   if (Math.abs(m.w - m.fw) > 1 || Math.abs(m.h - m.fh) > 1) fynna(w.namn, `kartan är ${m.w} × ${m.h} i ett fönster på ${m.fw} × ${m.fh}`);
 }
 
@@ -254,8 +256,8 @@ for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.pa
 logga("spelledaren går uppåt med piltangenten");
 // Ramen får tangenterna med ett klick på den egna pricken mitt på kartan,
 // som inte flyttar någon.
-const mitt = await ramen(dator).evaluate(() => document.getElementById("karta").getBoundingClientRect().toJSON());
-await ramen(dator).locator("#karta").click({ position: { x: mitt.width / 2, y: mitt.height / 2 } });
+const mitt = await ramen(dator).evaluate(() => (document.querySelector(".karta3d") || document.getElementById("karta")).getBoundingClientRect().toJSON());
+await ramen(dator).locator(".karta3d, #karta").first().click({ position: { x: mitt.width / 2, y: mitt.height / 2 } });
 await dator.page.keyboard.down("ArrowUp");
 await vanta(1500);
 await dator.page.keyboard.up("ArrowUp");
@@ -265,18 +267,28 @@ if (!(startDator.y - efterTangent.y >= 3)) fynna("spelledaren", `gick inte uppå
 await vanta(600);
 if ((await vandrarna(ramen(dator))).jag.y !== efterTangent.y) fynna("spelledaren", "stannade inte när tangenten släpptes");
 
-logga("telefonen trycker på en ruta två rutor till höger");
-const tryck = await telefon.page.evaluate(() => {
-  const r = document.getElementById("karta").getBoundingClientRect();
-  const storlek = Math.max(20, Math.min(56, Math.min(r.width, r.height) / 13));
-  return { x: r.x + r.width / 2 + 2 * storlek, y: r.y + r.height / 2 };
-});
+logga("telefonen trycker på rutan två steg österut");
+// Kameran måste ha hunnit fram till vandraren innan rutan räknas ut.
+await vanta(800);
+const tryck = await telefon.page.evaluate((p) => window.djupet.skarmpunkt(p.x + 2, p.y), startTelefon);
 await telefon.page.touchscreen.tap(tryck.x, tryck.y);
 await vanta(2000);
 const efterTryck = (await vandrarna(telefon.page.mainFrame())).jag;
 if (efterTryck.x !== startTelefon.x + 2 || efterTryck.y !== startTelefon.y) {
   fynna("telefonen", `gick till ${efterTryck.x},${efterTryck.y} och inte två rutor till höger om ${startTelefon.x},${startTelefon.y}`);
 }
+
+logga("spelledaren byter nivå med Z och knappen");
+const nivaFore = await ramen(dator).evaluate(() => window.djupet.niva());
+await dator.page.keyboard.press("z");
+await vanta(300);
+const nivaZ = await ramen(dator).evaluate(() => window.djupet.niva());
+if (nivaZ === nivaFore) fynna("spelledaren", `Z bytte inte nivå (${nivaFore})`);
+await ramen(dator).click("#zoomIn");
+await vanta(1300);
+const nivaIn = await ramen(dator).evaluate(() => window.djupet.niva());
+if (nivaIn === nivaZ) fynna("spelledaren", `knappen + bytte inte nivå (${nivaZ})`);
+logga(`nivåerna: ${nivaFore}, ${nivaZ}, ${nivaIn}`);
 
 // Båda ser samma sak om varandra.
 const sedd = await vantaPa("telefonen ser spelledaren där hen står", () => telefon.page.mainFrame(),

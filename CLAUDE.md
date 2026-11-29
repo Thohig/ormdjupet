@@ -128,11 +128,18 @@ senare steg fylls i när stegen byggs.
   korsning är **öppen**, **rasad**, **låst** från andra sidan eller
   **gömd**; bara de öppna går att gå igenom än. **Mötesläget** (Möten på
   värdsidan: Sällan, Ibland, Ofta) styr hur ofta de finns och är öppna.
-- **den platta kartan** (`klient/src/platt.ts`): djupet ritat platt
-  ovanifrån i hela fönstret, tills kartan snett ovanifrån kommer i steg 4.
-  Sidan får chunkarna två chunks runt den egna vandraren, var och en en
-  gång. `go run . -karta` ritar djupet som en bild och `-simulera` mäter
-  det.
+- **kartan** (`klient/src/karta3d.ts`, `data/kartan.json`): djupet snett
+  ovanifrån i three.js i hela fönstret, med **murar**, **berget** bakom
+  dem, **facklorna** (lagda av generatorn) och **figurerna**
+  (`klient/src/modeller.ts`). **Ljusbilden** har facklornas sken för
+  området runt kameran; de närmaste facklorna och vandrarnas egna facklor
+  är riktiga ljus, och **månljuset** gör att allt syns tills mörkret kommer.
+  **Kameran** följer den egna vandraren med **nivåerna** Rummet, Nära,
+  Mellan och Långt. Sidan får chunkarna två chunks runt den egna
+  vandraren, var och en en gång.
+- **den platta kartan** (`klient/src/platt.ts`): djupet platt ovanifrån,
+  bara när WebGL saknas. `go run . -karta` ritar djupet som en bild och
+  `-simulera` mäter det.
 - **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
   samma vandring.
 - **tillståndet i fliken** eller **bilden**: en ögonblicksbild av
@@ -162,4 +169,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   karta och simulering. Allt är byggt.
 - [docs/kartan.md](docs/kartan.md): steg 4 i förslaget, kartan snett
   ovanifrån i three.js med kameran som följer vandraren nära, murarna,
-  golvet och facklorna. Väntar på godkännande.
+  golvet och facklorna. Allt är byggt. Nästa steg är vandraren och
+  varelserna; skriv en plan och vänta på godkännande.

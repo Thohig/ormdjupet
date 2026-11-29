@@ -16,10 +16,13 @@ och varje steg har en egen plan i `docs/`. Det här är byggt:
   upp igen,
 - och generatorn ([generatorn.md](docs/generatorn.md)): djupet i chunks
   från fröet, med rum, korridorer och grottor, två ingångar långt isär och
-  en rämna mellan dem som bara går att korsa vid korsningarna. Det ritas
-  platt på en karta som fyller fönstret.
+  en rämna mellan dem som bara går att korsa vid korsningarna,
+- och kartan ([kartan.md](docs/kartan.md)): djupet snett ovanifrån i
+  three.js i hela fönstret, med murar, stengolv och facklor, och en kamera
+  som följer vandraren nära.
 
-Nästa steg är kartan snett ovanifrån med three.js. Vad som är nytt står i
+Nästa steg är vandraren och varelserna: klasserna, strid, fällorna,
+facklan som brinner ner och mörkret. Vad som är nytt står i
 [docs/andringar.md](docs/andringar.md).
 
 Djupet är inspirerat av två tidigare projekt, Ormtornet och Balen.
@@ -55,6 +58,12 @@ anslutningen tar AI:n över efter så många sekunder som står under
 Frånvarande vandrare och låter vandraren stå kvar; är ingen människa
 ansluten står allt still. Möten på värdsidan (Sällan, Ibland, Ofta) säger
 hur ofta rämnan mellan er går att korsa.
+
+Kartan följer den egna vandraren. Knapparna + och − uppe till höger,
+tangenterna Z, + och −, hjulet och två fingrar byter hur nära den går:
+Rummet (bara på telefonen), Nära, Mellan och Långt. Valet sparas i
+webbläsaren. Går kartan trögt slås konturerna och skuggorna av, och utan
+WebGL ritas den platt.
 
 ### Flaggor
 
@@ -224,6 +233,8 @@ svenska texten saknar.
 - `djupet.json` djupet: chunkarnas storlek, portarna mellan dem, salarna
   och grottorna, hur ofta de kommer efter avståndet från ingångarna,
   ingångarnas avstånd och mötesläget
+- `kartan.json` kartan snett ovanifrån: kamerans nivåer och tider,
+  murarnas höjd, färgerna, ljuset och gränsen för när den går lättare
 - `natet.json` Nostr-reläerna; byt ut ett som slutar svara
 
 ## Struktur
@@ -235,7 +246,8 @@ svenska texten saknar.
   websocketen
 - `main.go` den lokala servern och flaggorna
 - `lobby.go` lobbyn, Djupet ovanpå grunden
-- `djupet.go` generatorn: chunkarna, portarna, salarna, grottorna,
+- `kartan.go` kontrollen av `data/kartan.json`
+- `djupet.go` generatorn: chunkarna, portarna, salarna, grottorna, facklorna,
   ingångarna, rämnan och korsningarna, med `kartbild.go` (`-karta`) och
   `djupsimulering.go` (`-simulera`)
 - `vandring.go` vandringen i djupet: önskemålen, stegen, vägen runt
@@ -248,8 +260,9 @@ svenska texten saknar.
   - `klient/src/grund/` grunden i TypeScript: texterna, vägen till
     kvällen, skalet, workern, WebRTC, ljudet, och kameran och stilen för
     kartan som kommer
-  - `index.html` och `src/spelarsida.ts` spelarsidan, och `src/platt.ts`
-    den platta kartan som vandringen ritas på
+  - `index.html` och `src/spelarsida.ts` spelarsidan, `src/karta3d.ts`
+    kartan snett ovanifrån med `src/modeller.ts` (figurerna), och
+    `src/platt.ts` den platta kartan utan WebGL
   - `vardsida.html` och `src/vardsida.ts` värdsidan
 - `wasm.go` Djupet i skalet, byggt till WebAssembly
   - `grund/wasm/` bryggan mellan workern och kvällen

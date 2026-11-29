@@ -1,6 +1,6 @@
 # Kartan
 
-Status: förslag 2026-11-29, väntar på godkännande. Inget är byggt.
+Status: godkänd 2026-11-29 med förslagen på frågorna. Allt i Stegen är byggt 2026-11-29.
 
 Det här är steg 4 i [forslag.md](forslag.md), Kartan: djupet snett
 ovanifrån i three.js, med Ormtornets kamera som följer vandraren nära,
@@ -120,15 +120,30 @@ Facklorna är innehåll och läggs av generatorn i Go, så att båda ser samma:
 
 ## Stegen
 
-Varje delsteg blir en commit, och jag stannar när allt är byggt.
+Varje delsteg är en commit, och jag stannar när allt är byggt.
 
-1. **Facklorna i generatorn,** med data, tester och `-karta`.
-2. **Kameran i grunden:** mjuk följning och zoom, och dragen av.
+1. **Facklorna i generatorn,** med data, tester och `-karta`. Byggt
+   2026-11-29.
+2. **Kameran i grunden:** mjuk följning och zoom, och dragen av. Byggt
+   2026-11-29: `glid`, `zoomaTill` med `steg`, `vidZoom` och
+   `dragning`.
 3. **Kartan:** `klient/src/karta3d.ts` med chunkarna, murarna, golvet,
    trappan, korsningarna, ljuset, facklorna och figurerna, och
-   `kamera.ts` med nivåerna. *Prova:* `./starta.sh` och två flikar.
+   `kamera.ts` med nivåerna. *Prova:* `./starta.sh` och två flikar. Byggt
+   2026-11-29. Två saker blev annorlunda än planen: nivåerna ligger i
+   `karta3d.ts` och inte i en egen `kamera.ts`, eftersom de är få rader;
+   och ljusbilden är en för området runt kameran (fem gånger fem chunks)
+   i stället för en per chunk, så att skenet går över chunkarnas kanter
+   utan skarvar. Rombens hörn skärs inte av; nivåernas spann gör samma
+   sak i en värld utan rum.
 4. **Lättare när det går trögt, den platta kartan utan WebGL,
-   webbläsarprovet och dokumentationen.**
+   webbläsarprovet och dokumentationen.** Byggt 2026-11-29. Kartan går
+   lättare när medianen av 40 bildrutor är över 40 ms. Webbläsarprovet
+   ser att kartan ritas i WebGL och fyller fönstret på dator och telefon,
+   trycker på en ruta genom kameran, byter nivå med Z och knappen +, och
+   mäter bildrutan på telefonen: runt 32 ms i Chromiums programritade
+   WebGL, som är långsammare än en riktig telefon. Inga fynd på båda
+   språken.
 
 ## Frågor och förslag
 
