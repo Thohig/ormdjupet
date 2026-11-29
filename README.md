@@ -31,10 +31,13 @@ och varje steg har en egen plan i `docs/`. Det här är byggt:
 - och spåren av den andra ([sparen.md](docs/sparen.md)): fotspår,
   facklor på väggen, ristade tecken, lämnade facklor, ljud genom väggarna,
   mötet med kartorna som ritas av, och den dödas viskning,
-- och spelkorten ([spelkorten.md](docs/spelkorten.md)): ett kort när
-  något ändrar dig, och klasskorten i lobbyn.
+- spelkorten ([spelkorten.md](docs/spelkorten.md)): ett kort när
+  något ändrar dig, och klasskorten i lobbyn,
+- och AI-kamraten med personligheter ([ai.md](docs/ai.md)): den
+  försiktiga, den giriga och den nyfikna, som läser tecknen, följer med
+  vid mötet och håller avståndet som Magiker.
 
-Nästa steg är steg 8 i förslaget: AI-kamraten med personligheter. Vad som är nytt står i
+Nästa steg är steg 9 i förslaget: slutet, med krönikan och GitHub Pages. Vad som är nytt står i
 [docs/andringar.md](docs/andringar.md).
 
 Djupet är inspirerat av två tidigare projekt, Ormtornet och Balen.
@@ -118,6 +121,13 @@ och avstånd men utan namn. När ni ser varandra står det stort på skärmen,
 och ni ritar av varandras kartor till pergamentet. Två som står nära
 varandra vilar dubbelt så fort, och den som når en död vandrare får en
 sista viskning. Öppnade kistor och fallna varelser ligger kvar.
+
+AI-kamraten har en personlighet: den försiktiga vänder tidigt, den giriga
+går långt efter guld, och den nyfikna letar efter dig och följer dina
+spår. Spelledaren väljer den under AI-kamratens sätt på värdsidan, eller
+låter slumpen välja, och den står bredvid AI:ns namn och klass i lobbyn.
+AI:n läser dina tecken (Fara, Vänta, pilen och Hem), följer med en stund
+när ni möts, och stannar ibland och lyssnar.
 
 Loggen berättar vad som hände, och ett spelkort visar vad det gjorde med
 dig: det vänds upp till höger ovanför minikartan med en bild, en rubrik och
@@ -230,8 +240,9 @@ hur långt från ingången de kom, hur många väggfacklor de tog, hur många
 som gick i mörker, hur länge vandringen varade, hur många som dog per
 klass, hur mycket guld som kom upp, hur många tecken och facklor AI:n
 lämnade och hur ofta den följde spår, och hur ofta de möts när AI:n inte
-följer spår. Ändra siffrorna i
-`data/sikten.json` (bland dem `ai_langst_bort`), `data/djupet.json`,
+följer spår, och dödsfallen, guldet och hur långt de kom per
+personlighet. `-personlighet forsiktig,girig` väljer personligheterna för
+de två. Ändra siffrorna i `data/ai.json`, `data/djupet.json`,
 `data/varelser.json`, `data/strid.json` och de andra, och kör igen.
 
 ### Kontrollerna
@@ -333,8 +344,7 @@ svenska texten saknar.
 
 - `spelarsidan.json` och `vardsidan.json` sidornas texter
 - `namn.json` förnamnen och tillnamnen som vandrarna får
-- `takt.json` takterna i sekunden, hur många takter ett steg tar och hur
-  AI-kamraten vandrar
+- `takt.json` takterna i sekunden och hur många takter ett steg tar
 - `djupet.json` djupet: chunkarnas storlek, portarna mellan dem, salarna
   och grottorna, hur ofta de kommer efter avståndet från ingångarna,
   ingångarnas avstånd och mötesläget
@@ -342,8 +352,9 @@ svenska texten saknar.
   murarnas höjd, färgerna, ljuset och gränsen för när den går lättare,
   och minikartan, pergamentet och nålarna
 - `sikten.json` facklans tid och radier, hur långt väggfacklorna lyser,
-  hur långt man högst ser, hur många facklor man bär, och när AI:n vänder
-  hem och tar en fackla
+  hur långt man högst ser och hur många facklor man bär
+- `ai.json` AI-kamraten: personligheterna med sina siffror och klasser,
+  hur länge den står still och när den tar en väggfackla
 - `klasser.json` de tre klasserna: liv, kraft, försvar, slagets tid och
   förmågorna
 - `varelser.json` varelserna: hur många per chunk, värdena, fart, syn,
@@ -382,6 +393,8 @@ svenska texten saknar.
   och AI:ns spår
 - `spelkort.go` spelkorten: vad som ger ett kort, och kontrollen av
   motiven
+- `ai.go` AI-kamratens personligheter, tecknen den läser, mötet och det
+  som gör den till en person
 - `pergamentet.go` det kartorna behöver av kvällen: nålarna, var man
   senast såg den andra och de utforskade chunkarna efter en omladdning
 - `klasser.go`, `varelser.go`, `strid.go`, `skatter.go` och `fallor.go`

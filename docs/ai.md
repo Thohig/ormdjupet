@@ -1,6 +1,6 @@
 # AI-kamraten med personligheter
 
-Status: förslag, väntar på godkännande.
+Status: godkänd 2026-11-29 med förslagen på frågorna. Allt är byggt.
 
 Det här är steg **8** i [forslag.md](forslag.md). AI-kamraten ska kännas
 som en person där nere, inte som en perfekt spelare. Mycket finns redan:
@@ -98,6 +98,24 @@ Varje delsteg blir en commit, och jag stannar när allt är byggt.
 4. **Som en person:** att stanna och lyssna, titta runt och inte alltid gå
    kortaste vägen, och Magikern som håller avståndet.
 5. **Robotarna, webbläsarprovet och dokumentationen.**
+
+## Så blev det
+
+- **Siffrorna** justerades efter simuleringen: den försiktiga går 160
+  rutor, den giriga flyr vid drygt hälften av liven och den nyfikna vid
+  sex tiondelar, och letar lite mindre (`leta` 0,8).
+- **Simuleringen** (`-simulera 40 -ai 2 -fro 1`) efter steget: ungefär var
+  fjärde dör (20–25 av 80). Den försiktiga dör nästan aldrig men tar upp
+  minst guld (median 15–24), den giriga dör oftast (13–15 av 28) och tar
+  upp mest, och den nyfikna ligger mellan. Det följer mest klassen:
+  Tjuven dör oftast (16–17 av 32), Magikern nu sällan (3–7 av 24) sedan
+  den backar, och Legoknekten nästan aldrig. Mötena mellan två
+  AI-vandrare är fortfarande sällsynta (0–2 %), så att följa med vid
+  mötet syns nästan bara med en människa.
+- **Vandringarna** blev längre, median runt fyra minuter, eftersom AI:n
+  stannar, lyssnar och ser sig om.
+- **Hem** får AI:n att vända om den har gått mer än halva sin väg.
+- **AI:n som tar över** en frånvarande människa står kvar, som förut.
 
 ## Frågor och förslag
 

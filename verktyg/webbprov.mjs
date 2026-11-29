@@ -203,6 +203,14 @@ const lank = await ramen(dator).evaluate(() => document.getElementById("adresser
 if (!/#rum=[a-z0-9]{20}&nyckel=[a-z0-9]{20}$/.test(lank)) fynna("spelledaren", `länken ser fel ut: ${lank}`);
 await granska(dator, ramen(dator), "värdsidan");
 
+// AI-kamratens personlighet: slumpen och de tre, och valet sparas.
+logga("spelledaren väljer AI-kamratens personlighet");
+const personligheter = await ramen(dator).evaluate(() => [...document.querySelectorAll("#personlighet option")].map((o) => o.value));
+if (personligheter.length < 4 || personligheter[0] !== "slump") fynna("spelledaren", `personligheterna att välja: ${personligheter.join(", ")}`);
+await ramen(dator).selectOption("#personlighet", "nyfiken");
+const valdes = await vantaPa("personligheten sparad", () => ramen(dator), () => document.getElementById("sparat").textContent !== "", null, 5);
+if (valdes) logga("personligheten sparades");
+
 // --- Den andra kommer med länken --------------------------------------
 
 logga("telefonen öppnar länken");

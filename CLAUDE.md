@@ -154,7 +154,7 @@ senare steg fylls i när stegen byggs.
   (`Regler.BaraAI`), och värdsidans **Titta** öppnar spelarsidan som
   **åskådare** (`?titta=0`) med den vandrarens sikt. **AI:n utforskar**
   kanten av det den har sett, åt den andras håll, och vänder hem när
-  facklorna inte räcker eller efter `ai_langst_bort` rutor.
+  facklorna inte räcker eller efter personlighetens `langst_bort` rutor.
   `-simulera 200 -ai 2` mäter hur ofta två AI-vandrare möts.
 - **den platta kartan** (`klient/src/platt.ts`): djupet platt ovanifrån,
   bara när WebGL saknas. `go run . -karta` ritar djupet som en bild och
@@ -197,6 +197,12 @@ senare steg fylls i när stegen byggs.
   Kort nära varandra hamnar i **raden**; de **stora korten** (mötet,
   döden, uppe) står mitt på kartan, och **minikorten** visar sig stora vid
   ett tryck. **Klasskorten** i lobbyn är spelkort.
+- **personligheten** (`ai.go`, `data/ai.json`): AI-kamratens sätt, **den
+  försiktiga**, **den giriga** eller **den nyfikna**, som spelledaren
+  väljer på värdsidan eller slumpen. Den avgör hur långt AI:n går, när den
+  vänder och flyr, guldet, hur den letar efter den andra och följer spår,
+  och klassen den väljer. AI:n **läser tecknen** och **följer med** en
+  stund vid mötet.
 - **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
   samma vandring.
 - **tillståndet i fliken** eller **bilden**: en ögonblicksbild av
@@ -246,5 +252,4 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   byggt.
 - [docs/ai.md](docs/ai.md): steg 8 i förslaget, AI-kamraten med
   personligheter (försiktig, girig, nyfiken) i `data/ai.json`, som läser
-  tecknen, följer med vid mötet och känns som en person. Förslag; väntar
-  på godkännande.
+  tecknen, följer med vid mötet och känns som en person. Allt är byggt.

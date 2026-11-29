@@ -4,6 +4,13 @@ Nyast först.
 
 ## 2026-11-29
 
+- **AI-kamraten med personligheter, steg 8** (docs/ai.md). Den
+  försiktiga, den giriga och den nyfikna i `data/ai.json`, valda på
+  värdsidan eller av slumpen och synliga i lobbyn, med klassen efter
+  personligheten. AI:n läser tecknen, följer med vid mötet, stannar och
+  lyssnar, ser sig om, går inte alltid kortaste vägen, och som Magiker
+  backar den från varelserna. AI-siffrorna från `sikten.json` och
+  `takt.json` ligger nu i `ai.json`.
 - **Spelkorten, steg 7** (docs/spelkorten.md). Ett kort när något ändrar
   dig, med Ormtornets ram och motiv i TypeScript och nya motiv: facklan,
   varelserna, striden, fällorna, guldet, spåren, mötet, döden och att gå
