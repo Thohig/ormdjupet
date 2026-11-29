@@ -115,8 +115,10 @@ type vandring struct {
 	// Utlosta fällorna som har slagit till (fallor.go).
 	Hogar   []*hog          `json:"hogar,omitempty"`
 	Utlosta map[string]bool `json:"utlosta,omitempty"`
-	nastaID int
-	djup    *Djup
+	// Uppsatta är facklorna vandrarna har satt upp på murarna (sparen.go).
+	Uppsatta []*uppsatt `json:"uppsatta,omitempty"`
+	nastaID  int
+	djup     *Djup
 }
 
 // nyVandring bygger djupet och ställer var och en vid sin ingång.
@@ -148,6 +150,14 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	}
 	for _, p := range w.Borta {
 		w.djup.borta[p] = true
+	}
+	w.djup.uppsatta, w.djup.uppsattHall = map[[2]int]bool{}, map[[2]int]int{}
+	for _, u := range w.Uppsatta {
+		p := [2]int{u.X, u.Y}
+		w.djup.uppsattHall[p] = u.Hall
+		if u.Slocknar > k.Takt() {
+			w.djup.uppsatta[p] = true
+		}
 	}
 }
 

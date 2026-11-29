@@ -52,6 +52,7 @@ type Byggd = {
   grupp: THREE.Group;
   facklor: { p: THREE.Vector3; x: number; y: number; grupp: THREE.Group }[];
   synliga: { x: number; y: number; o: THREE.Object3D }[]; // det som bara syns där man har sett
+  kanTas: string[]; // "x,y" för det som kan tas eller öppnas: chunken byggs om när det har tagits
 };
 
 // Siktbilden i shadern: den förra och den nya blandas, och det man aldrig
@@ -165,6 +166,10 @@ export class Karta3d implements Kartvy {
   // Den andras fotspår: en form per ålder, så att de äldre är blekare.
   private sparFormer: THREE.InstancedMesh[] = [];
   private sparNyckel = "";
+  // Facklorna vandrarna har satt upp, och de tända som lyser.
+  private uppsattGrupp = new THREE.Group();
+  private uppsattNyckel = "";
+  private uppsattaLjus: { p: THREE.Vector3; x: number; y: number; hall: number }[] = [];
   private material = new Map<string, THREE.Material>();
   private flamma = new THREE.MeshBasicMaterial({ color: K.farger.flamma });
   private skenMaterial = new THREE.SpriteMaterial({ map: sken(), color: K.farger.flamma, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -202,7 +207,7 @@ export class Karta3d implements Kartvy {
 
     this.sol.castShadow = true;
     this.sol.shadow.mapSize.set(1024, 1024);
-    this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp, this.hogGrupp, this.fallGrupp);
+    this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp, this.hogGrupp, this.fallGrupp, this.uppsattGrupp);
     // Fotspåren: två avlånga avtryck, som pekar mot −z innan de vrids.
     const fot = (x: number, z: number) => {
       const g = new THREE.CircleGeometry(0.075, 8);
@@ -475,23 +480,29 @@ export class Karta3d implements Kartvy {
       m.castShadow = true;
       grupp.add(m);
     }
-    // Facklorna på murarna, mot kameran, och de släckta på golvet, utom de
-    // som har tagits.
+    // Facklorna på murarna, mot kameran, och de släckta på golvet. En
+    // tagen fackla lämnar ett tomt fäste, och en öppnad kista står kvar
+    // öppen (docs/sparen.md).
     const facklor: Byggd["facklor"] = [];
+    const kanTas: string[] = [];
     for (const [fx, fy, hall] of c.facklor) {
       const x = ox + fx, z = oz + fy;
-      if (borta.has(x + "," + z)) continue;
-      const p = hall === SODER ? new THREE.Vector3(x + 0.5, H * 0.82, z + 1.06) : new THREE.Vector3(x + 1.06, H * 0.82, z + 0.5);
-      const f = this.fackla(p, hall);
+      const tagen = borta.has(x + "," + z);
+      const p = this.facklansPlats(x, z, hall);
+      const f = this.fackla(p, hall, tagen);
       grupp.add(f);
-      facklor.push({ p, x, y: z, grupp: f });
+      if (!tagen) {
+        facklor.push({ p, x, y: z, grupp: f });
+        kanTas.push(x + "," + z);
+      }
       synliga.push({ x, y: z, o: f });
     }
     for (const [fx, fy] of c.kistor ?? []) {
       const x = ox + fx, z = oz + fy;
-      if (borta.has(x + "," + z)) continue;
-      const k = this.kista(x, z);
+      const oppnad = borta.has(x + "," + z);
+      const k = this.kista(x, z, oppnad);
       grupp.add(k);
+      if (!oppnad) kanTas.push(x + "," + z);
       synliga.push({ x, y: z, o: k });
     }
     for (const [fx, fy] of c.losa ?? []) {
@@ -499,10 +510,16 @@ export class Karta3d implements Kartvy {
       if (borta.has(x + "," + z)) continue;
       const f = this.losFackla(x, z);
       grupp.add(f);
+      kanTas.push(x + "," + z);
       synliga.push({ x, y: z, o: f });
     }
     this.scene.add(grupp);
-    return { grupp, facklor, synliga };
+    return { grupp, facklor, synliga, kanTas };
+  }
+
+  // facklansPlats är var en fackla på muren (x, z) sitter, åt hållet.
+  private facklansPlats(x: number, z: number, hall: number): THREE.Vector3 {
+    return hall === SODER ? new THREE.Vector3(x + 0.5, H * 0.82, z + 1.06) : new THREE.Vector3(x + 1.06, H * 0.82, z + 0.5);
   }
 
   private enkel(namn: string, farg: string): THREE.Material {
@@ -517,7 +534,7 @@ export class Karta3d implements Kartvy {
   }
 
   // kista är en kista av trä med järnband, som står på golvet.
-  private kista(x: number, z: number): THREE.Group {
+  private kista(x: number, z: number, oppen = false): THREE.Group {
     const g = new THREE.Group();
     g.position.set(x + 0.5, 0, z + 0.5);
     g.rotation.y = ((x * 5 + z * 3) % 4) * (Math.PI / 2);
@@ -525,10 +542,21 @@ export class Karta3d implements Kartvy {
     lada.position.y = 0.15;
     const lock = new THREE.Mesh(geo("kistans lock", () => new THREE.CylinderGeometry(0.2, 0.2, 0.6, 10, 1, false, 0, Math.PI)), this.enkel("kistträ", "#7a5230"));
     lock.rotation.z = Math.PI / 2;
-    lock.position.y = 0.3;
     const band = new THREE.Mesh(geo("kistans band", () => new THREE.BoxGeometry(0.62, 0.32, 0.06)), this.enkel("galler", K.farger.galler));
     band.position.y = 0.16;
-    g.add(lada, lock, band);
+    // Locket sitter på ett gångjärn baktill; en öppnad kista står med
+    // locket bakåtfällt och mörkt och tomt inuti.
+    const ganjarn = new THREE.Group();
+    ganjarn.position.set(0, 0.3, -0.2);
+    lock.position.set(0, 0, 0.2);
+    ganjarn.add(lock);
+    if (oppen) {
+      ganjarn.rotation.x = -1.9;
+      const tom = new THREE.Mesh(geo("kistans insida", () => new THREE.BoxGeometry(0.54, 0.02, 0.34)), this.enkel("kol", "#2a2220"));
+      tom.position.y = 0.305;
+      g.add(tom);
+    }
+    g.add(lada, ganjarn, band);
     g.traverse((o) => (o.castShadow = true));
     return g;
   }
@@ -548,13 +576,21 @@ export class Karta3d implements Kartvy {
     return g;
   }
 
-  // fackla är en fackla i ett järn på muren, med en låga och ett sken.
-  private fackla(p: THREE.Vector3, hall: number): THREE.Group {
+  // fackla är en fackla i ett järn på muren, med en låga och ett sken, eller
+  // ett tomt fäste med en förkolnad stump när den är tagen eller utbrunnen.
+  private fackla(p: THREE.Vector3, hall: number, tom = false): THREE.Group {
     const g = new THREE.Group();
     g.position.copy(p);
     if (hall !== SODER) g.rotation.y = Math.PI / 2;
     const jarn = new THREE.Mesh(geo("facklejärn", () => new THREE.BoxGeometry(0.06, 0.06, 0.2)), this.enkel("galler", K.farger.galler));
     jarn.position.set(0, -0.05, -0.05);
+    if (tom) {
+      const stump = new THREE.Mesh(geo("fackelstump", () => new THREE.CylinderGeometry(0.03, 0.025, 0.1, 6)), this.enkel("kol", "#2a2220"));
+      stump.position.set(0, -0.01, 0.0);
+      stump.rotation.x = 0.35;
+      g.add(jarn, stump);
+      return g;
+    }
     const skaft = new THREE.Mesh(geo("fackelskaft", () => new THREE.CylinderGeometry(0.035, 0.025, 0.28, 6)), this.enkel("tra", "#5a3e24"));
     skaft.position.set(0, 0.06, 0.04);
     skaft.rotation.x = 0.35;
@@ -586,10 +622,12 @@ export class Karta3d implements Kartvy {
       for (let x = cx - r; x <= cx + r; x++) {
         const c = this.data.get(x + "," + y);
         if (!c) continue;
-        for (const [fx, fy, hall] of c.facklor) {
-          if (this.lage!.borta.has(x * n + fx + "," + (y * n + fy))) continue;
-          const px = x * n + fx + (hall === SODER ? 0 : 1);
-          const pz = y * n + fy + (hall === SODER ? 1 : 0);
+        const ljus = c.facklor.filter(([fx, fy]) => !this.lage!.borta.has(x * n + fx + "," + (y * n + fy))).map(([fx, fy, hall]) => [x * n + fx, y * n + fy, hall]);
+        // De uppsatta facklorna i chunken lyser också.
+        for (const u of this.uppsattaLjus) if (Math.floor(u.x / n) === x && Math.floor(u.y / n) === y) ljus.push([u.x, u.y, u.hall]);
+        for (const [wx, wy, hall] of ljus) {
+          const px = wx + (hall === SODER ? 0 : 1);
+          const pz = wy + (hall === SODER ? 1 : 0);
           for (let dz = -rad; dz <= rad; dz++) {
             for (let dx = -rad; dx <= rad; dx++) {
               const tx = px + dx - ox, tz = pz + dz - oz;
@@ -689,6 +727,7 @@ export class Karta3d implements Kartvy {
     this.ritaHogar(l);
     this.ritaFallor(l);
     this.ritaSpar(l, takt);
+    this.ritaUppsatta(l);
     for (const [nr, a] of this.aktorer) {
       if (sedda.has(nr)) continue;
       this.scene.remove(a.figur.grupp);
@@ -723,7 +762,7 @@ export class Karta3d implements Kartvy {
     if (l.borta.size !== this.bortaAntal) {
       this.bortaAntal = l.borta.size;
       for (const [k, b] of [...this.byggda]) {
-        if (b.facklor.some((f) => l.borta.has(f.x + "," + f.y)) || b.synliga.some((s) => l.borta.has(s.x + "," + s.y))) this.slapp(k);
+        if (b.kanTas.some((s) => l.borta.has(s))) this.slapp(k);
       }
     }
     if (narmast) this.byggda.set(narmast.cx + "," + narmast.cy, this.bygg(narmast));
@@ -738,6 +777,7 @@ export class Karta3d implements Kartvy {
     this.skenMaterial.opacity = 0.5 * fladder;
     const alla: THREE.Vector3[] = [];
     for (const b of this.byggda.values()) for (const f of b.facklor) if (l.minne.harSett(f.x, f.y)) alla.push(f.p);
+    for (const u of this.uppsattaLjus) if (l.minne.harSett(u.x, u.y)) alla.push(u.p);
     alla.sort((a, b) => a.distanceToSquared(mitt) - b.distanceToSquared(mitt));
     this.ljus.forEach((ljus, i) => {
       const p = alla[i];
@@ -829,8 +869,9 @@ export class Karta3d implements Kartvy {
       v.figur.grupp.position.copy(p);
       v.figur.grupp.rotation.y = v.vinkel;
       if (e.liv <= 0) {
-        // Varelsen faller på sitt eget sätt, eller framåt.
-        if (v.dog === null) v.dog = t;
+        // Varelsen faller på sitt eget sätt, eller framåt. Den som föll för
+        // länge sedan ligger redan.
+        if (v.dog === null) v.dog = e.dog !== undefined && takt - e.dog > 10 ? t - 1000 : t;
         const fall = Math.min(1, (t - v.dog) / 900);
         if (v.figur.dor) v.figur.dor(fall);
         else {
@@ -871,6 +912,28 @@ export class Karta3d implements Kartvy {
       }
       g.position.set(f.x + 0.5, 0.01, f.y + 0.5);
       this.fallGrupp.add(g);
+    }
+  }
+
+  // ritaUppsatta ritar facklorna vandrarna har satt upp, tända eller
+  // utbrunna, när de har ändrats. De tända lyser som väggfacklorna.
+  private ritaUppsatta(l: Kartlage) {
+    const lista = l.uppsatta ?? [];
+    const nyckel = lista.map((u) => `${u.x},${u.y},${u.tand ? 1 : 0}`).join(";");
+    for (const c of this.uppsattGrupp.children) c.visible = l.minne.harSett(c.userData.x, c.userData.y);
+    if (nyckel === this.uppsattNyckel) return;
+    this.uppsattNyckel = nyckel;
+    this.ljusNyckel = ""; // ljusbilden räknas om
+    this.uppsattGrupp.clear();
+    this.uppsattaLjus = [];
+    for (const u of lista) {
+      const p = this.facklansPlats(u.x, u.y, u.hall);
+      const f = this.fackla(p, u.hall, !u.tand);
+      f.userData.x = u.x;
+      f.userData.y = u.y;
+      f.visible = l.minne.harSett(u.x, u.y);
+      this.uppsattGrupp.add(f);
+      if (u.tand) this.uppsattaLjus.push({ p, x: u.x, y: u.y, hall: u.hall });
     }
   }
 

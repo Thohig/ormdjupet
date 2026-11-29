@@ -376,18 +376,19 @@ type varelsevy struct {
 	Max   int    `json:"max"`
 	Slag  int    `json:"slag"`
 	Traff int    `json:"traffad"`
+	Dog   int    `json:"dog,omitempty"` // takten då den dog
 }
 
 // syndaVarelser ger varelserna vandraren ser.
 func (l *lobby) syndaVarelser(jag *vandrare, takt int) []varelsevy {
 	var ut []varelsevy
 	for _, e := range l.vand.Varelser {
-		// En död varelse syns en stund, så att den hinner falla.
-		if e.Liv <= 0 && takt-e.Dog > l.data.takter(l.data.Strid.FallSek) || !jag.ser(e.X, e.Y) {
+		// En död varelse ligger kvar där den föll (docs/sparen.md).
+		if !jag.ser(e.X, e.Y) {
 			continue
 		}
 		if t := l.data.varelsetyp(e.Typ); t != nil {
-			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.data.takter(t.StegSek), e.Liv, t.Liv, e.Slag, e.Traffad})
+			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.data.takter(t.StegSek), e.Liv, t.Liv, e.Slag, e.Traffad, e.Dog})
 		}
 	}
 	return ut

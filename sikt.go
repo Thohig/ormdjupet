@@ -176,6 +176,12 @@ func (dj *Djup) upplystNu(x, y int) bool {
 			}
 		}
 	}
+	// Facklorna vandrarna har satt upp (sparen.go).
+	for p := range dj.uppsatta {
+		if abs(p[0]-x) <= r && abs(p[1]-y) <= r && dj.ljusFran(p[0], p[1], dj.uppsattHall[p])[[2]int{x, y}] {
+			return true
+		}
+	}
 	return false
 }
 

@@ -36,7 +36,11 @@ export type Varelsevy = {
   max: number;
   slag: number;
   traffad: number;
+  dog?: number; // takten då den dog
 };
+
+// Uppsattvy är en fackla en vandrare har satt upp på en mur (sparen.go).
+export type Uppsattvy = { x: number; y: number; hall: number; tand?: boolean };
 
 // Fallvy är en fälla man känner till (fallvy i fallor.go).
 export type Fallvy = { x: number; y: number; typ: string; utlost?: boolean };
@@ -90,6 +94,7 @@ export type Kartlage = {
   nalar?: Nal[];
   senast?: Senast;
   spar?: Sparvy[];
+  uppsatta?: Uppsattvy[];
 };
 
 // Rutornas färger (rutorna i djupet.go). En gömd korsning kommer som vägg.

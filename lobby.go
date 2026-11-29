@@ -175,6 +175,8 @@ type spelarvy struct {
 	Senast        *senast     `json:"senast,omitempty"`   // var och när man senast såg den andra (pergamentet.go)
 	Nalar         []nal       `json:"nalar,omitempty"`    // nålarna man har satt på pergamentet
 	Spar          []sparvy    `json:"spar,omitempty"`     // den andras fotspår där man ser (sparen.go)
+	Uppsatta      []uppsattvy `json:"uppsatta,omitempty"` // facklorna vandrarna har satt upp, nära
+	KanSatta      bool        `json:"kanSatta,omitempty"` // F sätter upp en fackla på muren
 	Varelser      []varelsevy `json:"varelser,omitempty"` // varelserna man ser
 	Guld          int         `json:"guld"`               // guldet den egna vandraren bär
 	Hogar         []hog       `json:"hogar,omitempty"`    // guld och packningar man ser
@@ -188,7 +190,7 @@ type chunkvy struct {
 	CY      int      `json:"cy"`
 	Sort    string   `json:"sort"`
 	Rutor   string   `json:"rutor"`
-	Facklor [][3]int `json:"facklor"` // x och y i chunken, och hållet (djupet.go)
+	Facklor [][3]int `json:"facklor"` // x och y i chunken, och hållet (djupet.go); de tagna står i borta
 	Sett    string   `json:"sett"`    // det vandraren har sett i chunken, en bit per ruta (sikt.go)
 	Losa    [][2]int `json:"losa"`    // släckta facklor på golvet, x och y i chunken
 	Kistor  [][3]int `json:"kistor"`  // kistorna: x och y i chunken, och guldet; de öppnade står i borta
@@ -334,9 +336,10 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		if ok {
 			switch o {
 			case "ta":
-				// F öppnar en kista bredvid, eller tar en väggfackla.
-				if !l.vand.borjaOppna(v, takt, l.data) {
-					l.vand.ta(v, l.data)
+				// F öppnar en kista bredvid, tar en väggfackla, eller sätter
+				// upp en fackla ur packningen på muren.
+				if !l.vand.borjaOppna(v, takt, l.data) && !l.vand.ta(v, l.data) {
+					l.vand.sattUpp(p.Nr, v, takt, l.data)
 				}
 			case "tand":
 				v.tand(l.data)
@@ -368,6 +371,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 	}
 	l.vand.minnasAndra(takt)
 	l.vand.glomSpar(takt, l.data)
+	l.vand.slocknaUppsatta(takt)
 	l.vand.vakna(l.data)
 	l.vand.varelsernasTakt(k, l.data)
 	for _, e := range l.vand.Varelser {
@@ -457,6 +461,10 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	v.Borta = l.vand.Borta
 	v.Senast, v.Nalar = jag.Senast, jag.Nalar
 	v.Spar = l.syndaSpar(jag, nr, takt)
+	v.Uppsatta = l.uppsattaNara(jag)
+	if !jag.Uppe && !jag.Dod && !v.KanTa && !v.KanOppna && jag.Facklor > 0 {
+		_, v.KanSatta = l.vand.murForFackla(jag)
+	}
 	v.Varelser = l.syndaVarelser(jag, takt)
 	v.Guld = jag.Guld
 	v.Fallor = l.kandaFallor(jag)
@@ -561,12 +569,8 @@ func (l *lobby) chunkvy(v *vandrare, x, y int) chunkvy {
 			rutor[i] = rutaVagg
 		}
 	}
-	facklor := [][3]int{}
-	for _, f := range c.Facklor {
-		if !dj.borta[[2]int{x*dj.n + f[0], y*dj.n + f[1]}] {
-			facklor = append(facklor, f)
-		}
-	}
+	// Alla väggfacklor, också de tagna, som sidan ritar som tomma fästen.
+	facklor := append([][3]int{}, c.Facklor...)
 	losa := [][2]int{}
 	for _, f := range c.Losa {
 		if !dj.borta[[2]int{x*dj.n + f[0], y*dj.n + f[1]}] {

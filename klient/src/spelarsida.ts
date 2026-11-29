@@ -9,7 +9,7 @@ import { atgard, oppnaKanal, tillSkalet, type Lage, type Meddelande } from "./gr
 import { byttSprak, forval, laddade, laddaTexter, t } from "./grund/texter";
 import { el, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
-import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Senast, type Sparvy, type Vandrarvy, type Varelsevy } from "./platt";
+import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Senast, type Sparvy, type Uppsattvy, type Vandrarvy, type Varelsevy } from "./platt";
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
@@ -32,6 +32,8 @@ type Spelvy = {
   facklorMax?: number;
   kanTa?: boolean;
   kanOppna?: boolean;
+  kanSatta?: boolean;
+  uppsatta?: Uppsattvy[];
   oppnar?: number;
   ser?: Siktvy;
   borta?: [number, number][];
@@ -333,7 +335,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     namn: new Map(v.platser.map((p) => [p.nr, p.namn])),
     minne, borta: new Set((s.borta ?? []).map(([x, y]) => x + "," + y)), sken: s.sken ?? [],
     fackla: s.fackla ?? 0, radie: s.radie ?? 1, varelser: s.varelser ?? [], hogar: s.hogar ?? [], fallor: s.fallor ?? [],
-    nalar: s.nalar ?? [], senast: s.senast, spar: s.spar ?? [],
+    nalar: s.nalar ?? [], senast: s.senast, spar: s.spar ?? [], uppsatta: s.uppsatta ?? [],
   };
   karta.uppdatera(lage);
   minikartan.uppdatera(lage);
@@ -344,8 +346,8 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   $("slutet").hidden = !slut;
   $("tillLobbyn").hidden = !slut || !s.spelledare;
   $("gaUpp").hidden = slut || !paIngangen;
-  $("taFacklan").hidden = slut || !(s.kanTa || s.kanOppna) || !!jag?.uppe || !!jag?.dod || !!s.oppnar;
-  $("taFacklan").textContent = t(s.kanTa ? "ta_facklan" : "oppna_kistan");
+  $("taFacklan").hidden = slut || !(s.kanTa || s.kanOppna || s.kanSatta) || !!jag?.uppe || !!jag?.dod || !!s.oppnar;
+  $("taFacklan").textContent = t(s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : "satt_upp_facklan");
 
   // Facklan.
   const fackla = s.fackla ?? 0;

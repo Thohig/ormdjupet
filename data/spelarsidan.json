@@ -1,6 +1,7 @@
 {
   "_om": "Spelarsidans texter (klient/index.html, klient/src/spelarsida.ts) och raderna i loggen som kvällen skickar dit (logg_*), på nyckel. Sidan visar dem med t(\"nyckel\") och data-t=\"nyckel\" (klient/src/grund/texter.ts). {namn} och liknande fylls i.",
   "spelarsidan": {
+    "satt_upp_facklan": "Sätt upp en fackla (F)",
     "nal_fraga": "Fråga",
     "nal_fara": "Fara",
     "nal_skatt": "Skatt",
@@ -45,7 +46,7 @@
     "natet_hittar_inte": "Spelledaren hittas inte. Är spelledarens flik öppen? Har den stängts behövs en ny länk.",
     "_vandringen": "Vandringen",
     "ga_upp": "Gå upp",
-    "styrning": "Gå med piltangenterna eller WASD, eller tryck på en ruta. Gå mot en varelse för att slå, eller tryck på den; G anfaller den närmaste. Esc stannar. F tar en fackla eller öppnar en kista, T tänder en ny fackla. Gå upp på din ingång med U. Z, + och − byter hur nära kartan går. M döljer och visar minikartan, och K öppnar pergamentet med allt du har utforskat.",
+    "styrning": "Gå med piltangenterna eller WASD, eller tryck på en ruta. Gå mot en varelse för att slå, eller tryck på den; G anfaller den närmaste. Esc stannar. F öppnar en kista, tar en fackla eller sätter upp en ur packningen på muren, T tänder en ny fackla. Gå upp på din ingång med U. Z, + och − byter hur nära kartan går. M döljer och visar minikartan, och K öppnar pergamentet med allt du har utforskat.",
     "styrning_tryck": "Tryck på en ruta för att gå dit. Gå på en fackla för att ta upp den. Gå upp på din ingång.",
     "pa_ingangen": "Du står på din ingång.",
     "du_ar_uppe": "Du har gått upp. Den andra är kvar där nere.",
