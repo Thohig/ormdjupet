@@ -1,0 +1,131 @@
+# Djupet
+
+Djupet (arbetsnamn) är en oändlig dungeon crawler för två spelare, eller
+en spelare och en AI, i webbläsaren. Spelet går i realtid på ett rutnät,
+och världen genereras i chunks från fröet. Det körs i spelledarens flik
+utan server, och den andra ansluter med en länk över WebRTC.
+
+Djupet är fristående. Det är inspirerat av två tidigare projekt,
+Ormtornet och Balen, och delar ur dem har kopierats hit och skrivits om,
+men inget i Djupet beror på dem. Kod, kommentarer, data, sidorna och
+README hänvisar inte till dem, utom README:s rad om inspirationen. Bara
+förslaget och planerna i `docs/` säger varifrån något kopierades, så att
+det går att följa. `verktyg/kontroll.sh` stoppar namnen utanför `docs/`.
+
+Hela idén står i [docs/forslag.md](docs/forslag.md). README beskriver hur
+man startar, provar och bygger.
+
+## Arbetssätt
+
+- Skriv på svenska: i svar, i kod och kommentarer, och i spelets texter.
+  Namnen i koden är svenska i både Go och TypeScript, utan å, ä och ö
+  (`Plats`, `anslut`, `platsnyckel`). Standardbibliotekets namn står kvar
+  som de är.
+- Spelet finns också på engelska. En ny eller ändrad text ska in både i
+  `data/` och i `data/en/`. Ett test kräver att allt är översatt.
+- Bygg i steg. Skriv en plan för varje steg i `docs/` och vänta på att
+  användaren godkänner den. Bygg sedan, gör en commit och stanna, så att
+  användaren kan prova innan nästa steg.
+- Fråga när något i förslaget eller i planen är oklart, i stället för att
+  gissa.
+- Kör `verktyg/kontroll.sh` innan varje commit. Den kör gofmt, go vet,
+  testerna, kontrollen av datafilerna, tsc, Vite-bygget och
+  textkontrollen, och kontrollerar att grunden inte vet något om spelet.
+  Kör också robotarna (`verktyg/provspelare.mjs`) och webbläsarprovet
+  (`verktyg/webbprov.mjs`, på båda språken) efter en ändring i texterna,
+  på sidorna eller i grunden. README säger hur.
+- Allt innehåll (texter, namn, siffror, reläerna och senare djupet,
+  varelserna, fällorna, klasserna och föremålen) ligger i `data/` och ska
+  kunna ändras utan att röra koden. Ingenting i spelet får bygga på att
+  något i `data/` är hemligt, eftersom repot ska bli publikt. Variationen
+  kommer från fröet.
+- Inget byggt checkas in: inte `klient/dist/`, inte `sida/`, inte wasm och
+  inte `node_modules/`.
+- Klienten är TypeScript i moduler, byggd med Vite. Inget vanligt
+  JavaScript och ingen stor fil med allt.
+- Undvik långa rader med upprepade tecken i kod och utdata. Bygg ramar och
+  mätare med fast bredd i kod.
+- Allt provas med en lokal server tills vidare. GitHub, Pages och TURN
+  väntar (Senare i [docs/grunden.md](docs/grunden.md)); fråga innan du
+  börjar på något av det.
+- **Samarbete med egna belöningar.** Var och en har sin egen packning och
+  sitt eget djup. Mötet ska vara en lättnad och spåren av den andra
+  hoppfulla, inte hotfulla.
+
+## Grunden
+
+Det som inte handlar om själva spelet ligger i egna mappar, så att nätet,
+platserna och skalet hålls isär från spelet:
+
+- `grund/` i Go,
+- `klient/src/grund/` i TypeScript.
+
+Grunden får inte importera något från spelet. `verktyg/kontroll.sh`
+stoppar en sådan import. Behöver grunden veta något om spelet går det
+genom ett gränssnitt som spelet fyller i.
+
+## Ord
+
+Så här skiljer vi på sakerna när användaren ger instruktioner. Orden för
+senare steg fylls i när stegen byggs.
+
+- **spelledaren**: personen som öppnar sidan, skickar länken och leder
+  kvällen. Spelledaren kan också spela själv, och gör det oftast.
+- **spelledarens dator**: datorn där skalet, eller den lokala servern,
+  körs.
+- **värdsidan**: spelledarens sida, med länken, vem som har anslutit och
+  inställningarna. Den andra spelaren ser den aldrig.
+- **skalet**: spelledarens flik när spelet kommer som en sida. Det kör
+  spelet i en Web Worker med WebAssembly och visar värdsidan eller
+  spelarsidan i en ram. Ramen kan byta sida, men skalet ligger kvar.
+- **länken**: adressen med rumskod och nyckel,
+  `#rum=<kod>&nyckel=<nyckel>`, som den andra öppnar för att ansluta till
+  skalet över WebRTC. Koden och nyckeln står efter `#` och skickas aldrig
+  till servern som lämnar ut sidan.
+- **spelarsidan**: sidan spelarna ser, och spelledaren när hen går in
+  själv.
+- **lobbyn**: det som syns innan en vandring börjar. På spelarsidan står
+  en **prick** och ett slumpat namn för var och en, och knappen **Redo**.
+- **platsen**: en av kvällens två platser, som en människa eller
+  AI-kamraten sitter på.
+- **platsnyckeln**: en slumpad nyckel som bara den spelarens webbläsare
+  har. Med den får man tillbaka sin plats efter en omladdning eller när
+  man öppnar länken igen.
+- **vandraren**: den man spelar i djupet. Två vandrare går ner samma natt.
+- **AI-kamraten**: den plats som datorn spelar när man spelar ensam.
+- **frånvarande vandrare**: en människa vars sida är borta. Efter så många
+  sekunder som spelledaren har valt tar AI:n över platsen, och att komma
+  tillbaka ger platsen tillbaka.
+- **pausen**: när ingen människa är ansluten står spelet still, så att
+  AI:n inte spelar klart vandringen ensam.
+- **kvällen**: allt som händer så länge skalet är öppet, en eller flera
+  vandringar. Stäng kvällen på värdsidan avslutar den.
+- **vandringen**: från lobbyn tills båda vandrarna har gått upp eller
+  dött. Grundens "omgången".
+- **takten**: spelledarens flik avgör världen tio gånger i sekunden. En
+  **takt** är ett sådant avgörande. Det man vill göra (gå, anfalla) är ett
+  **önskemål** som tas emot mellan takterna. Takten kommer i steg 2
+  ([docs/grunden.md](docs/grunden.md) säger hur).
+- **djupet**: världen, i **chunks** på 32 × 32 **rutor**, genererad från
+  fröet och chunkens läge. Kommer i steg 3.
+- **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
+  samma vandring.
+- **tillståndet i fliken** eller **bilden**: en ögonblicksbild av
+  kvällen som skalet sparar i `sessionStorage`, så att en omladdning inte
+  stänger den (`grund/bild.go`). Det spelet självt vill spara lägger det i
+  bilden genom `grund.Bildbar`. Nytt i spelets tillstånd ska med i bilden.
+- **reläerna**: de publika Nostr-reläerna som skalet och spelarna hittar
+  varandra genom, i `data/natet.json`. De ser aldrig spelet.
+- **språket**: svenska eller engelska, för hela kvällen. Översättningarna
+  ligger i `data/en/` med bara texterna.
+- **sidornas texter**: spelarsidans och värdsidans egna texter i
+  `data/spelarsidan.json` och `data/vardsidan.json`, och i `data/en/`.
+
+Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
+
+## Planerat
+
+- [docs/forslag.md](docs/forslag.md): hela förslaget, med stegen från
+  grunden till slutet.
+- [docs/grunden.md](docs/grunden.md): steg 1 i förslaget, grunden, och hur
+  takten läggs in i steg 2. Godkänd 2026-11-29; byggs nu.

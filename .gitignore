@@ -1,0 +1,8 @@
+# Inget byggt checkas in (docs/grunden.md).
+.DS_Store
+/djupet
+klient/node_modules/
+klient/dist/
+/webbprov/
+*.wasm
+/sida/
