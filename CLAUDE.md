@@ -190,5 +190,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   golvet och facklorna. Allt är byggt.
 - [docs/sikten.md](docs/sikten.md): steg 5a, den första delen av steg 5
   i förslaget: sikten, minnet, facklan som brinner ner och provläget med
-  två AI-vandrare. Allt är byggt. Del 5b, klasserna, varelserna,
-  fällorna och striden, får en egen plan.
+  två AI-vandrare. Allt är byggt.
+- [docs/varelserna.md](docs/varelserna.md): steg 5b, resten av steg 5:
+  de fyra klasserna, varelserna, striden, döden, guldet och fällorna.
+  Godkänd; byggs nu.
