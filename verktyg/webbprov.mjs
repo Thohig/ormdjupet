@@ -455,8 +455,16 @@ for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.pa
 }
 const slut = await vantaPa("slutet", () => telefon.page.mainFrame(), () => !document.getElementById("slutet").hidden, null, 20);
 if (slut) logga("båda är uppe och vandringen är slut");
+// Krönikan: kartan, en spalt per vandrare och hur det slutade, också
+// efter en omladdning.
+const kronikan = () => !!document.querySelector("#kronikan .kronika-karta") && document.querySelectorAll("#kronikan .kronika-slut").length === 2;
+if (await vantaPa("krönikan hos telefonen", () => telefon.page.mainFrame(), kronikan, null, 10)) logga("telefonen ser krönikan");
+if (await vantaPa("krönikan hos spelledaren", () => ramen(dator), kronikan, null, 10)) logga("spelledaren ser krönikan");
 await granska(telefon, telefon.page.mainFrame(), "slutet");
+await granska(dator, ramen(dator), "slutet");
 await bild("slutet");
+await telefon.page.reload();
+if (await vantaPa("krönikan efter omladdningen", () => telefon.page.mainFrame(), kronikan, null, 60)) logga("krönikan finns kvar efter en omladdning");
 await ramen(dator).click("#tillLobbyn");
 await vantaPa("lobbyn igen", () => telefon.page.mainFrame(), () => !document.getElementById("lobbyn").hidden);
 

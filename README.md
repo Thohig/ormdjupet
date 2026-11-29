@@ -35,9 +35,12 @@ och varje steg har en egen plan i `docs/`. Det här är byggt:
   något ändrar dig, och klasskorten i lobbyn,
 - och AI-kamraten med personligheter ([ai.md](docs/ai.md)): den
   försiktiga, den giriga och den nyfikna, som läser tecknen, följer med
-  vid mötet och håller avståndet som Magiker.
+  vid mötet och håller avståndet som Magiker,
+- och krönikan ([slutet.md](docs/slutet.md), del A): när vandringen är
+  slut berättar den båda vägarna bredvid varandra.
 
-Nästa steg är steg 9 i förslaget: slutet, med krönikan och GitHub Pages. Vad som är nytt står i
+Det som är kvar av steg 9 är GitHub och Pages (del B), som väntar på att
+namnet är bestämt. Vad som är nytt står i
 [docs/andringar.md](docs/andringar.md).
 
 Djupet är inspirerat av två tidigare projekt, Ormtornet och Balen.
@@ -128,6 +131,12 @@ spår. Spelledaren väljer den under AI-kamratens sätt på värdsidan, eller
 låter slumpen välja, och den står bredvid AI:ns namn och klass i lobbyn.
 AI:n läser dina tecken (Fara, Vänta, pilen och Hem), följer med en stund
 när ni möts, och stannar ibland och lyssnar.
+
+När vandringen är slut står krönikan över spelarsidan: en karta med det
+ni har utforskat och var sin väg i sin färg, med där ni möttes, där vägarna
+korsades och där ni var närmast varandra; under den era höjdpunkter i
+tidsordning, i var sin spalt med sina minikort; och sist hur det slutade.
+Den finns kvar efter en omladdning, tills nästa vandring börjar.
 
 Loggen berättar vad som hände, och ett spelkort visar vad det gjorde med
 dig: det vänds upp till höger ovanför minikartan med en bild, en rubrik och
@@ -241,7 +250,8 @@ som gick i mörker, hur länge vandringen varade, hur många som dog per
 klass, hur mycket guld som kom upp, hur många tecken och facklor AI:n
 lämnade och hur ofta den följde spår, och hur ofta de möts när AI:n inte
 följer spår, och dödsfallen, guldet och hur långt de kom per
-personlighet. `-personlighet forsiktig,girig` väljer personligheterna för
+personlighet, och hur nära två AI-vandrare kom varandra när de inte
+möttes. `-personlighet forsiktig,girig` väljer personligheterna för
 de två. Ändra siffrorna i `data/ai.json`, `data/djupet.json`,
 `data/varelser.json`, `data/strid.json` och de andra, och kör igen.
 
@@ -307,7 +317,8 @@ observation när ingen gör det, som oftast vid ingången), minikartan,
 att öppna pergamentet med K och ett tryck på minikartan, sätta en nål med
 ett högerklick och stänga det med K och krysset, att rista ett tecken med
 R och med knappen, att ett spelkort vänds upp när telefonen tar en fackla
-och försvinner vid ett tryck, att byta
+och försvinner vid ett tryck, krönikan i slutet på datorn och
+telefonen och efter en omladdning, att byta
 nivå med Z och knappen, hur lång tid en bildruta tar på telefonen (en
 observation, eftersom Chromium ritar WebGL i programvara), att skalet kan laddas om mitt i
 vandringen så att båda är kvar och takten fortsätter, att båda kan gå
@@ -353,6 +364,8 @@ svenska texten saknar.
   och minikartan, pergamentet och nålarna
 - `sikten.json` facklans tid och radier, hur långt väggfacklorna lyser,
   hur långt man högst ser och hur många facklor man bär
+- `kronikan.json` krönikan: hur många höjdpunkter, vilka sorter som
+  alltid och aldrig är med, och hur nära ”nästan möttes” är
 - `ai.json` AI-kamraten: personligheterna med sina siffror och klasser,
   hur länge den står still och när den tar en väggfackla
 - `klasser.json` de tre klasserna: liv, kraft, försvar, slagets tid och
@@ -393,6 +406,8 @@ svenska texten saknar.
   och AI:ns spår
 - `spelkort.go` spelkorten: vad som ger ett kort, och kontrollen av
   motiven
+- `kronika.go` krönikan: vägarna, höjdpunkterna, mötet, korsningen och
+  närmast, och det båda har utforskat
 - `ai.go` AI-kamratens personligheter, tecknen den läser, mötet och det
   som gör den till en person
 - `pergamentet.go` det kartorna behöver av kvällen: nålarna, var man
@@ -413,7 +428,8 @@ svenska texten saknar.
     kartan snett ovanifrån med `src/modeller.ts` (figurerna),
     `src/minne.ts` det man ser och har sett, `src/minikartan.ts` och
     `src/pergamentet.ts` minikartan och pergamentet, `src/ljuden.ts` ljuden
-    genom väggarna, `src/spelkort.ts` och `src/kortbilder.ts` spelkorten
+    genom väggarna, `src/kronikan.ts` krönikan, `src/spelkort.ts` och `src/kortbilder.ts`
+    spelkorten
     och deras motiv (alla syns på `kortbilder.html`), och `src/platt.ts`
     den platta kartan utan WebGL
   - `vardsida.html` och `src/vardsida.ts` värdsidan

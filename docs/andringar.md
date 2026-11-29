@@ -4,6 +4,11 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Krönikan, steg 9 del A** (docs/slutet.md). När vandringen är slut
+  står krönikan över spelarsidan: kartan med båda vägarna, mötet,
+  korsningen och närmast, var och ens höjdpunkter med minikort i
+  tidsordning, och hur det slutade. Den sparas i bilden. Simuleringen
+  skriver hur nära två AI-vandrare kom varandra när de inte möttes.
 - **AI-kamraten med personligheter, steg 8** (docs/ai.md). Den
   försiktiga, den giriga och den nyfikna i `data/ai.json`, valda på
   värdsidan eller av slumpen och synliga i lobbyn, med klassen efter

@@ -130,7 +130,18 @@ export class Kronikan {
     const punkter: [number, number][] = [];
     for (const v of k.vandrare) punkter.push(v.ingang, ...(v.vag ?? []));
     if (!punkter.length) return;
-    const x0 = Math.min(...punkter.map((p) => p[0])) - 6, x1 = Math.max(...punkter.map((p) => p[0])) + 6;
+    // Ligger vägarna långt isär pressas det tomma mellan dem ihop till en
+    // smal remsa, så att båda syns stort.
+    const lador = k.vandrare.map((v) => {
+      const xs = [v.ingang[0], ...(v.vag ?? []).map((p) => p[0])];
+      return [Math.min(...xs), Math.max(...xs)];
+    }).sort((a, b) => a[0] - b[0]);
+    let c0 = Infinity, c1 = Infinity;
+    if (lador.length === 2 && lador[1][0] - lador[0][1] > 40) [c0, c1] = [lador[0][1] + 10, lador[1][0] - 10];
+    const remsa = 8;
+    const fx = (x: number) => (x <= c0 ? x : x >= c1 ? x - (c1 - c0) + remsa : c0 + ((x - c0) / (c1 - c0)) * remsa);
+    const xs = punkter.map((p) => fx(p[0]));
+    const x0 = Math.min(...xs) - 6, x1 = Math.max(...xs) + 6;
     const y0 = Math.min(...punkter.map((p) => p[1])) - 6, y1 = Math.max(...punkter.map((p) => p[1])) + 6;
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth || 600;
@@ -143,18 +154,34 @@ export class Kronikan {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const r = Math.min(w / (x1 - x0), h / (y1 - y0)); // en rutas sida
     const ox = (w - (x1 - x0) * r) / 2, oy = (h - (y1 - y0) * r) / 2;
-    const skarm = (x: number, y: number): [number, number] => [ox + (x - x0) * r, oy + (y - y0) * r];
+    const skarm = (x: number, y: number): [number, number] => [ox + (fx(x) - x0) * r, oy + (y - y0) * r];
 
     // Det båda har utforskat, i bläck.
     const tmp = document.createElement("canvas");
     for (const c of chunkar) {
-      if ((c.cx + 1) * n < x0 || c.cx * n > x1 || (c.cy + 1) * n < y0 || c.cy * n > y1) continue;
+      if (fx((c.cx + 1) * n) < x0 || fx(c.cx * n) > x1 || (c.cy + 1) * n < y0 || c.cy * n > y1) continue;
       ritaBlack(tmp, c, n, minne, F.black);
       const [sx, sy] = skarm(c.cx * n, c.cy * n);
+      const [ex] = skarm((c.cx + 1) * n, c.cy * n);
       g.globalAlpha = 0.85;
-      g.drawImage(tmp, sx, sy, n * r, n * r);
+      g.drawImage(tmp, sx, sy, ex - sx, n * r);
     }
     g.globalAlpha = 1;
+    // Remsan där kartan är ihoppressad: två vågiga streck.
+    if (c0 < Infinity) {
+      const [mx] = skarm(c0 + (c1 - c0) / 2, 0);
+      g.strokeStyle = F.kant;
+      g.lineWidth = 1.5;
+      for (const d of [-4, 4]) {
+        g.beginPath();
+        for (let y = 0; y <= h; y += 8) {
+          const x = mx + d + Math.sin(y / 9) * 3;
+          if (y === 0) g.moveTo(x, y);
+          else g.lineTo(x, y);
+        }
+        g.stroke();
+      }
+    }
 
     // Vägarna, var sin i sin färg.
     for (const v of k.vandrare) {

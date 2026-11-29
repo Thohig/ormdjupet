@@ -203,6 +203,11 @@ senare steg fylls i när stegen byggs.
   vänder och flyr, guldet, hur den letar efter den andra och följer spår,
   och klassen den väljer. AI:n **läser tecknen** och **följer med** en
   stund vid mötet.
+- **krönikan** (`kronika.go`, `klient/src/kronikan.ts`,
+  `data/kronikan.json`): det som står över spelarsidan när vandringen är
+  slut: **kartan** med båda **vägarna**, **höjdpunkterna** i var sin spalt
+  med minikort, mötet, **korsningen** och **närmast** mitt emellan, och
+  hur det slutade. Den byggs en gång och sparas i bilden.
 - **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
   samma vandring.
 - **tillståndet i fliken** eller **bilden**: en ögonblicksbild av
@@ -255,5 +260,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   tecknen, följer med vid mötet och känns som en person. Allt är byggt.
 - [docs/slutet.md](docs/slutet.md): steg 9 i förslaget, det sista:
   krönikan med båda vägarna (A), och GitHub och Pages (B), som börjar
-  först när användaren har sagt ja och namnet är bestämt. Förslag;
-  väntar på godkännande.
+  först när användaren har sagt ja och namnet är bestämt. A är byggd; B
+  väntar.

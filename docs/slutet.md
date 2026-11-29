@@ -1,6 +1,6 @@
 # Slutet: krönikan och GitHub Pages
 
-Status: förslag, väntar på godkännande.
+Status: A godkänd 2026-11-29 med förslagen på frågorna och byggd. B väntar på namnet och på ett ja.
 
 Det här är steg **9**, det sista i [forslag.md](forslag.md): ”krönikan
 med båda vägarna, och GitHub Pages”. Det har två delar som inte hänger
@@ -90,6 +90,20 @@ spelarsidan, för båda:
    emellan.
 4. **Webbläsarprovet och dokumentationen.** Sedan stannar jag, så att du
    kan prova krönikan innan något läggs ut.
+
+### Så blev det
+
+- **Kartan** pressar ihop det tomma mellan vägarna till en smal remsa,
+  märkt med två vågiga streck, när de ligger mer än 40 rutor isär. Annars
+  blev båda vägarna små i var sin kant.
+- **Krönikan byggs också** när spelledaren avslutar vandringen; den som
+  var kvar nere står som ”Var kvar nere när vandringen avslutades.”
+- **Loggen** döljs medan krönikan står uppe.
+- **Simuleringen** visar varför AI-vandrarna så sällan möts: när de inte
+  möttes var de i mitten 180–220 rutor ifrån varandra som närmast
+  (`-simulera 20 -ai 2 -fro 1`).
+- **Webbläsarprovet** ser krönikan på datorn och telefonen och efter att
+  telefonen har laddat om.
 
 ## B. GitHub och Pages
 
