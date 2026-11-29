@@ -72,6 +72,12 @@ type vandrare struct {
 	LangstBort int  `json:"langstBort,omitempty"`
 	TogFacklor int  `json:"togFacklor,omitempty"`
 	Morker     bool `json:"morker,omitempty"`
+	// Och för spåren: hur många tecken AI:n ristade, facklor den satte upp
+	// och gav, och hur ofta den följde ett spår eller ett ljud.
+	AIRistade  int `json:"aiRistade,omitempty"`
+	AISatteUpp int `json:"aiSatteUpp,omitempty"`
+	AIGav      int `json:"aiGav,omitempty"`
+	AIFoljde   int `json:"aiFoljde,omitempty"`
 
 	// Sett är det vandraren har sett, en bitmask per chunk (sikt.go).
 	Sett map[string][]uint64 `json:"sett,omitempty"`
@@ -109,6 +115,13 @@ type vandrare struct {
 	// och ljud de senaste ljuden, som sidan spelar (sparen.go).
 	hort map[string]int
 	ljud []ljudvy
+	// AI:ns spår: tecknet den ska rista, när den senast satte upp en
+	// fackla, och det senaste fotspåret och ljudet den följde.
+	aiRista    string
+	aiSattUpp  int
+	aiSpar     int
+	aiLjud     int
+	aiFoljTakt int
 }
 
 func (v *vandrare) paIngangen() bool { return [2]int{v.X, v.Y} == v.Ingang }
@@ -139,6 +152,8 @@ type vandring struct {
 	Tecken  []*tecken `json:"tecken,omitempty"`
 	nastaID int
 	djup    *Djup
+	// utanSpar stänger av att AI:n följer spår, för simuleringen.
+	utanSpar bool
 }
 
 // nyVandring bygger djupet och ställer var och en vid sin ingång.
@@ -478,6 +493,14 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	if !v.AIHem && (w.dagsAttVanda(v, d) || v.Liv <= max(1, v.MaxLiv/2)) {
 		v.AIHem = true
 		v.Mal = nil
+		// Den ristar varför den vänder (sparen.go).
+		v.aiRista = "hem"
+		if v.Liv <= max(1, v.MaxLiv/2) {
+			v.aiRista = "fara"
+		}
+	}
+	if o := w.aiSpar(k, p.Nr, v, d, lag); o != "" {
+		return o
 	}
 	// En varelse som jagar AI:n, eller som står bredvid, anfaller den;
 	// Magikern också på avstånd.

@@ -199,6 +199,7 @@ function lobbyn(g, s) {
 // räknar takterna och ser att den egna pricken aldrig hoppar.
 // Nålarna roboten har satt på pergamentet. Den får bara sina egna.
 const minaNalar = new Set();
+const settRutor = new Set(); // rutorna roboten har sett
 let fickNal = false;
 
 function vandringen(g, s) {
@@ -214,6 +215,15 @@ function vandringen(g, s) {
   // Den andra får bara synas där roboten ser, så länge roboten är nere;
   // den som har gått upp ser den andra fortsätta.
   const jagNere = (s.vandrare || []).some((v) => v.nr === g.du && !v.uppe);
+  // Den andras fotspår likaså, och tecknen bara där roboten har sett.
+  if (s.ser) for (let i = 0; i < ser.b * ser.h; i++) if ((ser.bitar[i >> 3] >> (i & 7)) & 1) settRutor.add((ser.x + (i % ser.b)) + "," + (ser.y + Math.floor(i / ser.b)));
+  for (const f of s.spar || []) {
+    if (jagNere && !serNu(f.x, f.y)) fel(`fick ett fotspår på ${f.x},${f.y}, som roboten inte ser`);
+    if (f.nr === g.du) fel("fick sina egna fotspår");
+  }
+  for (const t of s.tecken || []) {
+    if (t.nr !== g.du && !settRutor.has(t.x + "," + t.y)) fel(`fick ett tecken på ${t.x},${t.y} som roboten inte har sett`);
+  }
   // Varelserna likaså.
   for (const e of s.varelser || []) {
     if (jagNere && e.liv > 0 && !serNu(e.x, e.y)) fel(`fick en varelse på ${e.x},${e.y}, som roboten inte ser`);
@@ -228,6 +238,10 @@ function vandringen(g, s) {
   }
   const jag = (s.vandrare || []).find((v) => v.nr === g.du);
   if (!jag || !s.chunkSida) return;
+  // Ett ljud genom väggarna kommer bara från där roboten inte ser.
+  for (const l of s.ljud || []) {
+    if (l.takt === g.takt && !jag.uppe && serNu(jag.x + l.dx, jag.y + l.dy)) fel(`hörde ${l.sort} från en ruta den ser`);
+  }
   const ruta = rutaVid(jag.x, jag.y, s.chunkSida);
   if (ruta === undefined) fel(`har inte djupet där den står, ${jag.x},${jag.y}`);
   else if (ruta !== "." && ruta !== "<") fel(`står på en vägg (${ruta}) på ${jag.x},${jag.y}`);
@@ -285,6 +299,7 @@ function vandringen(g, s) {
     const r = Math.random();
     let o = "sta";
     if (r < 0.45) o = "g:" + "nosv"[Math.floor(Math.random() * 4)];
+    else if (r < 0.7 && r >= 0.65) o = "r:" + ["fara", "pil", "halsning"][Math.floor(Math.random() * 3)];
     else if (r < 0.65) {
       // En nål där roboten står, eller bort med en den har satt.
       const k = jag.x + "," + jag.y;

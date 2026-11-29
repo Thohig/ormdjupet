@@ -29,6 +29,8 @@ type lobby struct {
 	// gång, och serSkickad sikten den senast fick. En sida som ansluter
 	// igen är en ny sida och får allt på nytt.
 	skickat map[*grund.Klient]map[[2]int]bool
+	// utanSpar stänger av att AI:n följer spår, för simuleringen.
+	utanSpar bool
 	// avritatSkickad är när varje sida senast fick det avritade.
 	avritatSkickad map[*grund.Klient]int
 	serSkickad     map[*grund.Klient][4]int
@@ -299,6 +301,7 @@ func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 		}
 	}
 	l.vand = nyVandring(k, l.data, l.mote, l.klass)
+	l.vand.utanSpar = l.utanSpar
 	l.skickat = nil
 	l.serSkickad = nil
 	l.logga("logg_gar_ner")

@@ -26,10 +26,13 @@ och varje steg har en egen plan i `docs/`. Det här är byggt:
 - och vandraren och varelserna ([varelserna.md](docs/varelserna.md)):
   tre klasser, varelser som jagar, striden, döden, guldet och kistorna,
   och fällorna,
-- och kartan ([pergamentet.md](docs/pergamentet.md)): minikartan och
-  pergamentet med allt man har utforskat, pilen hem och nålar.
+- kartan ([pergamentet.md](docs/pergamentet.md)): minikartan och
+  pergamentet med allt man har utforskat, pilen hem och nålar,
+- och spåren av den andra ([sparen.md](docs/sparen.md)): fotspår,
+  facklor på väggen, ristade tecken, lämnade facklor, ljud genom väggarna,
+  mötet med kartorna som ritas av, och den dödas viskning.
 
-Nästa steg är steg 6 i förslaget: spåren av den andra. Vad som är nytt står i
+Nästa steg är steg 7 i förslaget: spelkorten. Vad som är nytt står i
 [docs/andringar.md](docs/andringar.md).
 
 Djupet är inspirerat av två tidigare projekt, Ormtornet och Balen.
@@ -101,6 +104,18 @@ man senast såg den andra. Man drar, nyper, rullar eller trycker + och −
 för att zooma, och spelet går vidare medan det är öppet. Ett långt tryck
 eller högerklick sätter en nål (Fråga, Fara, Skatt eller Mål), och ett
 tryck tar bort den. Nålarna är bara ens egna.
+
+Den andra lämnar spår. Hens fotspår syns i hens färg där man ser och
+bleknar på tre minuter. F vid en mur utan fackla sätter upp en fackla ur
+packningen, som lyser för båda tills den har brunnit ut, och en tagen
+fackla lämnar ett tomt fäste. R ristar ett tecken ur en fast lista (Fara,
+Skatt, en pil, Vänta, Hem, Facklor, Hälsning) i muren eller golvet, och L
+lägger en fackla på golvet eller ger den till den andra bredvid. Strid,
+skrik, fällor, klockan och den som dör hörs genom väggarna, med väderstreck
+och avstånd men utan namn. När ni ser varandra står det stort på skärmen,
+och ni ritar av varandras kartor till pergamentet. Två som står nära
+varandra vilar dubbelt så fort, och den som når en död vandrare får en
+sista viskning. Öppnade kistor och fallna varelser ligger kvar.
 
 ### Provläget
 
@@ -203,7 +218,9 @@ go run . -simulera 200 -ai 2 -fro 1
 Den skriver hur många vandringar där de möttes och efter hur lång tid,
 hur långt från ingången de kom, hur många väggfacklor de tog, hur många
 som gick i mörker, hur länge vandringen varade, hur många som dog per
-klass och hur mycket guld som kom upp. Ändra siffrorna i
+klass, hur mycket guld som kom upp, hur många tecken och facklor AI:n
+lämnade och hur ofta den följde spår, och hur ofta de möts när AI:n inte
+följer spår. Ändra siffrorna i
 `data/sikten.json` (bland dem `ai_langst_bort`), `data/djupet.json`,
 `data/varelser.json`, `data/strid.json` och de andra, och kör igen.
 
@@ -226,7 +243,9 @@ till slumpade rutor, går en gång och kommer tillbaka med sin platsnyckel,
 och går till sin ingång och upp efter drygt halva tiden. Den räknar
 takterna och ser att pricken aldrig hoppar, och att den andra och
 varelserna bara kommer när de syns. Den sätter och tar bort nålar och ser
-att den bara får sina egna. Den skriver allt den får till
+att den bara får sina egna, ristar tecken, och ser att den andras
+fotspår och tecken bara kommer där den ser eller har sett, och att ett
+ljud genom väggen aldrig kommer från en ruta den ser. Den skriver allt den får till
 en fil, och trasiga texter märks med `MISSTÄNKT`, fel som en ny plats
 efter återkomsten, för få takter i sekunden eller en prick som hoppar med
 `FEL`.
@@ -265,7 +284,8 @@ spelledaren förrän hen syns, att ta en fackla från väggen, att
 hjärtana och guldet syns och ett slag med G mot en varelse som syns (en
 observation när ingen gör det, som oftast vid ingången), minikartan,
 att öppna pergamentet med K och ett tryck på minikartan, sätta en nål med
-ett högerklick och stänga det med K och krysset, att byta
+ett högerklick och stänga det med K och krysset, att rista ett tecken med
+R och med knappen, att byta
 nivå med Z och knappen, hur lång tid en bildruta tar på telefonen (en
 observation, eftersom Chromium ritar WebGL i programvara), att skalet kan laddas om mitt i
 vandringen så att båda är kvar och takten fortsätter, att båda kan gå
@@ -321,6 +341,8 @@ svenska texten saknar.
 - `skatter.json` kistorna: hur ofta, hur mycket guld och hur länge de tar
   att öppna
 - `fallor.json` fällorna: hur många, vad de gör och hur gömda de är
+- `sparen.json` spåren: fotspårens tid, hur länge en uppsatt fackla
+  brinner, tecknen, ljudens räckvidd och vila tillsammans
 - `natet.json` Nostr-reläerna; byt ut ett som slutar svara
 
 ## Struktur
@@ -341,6 +363,9 @@ svenska texten saknar.
   väggarna, facklan, att gå upp och AI:n som utforskar
 - `sikt.go` sikten: skuggkastningen, väggfacklornas ljus, det man ser och
   det man har sett
+- `sparen.go` spåren av den andra: fotspåren, de uppsatta facklorna,
+  tecknen, de lämnade facklorna, ljuden, mötet, avritningen, viskningen
+  och AI:ns spår
 - `pergamentet.go` det kartorna behöver av kvällen: nålarna, var man
   senast såg den andra och de utforskade chunkarna efter en omladdning
 - `klasser.go`, `varelser.go`, `strid.go`, `skatter.go` och `fallor.go`
@@ -358,7 +383,8 @@ svenska texten saknar.
   - `index.html` och `src/spelarsida.ts` spelarsidan, `src/karta3d.ts`
     kartan snett ovanifrån med `src/modeller.ts` (figurerna),
     `src/minne.ts` det man ser och har sett, `src/minikartan.ts` och
-    `src/pergamentet.ts` minikartan och pergamentet, och `src/platt.ts`
+    `src/pergamentet.ts` minikartan och pergamentet, `src/ljuden.ts` ljuden
+    genom väggarna, och `src/platt.ts`
     den platta kartan utan WebGL
   - `vardsida.html` och `src/vardsida.ts` värdsidan
 - `wasm.go` Djupet i skalet, byggt till WebAssembly

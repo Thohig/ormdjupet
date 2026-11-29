@@ -5,6 +5,7 @@ package main
 // efter fotspar_sekunder; man ser bara den andras, och bara där man ser.
 
 import (
+	"fmt"
 	"math"
 	"sort"
 	"strconv"
@@ -612,4 +613,103 @@ func (d *Data) viskText(namn string, r loggrad) string {
 		return d.Text("viskning_tyst", "namn", namn, "hall", d.Text(hall))
 	}
 	return d.Text("viskning", "namn", namn, "orsak", orsak, "hall", d.Text(hall))
+}
+
+// aiSpar är det AI-kamraten gör med spåren (docs/sparen.md): den ristar
+// Fara eller Hem när den vänder, ger en fackla till den andra bredvid,
+// sätter upp en fackla i en korsning, och följer den andras färska
+// fotspår och ljudet av strid. Svarar med ett önskemål, eller "".
+func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool) string {
+	takt := k.Takt()
+	if v.aiRista != "" {
+		r := v.aiRista
+		v.aiRista = ""
+		v.AIRistade++
+		return "r:" + r
+	}
+	// En fackla till den andra bredvid, som har färre.
+	for n, a := range w.V {
+		if n != nr && !a.Uppe && !a.Dod && avstand([2]int{v.X, v.Y}, [2]int{a.X, a.Y}) == 1 &&
+			v.Facklor >= 2 && a.Facklor < v.Facklor-1 && a.Facklor < d.Sikten.FacklorMax {
+			v.AIGav++
+			return "l"
+		}
+	}
+	if v.AIHem {
+		return ""
+	}
+	// En fackla i en korsning som inte är upplyst, högst en i minuten.
+	if v.Facklor >= 2 && !lag && takt-v.aiSattUpp > d.takter(60) && w.korsning(v) && !w.djup.upplyst(v.X, v.Y) {
+		if _, ok := w.murForFackla(v); ok {
+			v.aiSattUpp = takt
+			v.AISatteUpp++
+			return "ta"
+		}
+	}
+	// Den följer spår och ljud högst var tredje sekund och högst
+	// aiFoljMax gånger, så att två AI-vandrare inte följer varandras spår i
+	// en ring i stället för att gå hem.
+	if lag || w.utanSpar || v.AIFoljde >= aiFoljMax || takt-v.aiFoljTakt < d.takter(3) {
+		return ""
+	}
+	// Ljudet av strid, när liven räcker.
+	if v.Liv > v.MaxLiv/2 {
+		for _, l := range v.ljud {
+			if (l.Sort == "strid" || l.Sort == "skrik") && l.Takt > v.aiLjud && takt-l.Takt < d.takter(5) {
+				v.aiLjud, v.aiFoljTakt = l.Takt, takt
+				v.AIFoljde++
+				return fmt.Sprintf("m:%d,%d", v.X+l.DX, v.Y+l.DY)
+			}
+		}
+	}
+	// Det färskaste fotspåret från den andra som syns, åt det håll det pekar.
+	grans := d.takter(d.Sparen.FotsparSek)
+	bast, bastTakt := [2]int{}, v.aiSpar
+	var bastHall [2]int
+	for n, a := range w.V {
+		if n == nr {
+			continue
+		}
+		for key, f := range a.Spar {
+			if f.Takt <= bastTakt || takt-f.Takt >= grans {
+				continue
+			}
+			x, y, ok := tolkaChunkNyckel(key)
+			if ok && v.ser(x, y) {
+				bast, bastTakt, bastHall = [2]int{x, y}, f.Takt, [2]int{f.DX, f.DY}
+			}
+		}
+	}
+	if bastTakt > v.aiSpar {
+		v.aiSpar = bastTakt
+		mal := bast
+		for i := 1; i <= 8; i++ {
+			p := [2]int{bast[0] + bastHall[0]*i, bast[1] + bastHall[1]*i}
+			if !gangbar(w.djup.Ruta(p[0], p[1])) {
+				break
+			}
+			mal = p
+		}
+		if mal != [2]int{v.X, v.Y} {
+			v.aiFoljTakt = takt
+			v.AIFoljde++
+			return fmt.Sprintf("m:%d,%d", mal[0], mal[1])
+		}
+	}
+	return ""
+}
+
+// aiFoljMax är hur många gånger AI:n följer ett spår eller ljud under en
+// vandring.
+const aiFoljMax = 30
+
+// korsning är sant när vandraren står där tre eller fler vägar möts.
+func (w *vandring) korsning(v *vandrare) bool {
+	vagar := 0
+	for _, h := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+		if gangbar(w.djup.Ruta(v.X+h[0], v.Y+h[1])) {
+			vagar++
+		}
+	}
+	return vagar >= 3
 }

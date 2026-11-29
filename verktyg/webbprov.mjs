@@ -362,6 +362,19 @@ await vanta(300);
 if (await ramen(dator).evaluate(() => window.djupet.pergamentet())) fynna("spelledaren", "K stängde inte pergamentet");
 if (await telefon.page.evaluate(() => window.djupet.pergamentet())) fynna("telefonen", "krysset stängde inte pergamentet");
 
+// Spelledaren ristar ett tecken med R, och telefonen med knappen.
+logga("spelledaren och telefonen ristar ett tecken");
+await dator.page.keyboard.press("r");
+await ramen(dator).click("#teckenval button");
+const tecknet = await vantaPa("tecknet hos spelledaren", () => ramen(dator), () => (window.djupet.spel().tecken || []).length > 0, null, 5);
+await telefon.page.click("#rista");
+await telefon.page.click("#teckenval button");
+const tecknetT = await vantaPa("tecknet hos telefonen", () => telefon.page.mainFrame(), () => (window.djupet.spel().tecken || []).length > 0, null, 5);
+if (tecknet && tecknetT) logga("båda ristade ett tecken");
+await granska(dator, ramen(dator), "tecknet");
+await granska(telefon, telefon.page.mainFrame(), "tecknet");
+await bild("tecknet");
+
 // De står långt isär, så telefonen får inte spelledaren förrän hen syns.
 const andra = await telefon.page.evaluate(() => {
   const d = window.djupet;

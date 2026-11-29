@@ -4,8 +4,9 @@ package main
 // AI-vandrare går hela vandringar utan klocka, i varje mötesläge, och
 // simuleringen skriver hur ofta de möts, efter hur lång tid, hur långt de
 // kommer, hur många facklor de tar och hur många som går i mörker
-// (docs/sikten.md). Fröna kommer i följd, så samma kommando ger samma
-// resultat.
+// (docs/sikten.md), hur många som dör, guldet, spåren AI:n lämnar och följer,
+// och hur ofta de möts när AI:n inte följer spår (docs/sparen.md). Fröna
+// kommer i följd, så samma kommando ger samma resultat.
 
 import (
 	"fmt"
@@ -21,6 +22,7 @@ func simuleraVandringar(d *Data, antal int, fro uint64, ut io.Writer) error {
 	for _, mote := range moteslagen {
 		var motTider, langst, facklor, takter, guld []int
 		morker, doda, borjan := 0, 0, time.Now()
+		ristade, satteUpp, gav, foljde, motesUtan := 0, 0, 0, 0, 0
 		dodaKlass, allaKlass := map[string]int{}, map[string]int{}
 		nytt := func() grund.Spel {
 			l := nyLobby(d, 1)
@@ -36,6 +38,10 @@ func simuleraVandringar(d *Data, antal int, fro uint64, ut io.Writer) error {
 			}
 			takter = append(takter, k.Takt())
 			for _, v := range l.vand.V {
+				ristade += v.AIRistade
+				satteUpp += v.AISatteUpp
+				gav += v.AIGav
+				foljde += v.AIFoljde
 				langst = append(langst, v.LangstBort)
 				facklor = append(facklor, v.TogFacklor)
 				if v.Morker {
@@ -53,8 +59,24 @@ func simuleraVandringar(d *Data, antal int, fro uint64, ut io.Writer) error {
 		if err != nil {
 			return err
 		}
+		// Samma vandringar när AI:n inte följer spår eller ljud.
+		utan := func() grund.Spel {
+			l := nytt().(*lobby)
+			l.utanSpar = true
+			return l
+		}
+		err = grund.Simulera(utan, r, antal, 2, fro, func(_ int, k *grund.Kvall) {
+			if k.Spel().(*lobby).vand.Motet > 0 {
+				motesUtan++
+			}
+		})
+		if err != nil {
+			return err
+		}
 		fmt.Fprintf(ut, "\n%s:\n", mote)
 		fmt.Fprintf(ut, "  Möttes i %d av %d (%.0f %%). Sekunder till mötet: %s.\n", len(motTider), antal, 100*float64(len(motTider))/float64(antal), spann(motTider))
+		fmt.Fprintf(ut, "  Utan att följa spår möttes de i %d av %d (%.0f %%).\n", motesUtan, antal, 100*float64(motesUtan)/float64(antal))
+		fmt.Fprintf(ut, "  AI:n ristade %d tecken, satte upp %d facklor, gav %d och följde spår eller ljud %d gånger.\n", ristade, satteUpp, gav, foljde)
 		fmt.Fprintf(ut, "  Längst från ingången, i rutor: %s.\n", spann(langst))
 		fmt.Fprintf(ut, "  Väggfacklor tagna per vandrare: %s.\n", spann(facklor))
 		fmt.Fprintf(ut, "  Gick i mörker: %d av %d vandrare.\n", morker, 2*antal)
