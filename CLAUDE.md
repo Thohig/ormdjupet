@@ -94,18 +94,25 @@ senare steg fylls i när stegen byggs.
 - **vandraren**: den man spelar i djupet. Två vandrare går ner samma natt.
 - **AI-kamraten**: den plats som datorn spelar när man spelar ensam.
 - **frånvarande vandrare**: en människa vars sida är borta. Efter så många
-  sekunder som spelledaren har valt tar AI:n över platsen, och att komma
-  tillbaka ger platsen tillbaka.
-- **pausen**: när ingen människa är ansluten står spelet still, så att
+  sekunder som spelledaren har valt tar AI:n över platsen och låter
+  vandraren stå kvar. Att komma tillbaka, eller ett eget önskemål, ger
+  platsen tillbaka. Den som står still tas inte över.
+- **pausen**: när ingen människa är ansluten står takten still, så att
   AI:n inte spelar klart vandringen ensam.
 - **kvällen**: allt som händer så länge skalet är öppet, en eller flera
   vandringar. Stäng kvällen på värdsidan avslutar den.
 - **vandringen**: från lobbyn tills båda vandrarna har gått upp eller
   dött. Grundens "omgången".
-- **takten**: spelledarens flik avgör världen tio gånger i sekunden. En
-  **takt** är ett sådant avgörande. Det man vill göra (gå, anfalla) är ett
-  **önskemål** som tas emot mellan takterna. Takten kommer i steg 2
-  ([docs/grunden.md](docs/grunden.md) säger hur).
+- **takten** (`grund/takt.go`): spelledarens flik avgör världen tio
+  gånger i sekunden. En **takt** är ett sådant avgörande, och allt i
+  spelet räknas i takter. Det man vill göra är ett **önskemål** som tas
+  emot mellan takterna: gå åt ett håll (`g:n`), gå till en ruta
+  (`m:x,y`), stanna (`sta`) och gå upp (`upp`). Ett **steg** tar tre
+  takter (`data/takt.json`), och pricken **glider** mellan rutorna.
+- **ytan** (`vandring.go`, `klient/src/ytan.ts`): den tillfälliga tomma
+  ytan som vandrarna går på tills djupet finns, med en **ingång** för var
+  och en. **Gå ner** tar båda dit från lobbyn; **gå upp** gör man på sin
+  egen ingång, och vandringen är slut när båda är uppe.
 - **djupet**: världen, i **chunks** på 32 × 32 **rutor**, genererad från
   fröet och chunkens läge. Kommer i steg 3.
 - **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
@@ -130,5 +137,6 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/grunden.md](docs/grunden.md): steg 1 i förslaget, grunden, och hur
   takten läggs in i steg 2. Allt i Stegen är byggt.
 - [docs/takten.md](docs/takten.md): steg 2 i förslaget, takten i grunden
-  och en prick per vandrare som går i realtid på en tom yta. Väntar på
+  och en prick per vandrare som går i realtid på en tom yta. Allt är
+  byggt. Nästa steg är generatorn; skriv en plan och vänta på
   godkännande.

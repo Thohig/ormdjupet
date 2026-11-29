@@ -4,6 +4,12 @@ Nyast först.
 
 ## 2026-11-29
 
+- **Takten, steg 4: robotarna, webbläsarprovet och dokumentationen.**
+  Webbläsarprovet går ner, går med piltangenten på datorn och med ett
+  tryck på telefonen, ser att telefonen ser spelledaren, mäter bildrutan
+  på telefonen, laddar om skalet mitt i vandringen och ser att den
+  fortsätter, och går upp med båda. README beskriver hur man går ner,
+  går och går upp.
 - **Takten, steg 3: ytan på spelarsidan.** Vandringen ritas platt
   ovanifrån på en canvas (`klient/src/ytan.ts`): rutorna, kanten,
   ingångarna i ägarens färg och prickarna med namnen, som glider mellan

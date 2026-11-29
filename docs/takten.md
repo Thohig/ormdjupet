@@ -1,6 +1,6 @@
 # Takten
 
-Status: förslag 2026-11-29, väntar på godkännande. Inget är byggt.
+Status: godkänd 2026-11-29 med förslagen på frågorna. Allt i Stegen är byggt 2026-11-29.
 
 Det här är steg 2 i [forslag.md](forslag.md), Takten. Målet är att
 vandrarna går i realtid: spelledarens flik avgör världen tio gånger i
@@ -144,18 +144,28 @@ Rundorna tas bort ur `grund/` och takten kommer i stället.
 
 ## Stegen
 
-Varje delsteg blir en commit, och jag stannar när allt är byggt.
+Varje delsteg är en commit, och jag stannar när allt är byggt.
 
 1. **Takten i grunden.** Rundorna ut, takten in, provspelet och testerna.
-   Lobbyn följer det nya gränssnittet. *Prova:* `go test ./...`.
+   Lobbyn följer det nya gränssnittet. *Prova:* `go test ./...`. Byggt
+   2026-11-29. Klockan i grunden har `Regler.UtanKlocka` för testerna och
+   simuleringen, där takterna bara kommer med `TaktNu`.
 2. **Vandringen på ytan.** `vandring.go`, datafilerna, Gå ner och Gå upp,
    rörelsen, AI-kamraten, bilden och värdsidans knappar. *Prova:* Go-
-   testerna, och två robotar som går ner och upp.
+   testerna, och två robotar som går ner och upp. Byggt 2026-11-29.
+   Robotarna kom med redan här, så att delsteget gick att prova: de fick
+   10,0 takter i sekunden och inga fynd. Med bara två platser kan
+   simuleringen ha en AI-kamrat, inte två, eftersom en plats alltid står
+   kvar åt en människa.
 3. **Ytan på spelarsidan.** Canvasen, kameran, glidningen och styrningen
    med tangenter och tryck. *Prova:* `./starta.sh`, två flikar som går
-   samtidigt, och en flik som laddas om mitt i.
+   samtidigt, och en flik som laddas om mitt i. Byggt 2026-11-29 och
+   provat i två flikar och på värdsidan.
 4. **Robotarna, webbläsarprovet och dokumentationen.** *Prova:*
-   `node verktyg/webbprov.mjs webbprov sv` och `en`.
+   `node verktyg/webbprov.mjs webbprov sv` och `en`. Byggt 2026-11-29,
+   inga fynd på båda språken; en bildruta tar 16,5 ms på telefonen.
+   Sidan har `window.djupet` med tillståndet och `onska`, så att provet
+   kan läsa var vandrarna står och gå till ingången utan att räkna rutor.
 
 ## Frågor och förslag
 

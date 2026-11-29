@@ -220,6 +220,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
 }
 
 // Webbläsarprovet läser tillståndet härifrån (verktyg/webbprov.mjs).
-(window as unknown as { djupet: unknown }).djupet = { vy: () => vy, spel: () => spel };
+// Det kan också önska, för att gå till ingången utan att räkna rutor.
+(window as unknown as { djupet: unknown }).djupet = { vy: () => vy, spel: () => spel, onska };
 
 laddaTexter("spelarsidan").then(rita);

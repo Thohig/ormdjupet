@@ -10,10 +10,13 @@ och varje steg har en egen plan i `docs/`. Det här är byggt:
 
 - grunden ([grunden.md](docs/grunden.md)): skalet, länken över WebRTC,
   lobbyn med två platser, AI-kamraten, värdsidan och kvällen som finns kvar
-  efter en omladdning.
+  efter en omladdning,
+- och takten ([takten.md](docs/takten.md)): kvällen avgör världen tio
+  gånger i sekunden, och var och en går i realtid på en tom yta, ner vid
+  sin ingång och upp igen.
 
-Nästa steg är takten, där vandrarna går i realtid. Vad som är nytt står i
-[docs/andringar.md](docs/andringar.md).
+Nästa steg är generatorn, som bygger djupet i chunks från fröet. Vad som
+är nytt står i [docs/andringar.md](docs/andringar.md).
 
 Djupet är inspirerat av två tidigare projekt, Ormtornet och Balen.
 
@@ -38,6 +41,14 @@ Varje flik är en egen spelare, så två flikar räcker för att prova. Den som
 laddar om, eller stänger fliken och öppnar adressen igen i samma
 webbläsare, får tillbaka sin plats. Med `-ai 1` tar AI-kamraten den andra
 platsen.
+
+När båda är redo trycker spelledaren Gå ner, i lobbyn eller på värdsidan.
+Nere går man med piltangenterna eller WASD så länge de hålls, eller till
+en ruta med ett tryck; Esc stannar. På sin egen ingång går man upp med
+Gå upp eller U, och när båda är uppe är vandringen slut. Tappar någon
+anslutningen tar AI:n över efter så många sekunder som står under
+Frånvarande vandrare och låter vandraren stå kvar; är ingen människa
+ansluten står allt still.
 
 ### Flaggor
 
@@ -106,10 +117,14 @@ varje commit.
 
 ### Provspela med robotar
 
-En robot ansluter som en människa över websocketen, trycker Redo, går en
-gång och kommer tillbaka med sin platsnyckel, och ser att den får samma
-plats. Den skriver allt den får till en fil, och trasiga texter märks med
-`MISSTÄNKT`, fel som en ny plats efter återkomsten med `FEL`.
+En robot ansluter som en människa över websocketen och trycker Redo, och
+den på den första platsen tar båda ner. Nere går den åt slumpade håll och
+till slumpade rutor, går en gång och kommer tillbaka med sin platsnyckel,
+och går till sin ingång och upp efter drygt halva tiden. Den räknar
+takterna och ser att pricken aldrig hoppar. Den skriver allt den får till
+en fil, och trasiga texter märks med `MISSTÄNKT`, fel som en ny plats
+efter återkomsten, för få takter i sekunden eller en prick som hoppar med
+`FEL`.
 
 ```bash
 go run . -addr 127.0.0.1:8096 -installningar ""
@@ -118,12 +133,12 @@ go run . -addr 127.0.0.1:8096 -installningar ""
 och i en annan terminal:
 
 ```bash
-node verktyg/provspelare.mjs 8096 Alva 15 provlogg.txt & node verktyg/provspelare.mjs 8096 Bertil 15 provlogg.txt & wait
+node verktyg/provspelare.mjs 8096 Alva 25 provlogg.txt & node verktyg/provspelare.mjs 8096 Bertil 25 provlogg.txt & wait
 ```
 
 `grep -E 'MISSTÄNKT|FEL|RESULTAT' provlogg.txt` visar vad de hittade.
 Med `-sprak en` provar de de engelska texterna, och med `-ai 1` räcker en
-robot.
+robot; då går AI-kamraten upp när den själv vill.
 
 ### Webbläsarprovet
 
@@ -138,9 +153,12 @@ Det bygger sidan, lämnar ut den och spelar i Chromium med spelledaren på
 en dator (1440 × 900) och den andra på en telefon (iPhone 13) som kommer
 med länken över WebRTC. Under vägen provar det att spelledaren kommer
 till skalet och värdsidan, att telefonen får en plats, Gå in själv, Redo
-och "Båda är redo", att skalet kan laddas om så att båda är kvar på samma
-plats och fortfarande redo, att telefonen får tillbaka sin plats när den
-laddar om, och Stäng kvällen. Det letar efter
+och "Båda är redo", Gå ner, att gå med piltangenten på datorn och med ett
+tryck på telefonen, att telefonen ser spelledaren där hen står, hur lång
+tid en bildruta tar på telefonen, att skalet kan laddas om mitt i
+vandringen så att båda är kvar och takten fortsätter, att båda kan gå
+till sin ingång och upp och tillbaka till lobbyn, att telefonen får
+tillbaka sin plats när den laddar om, och Stäng kvällen. Det letar efter
 
 - fel i skripten och i konsolen, och filer som inte går att hämta,
 - trasiga texter på sidan (samma regler som robotarna) och `[nycklar]`
@@ -152,7 +170,7 @@ räknas inte som ett fynd, men reläet bör bytas ut i `data/natet.json`.
 Provet tar en bild av varje fas i båda webbläsarna och skriver allt till
 `rapport.txt` i mappen (`webbprov/` om ingen anges; den checkas inte in).
 Med `en` spelas det på engelska. Det slutar med 1 om något hittades och
-tar runt en halv minut. Det kräver internet för reläerna, och Playwright
+tar runt en minut. Det kräver internet för reläerna, och Playwright
 med Chromium:
 
 ```bash
@@ -172,17 +190,22 @@ svenska texten saknar.
 
 - `spelarsidan.json` och `vardsidan.json` sidornas texter
 - `namn.json` förnamnen och tillnamnen som vandrarna får
+- `takt.json` takterna i sekunden, hur många takter ett steg tar och hur
+  AI-kamraten vandrar
+- `ytan.json` den tillfälliga ytan och ingångarna, tills djupet finns
 - `natet.json` Nostr-reläerna; byt ut ett som slutar svara
 
 ## Struktur
 
 - `grund/` grunden i Go, som inte vet något om spelet: kvällen med
-  platserna och platsnyckeln, rundorna (som takten ersätter i nästa
-  steg), AI som tar över, pausen, fröet, simuleringen, datafilerna med
-  språk, inställningarna, ögonblicksbilden och den lokala servern med
+  platserna och platsnyckeln, takten med önskemålen (`takt.go`), AI som
+  tar över, pausen, fröet, simuleringen, datafilerna med språk,
+  inställningarna, ögonblicksbilden och den lokala servern med
   websocketen
 - `main.go` den lokala servern och flaggorna
 - `lobby.go` lobbyn, Djupet ovanpå grunden
+- `vandring.go` vandringen på ytan: önskemålen, stegen, att gå upp och
+  AI-kamraten
 - `vard.go` värdsidans adresser
 - `data.go`, `namn.go`, `installningar.go` datafilerna, namnen och
   spelledarens inställningar
@@ -191,7 +214,8 @@ svenska texten saknar.
   - `klient/src/grund/` grunden i TypeScript: texterna, vägen till
     kvällen, skalet, workern, WebRTC, ljudet, och kameran och stilen för
     kartan som kommer
-  - `index.html` och `src/spelarsida.ts` spelarsidan
+  - `index.html` och `src/spelarsida.ts` spelarsidan, och `src/ytan.ts`
+    ytan som vandringen ritas på
   - `vardsida.html` och `src/vardsida.ts` värdsidan
 - `wasm.go` Djupet i skalet, byggt till WebAssembly
   - `grund/wasm/` bryggan mellan workern och kvällen

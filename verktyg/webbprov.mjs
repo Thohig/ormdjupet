@@ -8,8 +8,12 @@
 // - spelledaren som öppnar sidan kommer till skalet och värdsidan,
 // - den andra kommer in med länken och får en prick och ett namn,
 // - Gå in själv, Redo och "Båda är redo",
-// - att skalet kan laddas om utan att kvällen stänger, med samma platser
-//   och Redo kvar,
+// - Gå ner, att gå med piltangenten på datorn och med ett tryck på
+//   telefonen, och att båda ser samma sak om varandra,
+// - hur lång tid en bildruta tar på telefonen,
+// - att skalet kan laddas om mitt i vandringen utan att kvällen stänger,
+//   och att takten fortsätter med båda där de stod,
+// - att båda kan gå till sin ingång och upp, och tillbaka till lobbyn,
 // - att den andra får tillbaka sin plats när hen laddar om,
 // - och Stäng kvällen, som spelaren får veta och som tömmer bilden.
 //
@@ -219,21 +223,107 @@ await ramen(dator).click("#redo");
 await vantaPa("Båda är redo", () => telefon.page.mainFrame(), (t) => document.getElementById("redoText").textContent === t, spelartext.alla_redo);
 await bild("redo");
 
+// --- Vandringen -------------------------------------------------------
+
+// jag ger den egna vandraren på en sida, och den andra.
+const vandrarna = (fran) => fran.evaluate(() => {
+  const d = window.djupet;
+  const v = d.vy();
+  const alla = d.spel()?.vandrare || [];
+  return { takt: v.takt || 0, jag: alla.find((w) => w.nr === v.du), andra: alla.find((w) => w.nr !== v.du) };
+});
+
+logga("spelledaren tar båda ner");
+await ramen(dator).click("#gaNer");
+await vantaPa("vandringen på telefonen", () => telefon.page.mainFrame(), () => !document.getElementById("vandringen").hidden);
+await vantaPa("vandringen hos spelledaren", () => ramen(dator), () => !document.getElementById("vandringen").hidden);
+const startDator = (await vandrarna(ramen(dator))).jag;
+const startTelefon = (await vandrarna(telefon.page.mainFrame())).jag;
+await bild("nere");
+
+// Ytan är lika bred som hög; vandrarna går mot mitten, där det finns plats.
+const bredd = await ramen(dator).evaluate(() => window.djupet.spel().ytan.bredd);
+const mot = startDator.x < bredd / 2 ? 1 : -1;
+logga("spelledaren går mot mitten med piltangenten");
+await ramen(dator).locator("h1").click(); // ramen får tangenterna, utan att trycka på ytan
+const tangent = mot > 0 ? "ArrowRight" : "ArrowLeft";
+await dator.page.keyboard.down(tangent);
+await vanta(1500);
+await dator.page.keyboard.up(tangent);
+await vanta(500);
+const efterTangent = (await vandrarna(ramen(dator))).jag;
+if (!((efterTangent.x - startDator.x) * mot > 2)) fynna("spelledaren", `gick inte med ${tangent}: från ${startDator.x} till ${efterTangent.x}`);
+await vanta(600);
+if ((await vandrarna(ramen(dator))).jag.x !== efterTangent.x) fynna("spelledaren", "stannade inte när tangenten släpptes");
+
+logga("telefonen trycker på en ruta");
+const ruta = await telefon.page.evaluate(() => document.getElementById("ytan").getBoundingClientRect().toJSON());
+const motT = startTelefon.x < bredd / 2 ? 0.8 : 0.2;
+await telefon.page.touchscreen.tap(ruta.x + ruta.width * motT, ruta.y + ruta.height * motT);
+await vanta(2500);
+const efterTryck = (await vandrarna(telefon.page.mainFrame())).jag;
+if (efterTryck.x === startTelefon.x && efterTryck.y === startTelefon.y) fynna("telefonen", "gick inte när den tryckte på en ruta");
+
+// Båda ser samma sak om varandra.
+const sedd = await vantaPa("telefonen ser spelledaren där hen står", () => telefon.page.mainFrame(),
+  (p) => { const a = (window.djupet.spel()?.vandrare || []).find((w) => w.nr !== window.djupet.vy().du); return a && a.x === p.x && a.y === p.y; },
+  { x: efterTangent.x, y: efterTangent.y });
+if (sedd) logga("telefonen ser spelledaren gå");
+
+// Hur lång tid en bildruta tar på telefonen, medan ytan ritas.
+const ms = await telefon.page.evaluate(() => new Promise((klar) => {
+  let n = 0;
+  const start = performance.now();
+  const steg = () => (++n < 60 ? requestAnimationFrame(steg) : klar((performance.now() - start) / n));
+  requestAnimationFrame(steg);
+}));
+logga(`en bildruta på telefonen tar ${ms.toFixed(1)} ms`);
+if (ms > 40) fynna("telefonen", `en bildruta tar ${ms.toFixed(1)} ms`);
+await granska(telefon, telefon.page.mainFrame(), "vandringen");
+await granska(dator, ramen(dator), "vandringen");
+await bild("vandringen");
+
 // --- Omladdningarna ---------------------------------------------------
 
-logga("spelledaren laddar om skalet");
-const spelledarnamn = await ramen(dator).evaluate(() => document.querySelector(".prick.du .namn")?.textContent);
+logga("spelledaren laddar om skalet mitt i vandringen");
+const fore = await vandrarna(telefon.page.mainFrame());
 await dator.page.reload();
-// Spelledaren spelade, så ramen ska visa spelarsidan igen med samma plats.
-const spelledarnamnEfter = await vantaPa("spelledarens plats efter omladdningen", () => ramen(dator), () => document.querySelector(".prick.du .namn")?.textContent);
-if (spelledarnamnEfter && spelledarnamnEfter !== spelledarnamn) fynna("spelledaren", `har ${spelledarnamnEfter} efter omladdningen, hade ${spelledarnamn}`);
-const tillbaka = await vantaPa("telefonen tillbaka och båda redo", () => telefon.page.mainFrame(),
-  (t) => document.getElementById("lage").hidden && document.getElementById("redoText").textContent === t, spelartext.alla_redo, 60);
-if (tillbaka) logga("lobbyn står kvar med båda redo");
-const namnEfter = await telefon.page.evaluate(() => document.querySelector(".prick.du .namn")?.textContent);
-if (namnEfter !== namn) fynna("telefonen", `har ${namnEfter} efter skalets omladdning, hade ${namn}`);
-await granska(dator, ramen(dator), "efter omladdningen");
+const tillbaka = await vantaPa("spelledaren tillbaka i vandringen", () => ramen(dator),
+  () => !!window.djupet?.vy() && !document.getElementById("vandringen").hidden && window.djupet.vy().du >= 0, null, 60);
+if (tillbaka) {
+  const efter = await vandrarna(ramen(dator));
+  if (efter.jag.x !== efterTangent.x || efter.jag.y !== efterTangent.y) {
+    fynna("spelledaren", `står på ${efter.jag.x},${efter.jag.y} efter omladdningen, stod på ${efterTangent.x},${efterTangent.y}`);
+  }
+}
+const gar = await vantaPa("takten går igen hos telefonen", () => telefon.page.mainFrame(),
+  (t) => document.getElementById("lage").hidden && !window.djupet.vy().pausad && window.djupet.vy().takt > t + 10, fore.takt, 60);
+if (gar) logga("vandringen fortsätter efter omladdningen");
+const efterOmladdning = (await vandrarna(telefon.page.mainFrame())).jag;
+if (efterOmladdning.x !== fore.jag.x || efterOmladdning.y !== fore.jag.y) {
+  // Telefonen kan ha gått klart till rutan under tiden; den ska inte ha
+  // flyttats till något annat.
+  logga(`telefonen står på ${efterOmladdning.x},${efterOmladdning.y}, stod på ${fore.jag.x},${fore.jag.y}`);
+}
 await bild("efter-omladdningen");
+
+// --- Upp ----------------------------------------------------------------
+
+logga("båda går till sin ingång och upp");
+for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.page.mainFrame()]]) {
+  await fran().evaluate(() => {
+    const j = window.djupet.spel().vandrare.find((v) => v.nr === window.djupet.vy().du);
+    window.djupet.onska(`m:${j.ingang[0]},${j.ingang[1]}`);
+  });
+  const framme = await vantaPa(`${w.namn} vid sin ingång`, fran, () => !document.getElementById("gaUpp").hidden, null, 40);
+  if (framme) await fran().click("#gaUpp");
+}
+const slut = await vantaPa("slutet", () => telefon.page.mainFrame(), () => !document.getElementById("slutet").hidden, null, 20);
+if (slut) logga("båda är uppe och vandringen är slut");
+await granska(telefon, telefon.page.mainFrame(), "slutet");
+await bild("slutet");
+await ramen(dator).click("#tillLobbyn");
+await vantaPa("lobbyn igen", () => telefon.page.mainFrame(), () => !document.getElementById("lobbyn").hidden);
 
 logga("telefonen laddar om");
 await telefon.page.reload();
