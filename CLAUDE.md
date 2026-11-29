@@ -201,6 +201,11 @@ senare steg fylls i när stegen byggs.
   (`d.varde`), med **straff** för vissa klasser, och syns på figuren för
   båda. **Facklan sitter i vänster hand**: en sköld eller ett vapen för
   båda händerna **släcker** den, och T tänder den igen och tar av det.
+- **gåvorna** (`gavor.go`, `docs/gavorna.md`): den som står bredvid den
+  andra kan **ge** ett föremål (`ge:id`, fältet Ge till … i ryggsäcken)
+  eller guld (`gg:n`). AI:n ger det den andra blir bättre av. Den dödas
+  hög visas som hens **packning** i kistans fönster, och krönikan säger
+  vad var och en gav och **bar upp**.
 - **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång och syns sedan för båda.
@@ -307,5 +312,4 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/foremalen.md](docs/foremalen.md): steg 1 och 2 i förslaget,
   ryggsäcken med föremålen och dockan. Allt är byggt.
 - [docs/gavorna.md](docs/gavorna.md): steg 3 i förslaget, att ge
-  föremål, den dödas hög och krönikan. Väntar på svar på frågorna; inget
-  är byggt.
+  föremål och guld, den dödas packning och krönikan. Allt är byggt.

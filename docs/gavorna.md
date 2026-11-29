@@ -99,3 +99,31 @@ Kvar:
 
 5. **Ger AI:n guld?** *Förslag:* nej. Det vore konstigt att en AI delade
    med sig av guldet, och guldet är den andras poäng.
+
+## Byggt
+
+Allt i planen är byggt (`gavor.go`, `klient/src/ryggsacken.ts`,
+`klient/src/kronikan.ts`), med svaren på frågorna och de här
+ändringarna:
+
+- **Vad AI:n ger:** inte det som är bättre för den andras klass än för
+  dess egen, för nästan alla värden väger lika för alla klasser, och då
+  gav den aldrig något. Den ger i stället ett föremål ur ryggsäcken (som
+  den alltså inte har på sig) som den andra blir bättre av än av det hen
+  har på sig där (`aiVinst` i `ai.go`), men aldrig något som släcker
+  facklan. AI:n ger inget guld (fråga 5, som förslaget).
+- **Det man gav** blir inte en höjdpunkt i ens egen spalt i krönikan,
+  bara kortet under vandringen: gåvan står mitt emellan med båda namnen,
+  och den som fick har sitt kort med vad det gör.
+- **Guldet** man ger tas med ett fält för hur mycket och knappen Ge guld,
+  på datorn och telefonen.
+
+Provat i webbläsaren med två spelare i två flikar: Ge-fältet syns när den
+andra står bredvid, ett föremål som dras dit och guld med knappen kommer
+fram med kort och loggrader för båda, och krönikan visar båda gåvorna
+mitt emellan och det den andra bar upp. Den dödas packning är provad i
+Go-testerna.
+
+**Mätt** med `-simulera 60 -ai 2`, fröna 1001 och 2001: AI-vandrarna gav
+varandra 0–8 föremål per 60 vandringar i varje mötesläge, oftast i Ofta.
+Mötena (17–22, 33–38 och 47–60 %) och dödsfallen är som i steg 2.

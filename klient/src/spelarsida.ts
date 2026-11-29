@@ -69,6 +69,8 @@ type Spelvy = {
   tyngdGrans?: number;
   pa?: Foremalvy[];
   slackt?: boolean;
+  kanGe?: string;
+  bredvidDod?: string;
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -133,7 +135,7 @@ const spelkort = new Spelkort($("spelkort"), $("storkort"), () => matchMedia("(m
 // Dockan (P), med det man har på sig (dockan.ts).
 const dockan = new Dockan($("dockan"), $("dockPlatser"), harWebGL() ? $<HTMLCanvasElement>("dockFigur") : null, (o) => onska(o));
 const ryggsacken = new Ryggsacken(
-  $("ryggsacken"), $("sackYta"), $("sackInfo"), $("kistan"), $("kistYta"), (o) => onska(o), (k) => spelkort.visaStort(k),
+  $("ryggsacken"), $("sackYta"), $("sackInfo"), $("kistan"), $("kistYta"), $("kistRubrik"), $("geFalt"), (o) => onska(o), (k) => spelkort.visaStort(k),
   () => matchMedia("(max-width: 700px)").matches, (x, y) => dockan.over(x, y),
 );
 $("stangDockan").onclick = () => dockan.stang();
@@ -456,7 +458,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   if (jag) dockan.uppdatera({ pa: s.pa ?? [], klass: jag.klass, farg: platsfarg(jag.nr), nere });
   ryggsacken.uppdatera({
     ryggsack: s.ryggsack ?? [], bredvid: s.bredvid ?? [], tyngd: s.tyngd ?? 0, grans: s.tyngdGrans ?? 0,
-    guld: s.guld ?? 0, facklor: s.facklor ?? 0, nere, sprak: s.sprak,
+    guld: s.guld ?? 0, facklor: s.facklor ?? 0, nere, sprak: s.sprak, kanGe: s.kanGe, bredvidDod: s.bredvidDod,
   });
   if (!nere) $("teckenval").hidden = true;
   const plats = v.platser.find((p) => p.nr === v.du);

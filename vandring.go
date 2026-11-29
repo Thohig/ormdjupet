@@ -83,9 +83,11 @@ type vandrare struct {
 	AIRistade  int `json:"aiRistade,omitempty"`
 	AISatteUpp int `json:"aiSatteUpp,omitempty"`
 	AIGav      int `json:"aiGav,omitempty"`
-	AIFoljde   int `json:"aiFoljde,omitempty"`
-	AILaste    int `json:"aiLaste,omitempty"` // tecken den andra ristade som AI:n läste
-	AIBackade  int `json:"aiBackade,omitempty"`
+	// AIGavForemal är hur många föremål AI:n har gett (gavor.go).
+	AIGavForemal int `json:"aiGavForemal,omitempty"`
+	AIFoljde     int `json:"aiFoljde,omitempty"`
+	AILaste      int `json:"aiLaste,omitempty"` // tecken den andra ristade som AI:n läste
+	AIBackade    int `json:"aiBackade,omitempty"`
 	// Varför AI:n vände hem: flykt, facklorna eller längst bort.
 	AIVande map[string]int `json:"aiVande,omitempty"`
 
@@ -157,7 +159,9 @@ type vandrare struct {
 	aiFoljaTill int
 	// aiKorsningar är de öppna korsningarna AI:n har väntat vid.
 	aiKorsningar map[[2]int]bool
-	aiHorde      int // det senaste ljudet AI:n har hört
+	// aiProvatGe är föremålen AI:n har prövat att ge (gavor.go).
+	aiProvatGe []int
+	aiHorde    int // det senaste ljudet AI:n har hört
 	// kort är de senaste spelkorten (spelkort.go), och sparKort när
 	// vandraren senast fick ett kort för den andras fotspår.
 	kort     []spelkort
@@ -186,8 +190,10 @@ type vandring struct {
 	// Utlosta fällorna som har slagit till (fallor.go).
 	Hogar   []*hog          `json:"hogar,omitempty"`
 	Utlosta map[string]bool `json:"utlosta,omitempty"`
-	// NastaForemal är numret det senaste föremålet fick (foremal.go).
-	NastaForemal int `json:"nastaForemal,omitempty"`
+	// NastaForemal är numret det senaste föremålet fick (foremal.go), och
+	// Gavor det vandrarna har gett varandra (gavor.go).
+	NastaForemal int    `json:"nastaForemal,omitempty"`
+	Gavor        []gava `json:"gavor,omitempty"`
 	// Uppsatta är facklorna vandrarna har satt upp på murarna (sparen.go).
 	Uppsatta []*uppsatt `json:"uppsatta,omitempty"`
 	// Kronika är krönikan, byggd när vandringen tog slut (kronika.go).
@@ -388,6 +394,9 @@ func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	case strings.HasPrefix(o, "a:"):
 		_, ok := tolkaAnfall(o)
 		return "a", "", ruta, ok
+	case strings.HasPrefix(o, "ge:") || strings.HasPrefix(o, "gg:"):
+		sort, _, ok := tolkaGava(o)
+		return sort, "", ruta, ok
 	case strings.HasPrefix(o, "pa:") || strings.HasPrefix(o, "av:"):
 		sort, _, ok := tolkaDockan(o)
 		return sort, "", ruta, ok

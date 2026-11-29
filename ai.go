@@ -32,6 +32,7 @@ type Personlighet struct {
 	FlyVid      float64  `json:"fly_vid"`
 	GuldOmvag   int      `json:"guld_omvag"`
 	TyngdOver   float64  `json:"tyngd_over"`
+	Ge          float64  `json:"ge"`
 	Leta        float64  `json:"leta"`
 	Folja       float64  `json:"folja"`
 	VantaSek    float64  `json:"vanta_sekunder"`
@@ -68,9 +69,9 @@ func (d *AIdata) kontrollera(k *grund.Kontroll, klasser []Klass) {
 		if p.LangstBort < 10 || p.Marginal < 1 || p.Marginal > 5 || p.FlyVid < 0 || p.FlyVid > 1 || p.GuldOmvag < 0 || p.TyngdOver < 0 || p.TyngdOver > 50 {
 			k.Fel(fil, "%s: langst_bort minst 10, marginal 1–5, fly_vid 0–1, guld_omvag 0 eller mer och tyngd_over 0–50", p.ID)
 		}
-		for _, v := range []float64{p.Leta, p.Folja, p.Lyssna, p.TittaRunt, p.Omvag} {
+		for _, v := range []float64{p.Leta, p.Folja, p.Lyssna, p.TittaRunt, p.Omvag, p.Ge} {
 			if v < 0 || v > 1 {
-				k.Fel(fil, "%s: leta, folja, lyssna, titta_runt och omvag ska vara 0–1", p.ID)
+				k.Fel(fil, "%s: leta, folja, lyssna, titta_runt, omvag och ge ska vara 0–1", p.ID)
 				break
 			}
 		}
@@ -332,13 +333,7 @@ func (w *vandring) aiTaForemal(v *vandrare, d *Data) string {
 		if t == nil || t.blockerar() {
 			continue
 		}
-		battre := aiPoang(t, v, d)
-		for _, g := range v.Pa {
-			if gt := d.foremalstyp(g.Typ); gt != nil && overlappar(platserFor(t.Plats), platserFor(gt.Plats)) {
-				battre -= aiPoang(gt, v, d)
-			}
-		}
-		if battre > 0 {
+		if aiVinst(t, v, d) > 0 {
 			return "pa:" + strconv.Itoa(f.ID)
 		}
 	}
@@ -352,6 +347,18 @@ func (w *vandring) aiTaForemal(v *vandrare, d *Data) string {
 		}
 	}
 	return ""
+}
+
+// aiVinst är hur mycket bättre vandraren blir av att ta på föremålet,
+// mot det hen har på sig på samma plats.
+func aiVinst(t *Foremalstyp, v *vandrare, d *Data) float64 {
+	vinst := aiPoang(t, v, d)
+	for _, g := range v.Pa {
+		if gt := d.foremalstyp(g.Typ); gt != nil && overlappar(platserFor(t.Plats), platserFor(gt.Plats)) {
+			vinst -= aiPoang(gt, v, d)
+		}
+	}
+	return vinst
 }
 
 // aiVikter är hur mycket AI:n bryr sig om varje värde; för en faktor

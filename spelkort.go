@@ -95,6 +95,9 @@ type spelkort struct {
 	Svag   bool      `json:"svag,omitempty"`   // något som inte hände dig, nedtonat
 	Fallen bool      `json:"fallen,omitempty"` // en varelse du fällde, överkorsad
 	Stor   bool      `json:"stor,omitempty"`   // stort mitt på kartan
+	// utanKronika är ett kort som inte blir en höjdpunkt, som det man gav:
+	// krönikan säger det mitt emellan (gavor.go).
+	utanKronika bool
 }
 
 // kortMax är hur många av de senaste korten vandraren har kvar att skicka.
@@ -109,7 +112,7 @@ func (l *lobby) laggKort(v *vandrare, c spelkort) {
 	c.Nr = l.kortNr
 	c.Rubrik = storForsta(c.Rubrik)
 	v.kort = append(v.kort, c)
-	if len(v.Hojd) < hojdMax {
+	if len(v.Hojd) < hojdMax && !c.utanKronika {
 		v.Hojd = append(v.Hojd, hojd{l.vandTakt, c})
 	}
 	if len(v.kort) > kortMax {

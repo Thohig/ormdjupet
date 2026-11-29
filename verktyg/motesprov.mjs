@@ -8,6 +8,7 @@
 //   kortet, och krönikan ska säga att de möttes.
 // - närmast: den kortaste vandringen där de var nära utan att mötas.
 //   Krönikan ska säga hur nära de var.
+// - en gåva i krönikan, om AI:n gav något (en observation annars).
 //
 // Samma frö ger samma vandring, så det simuleringen såg ska hända här.
 // Båda vandringarna går samtidigt, på var sin server, med den ena
@@ -232,7 +233,10 @@ async function titta(namn, v) {
   return { stora, mitt: mitt[0] };
 }
 
-const har = (mitt, nyckel) => mitt.some((t) => t.includes(borjan(nyckel)));
+// fast är den längsta biten av texten utan {namn}, för en text som börjar
+// med ett namn.
+const fast = (nyckel) => text[nyckel].split(/\{[a-z]+\}/).sort((a, b) => b.length - a.length)[0].trim();
+const har = (mitt, nyckel) => mitt.some((t) => t.includes(borjan(nyckel) || fast(nyckel)));
 const [mote, narmast] = await Promise.all([
   val.mote ? titta("mötet", val.mote) : null,
   val.narmast ? titta("närmast", val.narmast) : null,
@@ -246,6 +250,9 @@ if (mote) {
   if (har(mote.mitt, "kronika_narmast")) fynna("mötet", "krönikan säger närmast fast de möttes");
   if (har(mote.mitt, "kronika_korsning")) logga("mötet: krönikan har korsningen");
   else logga("OBS mötet: vägarna korsades inte, så korsningen provades inte");
+  // AI:n ger när det passar (docs/gavorna.md), men inte alltid.
+  if (har(mote.mitt, "kronika_gava") || har(mote.mitt, "kronika_gava_guld")) logga("mötet: krönikan har en gåva");
+  else logga("OBS mötet: AI:n gav inget, så gåvan i krönikan provades inte");
 }
 if (narmast) {
   if (!har(narmast.mitt, "kronika_narmast")) fynna("närmast", `krönikan säger inte ${borjan("kronika_narmast")} …`);

@@ -266,6 +266,10 @@ body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
 .rs-sak svg, .rs-ikon svg { width: 100%; height: 100%; display: block; }
 .rs-sak.ut { opacity: .5; }
 .rs-tom { padding: 12px; color: #6b4a24; }
+.rs-ge { margin-top: 8px; padding: 10px; border: 2px dashed #6b4a24; border-radius: 8px; text-align: center; font-size: 13px; color: #6b4a24; }
+.rs-ge.over { background: #f3e6c4; }
+.rs-tal { width: 70px; padding: 3px 6px; border: 1px solid #b89660; border-radius: 6px; background: #f3e6c4; color: #2a1e12; font: inherit; }
+.rs-info button.liten { background: #6b4a24; color: #f3e6c4; }
 .rs-info { margin-top: 8px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
 .rs-rad { display: flex; gap: 12px; align-items: center; }
 .rs-info .svag, .rs-hjalp, .ryggsacken .svag, .kistan .svag { color: #6b5a40; }
@@ -299,6 +303,7 @@ body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
 .kronika-namn { font-size: 15px; padding-bottom: 6px; border-bottom: 1px solid var(--linje); }
 .kronika-hand { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
 .kronika-mitt { text-align: center; font-size: 13px; color: var(--guld2); }
+.kronika-foremal { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; }
 .kronika-slut { margin-top: 8px; padding: 8px 10px; border-left: 3px solid; font-size: 13px; background: var(--yta2); border-radius: 4px; }
 @media (max-width: 700px) {
   .kronika-rader { grid-template-columns: 1fr 70px 1fr; gap: 4px 6px; }

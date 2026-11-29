@@ -149,6 +149,14 @@ kortet säger. Ringbrynjan tar Tjuvens smygande, och tung rustning gör att
 Magikern når kortare. Facklan sitter i vänster hand: en sköld eller en
 yxa släcker den, och T tänder den igen och tar av det som satt där.
 
+När den andra står bredvid dig får ryggsäcken ett fält Ge till …: dra
+ett föremål dit för att ge det, eller ge guld med fältet för hur mycket
+och knappen Ge guld; på telefonen har listan en knapp Ge. Gåvan hamnar
+direkt hos den andra, som kan släppa den om hen inte vill ha den.
+AI-kamraten ger dig det du blir bättre av. Dör någon ligger hens
+packning kvar, och fönstret säger vems den är. Krönikan berättar om
+gåvorna och vad var och en bar upp.
+
 AI-kamraten har en personlighet: den försiktiga vänder tidigt, den giriga
 går långt efter guld, och den nyfikna letar efter dig och följer dina
 spår. Spelledaren väljer den under AI-kamratens sätt på värdsidan, eller
@@ -401,7 +409,8 @@ node verktyg/motesprov.mjs motesprov sv
 ```
 
 Det provar att båda får det stora kortet vid mötet, och att krönikan
-säger att de möttes, var deras vägar korsades och hur nära de var, på en
+säger att de möttes, var deras vägar korsades, hur nära de var och, när
+AI:n gav något, gåvan, på en
 dator och en telefon. Det letar också efter fel i konsolen och trasiga
 texter, som webbläsarprovet. Bilderna och `rapport.txt` hamnar i mappen.
 Med `en` provas de engelska texterna, och ett tal efter språket säger
@@ -480,8 +489,8 @@ svenska texten saknar.
   senast såg den andra och de utforskade chunkarna efter en omladdning
 - `klasser.go`, `varelser.go`, `strid.go`, `skatter.go`, `fallor.go` och `foremal.go`
   klasserna, varelserna, striden och döden, kistorna och guldet,
-  fällorna, och föremålen, ryggsäcken och tyngden, och `dockan.go` det man
-  har på sig
+  fällorna, och föremålen, ryggsäcken och tyngden, `dockan.go` det man
+  har på sig och `gavor.go` gåvorna
 - `vandringssimulering.go` simuleringen av vandringar (`-simulera -ai 2`)
 - `vard.go` värdsidans adresser
 - `data.go`, `namn.go`, `installningar.go` datafilerna, namnen och

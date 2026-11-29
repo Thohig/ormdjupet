@@ -27,6 +27,8 @@ export type Sackvy = {
   facklor: number;
   nere: boolean; // vandraren är nere och kan ta och släppa
   sprak: string;
+  kanGe?: string; // den andras namn när hen står bredvid (gavor.go)
+  bredvidDod?: string; // den dödas namn när packningen ligger bredvid
 };
 
 // En tyngd med högst en decimal, som kvällen skriver den: med komma på
@@ -50,6 +52,8 @@ export class Ryggsacken {
     private info: HTMLElement, // tyngden och guldet
     private kistan: HTMLElement, // kistans fönster
     private kistYta: HTMLElement,
+    private kistRubrik: HTMLElement,
+    private geFalt: HTMLElement, // där man drar det man ger
     private onska: (o: string) => void,
     private visaKort: (k: Kortvy) => void,
     private smal: () => boolean, // telefonen
@@ -103,6 +107,26 @@ export class Ryggsacken {
     stackar.append(el("span", "", t("sack_guld", { n: v.guld })), el("span", "", t("sack_facklor", { n: v.facklor })));
     this.info.replaceChildren(rad, stackar);
     if (over) this.info.append(el("div", "rs-varn", t("tyngd_tung")));
+    // Ge guld till den andra bredvid.
+    if (v.kanGe && v.guld > 0) {
+      const ge = el("div", "rs-rad");
+      const tal = document.createElement("input");
+      tal.type = "number";
+      tal.min = "1";
+      tal.max = String(v.guld);
+      tal.value = String(Math.min(10, v.guld));
+      tal.className = "rs-tal";
+      tal.setAttribute("aria-label", t("ge_guld"));
+      const knapp = el("button", "liten", t("ge_guld"));
+      knapp.onclick = () => {
+        const n = Math.floor(Number(tal.value));
+        if (n > 0) this.onska("gg:" + Math.min(n, v.guld));
+      };
+      ge.append(tal, knapp);
+      this.info.append(ge);
+    }
+    this.geFalt.hidden = !v.kanGe || smal;
+    if (v.kanGe) this.geFalt.textContent = t("ge_till", { namn: v.kanGe }) + ". " + t("ge_hjalp");
 
     if (!v.ryggsack.length) {
       this.yta.replaceChildren(el("p", "svag rs-tom", t("ryggsacken_tom")));
@@ -136,15 +160,21 @@ export class Ryggsacken {
       b.style.left = ((e.clientX - r.left) / r.width) * 100 + "%";
       b.style.top = ((e.clientY - r.top) / r.height) * 100 + "%";
       b.classList.toggle("ut", !inom(this.rot.getBoundingClientRect(), e.clientX, e.clientY) && !this.overDockan(e.clientX, e.clientY));
+      this.geFalt.classList.toggle("over", inom(this.geFalt.getBoundingClientRect(), e.clientX, e.clientY));
     };
     const slapp = (e: PointerEvent) => {
       if (!start) return;
+      this.geFalt.classList.remove("over");
       start = null;
       this.drar = null;
       this.senast = "";
       if (!flyttad) {
         clearTimeout(this.kortTimer);
         this.kortTimer = window.setTimeout(() => this.visaKort(this.kort(f, -1 - i)), 250);
+        return;
+      }
+      if (this.vy?.kanGe && !this.geFalt.hidden && inom(this.geFalt.getBoundingClientRect(), e.clientX, e.clientY)) {
+        this.onska("ge:" + f.id);
         return;
       }
       if (this.overDockan(e.clientX, e.clientY)) {
@@ -195,6 +225,12 @@ export class Ryggsacken {
       const slapp = el("button", "andra liten", t("slapp"));
       slapp.onclick = () => this.onska("s:" + f.id);
       rad.append(pa, slapp);
+      if (this.vy?.kanGe) {
+        const ge = el("button", "andra liten", t("ge"));
+        ge.title = t("ge_till", { namn: this.vy.kanGe });
+        ge.onclick = () => this.onska("ge:" + f.id);
+        rad.append(ge);
+      }
     }
     return rad;
   }
@@ -204,6 +240,7 @@ export class Ryggsacken {
     const syns = v.nere && v.bredvid.length > 0;
     this.kistan.hidden = !syns;
     if (!syns) return;
+    this.kistRubrik.textContent = v.bredvidDod ? t("packningen_av", { namn: v.bredvidDod }) : t("bredvid");
     const nyckel = JSON.stringify(v.bredvid);
     if (this.kistan.dataset.nyckel === nyckel) return;
     this.kistan.dataset.nyckel = nyckel;

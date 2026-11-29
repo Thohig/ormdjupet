@@ -230,6 +230,11 @@ type spelarvy struct {
 	// något i vänster hand (dockan.go).
 	Pa     []foremalvy `json:"pa,omitempty"`
 	Slackt bool        `json:"slackt,omitempty"`
+	// KanGe är namnet på den andra när hen står bredvid och kan få en
+	// gåva, och BredvidDod namnet på den döda vars packning ligger
+	// bredvid (gavor.go).
+	KanGe      string `json:"kanGe,omitempty"`
+	BredvidDod string `json:"bredvidDod,omitempty"`
 }
 
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
@@ -464,7 +469,13 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 			case "tand":
 				l.tandFacklan(v)
 			default:
-				if sort, id, ok := tolkaDockan(o); ok {
+				if sort, n, ok := tolkaGava(o); ok {
+					if sort == "ge" {
+						l.geForemal(k, p.Nr, v, n)
+					} else {
+						l.geGuld(k, p.Nr, v, n)
+					}
+				} else if sort, id, ok := tolkaDockan(o); ok {
 					if sort == "pa" {
 						l.taPa(v, id)
 					} else {
@@ -578,13 +589,13 @@ func (l *lobby) TillstandFor(k *grund.Kvall, kl *grund.Klient) any {
 		return v
 	}
 	if p != nil {
-		l.sikt(&v, kl, p.Nr, k.Takt())
+		l.sikt(k, &v, kl, p.Nr, k.Takt())
 	} else if nr, ok := l.tittar[kl]; ok && l.provlage {
 		// Åskådaren ser loggen för vandraren den följer.
 		v = l.Tillstand(k, k.Plats(nr)).(spelarvy)
 		v.Spelledare = false
 		v.Tittar = &nr
-		l.sikt(&v, kl, nr, k.Takt())
+		l.sikt(k, &v, kl, nr, k.Takt())
 	}
 	return v
 }
@@ -603,7 +614,7 @@ func (l *lobby) glomStangda() {
 // sikt lägger det platsens vandrare ser i vyn: chunkarna den inte har
 // fått, sikten när den har ändrats, den andra bara när den syns, och
 // skenet från den andras fackla när den syns på avstånd.
-func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
+func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int) {
 	jag := l.vand.V[nr]
 	if jag == nil {
 		return
@@ -644,6 +655,12 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	if !jag.Uppe && !jag.Dod {
 		for _, h := range l.vand.hogarBredvid(jag) {
 			v.Bredvid = append(v.Bredvid, l.data.foremalvyer(h.Foremal)...)
+			if h.Dod > 0 {
+				v.BredvidDod = platsnamn(k, h.Dod-1)
+			}
+		}
+		if n, _ := l.vand.bredvid(nr, jag); n >= 0 {
+			v.KanGe = platsnamn(k, n)
 		}
 	}
 	v.Fallor = l.kandaFallor(jag)

@@ -658,6 +658,10 @@ func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool
 			return "l"
 		}
 	}
+	// Ett föremål som är bättre för den andra (gavor.go).
+	if o := w.aiGe(k, nr, v, d); o != "" {
+		return o
+	}
 	if v.AIHem {
 		return ""
 	}

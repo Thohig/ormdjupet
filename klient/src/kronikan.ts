@@ -32,8 +32,9 @@ type KronVandrare = {
   guld: number;
   langstBort: number;
   takter: number;
+  foremal?: { namn: string; bild: string; kort: string; rader?: { text: string; ton?: string }[] }[]; // det hen bar upp
 };
-type Kronhandelse = { takt: number; typ: string; x: number; y: number; tal?: number };
+type Kronhandelse = { takt: number; typ: string; x: number; y: number; tal?: number; fran?: number; sak?: string };
 
 // Kronika är krönikan från kvällen (kronika i kronika.go).
 export type Kronika = { takter: number; vandrare: KronVandrare[]; mitt: Kronhandelse[] | null; tecken?: Teckenvy[] };
@@ -93,9 +94,14 @@ export class Kronikan {
       }
     });
     for (const h of k.mitt ?? []) {
+      // En gåva: den som gav och den som fick (gavor.go).
+      const fran = k.vandrare.find((v) => v.nr === (h.fran ?? 0) - 1);
+      const till = k.vandrare.find((v) => v !== fran);
       const text =
         h.typ === "mote" ? t("kronika_mote")
         : h.typ === "korsning" ? t("kronika_korsning", { tid: tid(h.tal ?? 0) })
+        : h.typ === "gava" && h.sak ? t("kronika_gava", { fran: fran?.namn ?? "", till: till?.namn ?? "", sak: h.sak })
+        : h.typ === "gava" ? t("kronika_gava_guld", { fran: fran?.namn ?? "", till: till?.namn ?? "", guld: h.tal ?? 0 })
         : t("kronika_narmast", { n: h.tal ?? 0 });
       const cell = el("div", "kronika-mitt");
       cell.append(el("span", "svag", tid(h.takt)), el("div", "", text));
@@ -115,6 +121,19 @@ export class Kronikan {
       d.style.borderColor = platsfarg(v.nr);
       const hur = v.uppe ? t("kronika_uppe", { guld: v.guld }) : v.dod ? (v.orsak ? t("kronika_dog", { orsak: v.orsak }) : t("kronika_dog_tyst")) : t("kronika_kvar");
       d.append(el("div", "", hur), el("div", "svag", t("kronika_langst", { n: v.langstBort, tid: tid(v.takter) })));
+      // Det hen bar upp, som små motiv som visar kortet.
+      if (v.foremal?.length) {
+        const rad = el("div", "kronika-foremal");
+        rad.append(el("span", "svag", t("kronika_bar_upp")));
+        for (const f of v.foremal) {
+          const m = el("button", "minikort");
+          m.innerHTML = bild(f.bild);
+          m.title = f.namn;
+          m.onclick = () => this.visaKort({ nr: -1, slag: "foremal", bild: f.bild, rubrik: f.namn, text: f.kort, rader: f.rader });
+          rad.append(m);
+        }
+        d.append(rad);
+      }
       return d;
     };
     rader.append(slut(a), el("div"), slut(b));
@@ -230,7 +249,7 @@ export class Kronikan {
     }
     for (const hh of k.mitt ?? []) {
       const [sx, sy] = skarm(hh.x + 0.5, hh.y + 0.5);
-      g.strokeStyle = hh.typ === "mote" ? F.kista : F.falla;
+      g.strokeStyle = hh.typ === "mote" || hh.typ === "gava" ? F.kista : F.falla;
       g.lineWidth = 2.5;
       g.setLineDash(hh.typ === "narmast" ? [4, 3] : []);
       g.beginPath();

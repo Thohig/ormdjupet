@@ -131,6 +131,8 @@ type foremal struct {
 	Typ string  `json:"typ"`
 	X   float64 `json:"x,omitempty"`
 	Y   float64 `json:"y,omitempty"`
+	// Fick är platsen plus ett för den som gav föremålet (gavor.go).
+	Fick int `json:"fick,omitempty"`
 }
 
 // lottaForemal lottar ett föremål med vikterna för avståndet a, eller "".
