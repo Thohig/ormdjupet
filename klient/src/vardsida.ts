@@ -91,6 +91,8 @@ function ta(ny: Vardvy) {
     if (bytt) {
       tillampa();
       fyllVal();
+      // ”Sparat” skrevs innan de nya texterna hade kommit.
+      if ($("sparat").textContent) $("sparat").textContent = t("sparat");
       rita();
     }
   });
