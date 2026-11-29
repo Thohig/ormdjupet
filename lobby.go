@@ -174,6 +174,7 @@ type spelarvy struct {
 	Sken          [][2]int    `json:"sken,omitempty"`     // facklor man ser på avstånd utan att se den som bär dem
 	Senast        *senast     `json:"senast,omitempty"`   // var och när man senast såg den andra (pergamentet.go)
 	Nalar         []nal       `json:"nalar,omitempty"`    // nålarna man har satt på pergamentet
+	Spar          []sparvy    `json:"spar,omitempty"`     // den andras fotspår där man ser (sparen.go)
 	Varelser      []varelsevy `json:"varelser,omitempty"` // varelserna man ser
 	Guld          int         `json:"guld"`               // guldet den egna vandraren bär
 	Hogar         []hog       `json:"hogar,omitempty"`    // guld och packningar man ser
@@ -366,6 +367,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		l.utlos(k, p.Nr, v)
 	}
 	l.vand.minnasAndra(takt)
+	l.vand.glomSpar(takt, l.data)
 	l.vand.vakna(l.data)
 	l.vand.varelsernasTakt(k, l.data)
 	for _, e := range l.vand.Varelser {
@@ -454,6 +456,7 @@ func (l *lobby) sikt(v *spelarvy, kl *grund.Klient, nr, takt int) {
 	v.Chunks = l.nyaChunks(kl, jag)
 	v.Borta = l.vand.Borta
 	v.Senast, v.Nalar = jag.Senast, jag.Nalar
+	v.Spar = l.syndaSpar(jag, nr, takt)
 	v.Varelser = l.syndaVarelser(jag, takt)
 	v.Guld = jag.Guld
 	v.Fallor = l.kandaFallor(jag)

@@ -79,6 +79,8 @@ type vandrare struct {
 	// nålarna hen har satt på pergamentet (pergamentet.go).
 	Senast *senast `json:"senast,omitempty"`
 	Nalar  []nal   `json:"nalar,omitempty"`
+	// Spar är vandrarens fotspår, ett per ruta (sparen.go).
+	Spar map[string]fotspar `json:"spar,omitempty"`
 
 	// Fackla är så många takter den tända facklan har kvar, och Facklor
 	// hur många släckta vandraren bär.
@@ -412,6 +414,7 @@ func (w *vandring) flytta(v *vandrare, x, y, takt int) {
 	v.FranX, v.FranY = v.X, v.Y
 	v.X, v.Y = x, y
 	v.Steg = takt
+	v.laggSpar(takt)
 	v.LangstBort = max(v.LangstBort, avstand([2]int{x, y}, v.Ingang))
 	if len(v.vag) > 0 && v.vag[0] == [2]int{x, y} {
 		v.vag = v.vag[1:]

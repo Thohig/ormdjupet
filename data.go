@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -53,6 +53,7 @@ type Data struct {
 	Varelser    Varelsedata       `json:"varelser"`
 	Skatter     Skattdata         `json:"skatter"`
 	Fallor      Falldata          `json:"fallor"`
+	Sparen      Spardata          `json:"sparen"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -168,6 +169,9 @@ func laggTill(d, del *Data) {
 	if len(del.Fallor.Typer) > 0 {
 		d.Fallor = del.Fallor
 	}
+	if del.Sparen.FotsparSek != 0 {
+		d.Sparen = del.Sparen
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -219,6 +223,7 @@ func (d *Data) kontrollera() error {
 	kontrolleraKlasser(&k, d.Klasser)
 	d.Varelser.kontrollera(&k)
 	d.Skatter.kontrollera(&k)
+	d.Sparen.kontrollera(&k)
 	d.Fallor.kontrollera(&k)
 	if d.Strid.Liv < 1 || d.Strid.Liv > 20 {
 		k.Fel("strid.json", "liv ska vara 1–20 (%d)", d.Strid.Liv)

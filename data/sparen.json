@@ -1,0 +1,6 @@
+{
+  "_om": "Spåren av den andra (sparen.go, docs/sparen.md). fotspar_sekunder är hur länge ett fotspår finns kvar; det bleknar under tiden och syns bara där man ser.",
+  "sparen": {
+    "fotspar_sekunder": 180
+  }
+}

@@ -67,6 +67,9 @@ export type Vandrarvy = {
 export type Nal = { x: number; y: number; typ: string };
 export type Senast = { nr: number; x: number; y: number; takt: number };
 
+// Sparvy är den andras fotspår på en ruta man ser (sparvy i sparen.go).
+export type Sparvy = { x: number; y: number; nr: number; takt: number; dx: number; dy: number };
+
 export type Kartlage = {
   chunkSida: number;
   minne: Minne; // det man ser och har sett
@@ -86,6 +89,7 @@ export type Kartlage = {
   pausad: boolean;
   nalar?: Nal[];
   senast?: Senast;
+  spar?: Sparvy[];
 };
 
 // Rutornas färger (rutorna i djupet.go). En gömd korsning kommer som vägg.
@@ -286,6 +290,15 @@ export class PlattKarta implements Kartvy {
       c.moveTo(sx + b, sy - b);
       c.lineTo(sx - b, sy + b);
       c.stroke();
+    }
+    c.globalAlpha = 1;
+
+    // Den andras fotspår, som små prickar i hens färg.
+    for (const s of l.spar ?? []) {
+      const [sx, sy] = skarm(s.x, s.y);
+      c.globalAlpha = 0.6;
+      c.fillStyle = platsfarg(s.nr);
+      c.fillRect(sx - r * 0.12, sy - r * 0.12, r * 0.24, r * 0.24);
     }
     c.globalAlpha = 1;
 
