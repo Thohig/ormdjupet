@@ -234,3 +234,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   andra: fotspåren, det som blir kvar, facklor på väggen, tecknen, ljuden
   genom väggarna, viskningen och mötet med kartorna som ritas av. Allt är
   byggt.
+- [docs/spelkorten.md](docs/spelkorten.md): steg 7 i förslaget,
+  spelkorten: ett kort när något ändrar dig, i realtid, med Ormtornets ram
+  och motiv i TypeScript och nya motiv för spåren och mötet. Förslag;
+  väntar på godkännande.
