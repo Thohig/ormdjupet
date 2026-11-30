@@ -305,7 +305,9 @@ senare steg fylls i när stegen byggs.
   med **motivet** (`klient/src/kortbilder.ts`), rubriken och siffrorna.
   Kort nära varandra hamnar i **raden**; de **stora korten** (mötet,
   döden, uppe, dånet, tillsammans och gryningen) står mitt på kartan, och **minikorten** visar sig stora vid
-  ett tryck. **Klasskorten** i lobbyn är spelkort.
+  ett tryck. **Klasskorten** i lobbyn är spelkort. Alla motiv syns på
+  `kortbilder.html`, och all dekor och inredning i 3D på
+  `dekorbilder.html`.
 - **personligheten** (`ai.go`, `data/ai.json`): AI-kamratens sätt, **den
   försiktiga**, **den giriga** eller **den nyfikna**, som spelledaren
   väljer på värdsidan eller slumpen. Den avgör hur långt AI:n går, när den
@@ -318,7 +320,9 @@ senare steg fylls i när stegen byggs.
   med minikort, mötet, **korsningen** och **närmast** mitt emellan, och
   hur det slutade. Den byggs en gång och sparas i bilden.
 - **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
-  samma vandring.
+  samma vandring. Under vandringen drar AI:n, varelserna, striden och
+  natten ur **taktslumpen** (`taktslump` i `vandring.go`), en egen per
+  takt och per plats eller varelse, inte ur kvällens gemensamma slump.
 - **tillståndet i fliken** eller **bilden**: en ögonblicksbild av
   kvällen som skalet sparar i `sessionStorage`, så att en omladdning inte
   stänger den (`grund/bild.go`). Det spelet självt vill spara lägger det i
@@ -328,7 +332,9 @@ senare steg fylls i när stegen byggs.
 - **språket**: svenska eller engelska, för hela kvällen. Översättningarna
   ligger i `data/en/` med bara texterna.
 - **sidornas texter**: spelarsidans och värdsidans egna texter i
-  `data/spelarsidan.json` och `data/vardsidan.json`, och i `data/en/`.
+  `data/spelarsidan.json` och `data/vardsidan.json`, och i `data/en/`. En
+  text med `{n}` har en egen text med `_en` efter nyckeln när den blir fel
+  med talet 1, och sidorna och Go tar den då.
 
 Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 

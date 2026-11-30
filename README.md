@@ -363,8 +363,9 @@ verktyg/kontroll.sh
 
 Kör formateringen, go vet, testerna med race-detektorn, att grunden inte
 vet något om spelet, att Ormdjupet är fristående, datafilerna, tsc och
-Vite-bygget, textkontrollen och att alla textnycklar finns. Kör det innan
-varje commit.
+Vite-bygget, textkontrollen och att alla textnycklar finns. Textkontrollen
+prövar också varje text med `{n}` med n = 1 på båda språken, så att det
+aldrig står ”1 rutor”. Kör det innan varje commit.
 
 ### Provspela med robotar
 
@@ -495,6 +496,11 @@ Programmet vägrar starta om en fil har ett felstavat fält, ett värde
 utanför det tillåtna eller en översättning med en platshållare som den
 svenska texten saknar.
 
+En text med `{n}` som blir fel när talet är 1 får en egen text med `_en`
+efter nyckeln, som `kronika_langst_en` (”Kom en ruta från ingången …”).
+Sidorna och Go tar den när `{n}` är 1, och textkontrollen säger till när
+en sådan saknas.
+
 - `spelarsidan.json` och `vardsidan.json` sidornas texter
 - `namn.json` förnamnen och tillnamnen som vandrarna får
 - `takt.json` takterna i sekunden och hur många takter ett steg tar
@@ -566,7 +572,9 @@ svenska texten saknar.
 - `terrang.go` terrängen: tjärnarna med grunt och djupt vatten, och
   klyftorna, sprickorna med broar och schakten
 - `vandring.go` vandringen i djupet: önskemålen, stegen, vägen runt
-  väggarna, facklan, att gå upp och AI:n som utforskar
+  väggarna, facklan, att gå upp och AI:n som utforskar, och `taktslump`,
+  slumpen som AI:n, varelserna, striden och natten drar ur: en egen per
+  takt och per plats eller varelse, så att samma frö ger samma vandring
 - `sikt.go` sikten: skuggkastningen, väggfacklornas ljus, det man ser och
   det man har sett
 - `sparen.go` spåren av den andra: fotspåren, de uppsatta facklorna,
@@ -602,8 +610,9 @@ svenska texten saknar.
     genom väggarna, `src/kronikan.ts` krönikan, `src/ryggsacken.ts`
     ryggsäcken och kistans fönster, `src/dockan.ts` dockan, `src/lobbyscen.ts` lobbyn som trappans topp, `src/spelkort.ts` och `src/kortbilder.ts`
     spelkorten
-    och deras motiv (alla syns på `kortbilder.html`), och `src/platt.ts`
-    den platta kartan utan WebGL
+    och deras motiv (alla syns på `kortbilder.html`), `dekorbilder.html`
+    och `src/dekorbildsida.ts` all dekor och inredning i 3D, och
+    `src/platt.ts` den platta kartan utan WebGL
   - `vardsida.html` och `src/vardsida.ts` värdsidan, med facklan i
     hörnet, facklorna vid platserna och ljudet i `src/stamning.ts`
 - `wasm.go` Ormdjupet i skalet, byggt till WebAssembly
