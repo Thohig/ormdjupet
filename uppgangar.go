@@ -59,6 +59,10 @@ func (dj *Djup) uppgangsTal(cx, cy int) float64 {
 			chans = c.Chans
 		}
 	}
+	// Varianten kan ha fler vägar upp, som rötternas sal (docs/rummen.md).
+	if t := dj.variantFor(dj.temaFor(cx, cy), cx, cy); t.uppgang > 0 {
+		chans *= t.uppgang
+	}
 	tal := dj.slump(delUppgang, int64(cx), int64(cy)).Float64()
 	if tal >= chans {
 		return -1

@@ -32,33 +32,38 @@ func (d *Skattdata) kontrollera(k *grund.Kontroll) {
 }
 
 // lagKista ställer kanske en kista i rummet, på en golvruta mot en mur.
-func (dj *Djup) lagKista(b *bygget, x0, y0, w, h int) {
+// kista och guld är rumsrollens faktorer på chansen och guldet (rummen.go).
+func (dj *Djup) lagKista(b *bygget, x0, y0, w, h int, kista, guld float64) {
 	s := dj.skatter
 	if s == nil {
 		return
 	}
 	a := float64(dj.Avstand(b.cx, b.cy))
-	if b.r.Float64() >= min(s.KistaHogst, s.Kista+s.KistaPerChunkBort*a) {
+	if b.r.Float64() >= min(s.KistaHogst, kista*(s.Kista+s.KistaPerChunkBort*a)) {
 		return
 	}
 	for range 12 {
 		x, y := x0+b.r.IntN(w), y0+b.r.IntN(h)
 		mur := b.at(x, y-1) == rutaVagg || b.at(x-1, y) == rutaVagg || b.at(x+1, y) == rutaVagg || b.at(x, y+1) == rutaVagg
 		if b.at(x, y) == rutaGolv && mur && !b.harKista(x, y) {
-			dj.kistaPa(b, x, y)
+			dj.kistaMedGuld(b, x, y, guld)
 			return
 		}
 	}
 }
 
 // kistaPa ställer en kista på rutan, med guld efter avståndet.
-func (dj *Djup) kistaPa(b *bygget, x, y int) {
+func (dj *Djup) kistaPa(b *bygget, x, y int) { dj.kistaMedGuld(b, x, y, 1) }
+
+// kistaMedGuld ställer en kista på rutan, med guld efter avståndet gånger
+// faktorn.
+func (dj *Djup) kistaMedGuld(b *bygget, x, y int, faktor float64) {
 	s := dj.skatter
 	if s == nil {
 		return
 	}
 	a := float64(dj.Avstand(b.cx, b.cy))
-	guld := (s.GuldBas + s.GuldPerChunkBort*a) * (1 + s.GuldSlump*(2*b.r.Float64()-1))
+	guld := faktor * (s.GuldBas + s.GuldPerChunkBort*a) * (1 + s.GuldSlump*(2*b.r.Float64()-1))
 	b.kistor = append(b.kistor, [3]int{x, y, max(1, int(guld))})
 }
 

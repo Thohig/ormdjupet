@@ -1,7 +1,9 @@
 # Plan: rumsrollerna och händelserna
 
 Användaren bad om planen 2026-11-30, efter förslagen om mer inredning,
-händelser och variation inom varje miljö. Inget är byggt än.
+händelser och variation inom varje miljö, och sa ja till alla förslagen
+i frågorna samma dag. Del A är byggd (`rummen.go`, varianterna i
+`teman.go`); del B väntar.
 
 I dag ser två chunkar i samma tema likadana ut. Temat bestämmer rummens
 former och dekoren, men dekoren lottas per chunk längs murarna, och ett
@@ -67,6 +69,30 @@ färgerna i `data/kartan.json`: **långbord**, **bänk**, **kärl**,
 **stenkista** (stängd och öppen), **skallvägg**, **räls**, **vagn**,
 **låda**, **verktyg**, **mögel** och **puffboll**. Det som står i rader
 mitt i rummet är nytt; dekoren står i dag bara vid murarna.
+
+### Hur del A byggdes
+
+- **Rollerna** står i `data/rummen.json`, med vikten för ett rum utan
+  roll i varje tema (`utan_roll`). Varianterna står i temana i
+  `data/djupet.json`, och det en variant ändrar läggs ovanpå temats: ett
+  tal eller en lista byts, och en vikt i en tabell läggs till eller byts.
+- **Rollen och varianten lottas med egna slumpar**, så att resten av
+  chunken byggs som förut. Kistans chans och guld ändras av rollen, så
+  det som kommer efter kistorna i ett rum med en annan chans blir annorlunda.
+- **Inredningen** spärrar inget, som dekoren. Hög inredning står bara mot
+  de norra och västra murarna, som vetter mot kameran, så ett vaktrum har
+  också lådor på golvet. Får rader inte plats står de längs murarna.
+- **En plats** som lägger sig över ett rum tar dess roll.
+- **En varelse till** i vaktrummet och benhuset är en av chunkens
+  varelser som flyttas in i rummet. När den var en ny dog AI-vandrarna i
+  simuleringen nästan dubbelt så ofta (22 av 80 mot 13 med Sällan), för
+  rummen är många.
+- **Sjögrottans** tjärnar blev 30–60 rutor, för att bygget inte skulle
+  ta för lång tid; en chunk tar ändå ungefär en tredjedel längre att
+  bygga än förut, mest för vattnet.
+- **Rötternas sal** har dubbelt så stor chans för en väg upp.
+- **`go run . -karta`** ritar rummen med en roll med en ram i rollens
+  färg, och `-simulera` räknar rollerna och varianterna.
 
 ### Det som syns
 

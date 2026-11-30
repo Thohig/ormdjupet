@@ -214,6 +214,216 @@ const typer: Record<string, (d: Delar, s: () => number) => void> = {
     hatt.translate(0, h, 0);
     lagg(d, 1, hatt);
   },
+  // Rumsrollernas inredning (docs/rummen.md). En sak längs rummets mitt
+  // fyller hela rutan åt x-hållet, så att flera i rad blir ett långbord
+  // eller en räls; vridningen lägger den åt z-hållet.
+  langbord(d) {
+    const skiva = new THREE.BoxGeometry(1, 0.06, 0.62);
+    skiva.translate(0, 0.38, 0);
+    lagg(d, 0, skiva);
+    for (const z of [-0.24, 0.24]) {
+      const ben = new THREE.BoxGeometry(0.07, 0.35, 0.07);
+      ben.translate(0, 0.175, z);
+      lagg(d, 1, ben);
+    }
+  },
+  bank(d) {
+    const sits = new THREE.BoxGeometry(0.9, 0.05, 0.24);
+    sits.translate(0, 0.24, 0);
+    lagg(d, 0, sits);
+    for (const x of [-0.35, 0.35]) {
+      const ben = new THREE.BoxGeometry(0.06, 0.22, 0.2);
+      ben.translate(x, 0.11, 0);
+      lagg(d, 0, ben);
+    }
+  },
+  karl(d, s) {
+    for (let i = 0; i < 3; i++) {
+      const r = 0.06 + s() * 0.04;
+      const g = new THREE.CylinderGeometry(r, r * 0.8, r * 1.6, 7);
+      g.translate((s() - 0.5) * 0.4, r * 0.8, (s() - 0.5) * 0.4);
+      lagg(d, i === 0 ? 1 : 0, g);
+    }
+  },
+  bokhylla(d, s) {
+    const stomme = new THREE.BoxGeometry(0.8, 0.9, 0.24);
+    stomme.translate(0, 0.45, -0.1);
+    lagg(d, 0, stomme);
+    for (let hylla = 0; hylla < 3; hylla++) {
+      let x = -0.34;
+      while (x < 0.3) {
+        const b = 0.04 + s() * 0.05, h = 0.16 + s() * 0.08;
+        const bok = new THREE.BoxGeometry(b, h, 0.16);
+        bok.translate(x + b / 2, 0.1 + hylla * 0.28 + h / 2, 0.04);
+        lagg(d, s() < 0.5 ? 1 : 2, bok);
+        x += b + 0.01;
+      }
+    }
+  },
+  pulpet(d) {
+    const fot = new THREE.CylinderGeometry(0.05, 0.08, 0.5, 6);
+    fot.translate(0, 0.25, 0);
+    lagg(d, 0, fot);
+    const skiva = new THREE.BoxGeometry(0.36, 0.04, 0.28);
+    skiva.rotateX(-0.4);
+    skiva.translate(0, 0.52, 0);
+    lagg(d, 0, skiva);
+    const bok = new THREE.BoxGeometry(0.26, 0.02, 0.18);
+    bok.rotateX(-0.4);
+    bok.translate(0, 0.55, 0);
+    lagg(d, 1, bok);
+  },
+  altare(d) {
+    const sten = new THREE.BoxGeometry(0.8, 0.42, 0.42);
+    sten.translate(0, 0.21, 0);
+    lagg(d, 0, sten);
+    const duk = new THREE.BoxGeometry(0.84, 0.02, 0.3);
+    duk.translate(0, 0.43, 0);
+    lagg(d, 1, duk);
+    for (const x of [-0.28, 0.28]) {
+      const ljus = new THREE.CylinderGeometry(0.025, 0.025, 0.14, 6);
+      ljus.translate(x, 0.51, 0);
+      lagg(d, 1, ljus);
+    }
+  },
+  vapenstall(d) {
+    const ram = new THREE.BoxGeometry(0.7, 0.06, 0.12);
+    ram.translate(0, 0.62, -0.12);
+    lagg(d, 0, ram);
+    for (const x of [-0.25, 0, 0.25]) {
+      const spjut = new THREE.CylinderGeometry(0.015, 0.015, 0.8, 5);
+      spjut.rotateX(0.15);
+      spjut.translate(x, 0.4, -0.08);
+      lagg(d, 0, spjut);
+      const udd = new THREE.ConeGeometry(0.03, 0.1, 5);
+      udd.translate(x, 0.84, -0.02);
+      lagg(d, 1, udd);
+    }
+  },
+  rustning(d) {
+    const fot = new THREE.BoxGeometry(0.3, 0.06, 0.22);
+    fot.translate(0, 0.03, -0.05);
+    lagg(d, 1, fot);
+    const ben = new THREE.CylinderGeometry(0.1, 0.08, 0.36, 7);
+    ben.translate(0, 0.24, -0.05);
+    lagg(d, 0, ben);
+    const kropp = new THREE.CylinderGeometry(0.12, 0.14, 0.3, 7);
+    kropp.translate(0, 0.57, -0.05);
+    lagg(d, 0, kropp);
+    const hjalm = new THREE.SphereGeometry(0.09, 7, 5);
+    hjalm.translate(0, 0.8, -0.05);
+    lagg(d, 0, hjalm);
+  },
+  stenkista(d) {
+    const lada = new THREE.BoxGeometry(0.8, 0.3, 0.44);
+    lada.translate(0, 0.15, 0);
+    lagg(d, 0, lada);
+    const lock = new THREE.BoxGeometry(0.86, 0.08, 0.5);
+    lock.translate(0, 0.34, 0);
+    lagg(d, 1, lock);
+  },
+  stenkista_oppen(d) {
+    const lada = new THREE.BoxGeometry(0.8, 0.3, 0.44);
+    lada.translate(0, 0.15, 0);
+    lagg(d, 0, lada);
+    const tom = new THREE.BoxGeometry(0.7, 0.02, 0.34);
+    tom.translate(0, 0.305, 0);
+    lagg(d, 1, tom);
+    const lock = new THREE.BoxGeometry(0.86, 0.08, 0.5);
+    lock.rotateZ(0.5);
+    lock.translate(0.5, 0.2, 0.1);
+    lagg(d, 0, lock);
+  },
+  skallvagg(d, s) {
+    for (let y = 0; y < 4; y++) {
+      for (let x = 0; x < 4; x++) {
+        const skalle = new THREE.SphereGeometry(0.07, 6, 5);
+        skalle.translate(-0.3 + x * 0.2 + (y % 2) * 0.08, 0.12 + y * 0.18, -0.1 + s() * 0.03);
+        lagg(d, 0, skalle);
+        const oga = new THREE.BoxGeometry(0.06, 0.025, 0.02);
+        oga.translate(-0.3 + x * 0.2 + (y % 2) * 0.08, 0.13 + y * 0.18, -0.03);
+        lagg(d, 1, oga);
+      }
+    }
+  },
+  rals(d) {
+    for (const z of [-0.18, 0.18]) {
+      const skena = new THREE.BoxGeometry(1, 0.04, 0.04);
+      skena.translate(0, 0.05, z);
+      lagg(d, 0, skena);
+    }
+    for (const x of [-0.25, 0.25]) {
+      const sliper = new THREE.BoxGeometry(0.12, 0.03, 0.56);
+      sliper.translate(x, 0.015, 0);
+      lagg(d, 1, sliper);
+    }
+  },
+  vagn(d) {
+    const korg = new THREE.BoxGeometry(0.6, 0.3, 0.42);
+    korg.translate(0, 0.3, 0);
+    lagg(d, 0, korg);
+    for (const x of [-0.2, 0.2]) {
+      for (const z of [-0.18, 0.18]) {
+        const hjul = new THREE.CylinderGeometry(0.08, 0.08, 0.04, 8);
+        hjul.rotateX(Math.PI / 2);
+        hjul.translate(x, 0.1, z);
+        lagg(d, 1, hjul);
+      }
+    }
+  },
+  lada(d, s) {
+    const n = 1 + Math.floor(s() * 2);
+    for (let i = 0; i < n; i++) {
+      const b = 0.28 + s() * 0.1;
+      const g = new THREE.BoxGeometry(b, b * 0.8, b);
+      g.rotateY(s() * 0.6);
+      g.translate((s() - 0.5) * 0.3, b * 0.4 + i * b * 0.8, (s() - 0.5) * 0.3);
+      lagg(d, i % 2, g);
+    }
+  },
+  verktyg(d, s) {
+    for (let i = 0; i < 2; i++) {
+      const skaft = new THREE.CylinderGeometry(0.02, 0.02, 0.55, 5);
+      skaft.rotateZ(Math.PI / 2);
+      skaft.rotateY(s() * 6);
+      skaft.translate((s() - 0.5) * 0.3, 0.03, (s() - 0.5) * 0.3);
+      lagg(d, 0, skaft);
+    }
+    const hacka = new THREE.BoxGeometry(0.3, 0.04, 0.05);
+    hacka.translate((s() - 0.5) * 0.2, 0.05, (s() - 0.5) * 0.2);
+    lagg(d, 1, hacka);
+  },
+  mogel(d, s) {
+    for (let i = 0; i < 5; i++) {
+      const g = new THREE.CircleGeometry(0.1 + s() * 0.12, 7);
+      g.translate((s() - 0.5) * 0.7, 0.15 + s() * 0.5, -0.12);
+      lagg(d, i % 2, g);
+    }
+  },
+  puffboll(d, s) {
+    for (let i = 0; i < 3; i++) {
+      const r = 0.06 + s() * 0.07;
+      const g = new THREE.SphereGeometry(r, 8, 6);
+      g.scale(1, 0.85, 1);
+      g.translate((s() - 0.5) * 0.5, r * 0.8, (s() - 0.5) * 0.5);
+      lagg(d, i === 0 ? 1 : 0, g);
+    }
+  },
+  jatterot(d, s) {
+    // En rot tjock som en pelare, som kommer ner ur taket och böjer sig in
+    // i muren.
+    const rot = new THREE.CylinderGeometry(0.1, 0.2, 1.1, 7);
+    rot.rotateX(0.35);
+    rot.translate(0, 0.5, -0.05);
+    lagg(d, 0, rot);
+    for (let i = 0; i < 3; i++) {
+      const g = new THREE.CylinderGeometry(0.02, 0.05, 0.45, 5);
+      g.rotateZ(Math.PI / 2 - 0.4);
+      g.rotateY(s() * 6);
+      g.translate((s() - 0.5) * 0.3, 0.05, 0.1 + s() * 0.2);
+      lagg(d, 0, g);
+    }
+  },
 };
 
 // dekorDelar bygger saken d i chunken med origo (ox, oz) och lägger formerna

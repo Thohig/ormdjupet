@@ -7,6 +7,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"maps"
 	"slices"
 	"time"
 )
@@ -21,17 +22,20 @@ type djupresultat struct {
 	djupt   float64
 	klyftor float64 // klyftor, räknat på samma sätt
 	grottor float64 // andel chunks som är grottor
+	// roller och varianter är rummen i varje roll och chunkarna i varje
+	// variant (rummen.go).
+	roller, varianter map[string]int
 }
 
 // simuleraDjupet bygger djupet för antal frön från fro och skriver
 // sammanfattningen.
-func simuleraDjupet(d *Djupdata, platser *Platsdata, mote string, antal int, fro uint64, rader int, ut io.Writer) {
+func simuleraDjupet(d *Djupdata, platser *Platsdata, rummen *Rumdata, mote string, antal int, fro uint64, rader int, ut io.Writer) {
 	var res []djupresultat
 	chunks := 0
 	borjan := time.Now()
 	for i := range antal {
 		dj := nyttDjup(fro+uint64(i), d, mote)
-		dj.platser = platser
+		dj.platser, dj.rummen = platser, rummen
 		res = append(res, dj.matt(rader))
 		chunks += len(dj.chunks)
 	}
@@ -43,7 +47,14 @@ func simuleraDjupet(d *Djupdata, platser *Platsdata, mote string, antal int, fro
 	golv, grottor, vatten, djupt, klyftor := 0.0, 0.0, 0.0, 0.0, 0.0
 	teman := map[string]int{}
 	platserna := 0
+	roller, varianter := map[string]int{}, map[string]int{}
 	for _, r := range res {
+		for k, a := range r.roller {
+			roller[k] += a
+		}
+		for k, a := range r.varianter {
+			varianter[k] += a
+		}
 		platserna += r.platser
 		for t, a := range r.teman {
 			teman[t] += a
@@ -64,7 +75,25 @@ func simuleraDjupet(d *Djupdata, platser *Platsdata, mote string, antal int, fro
 	fmt.Fprintf(ut, "Grunt vatten: %.1f %% av golvet, djupt %.1f %%, klyftor %.1f %%.\n", 100*vatten/float64(antal), 100*djupt/float64(antal), 100*klyftor/float64(antal))
 	fmt.Fprintf(ut, "Landmärken: %.1f per frö inom området.\n", float64(platserna)/float64(max(1, antal)))
 	fmt.Fprintf(ut, "Chunkarna i varje tema: %s.\n", andelar(teman, d.Teman))
+	fmt.Fprintf(ut, "Rummen med en roll, per frö: %s.\n", perFro(roller, antal))
+	fmt.Fprintf(ut, "Chunkarna i varje variant, per frö: %s.\n", perFro(varianter, antal))
 	fmt.Fprintf(ut, "En chunk tar %.0f µs att bygga, sökningen inräknad.\n", float64(tid.Microseconds())/float64(max(1, chunks)))
+}
+
+// perFro skriver hur många av var och en det blev per frö, i namnens
+// ordning.
+func perFro(antal map[string]int, fron int) string {
+	if len(antal) == 0 {
+		return "inga"
+	}
+	ut := ""
+	for i, k := range slices.Sorted(maps.Keys(antal)) {
+		if i > 0 {
+			ut += ", "
+		}
+		ut += fmt.Sprintf("%s %.1f", k, float64(antal[k])/float64(max(1, fron)))
+	}
+	return ut
 }
 
 // spann skriver lägst, median och högst.
@@ -79,13 +108,19 @@ func spann(v []int) string {
 // matt mäter djupet inom kartans område.
 func (dj *Djup) matt(rader int) djupresultat {
 	cx0, cy0, cx1, cy1 := dj.kartomrade(rader)
-	r := djupresultat{teman: map[string]int{}}
+	r := djupresultat{teman: map[string]int{}, roller: map[string]int{}, varianter: map[string]int{}}
 	golv, alla, grottor, chunks, vatten, djupt, klyftor := 0, 0, 0, 0, 0, 0, 0
 	for cy := cy0; cy <= cy1; cy++ {
 		for cx := cx0; cx <= cx1; cx++ {
 			c := dj.Chunk(cx, cy)
 			chunks++
 			r.teman[c.Tema]++
+			if c.Variant != "" {
+				r.varianter[c.Variant]++
+			}
+			for _, o := range c.Rum {
+				r.roller[o.Roll]++
+			}
 			if c.Plats != nil {
 				r.platser++
 			}

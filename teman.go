@@ -9,7 +9,9 @@ package main
 // ofta varelserna lottas. Hur temana ser ut står i data/kartan.json.
 
 import (
+	"bytes"
 	"encoding/json"
+	"fmt"
 	"math"
 	"math/rand/v2"
 	"slices"
@@ -44,6 +46,21 @@ type Temadata struct {
 	Varelser map[string]float64 `json:"varelser,omitempty"`
 	// Terrang är det som ändrar hur man rör sig (terrang.go).
 	Terrang Terrangdata `json:"terrang"`
+	// Varianter är temats varianter (docs/rummen.md): varje chunk i ett
+	// tema med varianter lottar en.
+	Varianter []Variantdata `json:"varianter,omitempty"`
+}
+
+// Variantdata är en variant av ett tema: hur ofta den lottas, en faktor på
+// chansen för en väg upp (uppgangar.go), och det den ändrar, med samma
+// fält som temat. Det den ändrar läggs ovanpå temats: ett tal eller en
+// lista byts, och en vikt i en tabell (som dekorens typer) läggs till eller
+// byts, medan de andra står kvar.
+type Variantdata struct {
+	ID      string          `json:"id"`
+	Vikt    float64         `json:"vikt"`
+	Uppgang float64         `json:"uppgang,omitempty"`
+	Andrar  json.RawMessage `json:"andrar"`
 }
 
 // Temavikt är hur ofta ett tema lottas från Fran chunks från ingången.
@@ -69,6 +86,12 @@ type tema struct {
 	*Temadata
 	salar   Salardata
 	grottor Grottdata
+	// varianter är temats varianter, byggda på samma sätt, och för en
+	// variant variant dess id, vikt och faktorn på vägarna upp.
+	varianter   []tema
+	variant     string
+	variantVikt float64
+	uppgang     float64
 }
 
 // byggTeman lägger temats siffror ovanpå djupets.
@@ -86,9 +109,76 @@ func byggTeman(d *Djupdata) ([]tema, error) {
 				return nil, err
 			}
 		}
+		for _, v := range t.Varianter {
+			vt, err := byggVariant(t, v)
+			if err != nil {
+				return nil, fmt.Errorf("varianten %s: %w", v.ID, err)
+			}
+			t.varianter = append(t.varianter, vt)
+		}
 		ut = append(ut, t)
 	}
 	return ut, nil
+}
+
+// byggVariant lägger variantens ändringar ovanpå temat t.
+func byggVariant(t tema, v Variantdata) (tema, error) {
+	rad, err := json.Marshal(t.Temadata)
+	if err != nil {
+		return tema{}, err
+	}
+	td := &Temadata{}
+	if err := json.Unmarshal(rad, td); err != nil {
+		return tema{}, err
+	}
+	td.Varianter = nil
+	las := json.NewDecoder(bytes.NewReader(v.Andrar))
+	las.DisallowUnknownFields()
+	if err := las.Decode(td); err != nil {
+		return tema{}, err
+	}
+	vt := tema{Temadata: td, salar: t.salar, grottor: t.grottor, variant: v.ID, variantVikt: v.Vikt, uppgang: v.Uppgang}
+	if vt.uppgang == 0 {
+		vt.uppgang = 1
+	}
+	var del struct {
+		Salar   json.RawMessage `json:"salar"`
+		Grottor json.RawMessage `json:"grottor"`
+	}
+	if err := json.Unmarshal(v.Andrar, &del); err != nil {
+		return tema{}, err
+	}
+	if len(del.Salar) > 0 {
+		if err := json.Unmarshal(del.Salar, &vt.salar); err != nil {
+			return tema{}, err
+		}
+	}
+	if len(del.Grottor) > 0 {
+		if err := json.Unmarshal(del.Grottor, &vt.grottor); err != nil {
+			return tema{}, err
+		}
+	}
+	return vt, nil
+}
+
+// variantFor ger varianten chunken (cx, cy) lottar av temat t, eller t
+// självt när temat inte har några.
+func (dj *Djup) variantFor(t *tema, cx, cy int) *tema {
+	if len(t.varianter) == 0 {
+		return t
+	}
+	summa := 0.0
+	for _, v := range t.varianter {
+		summa += v.variantVikt
+	}
+	x := dj.slump(delVariant, int64(cx), int64(cy)).Float64() * summa
+	for i := range t.varianter {
+		x -= t.varianter[i].variantVikt
+		if x < 0 {
+			return &t.varianter[i]
+		}
+	}
+	return &t.varianter[len(t.varianter)-1]
 }
 
 // vikt är temats vikt på avståndet a.
@@ -326,12 +416,15 @@ func (dj *Djup) lottaDekor(b *bygget, t *tema, losa [][2]int, fallor []ChunkFall
 	for _, f := range b.facklor {
 		upptagen[[2]int{f[0], f[1]}] = true
 	}
+	// Rollernas inredning först, och temats dekor inte i deras rum
+	// (rummen.go).
+	ut := dj.inredning(b, upptagen)
 	var laga, hoga [][3]int
 	for y := 2; y < n-2; y++ {
 		for x := 2; x < n-2; x++ {
 			p := [2]int{x, y}
-			if b.skyddad(x, y) {
-				continue // en plats har sin egen dekor (platser.go)
+			if b.skyddad(x, y) || b.rollRuta(x, y) {
+				continue // en plats har sin egen dekor (platser.go), och ett rum med en roll sin inredning
 			}
 			switch b.at(x, y) {
 			case rutaGolv:
@@ -359,7 +452,6 @@ func (dj *Djup) lottaDekor(b *bygget, t *tema, losa [][2]int, fallor []ChunkFall
 			}
 		}
 	}
-	var ut []ChunkDekor
 	antal := mellan(b.r, t.Dekor.Antal)
 	for range antal {
 		typ := lottaNamn(b.r, t.Dekor.Typer)
@@ -441,6 +533,22 @@ func (d *Djupdata) kontrolleraTeman(k *grund.Kontroll, par func(string, [2]int, 
 			}
 		}
 		t.Terrang.kontrollera(k, namn, par)
+		for _, v := range t.varianter {
+			vn := namn + ".varianter." + v.variant
+			if v.variant == "" || sett["variant:"+v.variant] || v.variantVikt <= 0 || v.uppgang < 0 || v.uppgang > 5 {
+				k.Fel(fil, "%s: varje variant behöver ett eget id, en vikt över 0 och uppgang 0–5", vn)
+			}
+			sett["variant:"+v.variant] = true
+			kontrolleraSalar(k, vn+".salar", v.salar, d.Chunk, par)
+			kontrolleraGrottor(k, vn+".grottor", v.grottor)
+			par(vn+".dekor.antal", v.Dekor.Antal, 0, 40)
+			for typ, w := range v.Dekor.Typer {
+				if _, ok := d.Dekortyper[typ]; !ok || w < 0 {
+					k.Fel(fil, "%s.dekor: okänd typ %q eller vikt under 0", vn, typ)
+				}
+			}
+			v.Terrang.kontrollera(k, vn, par)
+		}
 	}
 	for a := range 30 {
 		summa := 0.0
@@ -464,6 +572,11 @@ func (d *Data) kontrolleraMiljoerna(k *grund.Kontroll) {
 		}
 		if d.Spelarsidan["tema_"+t.ID] == "" {
 			k.Fel("spelarsidan.json", "tema_%s saknas", t.ID)
+		}
+		for _, v := range t.Varianter {
+			if d.Spelarsidan["variant_"+v.ID] == "" {
+				k.Fel("spelarsidan.json", "variant_%s saknas", v.ID)
+			}
 		}
 		for typ := range t.Varelser {
 			if d.varelsetyp(typ) == nil {
@@ -498,14 +611,19 @@ func (l *lobby) loggaTeman() {
 		if v.Uppe || v.Dod {
 			continue
 		}
-		t := dj.Chunk(golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)).Tema
-		if slices.Contains(v.Teman, t) {
-			continue
+		c := dj.Chunk(golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n))
+		t := c.Tema
+		if !slices.Contains(v.Teman, t) {
+			if len(v.Teman) > 0 {
+				l.loggaTill(nr, loggrad{Tema: t})
+			}
+			v.Teman = append(v.Teman, t)
 		}
-		if len(v.Teman) > 0 {
-			l.loggaTill(nr, loggrad{Tema: t})
+		// Varianten säger loggen också, första gången (docs/rummen.md).
+		if c.Variant != "" && !slices.Contains(v.Varianter, c.Variant) {
+			v.Varianter = append(v.Varianter, c.Variant)
+			l.loggaTill(nr, loggrad{Key: "logg_variant", Vars: []string{"variant", l.data.Spelarsidan["variant_"+c.Variant]}})
 		}
-		v.Teman = append(v.Teman, t)
 	}
 }
 

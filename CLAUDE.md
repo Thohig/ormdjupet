@@ -165,6 +165,15 @@ senare steg fylls i när stegen byggs.
   och svampdjupet. I **grunt vatten** (`~`) tar ett steg dubbelt så lång
   tid och fotspåren syns inte; **djupt vatten** (`w`) går inte att gå i.
   Inget av det skymmer sikten.
+- **rumsrollen** (`rummen.go`, `data/rummen.json`, `docs/rummen.md`):
+  vad ett rum i salarna är, som **matsalen**, **biblioteket**,
+  **gravkammaren** eller **orten**, med sin **inredning** och små regler
+  (kistan, guldet, varelserna, en lös fackla). Rollen syns bara på
+  inredningen.
+- **varianten** (`teman.go`, `data/djupet.json`, `docs/rummen.md`): hur en
+  chunk i grottorna eller svampdjupet är, som **sjögrottan** eller **den
+  lysande lunden**, med siffror ovanpå temats. Loggen säger den första
+  gången.
 - **vägarna upp** eller **uppgångarna** (`uppgangar.go`,
   `docs/natten.md`): rutor där man kan gå upp: **den gamla trappan** i
   salarna och kryptorna, **repet** i gruvan, **rötterna** i grottorna och
@@ -392,5 +401,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/natten.md](docs/natten.md): vägarna upp i djupet och natten
   som tar slut, med dånet, ljusschaktet och gryningen. Allt är byggt.
 - [docs/rummen.md](docs/rummen.md): rumsrollerna och varianterna inom
-  temana, med ny inredning, och händelserna i djupet. Väntar på
-  användarens ja.
+  temana, med ny inredning (A), och händelserna i djupet (B). A är byggd;
+  B väntar.

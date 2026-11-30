@@ -7,3 +7,4 @@ klient/dist/
 *.wasm
 /sida/
 /motesprov*/
+*.test

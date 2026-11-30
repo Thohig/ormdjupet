@@ -56,6 +56,8 @@ const (
 	delStamning
 	delPlats
 	delUppgang
+	delVariant
+	delRoll
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -119,7 +121,9 @@ type Chunk struct {
 	CX, CY int
 	Sort   string
 	Tema   string // temat (teman.go)
-	Rutor  []byte // n × n, rad för rad
+	// Variant är temats variant i chunken, "" för ingen (docs/rummen.md).
+	Variant string
+	Rutor   []byte // n × n, rad för rad
 	// Facklor är facklorna på murarna: x och y i chunken, och åt vilket
 	// håll de vetter (facklaSoder eller facklaOster), mot kameran.
 	Facklor [][3]int
@@ -138,6 +142,8 @@ type Chunk struct {
 	// Plats är landmärket i chunken och dess ruta, nil för ingen
 	// (platser.go).
 	Plats *ChunkPlats
+	// Rum är rummen med en roll (rummen.go).
+	Rum []ChunkRum
 	// Uppgang är chunkens väg upp, nil för ingen (uppgangar.go).
 	Uppgang *ChunkUppgang
 }
@@ -198,6 +204,8 @@ type Djup struct {
 	fallor *Falldata
 	// foremal är föremålen, nil för ett djup utan föremål i kistorna.
 	foremal *Foremaldata
+	// rummen är rumsrollerna, nil för ett djup utan dem (rummen.go).
+	rummen *Rumdata
 	// schakt är ljusschaktet efter dånet, och schaktSken hur långt det
 	// lyser (natten.go).
 	schakt     *[2]int
@@ -219,7 +227,7 @@ func nyttDjup(fro uint64, d *Djupdata, mote string) *Djup {
 	if len(dj.teman) == 0 {
 		t := &Temadata{Former: map[string]float64{"rektangel": 1}}
 		t.Chunks.Salar = 1
-		dj.teman = []tema{{t, d.Salar, d.Grottor}}
+		dj.teman = []tema{{Temadata: t, salar: d.Salar, grottor: d.Grottor}}
 	}
 	dj.trakter = map[[2]int]trakt{}
 	dj.typer = d.Dekortyper
@@ -378,6 +386,8 @@ type bygget struct {
 	// skydd är rutorna en plats har (platser.go), där resten av
 	// generatorn inte lägger något eget.
 	skydd []bool
+	// rum är salarnas rum och deras roller (rummen.go).
+	rum []rumMedRoll
 }
 
 // skyddad är sant för en ruta i en plats.
@@ -464,7 +474,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	for i := range b.rutor {
 		b.rutor[i] = rutaVagg
 	}
-	t := dj.temaFor(cx, cy)
+	t := dj.variantFor(dj.temaFor(cx, cy), cx, cy)
 	sorten := dj.sortFor(cx, cy, r, t)
 	b.cx, b.cy = cx, cy
 
@@ -516,16 +526,20 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	} else {
 		if typ := dj.platsFor(cx, cy); typ != nil {
 			plats, platsLosa, platsDekor = dj.lagPlats(b, typ, dj.slump(delPlats, int64(cx), int64(cy), 1))
+			b.tappaRollerI(plats)
 		}
 		dj.lagKlyftor(b, t, punkter)
 		dj.lagVatten(b, t, punkter)
 		uppgang = dj.lagUppgang(b, t, dj.slump(delUppgang, int64(cx), int64(cy), 1))
 	}
 	losa := append(dj.losaFacklor(b, cx, cy), platsLosa...)
+	losa = append(losa, dj.rollensFacklor(b, losa)...)
 	c := &Chunk{
-		CX: cx, CY: cy, Sort: sorten, Tema: t.ID, Rutor: b.rutor, Facklor: b.facklor, Kistor: b.kistor,
-		KistForemal: dj.kistforemal(cx, cy, b.kistor), Losa: losa, Varelser: dj.lottaVarelser(b, cx, cy, t.Varelser), Fallor: dj.lottaFallor(b, cx, cy, losa),
+		CX: cx, CY: cy, Sort: sorten, Tema: t.ID, Variant: t.variant, Rutor: b.rutor, Facklor: b.facklor, Kistor: b.kistor,
+		KistForemal: dj.kistforemal(cx, cy, b.kistor), Losa: losa, Fallor: dj.lottaFallor(b, cx, cy, losa),
 	}
+	c.Varelser = dj.rollensVarelser(b, dj.lottaVarelser(b, cx, cy, t.Varelser))
+	c.Rum = b.chunkRum()
 	c.Dekor = append(dj.lottaDekor(b, t, losa, c.Fallor), platsDekor...)
 	c.Plats = plats
 	c.Uppgang = uppgang
@@ -583,6 +597,14 @@ func (dj *Djup) salar(b *bygget, punkter *[][2]int, ingang bool, t *tema) {
 			lagda = append(lagda, rum{x, y, w, h, form})
 		}
 	}
+	// Rummen lottar sina roller, alla utom ingångsrummet (rummen.go).
+	for i, o := range lagda {
+		var roll *Rumsroll
+		if !ingang || i > 0 {
+			roll = dj.lottaRoll(t.ID, o, b.cx, b.cy, i)
+		}
+		b.rum = append(b.rum, rumMedRoll{o, roll})
+	}
 	for _, o := range lagda {
 		b.gravRum(o)
 		*punkter = append(*punkter, [2]int{o.x + o.w/2, o.y + o.h/2})
@@ -597,7 +619,8 @@ func (dj *Djup) salar(b *bygget, punkter *[][2]int, ingang bool, t *tema) {
 		if ingang && i == 0 {
 			continue // ingångsrummet har ingen
 		}
-		dj.lagKista(b, o.x, o.y, o.w, o.h)
+		kista, guld := b.rum[i].roll.faktorer()
+		dj.lagKista(b, o.x, o.y, o.w, o.h, kista, guld)
 	}
 
 	// Facklorna sitter på rummens norra och västra murar, där muren har golv

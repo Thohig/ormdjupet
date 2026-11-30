@@ -109,6 +109,9 @@ type vandrare struct {
 	// ordningen (teman.go), och Platser chunkarna med de platser hen har
 	// sett (platser.go).
 	Teman []string `json:"teman,omitempty"`
+	// Varianter är temanas varianter vandraren har kommit in i
+	// (docs/rummen.md).
+	Varianter []string `json:"varianter,omitempty"`
 	// aiPlatser är platserna AI:n har väntat vid (ai.go).
 	aiPlatser map[string]bool
 	Platser   []string `json:"platser,omitempty"`
@@ -265,6 +268,7 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup.varelser = &d.Varelser
 	w.djup.skatter = &d.Skatter
 	w.djup.platser = &d.Platser
+	w.djup.rummen = &d.Rummen
 	w.djup.fallor = &d.Fallor
 	w.djup.foremal = &d.Foremal
 	for _, e := range w.Varelser {

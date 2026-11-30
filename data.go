@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -61,6 +61,7 @@ type Data struct {
 	Stamningen  Stamningdata      `json:"stamningen"`
 	Platser     Platsdata         `json:"platser"`
 	Natten      Nattdata          `json:"natten"`
+	Rummen      Rumdata           `json:"rummen"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -211,6 +212,9 @@ func laggTill(d, del *Data) {
 	if len(del.Natten.Langder) > 0 {
 		d.Natten = del.Natten
 	}
+	if len(del.Rummen.Roller) > 0 {
+		d.Rummen = del.Rummen
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -259,6 +263,7 @@ func (d *Data) kontrollera() error {
 	d.kontrolleraMiljoerna(&k)
 	d.Stamningen.kontrollera(&k)
 	d.Natten.kontrollera(&k)
+	d.Rummen.kontrollera(&k, &d.Djupet)
 	d.Platser.kontrollera(&k, &d.Djupet)
 	d.Kartan.kontrollera(&k, d.Spelarsidan)
 	d.Sikten.kontrollera(&k)

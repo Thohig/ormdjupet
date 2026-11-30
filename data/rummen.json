@@ -1,0 +1,18 @@
+{
+  "_om": "Rumsrollerna (rummen.go, docs/rummen.md): salarnas rum lottar en roll efter temat. utan_roll är vikten för ett rum utan roll i varje tema. Varje roll har vikterna i temana (teman), hur stort rummet minst ska vara (minst: den kortare och den längre sidan), inredningen och reglerna. Inredningen är dekortyper i djupet.json som står på ett sätt (hur): mur längs rummets murar (antal), langs längs rummets mitt åt det långa hållet (kant rutor från ändarna), bredvid på båda sidor om mitten, rader i rader tvärs över rummets södra del (antal), norr en mitt vid den norra muren, och mitt en så nära mitten som går. kista och guld är faktorer på chansen för en kista och guldet i den, varelser hur många av chunkens varelser som flyttas in i rummet, eller -1 för ingen i rummet, och los_fackla chansen för en lös fackla i rummet.",
+  "rummen": {
+    "utan_roll": { "salarna": 2, "kryptorna": 1, "gruvan": 1.5},
+    "roller": [
+      {"id": "matsalen", "teman": {"salarna": 1}, "minst": [4, 6], "inredning": [{"typ": "langbord", "hur": "langs", "kant": 1}, {"typ": "bank", "hur": "bredvid", "kant": 1}, {"typ": "karl", "hur": "mur", "antal": [1, 3]}], "kista": 1, "guld": 1, "varelser": 0, "los_fackla": 0},
+      {"id": "biblioteket", "teman": {"salarna": 1}, "minst": [4, 4], "inredning": [{"typ": "bokhylla", "hur": "mur", "antal": [3, 6]}, {"typ": "pulpet", "hur": "mitt"}], "kista": 1, "guld": 1, "varelser": 0, "los_fackla": 0},
+      {"id": "kapellet", "teman": {"salarna": 0.7}, "minst": [5, 5], "inredning": [{"typ": "altare", "hur": "norr"}, {"typ": "bank", "hur": "rader", "antal": [4, 10]}], "kista": 1, "guld": 1, "varelser": 0, "los_fackla": 0.5},
+      {"id": "vaktrummet", "teman": {"salarna": 0.8}, "minst": [4, 4], "inredning": [{"typ": "vapenstall", "hur": "mur", "antal": [1, 2]}, {"typ": "rustning", "hur": "mur", "antal": [1, 2]}, {"typ": "lada", "hur": "mur", "antal": [1, 2]}], "kista": 2, "guld": 1, "varelser": 1, "los_fackla": 0},
+      {"id": "gravkammaren", "teman": {"kryptorna": 1.2}, "minst": [4, 4], "inredning": [{"typ": "stenkista", "hur": "rader", "antal": [3, 8]}], "kista": 1, "guld": 1, "varelser": 0, "los_fackla": 0},
+      {"id": "benhuset", "teman": {"kryptorna": 1}, "minst": [3, 3], "inredning": [{"typ": "skallvagg", "hur": "mur", "antal": [3, 6]}, {"typ": "ben", "hur": "mur", "antal": [3, 6]}], "kista": 1, "guld": 1, "varelser": 1, "los_fackla": 0},
+      {"id": "plundrade", "teman": {"kryptorna": 0.8}, "minst": [4, 4], "inredning": [{"typ": "stenkista_oppen", "hur": "rader", "antal": [3, 8]}, {"typ": "skarvor", "hur": "mur", "antal": [2, 4]}], "kista": 0, "guld": 0, "varelser": -1, "los_fackla": 0},
+      {"id": "orten", "teman": {"gruvan": 1.2}, "minst": [2, 6], "inredning": [{"typ": "rals", "hur": "langs", "kant": 0}, {"typ": "vagn", "hur": "mitt"}], "kista": 1, "guld": 1, "varelser": 0, "los_fackla": 0},
+      {"id": "forradet", "teman": {"gruvan": 1}, "minst": [3, 3], "inredning": [{"typ": "lada", "hur": "mur", "antal": [2, 4]}, {"typ": "verktyg", "hur": "mur", "antal": [1, 3]}], "kista": 1, "guld": 1, "varelser": 0, "los_fackla": 0.6},
+      {"id": "lagret", "teman": {"gruvan": 0.6}, "minst": [4, 4], "inredning": [{"typ": "eldstad", "hur": "mitt"}, {"typ": "talt", "hur": "mitt"}, {"typ": "lada", "hur": "mur", "antal": [0, 2]}], "kista": 1, "guld": 1, "varelser": -1, "los_fackla": 0.5}
+    ]
+  }
+}

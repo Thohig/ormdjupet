@@ -231,7 +231,12 @@ func TestLoggenSagerNyttTema(t *testing.T) {
 						rader := len(l.logg)
 						l.loggaTeman()
 						l.loggaTeman()
-						if len(l.logg) != rader+1 || l.logg[len(l.logg)-1].Tema != c.Tema || len(v.Teman) != 2 {
+						// Varianten säger loggen efter temat (docs/rummen.md).
+						vantade := 1
+						if c.Variant != "" {
+							vantade = 2
+						}
+						if len(l.logg) != rader+vantade || l.logg[rader].Tema != c.Tema || len(v.Teman) != 2 {
 							t.Fatalf("loggen efter %s: %+v, temana %v", c.Tema, l.logg[rader:], v.Teman)
 						}
 						return

@@ -446,8 +446,8 @@ svenska texten saknar.
 - `takt.json` takterna i sekunden och hur många takter ett steg tar
 - `djupet.json` djupet: chunkarnas storlek, portarna mellan dem, salarna
   och grottorna, ingångarnas avstånd och mötesläget, och temana: hur ofta
-  de kommer efter avståndet från ingångarna, rummens former, dekoren och
-  varelserna
+  de kommer efter avståndet från ingångarna, rummens former, dekoren,
+  varelserna och temanas varianter, och vägarna upp
 - `kartan.json` kartan snett ovanifrån: kamerans nivåer och tider,
   murarnas höjd, färgerna och mönstren för varje tema, dekorens färger,
   ljuset och gränsen för när den går lättare,
@@ -471,6 +471,10 @@ svenska texten saknar.
   värdena; varelsernas chans att tappa ett står i `varelser.json`
 - `platser.json` landmärkena: hur ofta de kommer, och för var och en
   namnet, temana, avståndet och ritningen
+- `rummen.json` rumsrollerna: hur ofta de kommer i varje tema, hur stort
+  rummet ska vara, inredningen och reglerna
+- `natten.json` natten: längderna att välja mellan, dånet, ljusschaktet
+  och hur nära i tid man går upp tillsammans
 - `stamningen.json` stämningen: introts stycken, raderna från djupet och
   hur ofta de kommer i spelledarens loggbok
 - `spelkort.json` spelkorten: ordningen, hur länge de står, motiven som

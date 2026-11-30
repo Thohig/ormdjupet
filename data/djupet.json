@@ -24,7 +24,7 @@
       "varv": 5,
       "minsta_grotta": 12
     },
-    "_teman": "Temana (teman.go, docs/miljoerna.md): djupets karaktär i ett område. Djupet delas i trakter om trakt × trakt chunks; varje trakt lottar en mittpunkt och ett tema med vikterna för avståndet från närmaste ingång, och en chunk får temat från den närmaste mittpunkten. Ingångarna har alltid det första temat. chunks är hur ofta salar och grottor lottas inom temat, salar och grottor de siffror som skiljer sig från djupets ovan, former hur ofta varje rumsform lottas (rektangel, rund, kors, pelare, nischer, orter), dekor hur många saker per chunk och vilka, varelser en faktor på varelsetypernas vikter, och terrang det som ändrar hur man rör sig (terrang.go, docs/miljoerna-b.md): vatten är chansen för tjärnar i en chunk, hur många och hur stora i rutor, grunda vid kanten och djupa i mitten; sprickor chansen för en spricka med broar tvärs genom en grotta, och schakt chansen för schakt i en chunk, hur många och hur stora. Hur temana ser ut står i kartan.json, och namnen i spelarsidan.json (tema_<id>).",
+    "_teman": "Temana (teman.go, docs/miljoerna.md): djupets karaktär i ett område. Djupet delas i trakter om trakt × trakt chunks; varje trakt lottar en mittpunkt och ett tema med vikterna för avståndet från närmaste ingång, och en chunk får temat från den närmaste mittpunkten. Ingångarna har alltid det första temat. chunks är hur ofta salar och grottor lottas inom temat, salar och grottor de siffror som skiljer sig från djupets ovan, former hur ofta varje rumsform lottas (rektangel, rund, kors, pelare, nischer, orter), dekor hur många saker per chunk och vilka, varelser en faktor på varelsetypernas vikter, och terrang det som ändrar hur man rör sig (terrang.go, docs/miljoerna-b.md): vatten är chansen för tjärnar i en chunk, hur många och hur stora i rutor, grunda vid kanten och djupa i mitten; sprickor chansen för en spricka med broar tvärs genom en grotta, och schakt chansen för schakt i en chunk, hur många och hur stora. varianter temats varianter (docs/rummen.md): varje chunk i ett tema med varianter lottar en med vikterna, och det varianten andrar läggs ovanpå temats (ett tal eller en lista byts, en vikt i en tabell läggs till eller byts), och uppgang är en faktor på chansen för en väg upp. Hur temana ser ut står i kartan.json, och namnen i spelarsidan.json (tema_<id> och variant_<id>).",
     "trakt": 3,
     "teman": [
       {
@@ -60,7 +60,12 @@
         "former": {},
         "dekor": { "antal": [6, 12], "typer": { "droppsten": 4, "kristall": 2, "spillror": 2, "ben": 1 } },
         "varelser": { "krypare": 2 },
-        "terrang": { "vatten": { "chans": 0.6, "tjarnar": [1, 2], "storlek": [20, 70] }, "sprickor": { "chans": 0.25 } }
+        "terrang": { "vatten": { "chans": 0.6, "tjarnar": [1, 2], "storlek": [20, 70] }, "sprickor": { "chans": 0.25 } },
+        "varianter": [
+          { "id": "sjogrottan", "vikt": 1, "andrar": { "terrang": { "vatten": { "chans": 1, "tjarnar": [2, 3], "storlek": [30, 60] } }, "dekor": { "typer": { "droppsten": 2 } } } },
+          { "id": "katedralen", "vikt": 1, "andrar": { "grottor": { "vagg_fran_borjan": 0.4, "varv": 6 }, "dekor": { "antal": [10, 16], "typer": { "droppsten": 8 } } } },
+          { "id": "kristallgrottan", "vikt": 0.6, "andrar": { "dekor": { "antal": [8, 14], "typer": { "kristall": 6 } } } }
+        ]
       },
       {
         "id": "svampdjupet",
@@ -70,7 +75,12 @@
         "former": {},
         "dekor": { "antal": [10, 18], "typer": { "svamp": 5, "jattesvamp": 3, "rotter": 3 } },
         "varelser": { "yngel": 3, "krypare": 2 },
-        "terrang": { "vatten": { "chans": 0.35, "tjarnar": [1, 2], "storlek": [12, 40] }, "sprickor": { "chans": 0.2 } }
+        "terrang": { "vatten": { "chans": 0.35, "tjarnar": [1, 2], "storlek": [12, 40] }, "sprickor": { "chans": 0.2 } },
+        "varianter": [
+          { "id": "lunden", "vikt": 1, "andrar": { "dekor": { "antal": [14, 22], "typer": { "jattesvamp": 8, "svamp": 6 } } } },
+          { "id": "ruttna", "vikt": 1, "andrar": { "dekor": { "antal": [10, 16], "typer": { "jattesvamp": 0, "svamp": 2, "mogel": 5, "puffboll": 4 } }, "varelser": { "yngel": 6 } } },
+          { "id": "rotternas_sal", "vikt": 0.7, "uppgang": 2, "andrar": { "dekor": { "typer": { "jatterot": 6, "rotter": 5 } } } }
+        ]
       }
     ],
     "_dekortyper": "Dekoren, som bara syns (teman.go, klient/src/dekor.ts). En låg sak ligger på golvet intill en mur, en hög står mot en mur som vetter mot kameran. En hög som lyser har ett sken med den radien i rutor (docs/miljoerna-b.md): det lyser upp rutorna för sikten som en väggfackla, tar bort mörkret i striden, slocknar aldrig och går inte att ta.",
@@ -91,7 +101,25 @@
       "eldstad": { "hog": false },
       "talt": { "hog": false },
       "tron": { "hog": true },
-      "faror": { "hog": false }
+      "faror": { "hog": false },
+      "langbord": { "hog": false },
+      "bank": { "hog": false },
+      "karl": { "hog": false },
+      "bokhylla": { "hog": true },
+      "pulpet": { "hog": false },
+      "altare": { "hog": false },
+      "vapenstall": { "hog": true },
+      "rustning": { "hog": true },
+      "stenkista": { "hog": false },
+      "stenkista_oppen": { "hog": false },
+      "skallvagg": { "hog": true },
+      "rals": { "hog": false },
+      "vagn": { "hog": false },
+      "lada": { "hog": false },
+      "verktyg": { "hog": false },
+      "mogel": { "hog": true },
+      "puffboll": { "hog": false },
+      "jatterot": { "hog": true }
     },
     "_motet": "Mötesläget som spelledaren väljer (docs/oppet-djup.md): ingangar_avstand är hur många chunks isär ingångarna ligger öst–väst, och ingangar_rader hur många chunkrader isär norr–söder, båda lottade mellan lägst och högst.",
     "motet": {

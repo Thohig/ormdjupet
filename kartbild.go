@@ -33,6 +33,16 @@ var (
 
 // kartomrade ger chunkarna kartan visar: två kolumner utanför ingångarna
 // och rader rader åt varje håll från dem.
+// rollFarg ger en färg för rollen, lottad från namnet så att samma roll
+// alltid får samma.
+func rollFarg(roll string) color.RGBA {
+	h := uint32(2166136261)
+	for _, c := range []byte(roll) {
+		h = (h ^ uint32(c)) * 16777619
+	}
+	return color.RGBA{uint8(120 + h%136), uint8(120 + (h>>8)%136), uint8(120 + (h>>16)%136), 255}
+}
+
 // uppgangFarg är vägarna upp på bilden.
 var uppgangFarg = color.RGBA{236, 240, 250, 255}
 
@@ -94,6 +104,24 @@ func ritaKarta(dj *Djup, w io.Writer, rader, punkter int, golvfarg map[string]co
 				for d := range punkter {
 					bild.SetRGBA(px+d, py+punkter/2, facklansFarg)
 					bild.SetRGBA(px+punkter/2, py+d, facklansFarg)
+				}
+			}
+		}
+	}
+	// Rummen med en roll, med en ram i rollens färg (rummen.go).
+	for cy := cy0; cy <= cy1; cy++ {
+		for cx := cx0; cx <= cx1; cx++ {
+			for _, o := range dj.Chunk(cx, cy).Rum {
+				f := rollFarg(o.Roll)
+				x0, y0 := ((cx-cx0)*n+o.X)*punkter, ((cy-cy0)*n+o.Y)*punkter
+				x1, y1 := x0+o.W*punkter-1, y0+o.H*punkter-1
+				for x := x0; x <= x1; x++ {
+					bild.SetRGBA(x, y0, f)
+					bild.SetRGBA(x, y1, f)
+				}
+				for y := y0; y <= y1; y++ {
+					bild.SetRGBA(x0, y, f)
+					bild.SetRGBA(x1, y, f)
 				}
 			}
 		}
