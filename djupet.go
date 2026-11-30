@@ -3,10 +3,10 @@ package main
 // Djupet (docs/generatorn.md): en värld som aldrig tar slut, i chunks som
 // byggs från fröet och chunkens läge. Varje kant mellan två chunks har
 // portar som båda är överens om, eftersom de lottas från kanten själv, och
-// allt inuti en chunk binds ihop, så att hela djupet hänger ihop. Utom
-// över rämnan: en kant mellan två chunkkolumner, mitt mellan ingångarna,
-// som bara går att korsa vid korsningarna. Mötesläget bestämmer hur ofta
-// de finns och är öppna.
+// allt inuti en chunk binds ihop, så att hela djupet hänger ihop. Några
+// portar är stängda (rasade, låsta eller gömda), men bara där kanten har
+// en öppen till. Mötesläget bestämmer hur långt isär ingångarna ligger
+// (docs/oppet-djup.md).
 
 import (
 	"math/rand/v2"
@@ -21,9 +21,9 @@ const (
 	rutaVagg   byte = '#'
 	rutaGolv   byte = '.'
 	rutaTrappa byte = '<' // ingången, där man går upp
-	rutaRas    byte = '%' // en rasad korsning
-	rutaGaller byte = '=' // en korsning låst från andra sidan
-	rutaDold   byte = '?' // en gömd korsning, som ser ut som vägg
+	rutaRas    byte = '%' // en rasad port
+	rutaGaller byte = '=' // en port låst från andra sidan
+	rutaDold   byte = '?' // en gömd port, som ser ut som vägg
 )
 
 // gangbar är sant för en ruta man kan stå på.
@@ -41,8 +41,8 @@ const (
 	delChunk int64 = iota + 1
 	delKant
 	delIngangar
-	delKorsning
-	delSakerKorsning
+	_ // förut korsningarna över rämnan, som är borta
+	_
 	delForemal
 	delTappar
 )
@@ -62,7 +62,10 @@ type Djupdata struct {
 	Grottor Grottdata            `json:"grottor"`
 	Vikter  []Sortvikt           `json:"vikter"`
 	Motet   map[string]Motesdata `json:"motet"`
-	Stangda map[string]float64   `json:"stangda"`
+	// StangdPort är chansen att en port är stängd, där kanten har minst
+	// två, och Stangda hur ofta varje sort lottas.
+	StangdPort float64            `json:"stangd_port"`
+	Stangda    map[string]float64 `json:"stangda"`
 }
 
 // Salardata är siffrorna för salar: hur många rum, hur stora, och
@@ -91,12 +94,11 @@ type Sortvikt struct {
 	Grottor float64 `json:"grottor"`
 }
 
-// Motesdata är ett mötesläge.
+// Motesdata är ett mötesläge: hur många chunks isär ingångarna ligger, och
+// hur många chunkrader isär norr–söder, båda lottade mellan lägst och högst.
 type Motesdata struct {
-	PerRader        float64 `json:"per_rader"`
-	Oppen           float64 `json:"oppen"`
-	SakerInom       int     `json:"saker_inom"`
-	IngangarAvstand [2]int  `json:"ingangar_avstand"`
+	IngangarAvstand [2]int `json:"ingangar_avstand"`
+	IngangarRader   [2]int `json:"ingangar_rader"`
 }
 
 // moteslagen är mötesläget i den ordning de visas.
@@ -130,13 +132,6 @@ const (
 	facklaOster = 1
 )
 
-// korsning är det som finns på en chunkrads kant över rämnan.
-type korsning struct {
-	finns bool
-	ruta  byte // golv för en öppen, annars ras, galler eller dold
-	y     int  // raden i chunken
-}
-
 // Djup är djupet för ett frö och ett mötesläge.
 type Djup struct {
 	fro    uint64
@@ -144,12 +139,10 @@ type Djup struct {
 	mote   Motesdata
 	n      int
 	chunks map[[2]int]*Chunk
-	kors   map[int]korsning
 
-	// Ingångarnas chunks, på chunkrad 0, och rämnan: kanten mellan
-	// chunkkolumn ramna-1 och ramna.
+	// Ingångarnas chunks. Den första ligger på chunkrad 0.
 	ingangX [2]int
-	ramna   int
+	ingangY [2]int
 
 	// Ljuset (sikt.go): rutorna varje väggfackla lyser upp, väggfacklorna
 	// som har tagits, hur långt de lyser, och en version som ökar när
@@ -185,13 +178,19 @@ func nyttDjup(fro uint64, d *Djupdata, mote string) *Djup {
 		m = d.Motet["ibland"]
 	}
 	dj := &Djup{
-		fro: fro, d: d, mote: m, n: d.Chunk, chunks: map[[2]int]*Chunk{}, kors: map[int]korsning{},
+		fro: fro, d: d, mote: m, n: d.Chunk, chunks: map[[2]int]*Chunk{},
 		ljus: map[[3]int]map[[2]int]bool{}, borta: map[[2]int]bool{}, vaggfacklaRadie: 5,
 	}
 	r := dj.slump(delIngangar)
 	avst := mellan(r, m.IngangarAvstand)
 	dj.ingangX = [2]int{-avst / 2, -avst/2 + avst}
-	dj.ramna = dj.ingangX[0] + (avst+1)/2
+	// Den andra ingången kan ligga några rader norr eller söder om den
+	// första.
+	rader := mellan(r, m.IngangarRader)
+	if r.IntN(2) == 0 {
+		rader = -rader
+	}
+	dj.ingangY = [2]int{0, rader}
 	return dj
 }
 
@@ -212,14 +211,19 @@ func golvdiv(a, b int) int {
 // Ingang ger ingångens ruta i hela djupet för plats nr (0 eller 1).
 func (dj *Djup) Ingang(nr int) [2]int {
 	c := dj.n / 2
-	return [2]int{dj.ingangX[nr%2]*dj.n + c, c}
+	return [2]int{dj.ingangX[nr%2]*dj.n + c, dj.ingangY[nr%2]*dj.n + c}
+}
+
+// arIngang är sant för en chunk med en ingång.
+func (dj *Djup) arIngang(cx, cy int) bool {
+	return cx == dj.ingangX[0] && cy == dj.ingangY[0] || cx == dj.ingangX[1] && cy == dj.ingangY[1]
 }
 
 // Avstand är hur många chunks det är till närmaste ingång.
 func (dj *Djup) Avstand(cx, cy int) int {
 	b := 1 << 30
-	for _, ix := range dj.ingangX {
-		b = min(b, max(abs(cx-ix), abs(cy)))
+	for i, ix := range dj.ingangX {
+		b = min(b, max(abs(cx-ix), abs(cy-dj.ingangY[i])))
 	}
 	return b
 }
@@ -244,20 +248,17 @@ func (dj *Djup) Chunk(cx, cy int) *Chunk {
 	return c
 }
 
-// port är en öppning på en kant: var längs kanten den börjar och hur bred
-// den är.
-type port struct{ fran, bredd int }
+// port är en öppning på en kant: var längs kanten den börjar, hur bred
+// den är, och rutan på kantens södra eller östra sida: golv för en öppen,
+// annars ras, galler eller en gömd.
+type port struct {
+	fran, bredd int
+	ruta        byte
+}
 
 // kantportar ger portarna på kanten öster om (cx, cy) när ost är sant,
 // annars söder om. Båda chunkarna vid kanten får samma.
 func (dj *Djup) kantportar(cx, cy int, ost bool) []port {
-	if ost && cx == dj.ramna-1 {
-		k := dj.korsning(cy)
-		if !k.finns {
-			return nil
-		}
-		return []port{{k.y, 1}}
-	}
 	riktning := int64(0)
 	if ost {
 		riktning = 1
@@ -278,45 +279,23 @@ func (dj *Djup) kantportar(cx, cy int, ost bool) []port {
 			}
 		}
 		if !krock {
-			ut = append(ut, port{f, b})
+			ut = append(ut, port{f, b, rutaGolv})
+		}
+	}
+	// Några portar är stängda, men minst en på kanten är öppen.
+	oppna := len(ut)
+	for i := range ut {
+		if oppna > 1 && r.Float64() < dj.d.StangdPort {
+			ut[i].ruta = dj.lottaStangd(r)
+			oppna--
 		}
 	}
 	return ut
 }
 
-// korsning ger korsningen på chunkradens kant över rämnan, om det finns
-// någon. Inom saker_inom rader från ingångarna finns alltid en öppen.
-func (dj *Djup) korsning(cy int) korsning {
-	if k, ok := dj.kors[cy]; ok {
-		return k
-	}
-	k := dj.lottaKorsning(cy)
-	if s := dj.mote.SakerInom; s > 0 && abs(cy) <= s && !(k.finns && k.ruta == rutaGolv) {
-		// Finns ingen öppen inom raderna läggs en på en lottad rad.
-		oppen := false
-		for y := -s; y <= s; y++ {
-			if l := dj.lottaKorsning(y); l.finns && l.ruta == rutaGolv {
-				oppen = true
-			}
-		}
-		if !oppen && cy == -s+dj.slump(delSakerKorsning).IntN(2*s+1) {
-			k = korsning{true, rutaGolv, 2 + dj.slump(delKorsning, int64(cy), 1).IntN(dj.n-4)}
-		}
-	}
-	dj.kors[cy] = k
-	return k
-}
-
-func (dj *Djup) lottaKorsning(cy int) korsning {
-	r := dj.slump(delKorsning, int64(cy))
-	if dj.mote.PerRader <= 0 || r.Float64() >= 1/dj.mote.PerRader {
-		return korsning{}
-	}
-	y := 2 + r.IntN(dj.n-4)
-	if r.Float64() < dj.mote.Oppen {
-		return korsning{true, rutaGolv, y}
-	}
-	// De stängda lottas med sina vikter, i en fast ordning.
+// lottaStangd lottar sorten för en stängd port med vikterna, i en fast
+// ordning.
+func (dj *Djup) lottaStangd(r *rand.Rand) byte {
 	sorter := []struct {
 		namn string
 		ruta byte
@@ -329,15 +308,15 @@ func (dj *Djup) lottaKorsning(cy int) korsning {
 	for _, s := range sorter {
 		v -= dj.d.Stangda[s.namn]
 		if v < 0 {
-			return korsning{true, s.ruta, y}
+			return s.ruta
 		}
 	}
-	return korsning{true, rutaDold, y}
+	return rutaDold
 }
 
 // sort lottar chunkens sort efter avståndet till närmaste ingång.
 func (dj *Djup) sortFor(cx, cy int, r *rand.Rand) string {
-	if cy == 0 && (cx == dj.ingangX[0] || cx == dj.ingangX[1]) {
+	if dj.arIngang(cx, cy) {
 		return sortSalar
 	}
 	a := dj.Avstand(cx, cy)
@@ -446,7 +425,8 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	b.cx, b.cy = cx, cy
 
 	// Portarna: rutan på kanten blir golv, och punkten innanför binds ihop
-	// med resten.
+	// med resten. En stängd port har sin ruta på kantens södra eller östra
+	// sida, och en gång som slutar vid den på båda.
 	var punkter [][2]int
 	oppna := func(x, y, ix, iy int, v byte) {
 		b.satt(x, y, v)
@@ -454,7 +434,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	}
 	for _, p := range dj.kantportar(cx, cy-1, false) { // norr
 		for i := range p.bredd {
-			oppna(p.fran+i, 0, p.fran+i, 1, rutaGolv)
+			oppna(p.fran+i, 0, p.fran+i, 1, p.ruta)
 		}
 	}
 	for _, p := range dj.kantportar(cx, cy, false) { // söder
@@ -463,12 +443,8 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 		}
 	}
 	for _, p := range dj.kantportar(cx-1, cy, true) { // väster
-		v := rutaGolv
-		if cx == dj.ramna {
-			v = dj.korsning(cy).ruta // korsningens sort står på rämnans östra sida
-		}
 		for i := range p.bredd {
-			oppna(0, p.fran+i, 1, p.fran+i, v)
+			oppna(0, p.fran+i, 1, p.fran+i, p.ruta)
 		}
 	}
 	for _, p := range dj.kantportar(cx, cy, true) { // öster
@@ -480,7 +456,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 		b.grav(p[0], p[1], p[0], p[1])
 	}
 
-	ingang := cy == 0 && (cx == dj.ingangX[0] || cx == dj.ingangX[1])
+	ingang := dj.arIngang(cx, cy)
 	switch sorten {
 	case sortSalar:
 		dj.salar(b, &punkter, ingang)
@@ -747,19 +723,14 @@ func (d *Djupdata) kontrollera(k *grund.Kontroll) {
 			k.Fel(fil, "motet saknar %s", namn)
 			continue
 		}
-		if m.PerRader < 1 || m.PerRader > 100 {
-			k.Fel(fil, "motet.%s.per_rader ska vara 1–100 (%g)", namn, m.PerRader)
-		}
-		if m.Oppen < 0 || m.Oppen > 1 {
-			k.Fel(fil, "motet.%s.oppen ska vara 0–1 (%g)", namn, m.Oppen)
-		}
-		if m.SakerInom < 0 || m.SakerInom > 20 {
-			k.Fel(fil, "motet.%s.saker_inom ska vara 0–20 (%d)", namn, m.SakerInom)
-		}
 		par("motet."+namn+".ingangar_avstand", m.IngangarAvstand, 2, 40)
+		par("motet."+namn+".ingangar_rader", m.IngangarRader, 0, 20)
 	}
 	if len(d.Motet) != len(moteslagen) {
 		k.Fel(fil, "motet ska ha precis %v", moteslagen)
+	}
+	if d.StangdPort < 0 || d.StangdPort > 0.5 {
+		k.Fel(fil, "stangd_port ska vara 0–0,5 (%g)", d.StangdPort)
 	}
 	summa := 0.0
 	for namn, v := range d.Stangda {

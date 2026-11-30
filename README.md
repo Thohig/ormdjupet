@@ -15,8 +15,8 @@ egen plan i `docs/`. Det här är byggt:
   gånger i sekunden, och var och en går i realtid, ner vid sin ingång och
   upp igen,
 - och generatorn ([generatorn.md](docs/generatorn.md)): djupet i chunks
-  från fröet, med rum, korridorer och grottor, två ingångar långt isär och
-  en rämna mellan dem som bara går att korsa vid korsningarna,
+  från fröet, med rum, korridorer och grottor, och två ingångar långt isär
+  ([oppet-djup.md](docs/oppet-djup.md)),
 - kartan ([kartan.md](docs/kartan.md)): djupet snett ovanifrån i
   three.js i hela fönstret, med murar, stengolv och facklor, och en kamera
   som följer vandraren nära,
@@ -79,7 +79,7 @@ Gå upp eller U, och när båda är uppe är vandringen slut. Tappar någon
 anslutningen tar AI:n över efter så många sekunder som står under
 Frånvarande vandrare och låter vandraren stå kvar; är ingen människa
 ansluten står allt still. Möten på värdsidan (Sällan, Ibland, Ofta) säger
-hur ofta rämnan mellan er går att korsa.
+hur långt isär era ingångar ligger.
 
 Kartan följer den egna vandraren. Knapparna + och − uppe till höger,
 tangenterna Z, + och −, hjulet och två fingrar byter hur nära den går:
@@ -209,7 +209,7 @@ Provläget finns bara med den lokala servern.
   en bild och avslutar; `-mote` väljer mötesläget (`sallan`, `ibland`,
   `ofta`) och `-rader` hur många chunkrader åt varje håll
 - `-simulera 500` bygger djupet för så många frön från `-fro` och skriver
-  hur långt det är mellan ingångarna och till närmaste öppna korsning, hur
+  hur långt det är mellan ingångarna, hur
   mycket som är golv och hur lång tid en chunk tar (se Simulera); med
   `-ai 2` spelar den i stället hela vandringar med två AI-vandrare
 - `-ai 2` provläget: två AI-vandrare och Titta på värdsidan
@@ -273,8 +273,8 @@ go run . -simulera 500 -fro 1 -mote ibland
 ```
 
 Kartbilden har tre bildpunkter per ruta: salarnas golv är grått, grottornas
-grönaktigt, trapporna gula och rämnan ett rött streck, en rasad, låst
-och gömd korsning brun, blå och lila, och facklorna gula kors.
+grönaktigt, trapporna gula, en rasad, låst och gömd port brun, blå och
+lila, och facklorna gula kors.
 Simuleringen bygger djupet för fröna i följd, så samma kommando ger samma
 resultat.
 
@@ -292,7 +292,7 @@ lämnade och hur ofta den följde spår, och hur ofta de möts när AI:n inte
 följer spår, och dödsfallen, guldet och hur långt de kom per
 personlighet, hur nära två AI-vandrare kom varandra när de inte
 möttes, varför AI:n vände hem (flykt, facklorna eller längst bort), och
-hur många som kom fram till rämnan och över den, och de kortaste
+hur många som kom halvvägs till den andras ingång, och de kortaste
 vandringarna där de möttes och där de var nära utan att mötas. `-personlighet forsiktig,girig` väljer personligheterna för
 de två. Ändra siffrorna i `data/ai.json`, `data/djupet.json`,
 `data/varelser.json`, `data/strid.json` och de andra, och kör igen.
@@ -470,7 +470,7 @@ svenska texten saknar.
 - `lobby.go` lobbyn, Ormdjupet ovanpå grunden
 - `kartan.go` kontrollen av `data/kartan.json`
 - `djupet.go` generatorn: chunkarna, portarna, salarna, grottorna, facklorna,
-  ingångarna, rämnan och korsningarna, med `kartbild.go` (`-karta`) och
+  ingångarna och de stängda portarna, med `kartbild.go` (`-karta`) och
   `djupsimulering.go` (`-simulera`)
 - `vandring.go` vandringen i djupet: önskemålen, stegen, vägen runt
   väggarna, facklan, att gå upp och AI:n som utforskar

@@ -1,6 +1,7 @@
 # Generatorn
 
 Status: godkänd 2026-11-29 med förslagen på frågorna. Allt i Stegen är byggt 2026-11-29.
+Rämnan och korsningarna togs bort 2026-11-30 ([oppet-djup.md](oppet-djup.md)).
 
 Det här är steg 3 i [forslag.md](forslag.md), Generatorn. Målet är att
 den tomma ytan blir ett djup som aldrig tar slut: chunks på 32 × 32 rutor

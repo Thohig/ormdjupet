@@ -3,7 +3,7 @@ package main
 // Sikten (docs/sikten.md): var och en ser det den har fri sikt till som
 // antingen ligger inom den egna facklans radie eller är upplyst av en
 // väggfackla, aldrig längre än sikt_max rutor. Det man har sett minns man,
-// som en bitmask per chunk. Murar, gömda korsningar och ras skymmer;
+// som en bitmask per chunk. Murar, gömda portar och ras skymmer;
 // gallren gör det inte.
 //
 // Sikten räknas med skuggkastning på rutnätet, åtta oktanter, och bara när

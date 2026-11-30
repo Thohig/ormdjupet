@@ -38,7 +38,7 @@ const H = K.murhojd;
 // golv är sant för en ruta man kan stå på.
 const golv = (t: string) => t === "." || t === "<";
 // oppen är sant för en ruta som inte är mur eller berg: golv och de
-// stängda korsningarna, som står på golvet.
+// stängda portarna, som står på golvet.
 const oppen = (t: string) => golv(t) || t === "%" || t === "=";
 
 // Hållen en fackla vetter åt (djupet.go).
@@ -1213,7 +1213,8 @@ function ras(x: number, z: number): THREE.BufferGeometry[] {
   return ut;
 }
 
-// gallret är järnstänger tvärs över rutan, längs rämnan (längs z).
+// gallret är järnstänger tvärs över rutan, längs z när porten är i en
+// östra eller västra kant.
 function gallret(x: number, z: number, langsZ: boolean): THREE.BufferGeometry[] {
   const ut: THREE.BufferGeometry[] = [];
   for (let i = 0; i < 5; i++) {

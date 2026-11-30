@@ -73,21 +73,28 @@ execFileSync("go", ["build", "-o", program, "."], { cwd: rot, stdio: "inherit" }
 
 // Simuleringen väljer fröna: den kortaste vandringen med ett möte och
 // den kortaste där de var nära utan att mötas, i vilket mötesläge som helst.
-logga(`simulerar ${antal} vandringar per mötesläge …`);
-const sim = execFileSync(program, ["-simulera", String(antal), "-ai", "2", "-fro", "1", "-sprak", sprak], { cwd: rot, encoding: "utf8" });
+// I det öppna djupet möts de oftast när de kommer nära, så finns ingen
+// nära passage bland de första fröna simuleras några omgångar till.
 const val = { mote: null, narmast: null };
-let lage = "";
-for (const rad of sim.split("\n")) {
-  const l = rad.match(/^([a-z]+):$/);
-  if (l) lage = l[1];
-  const m = rad.match(/Kortast med möte: fröet (\d+), mötet efter (\d+) sekunder och slut efter (\d+)/);
-  if (m && (!val.mote || +m[3] < val.mote.slut)) val.mote = { lage, fro: +m[1], motet: +m[2], slut: +m[3] };
-  const n = rad.match(/Kortast nära utan möte: fröet (\d+), (\d+) rutor isär och slut efter (\d+)/);
-  if (n && (!val.narmast || +n[3] < val.narmast.slut)) val.narmast = { lage, fro: +n[1], rutor: +n[2], slut: +n[3] };
+const simuleringar = [];
+for (let omgang = 0; omgang < 4 && (!val.mote || !val.narmast); omgang++) {
+  const fran = 1 + omgang * antal;
+  logga(`simulerar ${antal} vandringar per mötesläge från fröet ${fran} …`);
+  const sim = execFileSync(program, ["-simulera", String(antal), "-ai", "2", "-fro", String(fran), "-sprak", sprak], { cwd: rot, encoding: "utf8" });
+  simuleringar.push(sim);
+  let lage = "";
+  for (const rad of sim.split("\n")) {
+    const l = rad.match(/^([a-z]+):$/);
+    if (l) lage = l[1];
+    const m = rad.match(/Kortast med möte: fröet (\d+), mötet efter (\d+) sekunder och slut efter (\d+)/);
+    if (m && (!val.mote || +m[3] < val.mote.slut)) val.mote = { lage, fro: +m[1], motet: +m[2], slut: +m[3] };
+    const n = rad.match(/Kortast nära utan möte: fröet (\d+), (\d+) rutor isär och slut efter (\d+)/);
+    if (n && (!val.narmast || +n[3] < val.narmast.slut)) val.narmast = { lage, fro: +n[1], rutor: +n[2], slut: +n[3] };
+  }
 }
-fs.writeFileSync(path.join(mapp, "simulering.txt"), sim);
+fs.writeFileSync(path.join(mapp, "simulering.txt"), simuleringar.join("\n"));
 for (const [namn, v] of Object.entries(val)) {
-  if (!v) fynna("simuleringen", `ingen vandring för ${namn} bland ${antal} frön`);
+  if (!v) fynna("simuleringen", `ingen vandring för ${namn} bland ${antal * simuleringar.length} frön`);
   else logga(`${namn}: fröet ${v.fro} i ${v.lage}, slut efter ${v.slut} sekunder i simuleringen`);
 }
 

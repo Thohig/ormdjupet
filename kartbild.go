@@ -3,7 +3,7 @@ package main
 // Kartverktyget (go run . -karta karta.png): djupet runt ingångarna som en
 // bild, för att se vad ett frö ger utan att spela (docs/generatorn.md).
 // Varje ruta är några bildpunkter; salar och grottor har lite olika golv,
-// rämnan är ett rött streck och korsningarna har sin egen färg.
+// och de stängda portarna har sin egen färg.
 
 import (
 	"image"
@@ -24,7 +24,6 @@ var kartfarger = map[byte]color.RGBA{
 var (
 	golvSalar    = color.RGBA{120, 112, 100, 255}
 	golvGrottor  = color.RGBA{92, 104, 96, 255}
-	ramnansFarg  = color.RGBA{200, 60, 60, 255}
 	kantFarg     = color.RGBA{44, 38, 52, 255}
 	facklansFarg = color.RGBA{255, 190, 80, 255}
 )
@@ -32,7 +31,7 @@ var (
 // kartomrade ger chunkarna kartan visar: två kolumner utanför ingångarna
 // och rader rader åt varje håll från dem.
 func (dj *Djup) kartomrade(rader int) (cx0, cy0, cx1, cy1 int) {
-	return dj.ingangX[0] - 2, -rader, dj.ingangX[1] + 2, rader
+	return dj.ingangX[0] - 2, min(dj.ingangY[0], dj.ingangY[1]) - rader, dj.ingangX[1] + 2, max(dj.ingangY[0], dj.ingangY[1]) + rader
 }
 
 // ritaKarta skriver kartbilden som PNG, med punkter bildpunkter per ruta.
@@ -81,17 +80,5 @@ func ritaKarta(dj *Djup, w io.Writer, rader, punkter int) error {
 		}
 	}
 
-	// Rämnan, utom där en korsning går över.
-	rx := (dj.ramna - cx0) * n * punkter
-	for py := range hojd {
-		cy := cy0 + py/(n*punkter)
-		k := dj.korsning(cy)
-		yi := (py / punkter) % n
-		if k.finns && yi == k.y {
-			continue
-		}
-		bild.SetRGBA(rx, py, ramnansFarg)
-		bild.SetRGBA(rx-1, py, ramnansFarg)
-	}
 	return png.Encode(w, bild)
 }

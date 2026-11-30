@@ -1,7 +1,8 @@
 # Lösa trådar: mötena, Tjuven, kortet på telefonen och ”Sparat”
 
 Punkt 1, 2, 3 och 5 i [todo.md](todo.md) (användaren 2026-11-29). Punkt 4
-(shaderfelet), 6 och 7 (proven i webbläsaren) väntar.
+(shaderfelet), 6 och 7 (proven i webbläsaren) väntar. Rämnan som det
+här talar om togs bort 2026-11-30 ([oppet-djup.md](oppet-djup.md)).
 
 ## Vad mätningen visar
 
