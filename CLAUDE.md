@@ -354,3 +354,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   klyftorna och skenet, terräng med egna regler. Allt är byggt.
 - [docs/stamningen.md](docs/stamningen.md): stämningen: värdsidan,
   nedstigningen och introt, som antyder djupets hemlighet. Allt är byggt.
+- [docs/miljoerna-c.md](docs/miljoerna-c.md): miljöerna, del C:
+  landmärkena, färdigritade platser med namn. Väntar på svar på frågorna.
+- [docs/lobbyn.md](docs/lobbyn.md): lobbyn som trappans topp i 3D, med
+  de två vandrarna och deras facklor. Väntar på svar på frågorna.
