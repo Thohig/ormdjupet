@@ -75,8 +75,10 @@ platsen.
 När båda är redo trycker spelledaren Gå ner, i lobbyn eller på värdsidan.
 Var och en börjar i sitt ingångsrum, 3–7 chunks från den andra (närmare i
 mötesläget Ofta, längre i Sällan). Nere går
-man med piltangenterna eller WASD så länge de hålls, eller till en ruta
-med ett tryck, runt väggarna; Esc stannar. På sin egen ingång går man upp med
+man med piltangenterna eller WASD så länge de hålls, ett steg för ett
+kort tryck, eller till en ruta med ett tryck, runt väggarna; ett tryck på
+en mur går till golvet framför den, och Esc stannar. Hjälptexten nere
+tonar bort efter tio steg, och knappen ? uppe till höger visar den igen. På sin egen ingång går man upp med
 Gå upp eller U, och när båda är uppe är vandringen slut. Tappar någon
 anslutningen tar AI:n över efter så många sekunder som står under
 Frånvarande vandrare och låter vandraren stå kvar; är ingen människa
@@ -100,8 +102,9 @@ tänds när den tända slocknar, eller med T. Den som har gått upp ser den
 andra fortsätta.
 
 I lobbyn väljer var och en en klass: Legoknekten håller fronten, Tjuven
-hittar guld och fällor och smyger förbi varelserna, och Magikern slår på
-avstånd. Varelserna syns i
+hittar guld och fällor, smyger förbi varelserna, hugger hårt mot en
+varelse som inte jagar hen och springer undan fortare när hen blir
+träffad, och Magikern slår på avstånd. Varelserna syns i
 facklans sken och jagar den de ser. Man anfaller genom att gå mot en,
 med ett tryck på den eller med G för den närmaste; Magikern når en som
 syns inom fem rutor. Liven står som hjärtan bredvid facklan, och den som
@@ -319,7 +322,8 @@ En robot ansluter som en människa över websocketen och trycker Redo, och
 den på den första platsen tar båda ner. Nere går den åt slumpade håll och
 till slumpade rutor, går en gång och kommer tillbaka med sin platsnyckel,
 och går till sin ingång och upp efter drygt halva tiden. Den räknar
-takterna och ser att pricken aldrig hoppar, och att den andra och
+takterna och ser att pricken aldrig hoppar, att ett kort tryck ger högst
+ett steg, och att den andra och
 varelserna bara kommer när de syns. Den sätter och tar bort nålar och ser
 att den bara får sina egna, ristar tecken, och ser att den andras
 fotspår och tecken bara kommer där den ser eller har sett, och att ett
@@ -357,7 +361,8 @@ med länken över WebRTC. Under vägen provar det att spelledaren kommer
 till skalet och värdsidan, att telefonen får en plats, Gå in själv, Redo
 och "Båda är redo", Gå ner, att kartan ritas snett ovanifrån i hela
 fönstret, att gå med piltangenten på datorn och med ett tryck på
-telefonen, att det okända är svart och att telefonen inte får
+telefonen, att ett tryck på en mur går till golvet framför den, att det
+okända är svart och att telefonen inte får
 spelledaren förrän hen syns, att ta en fackla från väggen, att
 hjärtana och guldet syns och ett slag med G mot en varelse som syns (en
 observation när ingen gör det, som oftast vid ingången), minikartan,
@@ -377,6 +382,8 @@ tillbaka sin plats när den laddar om, och Stäng kvällen. Det letar efter
   shaderprogrammen, och filer som inte går att hämta,
 - trasiga texter på sidan (samma regler som robotarna) och `[nycklar]`
   som saknar text,
+- delar av spelarsidan som ligger på varandra under vandringen (loggen,
+  hjälptexten, knapparna, minikartan och de andra),
 - och en sida som är bredare än skärmen.
 
 Ett Nostr-relä som inte svarar står på en rad som börjar med `OBS`; det

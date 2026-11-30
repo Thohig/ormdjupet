@@ -4,6 +4,20 @@ Nyast först.
 
 ## 2026-11-30
 
+- **Provspelet** (`docs/provspelet.md`). Önskemålen mellan två takter
+  kommer nu alla fram, i ordning, så ett kort tryck på en piltangent ger
+  ett steg, och den som släpper piltangenten och genast trycker F stannar
+  i stället för att gå vidare. På telefonen hamnar loggen, hjälptexten,
+  knapparna och minikartan inte längre på varandra, och knapparna visar
+  inte tangenterna. Hjälptexten tonar bort efter tio steg, och **?** visar
+  den igen. Ett tryck på en mur går till golvet framför den, och F eller U
+  som inget gör säger varför i loggen. Ett relä som inte svarade är
+  utbytt, och AI-kamraten går ut igen efter en flykt i stället för att gå
+  upp.
+- **Tjuven** (`docs/tjuven.md`) hugger hårt mot en varelse som inte jagar
+  hen och springer fortare en stund när hen blir träffad. Hen dör nu
+  ungefär lika ofta som Magikern i simuleringen, i stället för dubbelt så
+  ofta.
 - **Ett öppet djup** (`docs/oppet-djup.md`). Rämnan och korsningarna är
   borta. Mötesläget säger bara hur långt isär ingångarna ligger, och hur
   många rader isär norr–söder. Rasade, låsta och gömda portar finns kvar
