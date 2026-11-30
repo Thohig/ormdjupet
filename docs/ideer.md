@@ -25,8 +25,16 @@ Det som är fel eller oklart i det som redan finns står i [todo.md](todo.md).
   djupt förr eller senare hamnar nära den andra. Hör ihop med att mötena
   var för sällsynta ([losa-tradar.md](losa-tradar.md)).
 - **Ett schakt uppåt** ([forslag.md](forslag.md)): ett annat sätt upp än
-  den egna ingången. Planen står i [natten.md](natten.md), med natten
-  som tar slut.
+  den egna ingången. Byggt med natten ([natten.md](natten.md)).
+- **Rumsroller och händelser** (2026-11-30): mer inredning, varianter
+  inom temana och händelser i djupet. Planen står i
+  [rummen.md](rummen.md).
+- **Händelser som stänger vägar** (2026-11-30): ras bakom en i gruvan
+  och vatten som stiger i grottorna. De ändrar djupet under vandringen
+  och stänger vägar, och skjuts upp från [rummen.md](rummen.md).
+- **Delade händelser** (2026-11-30): något den ena gör som syns hos den
+  andra, som en spak som öppnar ett galler långt bort. Skjuts upp från
+  [rummen.md](rummen.md).
 - **Väckelsen** (2026-11-30): den levande kan väcka den döda, till
   exempel genom att jaga varelsen som bär den dödas låga, medan den döda
   hjälper till som irrbloss. Får en egen plan efter [natten.md](natten.md).

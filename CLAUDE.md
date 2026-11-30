@@ -391,3 +391,6 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   ryggen, så att hen inte dör oftare än de andra. Allt är byggt.
 - [docs/natten.md](docs/natten.md): vägarna upp i djupet och natten
   som tar slut, med dånet, ljusschaktet och gryningen. Allt är byggt.
+- [docs/rummen.md](docs/rummen.md): rumsrollerna och varianterna inom
+  temana, med ny inredning, och händelserna i djupet. Väntar på
+  användarens ja.
