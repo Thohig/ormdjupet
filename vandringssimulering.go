@@ -31,6 +31,8 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		// andras ingång.
 		vande := map[string]int{}
 		over, bada := 0, 0
+		// Stegen i varje tema (teman.go).
+		temaSteg := map[string]int{}
 		// De kortaste vandringarna där de möttes och där de var nära utan
 		// att mötas, för mötesprovet (verktyg/motesprov.mjs).
 		type kortast struct {
@@ -76,6 +78,10 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 			for _, v := range l.vand.vandrare() {
 				for s, t := range v.AIVande {
 					vande[s] += t
+				}
+				dj := l.vand.djup
+				for _, s := range v.Vag {
+					temaSteg[dj.Chunk(golvdiv(s[0], dj.n), golvdiv(s[1], dj.n)).Tema]++
 				}
 				if halvvags(l.vand.djup, v) {
 					over++
@@ -154,6 +160,7 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		fmt.Fprintf(ut, "  AI:n ristade %d tecken, satte upp %d facklor, gav %d och följde spår eller ljud %d gånger.\n", ristade, satteUpp, gav, foljde)
 		fmt.Fprintf(ut, "  Vände hem: för flykt %d gånger, för facklorna %d och längst bort %d.\n", vande["flykt"], vande["facklor"], vande["langst"])
 		fmt.Fprintf(ut, "  Kom halvvägs till den andras ingång: %d av %d vandrare, båda i %d vandringar.\n", over, 2*antal, bada)
+		fmt.Fprintf(ut, "  Stegen i varje tema: %s.\n", andelar(temaSteg, d.Djupet.Teman))
 		fmt.Fprintf(ut, "  Längst från ingången, i rutor: %s.\n", spann(langst))
 		fmt.Fprintf(ut, "  Väggfacklor tagna per vandrare: %s.\n", spann(facklor))
 		fmt.Fprintf(ut, "  Gick i mörker: %d av %d vandrare.\n", morker, 2*antal)
@@ -190,6 +197,22 @@ func sekunderAv(takter []int, d *Data) []int {
 	ut := make([]int, len(takter))
 	for i, t := range takter {
 		ut[i] = t / d.Takt.TakterISekunden
+	}
+	return ut
+}
+
+// andelar skriver hur stor del av antalet varje tema har, i temanas ordning.
+func andelar(antal map[string]int, teman []Temadata) string {
+	summa := 0
+	for _, a := range antal {
+		summa += a
+	}
+	ut := ""
+	for i, t := range teman {
+		if i > 0 {
+			ut += ", "
+		}
+		ut += fmt.Sprintf("%s %.0f %%", t.ID, 100*float64(antal[t.ID])/float64(max(1, summa)))
 	}
 	return ut
 }

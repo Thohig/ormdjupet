@@ -107,7 +107,8 @@ type ChunkVarelse struct {
 }
 
 // lottaVarelser lägger ut varelserna i en chunk, inte i ingångschunkarna.
-func (dj *Djup) lottaVarelser(b *bygget, cx, cy int) []ChunkVarelse {
+// faktor är temats faktor på varelsetypernas vikter (teman.go).
+func (dj *Djup) lottaVarelser(b *bygget, cx, cy int, faktor map[string]float64) []ChunkVarelse {
 	d := dj.varelser
 	a := dj.Avstand(cx, cy)
 	if d == nil || a == 0 {
@@ -121,7 +122,7 @@ func (dj *Djup) lottaVarelser(b *bygget, cx, cy int) []ChunkVarelse {
 	}
 	var ut []ChunkVarelse
 	for range antal {
-		typ := lottaTyp(d.Typer, a, b.r)
+		typ := lottaTyp(d.Typer, a, b.r, faktor)
 		if typ == "" {
 			break
 		}
@@ -136,14 +137,18 @@ func (dj *Djup) lottaVarelser(b *bygget, cx, cy int) []ChunkVarelse {
 	return ut
 }
 
-// lottaTyp lottar en typ med vikterna för avståndet a.
-func lottaTyp(typer []Varelsetyp, a int, r *rand.Rand) string {
+// lottaTyp lottar en typ med vikterna för avståndet a, gånger faktorn för
+// typen när den finns.
+func lottaTyp(typer []Varelsetyp, a int, r *rand.Rand, faktor map[string]float64) string {
 	vikt := func(t Varelsetyp) float64 {
 		v := 0.0
 		for _, w := range t.Vikter {
 			if a >= w.Fran {
 				v = w.Vikt
 			}
+		}
+		if f, ok := faktor[t.ID]; ok {
+			v *= f
 		}
 		return v
 	}

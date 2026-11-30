@@ -13,9 +13,10 @@ import (
 
 // djupresultat är hur ett frö blev.
 type djupresultat struct {
-	vag     int     // kortaste vägen mellan ingångarna i rutor, -1 utan väg inom området
-	golv    float64 // andel golv
-	grottor float64 // andel chunks som är grottor
+	vag     int            // kortaste vägen mellan ingångarna i rutor, -1 utan väg inom området
+	golv    float64        // andel golv
+	teman   map[string]int // chunks i varje tema
+	grottor float64        // andel chunks som är grottor
 }
 
 // simuleraDjupet bygger djupet för antal frön från fro och skriver
@@ -35,7 +36,11 @@ func simuleraDjupet(d *Djupdata, mote string, antal int, fro uint64, rader int, 
 	var vagar []int
 	utanVag := 0
 	golv, grottor := 0.0, 0.0
+	teman := map[string]int{}
 	for _, r := range res {
+		for t, a := range r.teman {
+			teman[t] += a
+		}
 		if r.vag < 0 {
 			utanVag++
 		} else {
@@ -46,6 +51,7 @@ func simuleraDjupet(d *Djupdata, mote string, antal int, fro uint64, rader int, 
 	}
 	fmt.Fprintf(ut, "Väg mellan ingångarna: %d av %d. %s rutor.\n", len(vagar), antal, spann(vagar))
 	fmt.Fprintf(ut, "Golv: %.0f %% av rutorna. Grottor: %.0f %% av chunkarna.\n", 100*golv/float64(antal), 100*grottor/float64(antal))
+	fmt.Fprintf(ut, "Chunkarna i varje tema: %s.\n", andelar(teman, d.Teman))
 	fmt.Fprintf(ut, "En chunk tar %.0f µs att bygga, sökningen inräknad.\n", float64(tid.Microseconds())/float64(max(1, chunks)))
 }
 
@@ -61,12 +67,13 @@ func spann(v []int) string {
 // matt mäter djupet inom kartans område.
 func (dj *Djup) matt(rader int) djupresultat {
 	cx0, cy0, cx1, cy1 := dj.kartomrade(rader)
-	var r djupresultat
+	r := djupresultat{teman: map[string]int{}}
 	golv, alla, grottor, chunks := 0, 0, 0, 0
 	for cy := cy0; cy <= cy1; cy++ {
 		for cx := cx0; cx <= cx1; cx++ {
 			c := dj.Chunk(cx, cy)
 			chunks++
+			r.teman[c.Tema]++
 			if c.Sort == sortGrottor {
 				grottor++
 			}

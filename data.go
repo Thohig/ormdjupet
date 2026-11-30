@@ -230,6 +230,7 @@ func (d *Data) kontrollera() error {
 	}
 	d.AI.kontrollera(&k, d.Klasser)
 	d.Djupet.kontrollera(&k)
+	d.kontrolleraMiljoerna(&k)
 	d.Kartan.kontrollera(&k, d.Spelarsidan)
 	d.Sikten.kontrollera(&k)
 	kontrolleraKlasser(&k, d.Klasser)

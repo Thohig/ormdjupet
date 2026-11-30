@@ -1,7 +1,9 @@
 # Plan: miljöerna, del A
 
 Användaren bad om förslag på mer varierade miljöer 2026-11-30 och om en
-plan för den första delen samma dag. Inget är byggt än.
+plan för den första delen samma dag. Hen sa ja till förslagen samma dag
+och bad att det byggs efter det öppna djupet ([oppet-djup.md](oppet-djup.md)).
+Del A är byggd (Byggt, sist).
 
 I dag har djupet två sorters chunks, salar med rektangulära rum och
 grottor, och två uppsättningar färger. Det enda som skiftar med avståndet
@@ -139,6 +141,8 @@ En commit för delen, och CLAUDE.md får temana under Ord.
 
 ## Frågor
 
+Besvarade av användaren 2026-11-30: ja till alla förslagen.
+
 1. **Ska temana följa avståndet eller ligga i fläckar?** *Förslag:* båda.
    Fläckar på några chunks, men med vikter efter avståndet, så att det
    blir främmande längre bort utan att vara samma ring runt ingångarna.
@@ -154,3 +158,44 @@ En commit för delen, och CLAUDE.md får temana under Ord.
 5. **Ska varelserna skilja sig per tema redan nu?** *Förslag:* ja, med
    en faktor på vikterna, men inga nya varelser. Nya varelser för temana
    blir en egen plan.
+
+## Byggt
+
+Del A är byggd 2026-11-30 (`teman.go`, `klient/src/dekor.ts`), med svaren
+på frågorna och de här ändringarna:
+
+- **Utseendet** står i `data/kartan.json` (`farger.teman` och
+  `farger.dekor`), inte i `djupet.json`, eftersom sidan läser kartan.json
+  och resten av kartans färger står där. Golvets mönster heter `plattor`,
+  `kullersten` och `jord`, och murarna har ett eget, `murverk` eller
+  `berg`. Kullerstenen och jorden är nya i `klient/src/grund/stil.ts`.
+- **Sorten** följer temat helt: salarna, kryptorna och gruvan är salar,
+  grottorna och svampdjupet grottor. Djupets gamla `vikter` för salar och
+  grottor är borta.
+- **Nära ingångarna:** bara själva ingångschunken har alltid salarna.
+  Med salarna i hela området runt ingångarna tog AI-vandrarna 70–93 % av
+  stegen där, och temana märktes knappt. Kryptorna och gruvan kan nu
+  komma redan en chunk bort.
+- **Pelarna** står var tredje ruta, mitt i rummet; varannan var för tätt.
+- **Dekoren** är tolv typer: ben, spillror, krukskärvor, spindelväv,
+  svamp, rötter och malm ligger lågt; urnor, statyer, stöttor,
+  droppstenar och jättesvampar står mot en mur som vetter mot kameran.
+  Kartan slår ihop dem per färg och chunk, och de syns efter sikten som
+  murarna.
+- **Den platta kartan** (`platt.ts`), som bara används när WebGL saknas,
+  har inte fått temanas färger.
+- **Mötesläget:** med temana möttes AI-vandrarna lite oftare, så
+  ingångarna ligger nu 7–10 chunks isär i Sällan (förut 6–9) och 5–7 i
+  Ibland (förut 4–6).
+
+**Mätt** med `-simulera 60 -ai 2`, fröna 1001 och 2001:
+
+| Mötesläge | Möttes | Målet | Steg utanför salarna | Dog |
+| --- | --- | --- | --- | --- |
+| Sällan | 13–17 % | 10–20 % | 53–61 % | 23–32 av 120 |
+| Ibland | 40–45 % | 35–50 % | 45–47 % | 14–16 av 120 |
+| Ofta | 77–78 % | 60–75 % | 38–40 % | 16–18 av 120 |
+
+`-simulera 100 -mote ibland` ger salarna 22 %, kryptorna 18 %, gruvan
+19 %, grottorna 27 % och svampdjupet 13 % av chunkarna inom sex rader.
+Svampdjupet ligger längst bort och nås sällan av AI:n.

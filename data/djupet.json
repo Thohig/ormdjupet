@@ -7,7 +7,7 @@
     "portbredd": [1, 2],
     "_ingangar": "Ingångsrummets storlek i rutor (udda, med trappan i mitten). Avståndet mellan ingångarna står i varje mötesläge.",
     "ingangsrum": 7,
-    "_sorter": "Chunkarnas sorter. Salar är murade rum bundna med korridorer; grottor växer fram ur slumpen. vikter säger hur ofta varje sort lottas, från så många chunks från närmaste ingång och utåt.",
+    "_sorter": "Chunkarnas sorter. Salar är murade rum bundna med korridorer; grottor växer fram ur slumpen. Temat säger hur ofta varje sort lottas (teman nedan), och siffrorna här gäller där temat inte säger annat.",
     "salar": {
       "rum": [2, 5],
       "bredd": [5, 11],
@@ -24,16 +24,71 @@
       "varv": 5,
       "minsta_grotta": 12
     },
-    "vikter": [
-      { "fran": 0, "salar": 1, "grottor": 0 },
-      { "fran": 2, "salar": 3, "grottor": 1 },
-      { "fran": 4, "salar": 1, "grottor": 1 },
-      { "fran": 7, "salar": 1, "grottor": 3 }
+    "_teman": "Temana (teman.go, docs/miljoerna.md): djupets karaktär i ett område. Djupet delas i trakter om trakt × trakt chunks; varje trakt lottar en mittpunkt och ett tema med vikterna för avståndet från närmaste ingång, och en chunk får temat från den närmaste mittpunkten. Ingångarna har alltid det första temat. chunks är hur ofta salar och grottor lottas inom temat, salar och grottor de siffror som skiljer sig från djupets ovan, former hur ofta varje rumsform lottas (rektangel, rund, kors, pelare, nischer, orter), dekor hur många saker per chunk och vilka, och varelser en faktor på varelsetypernas vikter. Hur temana ser ut står i kartan.json, och namnen i spelarsidan.json (tema_<id>).",
+    "trakt": 3,
+    "teman": [
+      {
+        "id": "salarna",
+        "vikter": [{ "fran": 0, "vikt": 1 }, { "fran": 2, "vikt": 1 }, { "fran": 4, "vikt": 0.5 }, { "fran": 7, "vikt": 0.3 }],
+        "chunks": { "salar": 1, "grottor": 0 },
+        "former": { "rektangel": 5, "rund": 1, "kors": 1, "pelare": 1, "nischer": 1 },
+        "dekor": { "antal": [3, 7], "typer": { "spillror": 3, "skarvor": 2, "spindelvav": 2, "ben": 1, "urna": 1, "staty": 1 } }
+      },
+      {
+        "id": "kryptorna",
+        "vikter": [{ "fran": 1, "vikt": 0.4 }, { "fran": 2, "vikt": 1 }],
+        "chunks": { "salar": 1, "grottor": 0 },
+        "salar": { "rum": [3, 6], "bredd": [4, 7], "hojd": [4, 7], "korridor": [1, 1], "extra_korridorer": 0.4, "facklor": [0, 1] },
+        "former": { "nischer": 4, "rektangel": 2, "kors": 1, "pelare": 1 },
+        "dekor": { "antal": [6, 12], "typer": { "ben": 4, "spindelvav": 3, "urna": 2, "staty": 2, "spillror": 1 } },
+        "varelser": { "benvaktare": 3, "gallgast": 2 }
+      },
+      {
+        "id": "gruvan",
+        "vikter": [{ "fran": 1, "vikt": 0.4 }, { "fran": 2, "vikt": 1 }],
+        "chunks": { "salar": 1, "grottor": 0 },
+        "salar": { "rum": [3, 6], "bredd": [5, 9], "hojd": [3, 6], "korridor": [1, 2], "extra_korridorer": 1, "facklor": [1, 2] },
+        "former": { "orter": 4, "rektangel": 2 },
+        "dekor": { "antal": [5, 10], "typer": { "stotta": 4, "spillror": 3, "malm": 2, "ben": 1 } },
+        "varelser": { "fjallvakt": 2 }
+      },
+      {
+        "id": "grottorna",
+        "vikter": [{ "fran": 2, "vikt": 1 }, { "fran": 4, "vikt": 2 }, { "fran": 7, "vikt": 4 }],
+        "chunks": { "salar": 0, "grottor": 1 },
+        "former": {},
+        "dekor": { "antal": [6, 12], "typer": { "droppsten": 4, "spillror": 2, "ben": 1 } },
+        "varelser": { "krypare": 2 }
+      },
+      {
+        "id": "svampdjupet",
+        "vikter": [{ "fran": 3, "vikt": 0.5 }, { "fran": 5, "vikt": 1.5 }, { "fran": 7, "vikt": 3 }],
+        "chunks": { "salar": 0, "grottor": 1 },
+        "grottor": { "vagg_fran_borjan": 0.42, "minsta_grotta": 20 },
+        "former": {},
+        "dekor": { "antal": [10, 18], "typer": { "svamp": 5, "jattesvamp": 3, "rotter": 3 } },
+        "varelser": { "yngel": 3, "krypare": 2 }
+      }
     ],
+    "_dekortyper": "Dekoren, som bara syns (teman.go, klient/src/dekor.ts). En låg sak ligger på golvet intill en mur, en hög står mot en mur som vetter mot kameran.",
+    "dekortyper": {
+      "ben": { "hog": false },
+      "spillror": { "hog": false },
+      "skarvor": { "hog": false },
+      "spindelvav": { "hog": false },
+      "svamp": { "hog": false },
+      "rotter": { "hog": false },
+      "malm": { "hog": false },
+      "urna": { "hog": true },
+      "staty": { "hog": true },
+      "stotta": { "hog": true },
+      "droppsten": { "hog": true },
+      "jattesvamp": { "hog": true }
+    },
     "_motet": "Mötesläget som spelledaren väljer (docs/oppet-djup.md): ingangar_avstand är hur många chunks isär ingångarna ligger öst–väst, och ingangar_rader hur många chunkrader isär norr–söder, båda lottade mellan lägst och högst.",
     "motet": {
-      "sallan": { "ingangar_avstand": [6, 9], "ingangar_rader": [0, 2] },
-      "ibland": { "ingangar_avstand": [4, 6], "ingangar_rader": [0, 1] },
+      "sallan": { "ingangar_avstand": [7, 10], "ingangar_rader": [0, 2] },
+      "ibland": { "ingangar_avstand": [5, 7], "ingangar_rader": [0, 1] },
       "ofta": { "ingangar_avstand": [2, 3], "ingangar_rader": [0, 0] }
     },
     "_stangda": "stangd_port är chansen att en port är stängd, men bara där kanten har minst två och alltid så att en är öppen. stangda är hur ofta varje sort lottas: rasad, låst från andra sidan eller gömd (ser ut som vägg).",

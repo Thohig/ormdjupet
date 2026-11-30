@@ -101,7 +101,7 @@ func main() {
 		if err != nil {
 			log.Fatal(err)
 		}
-		if err := ritaKarta(nyttDjup(f, &d.Djupet, *mote), fil, *rader, 3); err != nil {
+		if err := ritaKarta(nyttDjup(f, &d.Djupet, *mote), fil, *rader, 3, golvfarger(&d.Kartan)); err != nil {
 			log.Fatal(err)
 		}
 		fil.Close()

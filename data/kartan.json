@@ -17,11 +17,30 @@
     "slapp_radie": 3,
     "_murar": "Murarnas höjd i rutor.",
     "murhojd": 0.55,
-    "_farger": "Färgerna i salar och grottor: golvet, murarnas sidor och toppar, och berget bakom murarna.",
+    "_farger": "Färgerna. teman är hur varje tema i djupet.json ser ut (docs/miljoerna.md): golvet, murarnas sidor och toppar, berget bakom murarna, och mönstren: golv_monster är plattor, kullersten eller jord, och mur_monster murverk eller berg. dekor är dekorens färger (klient/src/dekor.ts), en eller flera per typ.",
     "farger": {
       "bakgrund": "#0b0a0e",
-      "salar": { "golv": "#a39887", "mur": "#b8ad9c", "murtopp": "#cfc6b6", "berg": "#1c1922" },
-      "grottor": { "golv": "#7f8478", "mur": "#7d776e", "murtopp": "#948d82", "berg": "#16151a" },
+      "teman": {
+        "salarna": { "golv": "#a39887", "mur": "#b8ad9c", "murtopp": "#cfc6b6", "berg": "#1c1922", "golv_monster": "plattor", "mur_monster": "murverk" },
+        "kryptorna": { "golv": "#7a8194", "mur": "#8e94a6", "murtopp": "#a8adbd", "berg": "#13151d", "golv_monster": "plattor", "mur_monster": "murverk" },
+        "gruvan": { "golv": "#a08669", "mur": "#8e7862", "murtopp": "#a89077", "berg": "#1d1712", "golv_monster": "jord", "mur_monster": "berg" },
+        "grottorna": { "golv": "#7b868a", "mur": "#777c80", "murtopp": "#8f959a", "berg": "#14161a", "golv_monster": "kullersten", "mur_monster": "berg" },
+        "svampdjupet": { "golv": "#7f7c66", "mur": "#716b7c", "murtopp": "#878093", "berg": "#17141c", "golv_monster": "jord", "mur_monster": "berg" }
+      },
+      "dekor": {
+        "ben": ["#ddd3bd"],
+        "spillror": ["#8a8378", "#6f695f"],
+        "skarvor": ["#a8603e", "#7d4a32"],
+        "spindelvav": ["#d6d6de"],
+        "svamp": ["#d8ccb0", "#4fb8a0"],
+        "rotter": ["#5c4430"],
+        "malm": ["#5a524a", "#c79a4a"],
+        "urna": ["#9a5a3c", "#6e3f2a"],
+        "staty": ["#9c9a94", "#7c7a74"],
+        "stotta": ["#6b4a2c", "#4e3520"],
+        "droppsten": ["#8d9298", "#a3a8ad"],
+        "jattesvamp": ["#d8ccb0", "#5ac4aa"]
+      },
       "ras": "#6e5e4c",
       "galler": "#2e2a27",
       "flamma": "#ffb04a"

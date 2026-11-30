@@ -45,6 +45,7 @@ const (
 	_
 	delForemal
 	delTappar
+	delTema
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -60,8 +61,12 @@ type Djupdata struct {
 		Hogst        int     `json:"hogst"`
 	} `json:"losa_facklor"`
 	Grottor Grottdata            `json:"grottor"`
-	Vikter  []Sortvikt           `json:"vikter"`
 	Motet   map[string]Motesdata `json:"motet"`
+	// Trakt är trakternas sida i chunks, Teman temana (teman.go) och
+	// Dekortyper dekorens sorter.
+	Trakt      int                 `json:"trakt"`
+	Teman      []Temadata          `json:"teman"`
+	Dekortyper map[string]Dekortyp `json:"dekortyper"`
 	// StangdPort är chansen att en port är stängd, där kanten har minst
 	// två, och Stangda hur ofta varje sort lottas.
 	StangdPort float64            `json:"stangd_port"`
@@ -87,13 +92,6 @@ type Grottdata struct {
 	MinstaGrotta   int     `json:"minsta_grotta"`
 }
 
-// Sortvikt är hur ofta varje sort lottas från Fran chunks från ingången.
-type Sortvikt struct {
-	Fran    int     `json:"fran"`
-	Salar   float64 `json:"salar"`
-	Grottor float64 `json:"grottor"`
-}
-
 // Motesdata är ett mötesläge: hur många chunks isär ingångarna ligger, och
 // hur många chunkrader isär norr–söder, båda lottade mellan lägst och högst.
 type Motesdata struct {
@@ -108,6 +106,7 @@ var moteslagen = []string{"sallan", "ibland", "ofta"}
 type Chunk struct {
 	CX, CY int
 	Sort   string
+	Tema   string // temat (teman.go)
 	Rutor  []byte // n × n, rad för rad
 	// Facklor är facklorna på murarna: x och y i chunken, och åt vilket
 	// håll de vetter (facklaSoder eller facklaOster), mot kameran.
@@ -122,6 +121,8 @@ type Chunk struct {
 	KistForemal []string
 	// Fallor är fällorna på golvet.
 	Fallor []ChunkFalla
+	// Dekor är det som bara syns (teman.go).
+	Dekor []ChunkDekor
 }
 
 // Hållen en fackla vetter åt. Kameran tittar från sydost, så facklorna
@@ -139,6 +140,10 @@ type Djup struct {
 	mote   Motesdata
 	n      int
 	chunks map[[2]int]*Chunk
+	// teman är temana med sina siffror, och trakter trakterna som har
+	// lottats (teman.go).
+	teman   []tema
+	trakter map[[2]int]trakt
 
 	// Ingångarnas chunks. Den första ligger på chunkrad 0.
 	ingangX [2]int
@@ -181,6 +186,13 @@ func nyttDjup(fro uint64, d *Djupdata, mote string) *Djup {
 		fro: fro, d: d, mote: m, n: d.Chunk, chunks: map[[2]int]*Chunk{},
 		ljus: map[[3]int]map[[2]int]bool{}, borta: map[[2]int]bool{}, vaggfacklaRadie: 5,
 	}
+	dj.teman, _ = byggTeman(d) // felen hittar kontrollen
+	if len(dj.teman) == 0 {
+		t := &Temadata{Former: map[string]float64{"rektangel": 1}}
+		t.Chunks.Salar = 1
+		dj.teman = []tema{{t, d.Salar, d.Grottor}}
+	}
+	dj.trakter = map[[2]int]trakt{}
 	r := dj.slump(delIngangar)
 	avst := mellan(r, m.IngangarAvstand)
 	dj.ingangX = [2]int{-avst / 2, -avst/2 + avst}
@@ -314,19 +326,12 @@ func (dj *Djup) lottaStangd(r *rand.Rand) byte {
 	return rutaDold
 }
 
-// sort lottar chunkens sort efter avståndet till närmaste ingång.
-func (dj *Djup) sortFor(cx, cy int, r *rand.Rand) string {
+// sortFor lottar chunkens sort med temats vikter.
+func (dj *Djup) sortFor(cx, cy int, r *rand.Rand, t *tema) string {
 	if dj.arIngang(cx, cy) {
 		return sortSalar
 	}
-	a := dj.Avstand(cx, cy)
-	v := dj.d.Vikter[0]
-	for _, w := range dj.d.Vikter {
-		if a >= w.Fran {
-			v = w
-		}
-	}
-	if r.Float64()*(v.Salar+v.Grottor) < v.Salar {
+	if r.Float64()*(t.Chunks.Salar+t.Chunks.Grottor) < t.Chunks.Salar {
 		return sortSalar
 	}
 	return sortGrottor
@@ -421,7 +426,8 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	for i := range b.rutor {
 		b.rutor[i] = rutaVagg
 	}
-	sorten := dj.sortFor(cx, cy, r)
+	t := dj.temaFor(cx, cy)
+	sorten := dj.sortFor(cx, cy, r, t)
 	b.cx, b.cy = cx, cy
 
 	// Portarna: rutan på kanten blir golv, och punkten innanför binds ihop
@@ -459,18 +465,20 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	ingang := dj.arIngang(cx, cy)
 	switch sorten {
 	case sortSalar:
-		dj.salar(b, &punkter, ingang)
+		dj.salar(b, &punkter, ingang, t)
 	case sortGrottor:
-		dj.grottor(b, &punkter)
+		dj.grottor(b, &punkter, t)
 	}
 	if ingang {
 		b.satt(n/2, n/2, rutaTrappa)
 	}
 	losa := dj.losaFacklor(b, cx, cy)
-	return &Chunk{
-		CX: cx, CY: cy, Sort: sorten, Rutor: b.rutor, Facklor: b.facklor, Kistor: b.kistor,
-		KistForemal: dj.kistforemal(cx, cy, b.kistor), Losa: losa, Varelser: dj.lottaVarelser(b, cx, cy), Fallor: dj.lottaFallor(b, cx, cy, losa),
+	c := &Chunk{
+		CX: cx, CY: cy, Sort: sorten, Tema: t.ID, Rutor: b.rutor, Facklor: b.facklor, Kistor: b.kistor,
+		KistForemal: dj.kistforemal(cx, cy, b.kistor), Losa: losa, Varelser: dj.lottaVarelser(b, cx, cy, t.Varelser), Fallor: dj.lottaFallor(b, cx, cy, losa),
 	}
+	c.Dekor = dj.lottaDekor(b, t, losa, c.Fallor)
+	return c
 }
 
 // losaFacklor lägger släckta facklor på golvet, fler längre från
@@ -496,21 +504,23 @@ func (dj *Djup) losaFacklor(b *bygget, cx, cy int) [][2]int {
 }
 
 // salar lägger ut rum och binder ihop dem och portarna med korridorer.
-func (dj *Djup) salar(b *bygget, punkter *[][2]int, ingang bool) {
-	s := dj.d.Salar
+func (dj *Djup) salar(b *bygget, punkter *[][2]int, ingang bool, t *tema) {
+	s := t.salar
 	n := b.n
-	type rum struct{ x, y, w, h int }
 	var lagda []rum
 	if ingang {
 		g := dj.d.Ingangsrum
-		lagda = append(lagda, rum{n/2 - g/2, n/2 - g/2, g, g})
+		lagda = append(lagda, rum{n/2 - g/2, n/2 - g/2, g, g, "rektangel"})
 	}
 	antal := mellan(b.r, s.Rum)
 	for range antal * 8 {
 		if len(lagda) >= antal+boolInt(ingang) {
 			break
 		}
-		w, h := mellan(b.r, s.Bredd), mellan(b.r, s.Hojd)
+		form, w, h := lottaRum(b.r, s, t.Former)
+		if w > n-6 || h > n-6 {
+			continue
+		}
 		x, y := 2+b.r.IntN(n-3-w), 2+b.r.IntN(n-3-h)
 		krock := false
 		for _, o := range lagda {
@@ -519,14 +529,17 @@ func (dj *Djup) salar(b *bygget, punkter *[][2]int, ingang bool) {
 			}
 		}
 		if !krock {
-			lagda = append(lagda, rum{x, y, w, h})
+			lagda = append(lagda, rum{x, y, w, h, form})
 		}
 	}
 	for _, o := range lagda {
-		b.grav(o.x, o.y, o.x+o.w-1, o.y+o.h-1)
+		b.gravRum(o)
 		*punkter = append(*punkter, [2]int{o.x + o.w/2, o.y + o.h/2})
 	}
 	b.bind(*punkter, s.Korridor, s.ExtraKorridorer)
+	for _, o := range lagda {
+		b.efterRum(o)
+	}
 
 	// Kistorna står i rummen, mot en mur.
 	for i, o := range lagda {
@@ -572,8 +585,8 @@ func (dj *Djup) salar(b *bygget, punkter *[][2]int, ingang bool) {
 
 // grottor låter grottorna växa fram, fyller igen de minsta och binder ihop
 // resten med portarna.
-func (dj *Djup) grottor(b *bygget, punkter *[][2]int) {
-	g := dj.d.Grottor
+func (dj *Djup) grottor(b *bygget, punkter *[][2]int, t *tema) {
+	g := t.grottor
 	n := b.n
 	for y := 1; y < n-1; y++ {
 		for x := 1; x < n-1; x++ {
@@ -684,39 +697,12 @@ func (d *Djupdata) kontrollera(k *grund.Kontroll) {
 	if d.Ingangsrum < 3 || d.Ingangsrum%2 == 0 || d.Ingangsrum > d.Chunk-6 {
 		k.Fel(fil, "ingangsrum ska vara ett udda tal, 3–%d (%d)", d.Chunk-6, d.Ingangsrum)
 	}
-	s := d.Salar
-	par("salar.rum", s.Rum, 1, 12)
-	par("salar.bredd", s.Bredd, 2, d.Chunk/2)
-	par("salar.hojd", s.Hojd, 2, d.Chunk/2)
-	par("salar.korridor", s.Korridor, 1, 3)
-	par("salar.facklor", s.Facklor, 0, 6)
+	kontrolleraSalar(k, "salar", d.Salar, d.Chunk, par)
 	if l := d.LosaFacklor; l.Bas < 0 || l.PerChunkBort < 0 || l.Hogst < 0 || l.Hogst > 10 {
 		k.Fel(fil, "losa_facklor: bas och per_chunk_bort ska vara 0 eller mer, hogst 0–10")
 	}
-	if s.ExtraKorridorer < 0 || s.ExtraKorridorer > 5 {
-		k.Fel(fil, "salar.extra_korridorer ska vara 0–5 (%g)", s.ExtraKorridorer)
-	}
-	g := d.Grottor
-	if g.VaggFranBorjan < 0.2 || g.VaggFranBorjan > 0.7 {
-		k.Fel(fil, "grottor.vagg_fran_borjan ska vara 0,2–0,7 (%g)", g.VaggFranBorjan)
-	}
-	if g.Varv < 0 || g.Varv > 10 {
-		k.Fel(fil, "grottor.varv ska vara 0–10 (%d)", g.Varv)
-	}
-	if g.MinstaGrotta < 0 || g.MinstaGrotta > 200 {
-		k.Fel(fil, "grottor.minsta_grotta ska vara 0–200 (%d)", g.MinstaGrotta)
-	}
-	if len(d.Vikter) == 0 || d.Vikter[0].Fran != 0 {
-		k.Fel(fil, "vikter ska börja med fran 0")
-	}
-	for i, v := range d.Vikter {
-		if v.Salar < 0 || v.Grottor < 0 || v.Salar+v.Grottor <= 0 {
-			k.Fel(fil, "vikter %d: salar och grottor ska vara 0 eller mer, och inte båda 0", i+1)
-		}
-		if i > 0 && v.Fran <= d.Vikter[i-1].Fran {
-			k.Fel(fil, "vikter %d: fran ska öka (%d)", i+1, v.Fran)
-		}
-	}
+	kontrolleraGrottor(k, "grottor", d.Grottor)
+	d.kontrolleraTeman(k, par)
 	for _, namn := range moteslagen {
 		m, ok := d.Motet[namn]
 		if !ok {
@@ -744,5 +730,33 @@ func (d *Djupdata) kontrollera(k *grund.Kontroll) {
 	}
 	if summa <= 0 {
 		k.Fel(fil, "stangda: minst en sort behöver en vikt över 0")
+	}
+}
+
+// kontrolleraSalar letar efter siffror för salar som generatorn inte
+// klarar av.
+func kontrolleraSalar(k *grund.Kontroll, namn string, s Salardata, chunk int, par func(string, [2]int, int, int)) {
+	par(namn+".rum", s.Rum, 1, 12)
+	par(namn+".bredd", s.Bredd, 2, chunk/2)
+	par(namn+".hojd", s.Hojd, 2, chunk/2)
+	par(namn+".korridor", s.Korridor, 1, 3)
+	par(namn+".facklor", s.Facklor, 0, 6)
+	if s.ExtraKorridorer < 0 || s.ExtraKorridorer > 5 {
+		k.Fel("djupet.json", "%s.extra_korridorer ska vara 0–5 (%g)", namn, s.ExtraKorridorer)
+	}
+}
+
+// kontrolleraGrottor letar efter siffror för grottor som generatorn inte
+// klarar av.
+func kontrolleraGrottor(k *grund.Kontroll, namn string, g Grottdata) {
+	const fil = "djupet.json"
+	if g.VaggFranBorjan < 0.2 || g.VaggFranBorjan > 0.7 {
+		k.Fel(fil, "%s.vagg_fran_borjan ska vara 0,2–0,7 (%g)", namn, g.VaggFranBorjan)
+	}
+	if g.Varv < 0 || g.Varv > 10 {
+		k.Fel(fil, "%s.varv ska vara 0–10 (%d)", namn, g.Varv)
+	}
+	if g.MinstaGrotta < 0 || g.MinstaGrotta > 200 {
+		k.Fel(fil, "%s.minsta_grotta ska vara 0–200 (%d)", namn, g.MinstaGrotta)
 	}
 }
