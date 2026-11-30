@@ -278,7 +278,7 @@ export function skugga(m: THREE.Material, s: Skuggning): void {
       .replace("#include <common>", "#include <common>\nvarying vec3 vVarld;\nvarying vec3 vNormV;")
       .replace("#include <project_vertex>", `#include <project_vertex>
         vec4 grundV = vec4(transformed, 1.0);
-        vec3 grundN = objectNormal;
+        vec3 grundN = normal; // objectNormal finns inte i alla material
         #ifdef USE_INSTANCING
           grundV = instanceMatrix * grundV;
           grundN = mat3(instanceMatrix) * grundN;

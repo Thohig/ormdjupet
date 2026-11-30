@@ -386,6 +386,21 @@ export class Karta3d implements Kartvy {
     this.ljusNyckel = "";
   }
 
+  // provaSkugga bygger ett MeshBasicMaterial med skuggningens krok och
+  // kompilerar det, så att webbläsarprovet ser om shadern går att bygga
+  // (docs/losa-tradar-2.md). Ett fel kommer i konsolen.
+  provaSkugga(): boolean {
+    const m = new THREE.MeshBasicMaterial({ color: 0x808080 });
+    skugga(m, { nyckel: "prov" });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m);
+    const scen = new THREE.Scene();
+    scen.add(mesh);
+    this.renderer.compile(scen, this.kamera.cam);
+    m.dispose();
+    mesh.geometry.dispose();
+    return true;
+  }
+
   // visaSchaktet ställer ljusschaktet efter dånet (docs/natten.md): en
   // bred pelare av dagsljus som syns på långt håll, också genom det okända.
   private schaktet: THREE.Group | null = null;

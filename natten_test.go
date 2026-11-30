@@ -145,3 +145,13 @@ func TestIngenGrans(t *testing.T) {
 		t.Fatal("ingen gräns ger en natt, eller ett okänt val blir inte förvalet")
 	}
 }
+
+// TestEnRuta: när {n} är 1 står det ”en ruta”, inte ”1 rutor”.
+func TestEnRuta(t *testing.T) {
+	for _, s := range sprakkoder {
+		d := provdata(t, s)
+		if en, fler := d.Text("kronika_langst", "n", "1", "tid", "X"), d.Text("kronika_langst", "n", "2", "tid", "X"); en == fler || en != d.Text("kronika_langst_en", "tid", "X") {
+			t.Fatalf("%s: %q och %q", s, en, fler)
+		}
+	}
+}

@@ -10,7 +10,10 @@ let ui: Texter = { sprak: "sv", texter: {} };
 
 // t ger texten med nyckeln key, med {namn} och liknande ifyllda från vars.
 // En nyckel som saknas syns som [nyckel], så att den märks.
+// När {n} är 1 används texten key_en, om den finns, så att det står ”en
+// ruta” och inte ”1 rutor”.
 export function t(key: string, vars?: Record<string, string | number>): string {
+  if (vars && String(vars.n) === "1" && ui.texter[key + "_en"] !== undefined) key += "_en";
   let s = ui.texter[key];
   if (s === undefined) return "[" + key + "]";
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.split("{" + k + "}").join(String(v));

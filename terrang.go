@@ -181,13 +181,20 @@ func (dj *Djup) lagVatten(b *bygget, t *tema, punkter [][2]int) {
 		return
 	}
 	n := b.n
-	port := map[[2]int]bool{}
+	// Listor med en plats per ruta i stället för tabeller, som tog en
+	// tredjedel av tiden för en chunk (docs/losa-tradar-2.md).
+	port := make([]bool, n*n)
 	for _, p := range punkter {
-		port[p] = true
+		if p[0] >= 0 && p[1] >= 0 && p[0] < n && p[1] < n {
+			port[p[1]*n+p[0]] = true
+		}
 	}
 	antal := mellan(b.r, v.Tjarnar)
 	oppenRuta := func(p [2]int) bool {
-		return p[0] >= 2 && p[1] >= 2 && p[0] < n-2 && p[1] < n-2 && !port[p] && b.at(p[0], p[1]) == rutaGolv && !b.skyddad(p[0], p[1])
+		return p[0] >= 2 && p[1] >= 2 && p[0] < n-2 && p[1] < n-2 && !port[p[1]*n+p[0]] && b.at(p[0], p[1]) == rutaGolv && !b.skyddad(p[0], p[1])
+	}
+	iKlump := func(klump []bool, p [2]int) bool {
+		return p[0] >= 0 && p[1] >= 0 && p[0] < n && p[1] < n && klump[p[1]*n+p[0]]
 	}
 	for range antal {
 		storlek := mellan(b.r, v.Storlek)
@@ -219,15 +226,16 @@ func (dj *Djup) lagVatten(b *bygget, t *tema, punkter [][2]int) {
 		// med lite slump, så att den blir rund men inte rak i kanten.
 		// Rutorna gås igenom i den ordning de lades till, så att slumpen
 		// dras likadant varje gång.
-		klump := map[[2]int]bool{start: true}
+		klump := make([]bool, n*n)
+		klump[start[1]*n+start[0]] = true
 		ordning := [][2]int{start}
-		for len(klump) < storlek {
+		for len(ordning) < storlek {
 			var nasta [2]int
 			bastAvst := 1e9
 			for _, p := range ordning {
 				for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 					q := [2]int{p[0] + d[0], p[1] + d[1]}
-					if klump[q] || !oppenRuta(q) {
+					if iKlump(klump, q) || !oppenRuta(q) {
 						continue
 					}
 					dx, dy := float64(q[0]-start[0]), float64(q[1]-start[1])
@@ -239,14 +247,14 @@ func (dj *Djup) lagVatten(b *bygget, t *tema, punkter [][2]int) {
 			if bastAvst == 1e9 {
 				break
 			}
-			klump[nasta] = true
+			klump[nasta[1]*n+nasta[0]] = true
 			ordning = append(ordning, nasta)
 		}
 		var djupa [][2]int
 		for _, p := range ordning {
 			ruta := rutaDjupt
 			for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}} {
-				if !klump[[2]int{p[0] + d[0], p[1] + d[1]}] {
+				if !iKlump(klump, [2]int{p[0] + d[0], p[1] + d[1]}) {
 					ruta = rutaGrunt
 				}
 			}
@@ -281,18 +289,21 @@ func (b *bygget) hangerIhop() bool {
 	if antal == 0 {
 		return true
 	}
-	nadd := map[[2]int]bool{forsta: true}
+	nadd := make([]bool, n*n)
+	nadd[forsta[1]*n+forsta[0]] = true
 	ko := [][2]int{forsta}
+	natt := 1
 	for len(ko) > 0 {
 		p := ko[0]
 		ko = ko[1:]
 		for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 			q := [2]int{p[0] + d[0], p[1] + d[1]}
-			if q[0] >= 0 && q[1] >= 0 && q[0] < n && q[1] < n && !nadd[q] && gangbar(b.at(q[0], q[1])) {
-				nadd[q] = true
+			if q[0] >= 0 && q[1] >= 0 && q[0] < n && q[1] < n && !nadd[q[1]*n+q[0]] && gangbar(b.at(q[0], q[1])) {
+				nadd[q[1]*n+q[0]] = true
+				natt++
 				ko = append(ko, q)
 			}
 		}
 	}
-	return len(nadd) == antal
+	return natt == antal
 }

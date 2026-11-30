@@ -249,6 +249,19 @@ async function bild(fas) {
   for (const w of [dator, telefon]) {
     await w.page.screenshot({ path: path.join(mapp, `${String(bildnr).padStart(2, "0")}-${fas}-${w.namn}.png`) }).catch(() => {});
   }
+  // Minikartan och raden med knapparna får aldrig ligga på varandra
+  // (docs/losa-tradar-2.md), i inget av lägena provet kommer till.
+  for (const w of [dator, telefon]) {
+    const fran = w === dator ? ramen(dator) : w.page.mainFrame();
+    const krock = await fran.evaluate(() => {
+      const a = document.getElementById("minikartan"), b = document.getElementById("kartrad");
+      if (!a || !b || a.hidden || b.hidden || !a.offsetParent || !b.offsetParent) return "";
+      const r = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+      const over = r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom;
+      return over ? `minikartan ${Math.round(r.left)},${Math.round(r.top)} och knapparna ${Math.round(q.left)},${Math.round(q.top)}–${Math.round(q.right)},${Math.round(q.bottom)}` : "";
+    }).catch(() => "");
+    if (krock) fynna(w.namn, `${fas}: knapparna ligger på minikartan (${krock})`);
+  }
 }
 
 // --- Spelledaren öppnar sidan ---------------------------------------
@@ -354,6 +367,12 @@ for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.pa
     return { w: r.width, h: r.height, fw: innerWidth, fh: innerHeight };
   }, null);
   if (Math.abs(m.w - m.fw) > 1 || Math.abs(m.h - m.fh) > 1) fynna(w.namn, `kartan är ${m.w} × ${m.h} i ett fönster på ${m.fw} × ${m.fh}`);
+}
+
+// Skuggningens krok ska gå att bygga också i ett enkelt material
+// (docs/losa-tradar-2.md); ett shaderfel kommer i konsolen som ett fynd.
+for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.page.mainFrame()]]) {
+  if (!(await fran().evaluate(() => window.djupet.provaSkugga()))) fynna(w.namn, "kunde inte prova skuggningen");
 }
 
 // Vandrarna börjar mitt i ingångsrummet, som har plats åt alla håll.

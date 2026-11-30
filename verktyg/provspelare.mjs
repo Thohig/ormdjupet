@@ -200,15 +200,22 @@ function lobbyn(g, s) {
 // vandringen går åt slumpade håll och till slumpade rutor, går en gång
 // och kommer tillbaka, och går till sin ingång och upp när det är dags. Den
 // räknar takterna och ser att den egna pricken aldrig hoppar.
-// Nålarna roboten har satt på pergamentet. Den får bara sina egna.
+// Nålarna roboten har satt på pergamentet. Den får bara sina egna. En nål
+// den har bett om att ta bort står i borttagna tills kvällen har skickat en
+// lista utan den, så att en nål som kvällen inte har hunnit ta bort inte
+// blir ett fel.
 const minaNalar = new Set();
+const borttagna = new Set();
 const settRutor = new Set(); // rutorna roboten har sett
 let fickNal = false;
 
 function vandringen(g, s) {
   for (const c of s.chunks || []) chunks.set(c.cx + "," + c.cy, c.rutor);
+  const fick = new Set((s.nalar || []).map((n) => n.x + "," + n.y));
+  for (const k of [...borttagna]) if (!fick.has(k)) borttagna.delete(k);
   for (const n of s.nalar || []) {
-    if (!minaNalar.has(n.x + "," + n.y)) fel(`fick en nål på ${n.x},${n.y} som roboten inte har satt`);
+    const k = n.x + "," + n.y;
+    if (!minaNalar.has(k) && !borttagna.has(k)) fel(`fick en nål på ${n.x},${n.y} som roboten inte har satt`);
     else if (!fickNal) {
       fickNal = true;
       skriv(`fick tillbaka sin nål på ${n.x},${n.y}`);
@@ -326,9 +333,11 @@ function vandringen(g, s) {
       if (minaNalar.has(k) || minaNalar.size >= 5) {
         const bort = minaNalar.has(k) ? k : [...minaNalar][0];
         minaNalar.delete(bort);
+        borttagna.add(bort);
         o = `nal:${bort},-`;
       } else {
         minaNalar.add(k);
+        borttagna.delete(k);
         skriv(`sätter en nål på ${k}`);
         o = `nal:${k},${["fraga", "fara", "skatt", "mal"][Math.floor(Math.random() * 4)]}`;
       }

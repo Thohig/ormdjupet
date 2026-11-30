@@ -13,7 +13,9 @@
       {"id": "kristallerna", "text": "The crystals chime faintly, toward the {hall}. Someone is moving there."},
       {"id": "sporerna", "text": "Spores puff up from the ground. The torch reaches less far for a while."},
       {"id": "mycelet", "text": "The mycelium glows faintly where someone has walked."},
-      {"id": "vagen", "text": "The fungi go dark and light again, in a wave through the cave, like a breath.", "text_sen": "The fungi go dark in a wave and slowly light again, like a deep breath."}
+      {"id": "vagen", "text": "The fungi go dark and light again, in a wave through the cave, like a breath.", "text_sen": "The fungi go dark in a wave and slowly light again, like a deep breath."},
+      {"id": "gravstenen", "text": "A gravestone in the wall slides aside with a scrape. Behind it runs a passage."},
+      {"id": "rotterna_drar", "text": "The roots in the wall draw back, slowly, and leave an opening behind."}
     ]
   }
 }

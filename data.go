@@ -312,12 +312,25 @@ func (d *Data) kontrollera() error {
 // Text ger spelarsidans text med nyckeln key, med {namn} och liknande
 // ifyllda från par av namn och värde.
 func (d *Data) Text(key string, vars ...string) string {
-	return fyll(d.Spelarsidan[key], vars...)
+	return fyll(d.Spelarsidan[enTal(d.Spelarsidan, key, vars)], vars...)
 }
 
 // Vardtext ger värdsidans text med nyckeln key.
 func (d *Data) Vardtext(key string, vars ...string) string {
-	return fyll(d.Vardsidan[key], vars...)
+	return fyll(d.Vardsidan[enTal(d.Vardsidan, key, vars)], vars...)
+}
+
+// enTal ger nyckeln för texten när {n} är 1: key_en när den finns, så att
+// det står ”en ruta” och inte ”1 rutor” (docs/losa-tradar-2.md).
+func enTal(texter map[string]string, key string, vars []string) string {
+	for i := 0; i+1 < len(vars); i += 2 {
+		if vars[i] == "n" && vars[i+1] == "1" {
+			if _, ok := texter[key+"_en"]; ok {
+				return key + "_en"
+			}
+		}
+	}
+	return key
 }
 
 func fyll(s string, vars ...string) string {

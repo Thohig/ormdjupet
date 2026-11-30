@@ -2,6 +2,9 @@
 // rätt. Körs av verktyg/kontroll.sh:
 //
 //   node verktyg/textkontroll.prov.mjs
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { kontrollera, texterI } from "./textkontroll.mjs";
 
 const fel = [
@@ -57,6 +60,27 @@ const ut = texterI({ t: "tillstand", grund: { platser: [{ namn: "Agnes Askhand" 
 if (ut.length !== 1 || ut[0] !== "Agnes Askhand kom in.") {
   console.log("texterI tog fel texter:", ut);
   misslyckade++;
+}
+
+// Varje text med {n} prövas med n = 1 på båda språken. En text som då får
+// plural behöver en egen text med _en efter nyckeln, som sidorna och Go
+// tar när {n} är 1 (docs/losa-tradar-2.md).
+const rot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+for (const [sprak, fil, falt] of [
+  ["sv", "data/spelarsidan.json", "spelarsidan"],
+  ["en", "data/en/spelarsidan.json", "spelarsidan"],
+  ["sv", "data/vardsidan.json", "vardsidan"],
+  ["en", "data/en/vardsidan.json", "vardsidan"],
+]) {
+  const texter = JSON.parse(fs.readFileSync(path.join(rot, fil), "utf8"))[falt];
+  for (const [key, text] of Object.entries(texter)) {
+    if (!text.includes("{n}") || texter[key + "_en"] !== undefined) continue;
+    const ett = text.replaceAll("{n}", "1").replace(/\{[^}]+\}/g, "X");
+    if (kontrollera(ett, sprak).includes("1 med plural")) {
+      console.log(`${fil}: ${key} blir ”${ett}” när n är 1; lägg till ${key}_en`);
+      misslyckade++;
+    }
+  }
 }
 
 if (misslyckade) {

@@ -111,8 +111,8 @@ details[open] > summary { margin-bottom: 8px; }
   cursor: pointer;
 }
 @media (max-width: 700px) {
-  /* Ovanför minikartan (104 punkter, 84 från botten), som på datorn. */
-  .spelkort { right: 10px; bottom: calc(var(--kartrad, 60px) + 138px); width: 130px; }
+  /* Ovanför minikartan (104 punkter, 10 från botten) och botten. */
+  .spelkort { right: 10px; bottom: max(calc(var(--botten, 60px) + 20px), 128px); width: 130px; }
   .storkort { width: 190px; }
 }
 .okort { perspective: 800px; }
@@ -194,7 +194,8 @@ details[open] > summary { margin-bottom: 8px; }
   .minikartan.blinkar { animation: none; }
 }
 @media (max-width: 700px) {
-  .minikartan { right: 10px; bottom: calc(var(--kartrad, 60px) + 24px); }
+  /* I hörnet, bredvid botten, som slutar före den (docs/losa-tradar-2.md). */
+  .minikartan { right: 10px; bottom: 10px; }
 }
 /* Pergamentet över hela kartan (src/pergamentet.ts). Halvt genomskinligt
    när en varelse syns eller man nyss blev träffad. */
@@ -360,14 +361,15 @@ body.nere .logg li:nth-last-child(n+6) { display: none; }
 /* Loggen står ovanför botten, så att den aldrig hamnar under knapparna. */
 body.nere #loggen { bottom: calc(var(--botten, 0px) + 26px); }
 @media (max-width: 700px) {
-  /* På telefonen står loggen under toppen, och botten går över hela
-     bredden, med hjälptexten till vänster om minikartan. */
+  /* På telefonen står loggen under toppen, och botten med hjälptexten
+     och knapparna till vänster om minikartan, så att de aldrig ligger på
+     varandra. */
   body.nere #loggen { top: calc(var(--toppen, 46px) + 22px); bottom: auto; max-width: calc(100vw - 80px); }
   body.nere .logg li:nth-last-child(n+4) { display: none; }
   /* Kistans fönster står under loggen, så att raderna inte hamnar på det. */
   body.nere .kistan { top: calc(var(--toppen, 46px) + 22px + var(--loggen, 0px) + 8px); }
-  .botten { left: 10px; right: 10px; bottom: 10px; transform: none; width: auto; }
-  .styrning { align-self: stretch; width: auto; margin-right: 118px; text-align: left; }
+  .botten { left: 10px; right: 124px; bottom: 10px; transform: none; width: auto; }
+  .styrning { align-self: stretch; width: auto; text-align: left; }
 }
 
 /* Klasserna i lobbyn: ett spelkort för var och en (src/spelkort.ts), med

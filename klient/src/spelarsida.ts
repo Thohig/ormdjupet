@@ -765,6 +765,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   lobbyscen: () => lobbyscen?.lage() ?? null,
   skarmpunkt: (x: number, y: number) => karta3d?.skarmpunkt(x, y),
   narmasteFackla: (x: number, y: number) => karta3d?.narmasteFackla(x, y) ?? null,
+  provaSkugga: () => karta3d?.provaSkugga() ?? false,
 };
 
 laddaTexter("spelarsidan").then(rita);
