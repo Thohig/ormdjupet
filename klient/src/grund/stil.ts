@@ -154,6 +154,64 @@ export function murverk(namn = "murverk", bas = [176, 166, 150]): THREE.Texture 
   });
 }
 
+// kullersten är små rundade stenar tätt intill varandra. bas är stenens
+// färg.
+export function kullersten(namn = "kullersten", bas = [104, 104, 100]): THREE.Texture {
+  return spara(namn, () => {
+    const N = 256;
+    const [c, x] = duk(N, N);
+    x.fillStyle = "#221f1c";
+    x.fillRect(0, 0, N, N);
+    const steg = 32;
+    for (let ry = 0; ry < N / steg; ry++) {
+      for (let rx = 0; rx < N / steg; rx++) {
+        const w = steg * (0.8 + slump() * 0.3), h = steg * (0.75 + slump() * 0.3);
+        const px = rx * steg + (ry % 2) * (steg / 2) + (slump() - 0.5) * 4;
+        const py = ry * steg + (slump() - 0.5) * 4;
+        // Stenen ritas en gång till på andra sidan, så att mönstret går ihop.
+        const s0 = hamtaFro();
+        sten(x, px, py, w, h, bas, 2.5, 0.1);
+        if (px + w > N) {
+          sattFro(s0);
+          sten(x, px - N, py, w, h, bas, 2.5, 0.1);
+        }
+      }
+    }
+    return textur(c);
+  });
+}
+
+// jord är packad jord med grus och småsten. bas är jordens färg.
+export function jord(namn = "jord", bas = [110, 92, 72]): THREE.Texture {
+  return spara(namn, () => {
+    const N = 256;
+    const [c, x] = duk(N, N);
+    x.fillStyle = varie(bas, 10);
+    x.fillRect(0, 0, N, N);
+    for (let i = 0; i < 220; i++) {
+      const r = 6 + slump() * 22;
+      const g = x.createRadialGradient(0, 0, 0, 0, 0, r);
+      const v = slump() < 0.5 ? "0,0,0" : "255,235,210";
+      g.addColorStop(0, `rgba(${v},${0.05 + slump() * 0.06})`);
+      g.addColorStop(1, `rgba(${v},0)`);
+      const px = slump() * N, py = slump() * N;
+      for (const [dx, dy] of [[0, 0], [N, 0], [-N, 0], [0, N], [0, -N]]) {
+        x.save();
+        x.translate(px + dx, py + dy);
+        x.fillStyle = g;
+        x.fillRect(-r, -r, r * 2, r * 2);
+        x.restore();
+      }
+    }
+    for (let i = 0; i < 1400; i++) {
+      x.fillStyle = varie([bas[0] - 30, bas[1] - 30, bas[2] - 30], 40);
+      const s = 1 + slump() * 2.5;
+      x.fillRect(slump() * N, slump() * N, s, s);
+    }
+    return textur(c);
+  });
+}
+
 // tra är plankor med ådring. bas är träets färg.
 export function tra(namn = "tra", bas = [120, 78, 44]): THREE.Texture {
   return spara(namn, () => {

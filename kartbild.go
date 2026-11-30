@@ -2,10 +2,11 @@ package main
 
 // Kartverktyget (go run . -karta karta.png): djupet runt ingångarna som en
 // bild, för att se vad ett frö ger utan att spela (docs/generatorn.md).
-// Varje ruta är några bildpunkter; salar och grottor har lite olika golv,
-// och de stängda portarna har sin egen färg.
+// Varje ruta är några bildpunkter; golvet har temats färg (kartan.json),
+// och de stängda portarna har sin egen.
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -22,8 +23,7 @@ var kartfarger = map[byte]color.RGBA{
 }
 
 var (
-	golvSalar    = color.RGBA{120, 112, 100, 255}
-	golvGrottor  = color.RGBA{92, 104, 96, 255}
+	golvAnnars   = color.RGBA{120, 112, 100, 255}
 	kantFarg     = color.RGBA{44, 38, 52, 255}
 	facklansFarg = color.RGBA{255, 190, 80, 255}
 )
@@ -34,8 +34,21 @@ func (dj *Djup) kartomrade(rader int) (cx0, cy0, cx1, cy1 int) {
 	return dj.ingangX[0] - 2, min(dj.ingangY[0], dj.ingangY[1]) - rader, dj.ingangX[1] + 2, max(dj.ingangY[0], dj.ingangY[1]) + rader
 }
 
-// ritaKarta skriver kartbilden som PNG, med punkter bildpunkter per ruta.
-func ritaKarta(dj *Djup, w io.Writer, rader, punkter int) error {
+// golvfarger ger golvets färg för varje tema ur kartan.json, lite mörkare.
+func golvfarger(k *Kartdata) map[string]color.RGBA {
+	ut := map[string]color.RGBA{}
+	for id, t := range k.Farger.Teman {
+		var r, g, b uint8
+		if _, err := fmt.Sscanf(t["golv"], "#%02x%02x%02x", &r, &g, &b); err == nil {
+			ut[id] = color.RGBA{uint8(float64(r) * 0.8), uint8(float64(g) * 0.8), uint8(float64(b) * 0.8), 255}
+		}
+	}
+	return ut
+}
+
+// ritaKarta skriver kartbilden som PNG, med punkter bildpunkter per ruta
+// och golvet i temanas färger.
+func ritaKarta(dj *Djup, w io.Writer, rader, punkter int, golvfarg map[string]color.RGBA) error {
 	cx0, cy0, cx1, cy1 := dj.kartomrade(rader)
 	n := dj.n
 	bredd, hojd := (cx1-cx0+1)*n*punkter, (cy1-cy0+1)*n*punkter
@@ -43,9 +56,9 @@ func ritaKarta(dj *Djup, w io.Writer, rader, punkter int) error {
 	for cy := cy0; cy <= cy1; cy++ {
 		for cx := cx0; cx <= cx1; cx++ {
 			c := dj.Chunk(cx, cy)
-			golv := golvSalar
-			if c.Sort == sortGrottor {
-				golv = golvGrottor
+			golv, ok := golvfarg[c.Tema]
+			if !ok {
+				golv = golvAnnars
 			}
 			for y := range n {
 				for x := range n {

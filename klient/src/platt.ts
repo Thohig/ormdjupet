@@ -6,6 +6,7 @@
 // kameran följer den egna pricken och glider mjukt efter.
 //
 // Kartan snett ovanifrån, med three.js, kommer i steg 4 (docs/forslag.md).
+import type { Dekorvy } from "./dekor";
 import { platsfarg } from "./farger";
 import type { Minne } from "./minne";
 
@@ -15,6 +16,8 @@ export type Chunkvy = {
   cx: number;
   cy: number;
   sort: string;
+  tema: string; // temat (teman.go), som avgör hur chunken ser ut
+  dekor?: Dekorvy[]; // det som bara syns (klient/src/dekor.ts)
   rutor: string;
   facklor: [number, number, number][];
   sett: string; // det man har sett i chunken, en bit per ruta i base64

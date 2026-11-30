@@ -94,6 +94,9 @@ type vandrare struct {
 
 	// Sett är det vandraren har sett, en bitmask per chunk (sikt.go).
 	Sett map[string][]uint64 `json:"sett,omitempty"`
+	// Teman är temana vandraren har kommit in i under vandringen, i den
+	// ordningen (teman.go).
+	Teman []string `json:"teman,omitempty"`
 	// Senast är var och när vandraren senast såg den andra, och Nalar
 	// nålarna hen har satt på pergamentet (pergamentet.go).
 	Senast *senast `json:"senast,omitempty"`

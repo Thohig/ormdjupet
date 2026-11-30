@@ -16,7 +16,9 @@ egen plan i `docs/`. Det här är byggt:
   upp igen,
 - och generatorn ([generatorn.md](docs/generatorn.md)): djupet i chunks
   från fröet, med rum, korridorer och grottor, och två ingångar långt isär
-  ([oppet-djup.md](docs/oppet-djup.md)),
+  ([oppet-djup.md](docs/oppet-djup.md)), i fem teman: de gamla salarna,
+  kryptorna, gruvan, de våta grottorna och svampdjupet
+  ([miljoerna.md](docs/miljoerna.md)),
 - kartan ([kartan.md](docs/kartan.md)): djupet snett ovanifrån i
   three.js i hela fönstret, med murar, stengolv och facklor, och en kamera
   som följer vandraren nära,
@@ -272,9 +274,10 @@ go run . -karta karta.png -fro 4711
 go run . -simulera 500 -fro 1 -mote ibland
 ```
 
-Kartbilden har tre bildpunkter per ruta: salarnas golv är grått, grottornas
-grönaktigt, trapporna gula, en rasad, låst och gömd port brun, blå och
-lila, och facklorna gula kors.
+Kartbilden har tre bildpunkter per ruta: golvet har temats färg,
+trapporna är gula, en rasad, låst och gömd port brun, blå och lila, och
+facklorna gula kors. Simuleringen skriver också hur stor del av chunkarna
+som är av varje tema.
 Simuleringen bygger djupet för fröna i följd, så samma kommando ger samma
 resultat.
 
@@ -429,10 +432,12 @@ svenska texten saknar.
 - `namn.json` förnamnen och tillnamnen som vandrarna får
 - `takt.json` takterna i sekunden och hur många takter ett steg tar
 - `djupet.json` djupet: chunkarnas storlek, portarna mellan dem, salarna
-  och grottorna, hur ofta de kommer efter avståndet från ingångarna,
-  ingångarnas avstånd och mötesläget
+  och grottorna, ingångarnas avstånd och mötesläget, och temana: hur ofta
+  de kommer efter avståndet från ingångarna, rummens former, dekoren och
+  varelserna
 - `kartan.json` kartan snett ovanifrån: kamerans nivåer och tider,
-  murarnas höjd, färgerna, ljuset och gränsen för när den går lättare,
+  murarnas höjd, färgerna och mönstren för varje tema, dekorens färger,
+  ljuset och gränsen för när den går lättare,
   och minikartan, pergamentet och nålarna
 - `sikten.json` facklans tid och radier, hur långt väggfacklorna lyser,
   hur långt man högst ser och hur många facklor man bär
@@ -472,6 +477,8 @@ svenska texten saknar.
 - `djupet.go` generatorn: chunkarna, portarna, salarna, grottorna, facklorna,
   ingångarna och de stängda portarna, med `kartbild.go` (`-karta`) och
   `djupsimulering.go` (`-simulera`)
+- `teman.go` temana: trakterna, rumsformerna, dekoren och raden i loggen
+  när man kommer in i ett nytt tema
 - `vandring.go` vandringen i djupet: önskemålen, stegen, vägen runt
   väggarna, facklan, att gå upp och AI:n som utforskar
 - `sikt.go` sikten: skuggkastningen, väggfacklornas ljus, det man ser och
@@ -501,7 +508,8 @@ svenska texten saknar.
     kvällen, skalet, workern, WebRTC, ljudet, och kameran och stilen för
     kartan som kommer
   - `index.html` och `src/spelarsida.ts` spelarsidan, `src/karta3d.ts`
-    kartan snett ovanifrån med `src/modeller.ts` (figurerna),
+    kartan snett ovanifrån med `src/modeller.ts` (figurerna) och
+    `src/dekor.ts` (dekoren),
     `src/minne.ts` det man ser och har sett, `src/minikartan.ts` och
     `src/pergamentet.ts` minikartan och pergamentet, `src/ljuden.ts` ljuden
     genom väggarna, `src/kronikan.ts` krönikan, `src/ryggsacken.ts`

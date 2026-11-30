@@ -5,6 +5,7 @@ package main
 // Go läser den bara för att felen ska synas när programmet startar.
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
 
@@ -25,12 +26,12 @@ type Kartdata struct {
 	SlappRadie int     `json:"slapp_radie"`
 	Murhojd    float64 `json:"murhojd"`
 	Farger     struct {
-		Bakgrund string            `json:"bakgrund"`
-		Salar    map[string]string `json:"salar"`
-		Grottor  map[string]string `json:"grottor"`
-		Ras      string            `json:"ras"`
-		Galler   string            `json:"galler"`
-		Flamma   string            `json:"flamma"`
+		Bakgrund string                       `json:"bakgrund"`
+		Teman    map[string]map[string]string `json:"teman"`
+		Dekor    map[string][]string          `json:"dekor"`
+		Ras      string                       `json:"ras"`
+		Galler   string                       `json:"galler"`
+		Flamma   string                       `json:"flamma"`
 	} `json:"farger"`
 	Ljuskallor       int     `json:"ljuskallor"`
 	FacklaRadie      float64 `json:"fackla_radie"`
@@ -100,12 +101,23 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 		k.Fel(fil, "murhojd ska vara 0,1–2 (%g)", d.Murhojd)
 	}
 	farger := map[string]string{"bakgrund": d.Farger.Bakgrund, "ras": d.Farger.Ras, "galler": d.Farger.Galler, "flamma": d.Farger.Flamma}
-	for _, sort := range []struct {
-		namn string
-		m    map[string]string
-	}{{"salar", d.Farger.Salar}, {"grottor", d.Farger.Grottor}} {
+	for namn, t := range d.Farger.Teman {
 		for _, del := range []string{"golv", "mur", "murtopp", "berg"} {
-			farger[sort.namn+"."+del] = sort.m[del]
+			farger["teman."+namn+"."+del] = t[del]
+		}
+		if m := t["golv_monster"]; m != "plattor" && m != "kullersten" && m != "jord" {
+			k.Fel(fil, "teman.%s.golv_monster ska vara plattor, kullersten eller jord (%q)", namn, m)
+		}
+		if m := t["mur_monster"]; m != "murverk" && m != "berg" {
+			k.Fel(fil, "teman.%s.mur_monster ska vara murverk eller berg (%q)", namn, m)
+		}
+	}
+	for namn, f := range d.Farger.Dekor {
+		if len(f) == 0 {
+			k.Fel(fil, "dekor.%s behöver minst en färg", namn)
+		}
+		for i, g := range f {
+			farger[fmt.Sprintf("dekor.%s.%d", namn, i+1)] = g
 		}
 	}
 	for namn, f := range farger {

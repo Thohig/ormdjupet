@@ -137,6 +137,15 @@ senare steg fylls i när stegen byggs.
   mitt i sitt **ingångsrum**, några chunks från den andra.
   **Gå ner** tar båda dit från lobbyn; **gå upp** gör man på sin egen
   ingång, och vandringen är slut när båda är uppe.
+- **temana** (`teman.go`, `data/djupet.json`, `docs/miljoerna.md`):
+  djupets karaktär i ett område, **de gamla salarna**, **kryptorna**,
+  **gruvan**, **de våta grottorna** eller **svampdjupet**. Djupet delas i
+  **trakter**; varje trakt lottar ett tema efter avståndet, och en chunk
+  får det från den närmaste. Ingången har alltid salarna. Temat avgör
+  sorten, rummens **former** (rektangel, rund, kors, pelare, nischer,
+  orter), **dekoren** (`klient/src/dekor.ts`), som bara syns, varelserna
+  och hur det ser ut (`data/kartan.json`). Loggen säger när man kommer
+  in i ett nytt.
 - **mötesläget** (Möten på värdsidan: Sällan, Ibland, Ofta): hur långt
   isär ingångarna ligger, och hur många chunkrader isär norr–söder. Djupet
   är öppet; **rämnan** som delade det är borttagen
@@ -313,8 +322,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   ryggsäcken med föremålen och dockan. Allt är byggt.
 - [docs/gavorna.md](docs/gavorna.md): steg 3 i förslaget, att ge
   föremål och guld, den dödas packning och krönikan. Allt är byggt.
-- [docs/miljoerna.md](docs/miljoerna.md): miljöerna, del A: teman i
-  fläckar över flera chunks, fler rumsformer och dekor, utan nya regler.
-  Väntar på svar på frågorna.
 - [docs/oppet-djup.md](docs/oppet-djup.md): ett öppet djup utan rämnan,
   där mötesläget bara styr var ingångarna ligger. Allt är byggt.
+- [docs/miljoerna.md](docs/miljoerna.md): miljöerna, del A: temana,
+  rumsformerna och dekoren. Allt är byggt; del B och C väntar.

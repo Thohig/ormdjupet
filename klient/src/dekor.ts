@@ -1,0 +1,177 @@
+// Dekoren (docs/miljoerna.md): saker som bara syns och inte gör något i
+// spelet, som generatorn lägger ut efter temat (teman.go). En låg sak ligger
+// på golvrutan intill en mur; en hög står i en murruta mot golvet framför,
+// som vetter mot kameran åt söder eller öster, som facklorna. Varje sak är
+// några enkla former, och kartan slår ihop alla med samma färg i en chunk
+// till en enda form. Färgerna står i data/kartan.json.
+import * as THREE from "three";
+
+// Dekorvy är en sak som kvällen skickar med chunken (ChunkDekor i teman.go).
+export type Dekorvy = { x: number; y: number; hog?: boolean; h?: number; v?: number; t: string };
+
+// Delar är formerna för en sak, efter färgens nummer i kartan.json.
+type Delar = Map<number, THREE.BufferGeometry[]>;
+
+const SODER = 0;
+
+// En fast slump efter läget, så att samma sak ser likadan ut varje gång.
+function slumpFor(x: number, z: number): () => number {
+  let s = ((x * 73856093) ^ (z * 19349663) ^ 0x5bd1e995) & 0x7fffffff;
+  return () => {
+    s = (s * 1103515245 + 12345) & 0x7fffffff;
+    return s / 0x7fffffff;
+  };
+}
+
+function lagg(delar: Delar, farg: number, g: THREE.BufferGeometry) {
+  const l = delar.get(farg) ?? [];
+  l.push(g.index ? g.toNonIndexed() : g);
+  delar.set(farg, l);
+}
+
+// Formerna för varje typ, byggda kring rutans mitt (0, 0) på golvet. En hög
+// sak står med baksidan mot -z, och vrids sedan mot sitt håll.
+const typer: Record<string, (d: Delar, s: () => number) => void> = {
+  ben(d, s) {
+    for (let i = 0; i < 3; i++) {
+      const g = new THREE.CylinderGeometry(0.025, 0.025, 0.28 + s() * 0.12, 5);
+      g.rotateZ(Math.PI / 2);
+      g.rotateY(s() * 6);
+      g.translate((s() - 0.5) * 0.4, 0.03, (s() - 0.5) * 0.4);
+      lagg(d, 0, g);
+    }
+    const skalle = new THREE.SphereGeometry(0.08, 6, 5);
+    skalle.translate((s() - 0.5) * 0.3, 0.07, (s() - 0.5) * 0.3);
+    lagg(d, 0, skalle);
+  },
+  spillror(d, s) {
+    for (let i = 0; i < 4; i++) {
+      const r = 0.06 + s() * 0.08;
+      const g = new THREE.DodecahedronGeometry(r, 0);
+      g.rotateY(s() * 6);
+      g.translate((s() - 0.5) * 0.6, r * 0.6, (s() - 0.5) * 0.6);
+      lagg(d, i % 2, g);
+    }
+  },
+  skarvor(d, s) {
+    for (let i = 0; i < 4; i++) {
+      const g = new THREE.CylinderGeometry(0.09, 0.09, 0.03, 6, 1, false, 0, 1.2 + s());
+      g.rotateY(s() * 6);
+      g.translate((s() - 0.5) * 0.5, 0.015, (s() - 0.5) * 0.5);
+      lagg(d, i % 2, g);
+    }
+  },
+  spindelvav(d, s) {
+    const g = new THREE.CircleGeometry(0.3, 6, 0, Math.PI / 2);
+    g.rotateX(-0.3 - s() * 0.4);
+    g.translate(-0.48, 0.3, -0.48);
+    lagg(d, 0, g);
+  },
+  svamp(d, s) {
+    for (let i = 0; i < 3; i++) {
+      const h = 0.06 + s() * 0.08;
+      const fot = new THREE.CylinderGeometry(0.018, 0.022, h, 5);
+      const px = (s() - 0.5) * 0.5, pz = (s() - 0.5) * 0.5;
+      fot.translate(px, h / 2, pz);
+      lagg(d, 0, fot);
+      const hatt = new THREE.SphereGeometry(0.05 + s() * 0.03, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2);
+      hatt.translate(px, h, pz);
+      lagg(d, 1, hatt);
+    }
+  },
+  rotter(d, s) {
+    for (let i = 0; i < 3; i++) {
+      const g = new THREE.CylinderGeometry(0.02, 0.035, 0.6, 5);
+      g.rotateZ(Math.PI / 2 - 0.15);
+      g.rotateY(s() * 6);
+      g.translate((s() - 0.5) * 0.3, 0.04, (s() - 0.5) * 0.3);
+      lagg(d, 0, g);
+    }
+  },
+  malm(d, s) {
+    for (let i = 0; i < 5; i++) {
+      const r = 0.05 + s() * 0.06;
+      const g = new THREE.OctahedronGeometry(r, 0);
+      g.rotateY(s() * 6);
+      g.translate((s() - 0.5) * 0.5, r * 0.7, (s() - 0.5) * 0.5);
+      lagg(d, i === 0 ? 1 : 0, g);
+    }
+  },
+  urna(d) {
+    const kropp = new THREE.CylinderGeometry(0.12, 0.09, 0.32, 8);
+    kropp.translate(0, 0.2, 0);
+    lagg(d, 0, kropp);
+    const hals = new THREE.CylinderGeometry(0.07, 0.12, 0.08, 8);
+    hals.translate(0, 0.4, 0);
+    lagg(d, 1, hals);
+    const fot = new THREE.CylinderGeometry(0.08, 0.1, 0.04, 8);
+    fot.translate(0, 0.02, 0);
+    lagg(d, 1, fot);
+  },
+  staty(d) {
+    const sockel = new THREE.BoxGeometry(0.34, 0.14, 0.3);
+    sockel.translate(0, 0.07, 0);
+    lagg(d, 1, sockel);
+    const kropp = new THREE.CylinderGeometry(0.08, 0.12, 0.42, 7);
+    kropp.translate(0, 0.35, 0);
+    lagg(d, 0, kropp);
+    const huvud = new THREE.SphereGeometry(0.07, 7, 5);
+    huvud.translate(0, 0.63, 0);
+    lagg(d, 0, huvud);
+  },
+  stotta(d) {
+    for (const x of [-0.38, 0.38]) {
+      const stolpe = new THREE.BoxGeometry(0.08, 0.7, 0.08);
+      stolpe.translate(x, 0.35, 0);
+      lagg(d, 0, stolpe);
+    }
+    const bjalke = new THREE.BoxGeometry(0.9, 0.08, 0.1);
+    bjalke.translate(0, 0.7, 0);
+    lagg(d, 1, bjalke);
+  },
+  droppsten(d, s) {
+    for (let i = 0; i < 3; i++) {
+      const h = 0.25 + s() * 0.35;
+      const g = new THREE.ConeGeometry(0.06 + s() * 0.05, h, 6);
+      g.translate((s() - 0.5) * 0.4, h / 2, (s() - 0.5) * 0.2);
+      lagg(d, i % 2, g);
+    }
+  },
+  jattesvamp(d, s) {
+    const h = 0.45 + s() * 0.25;
+    const fot = new THREE.CylinderGeometry(0.05, 0.07, h, 6);
+    fot.translate(0, h / 2, 0);
+    lagg(d, 0, fot);
+    const hatt = new THREE.SphereGeometry(0.24, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2);
+    hatt.scale(1, 0.6, 1);
+    hatt.translate(0, h, 0);
+    lagg(d, 1, hatt);
+  },
+};
+
+// dekorDelar bygger saken d i chunken med origo (ox, oz) och lägger formerna
+// efter färg i delar.
+export function dekorDelar(delar: Map<string, THREE.BufferGeometry[]>, d: Dekorvy, ox: number, oz: number): void {
+  const bygg = typer[d.t];
+  if (!bygg) return;
+  const egna: Delar = new Map();
+  const x = ox + d.x, z = oz + d.y;
+  bygg(egna, slumpFor(x, z));
+  const m = new THREE.Matrix4();
+  if (d.hog) {
+    // Mot muren, med framsidan åt golvet: söder (+z) eller öster (+x).
+    const vrid = (d.h ?? SODER) === SODER ? 0 : Math.PI / 2;
+    const fram = 0.62;
+    const px = (d.h ?? SODER) === SODER ? x + 0.5 : x + fram + 0.5;
+    const pz = (d.h ?? SODER) === SODER ? z + fram + 0.5 : z + 0.5;
+    m.makeRotationY(vrid).setPosition(px, 0, pz);
+  } else {
+    m.makeRotationY(((d.v ?? 0) * Math.PI) / 2).setPosition(x + 0.5, 0, z + 0.5);
+  }
+  for (const [farg, lista] of egna) {
+    const k = d.t + ":" + farg;
+    const ut = delar.get(k) ?? [];
+    for (const g of lista) ut.push(g.applyMatrix4(m));
+    delar.set(k, ut);
+  }
+}

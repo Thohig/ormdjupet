@@ -21,7 +21,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import kartan from "../../data/kartan.json";
 import sparen from "../../data/sparen.json";
 import { Kamera } from "./grund/kamera";
-import { konturer, murverk, sken, skugga, stengolv } from "./grund/stil";
+import { jord, konturer, kullersten, murverk, sken, skugga, stengolv } from "./grund/stil";
+import { dekorDelar } from "./dekor";
 import { platsfarg } from "./farger";
 import * as M from "./modeller";
 import type { Chunkvy, Kartlage, Kartvy } from "./platt";
@@ -45,7 +46,20 @@ const oppen = (t: string) => golv(t) || t === "%" || t === "=";
 const SODER = 0;
 const OSTER = 1;
 
-type Sort = "salar" | "grottor";
+// Temana och dekorens färger (data/kartan.json, docs/miljoerna.md).
+const TEMAN = K.farger.teman as Record<string, Record<string, string>>;
+const FORSTA_TEMAT = Object.keys(TEMAN)[0];
+const DEKOR = K.farger.dekor as Record<string, string[]>;
+
+// golvMonster och murMonster ger texturen för temats golv och murar.
+function golvMonster(m: string): THREE.Texture {
+  if (m === "kullersten") return kullersten();
+  if (m === "jord") return jord();
+  return stengolv();
+}
+function murMonster(m: string): THREE.Texture {
+  return m === "berg" ? stengolv() : murverk();
+}
 type Del = "golv" | "mur" | "murtopp" | "berg";
 
 // En byggd chunk: formerna och det som står i den.
@@ -374,18 +388,19 @@ export class Karta3d implements Kartvy {
     return c.rutor[(y - cy * n) * n + (x - cx * n)];
   }
 
-  private mat(sort: Sort, del: Del): THREE.Material {
-    const k = sort + del;
+  private mat(tema: string, del: Del): THREE.Material {
+    const k = tema + del;
     let m = this.material.get(k);
     if (m) return m;
-    const farg = K.farger[sort][del];
+    const t = TEMAN[tema] ?? TEMAN[FORSTA_TEMAT];
+    const farg = t[del];
     if (del === "berg") {
       // Berget lyser av sig självt och tar inget ljus, men har normaler som
       // sikten behöver.
       m = new THREE.MeshLambertMaterial({ color: 0x000000, emissive: farg });
       skugga(m, { uniforms: this.ljusbild, fragmentHuvud: SIKT_HUVUD, sist: siktKod(false), nyckel: "berg" });
     } else {
-      const tex = del === "golv" || sort === "grottor" ? stengolv() : murverk();
+      const tex = del === "golv" ? golvMonster(t.golv_monster) : murMonster(t.mur_monster);
       const lm = new THREE.MeshLambertMaterial({ color: farg, map: tex });
       this.ljusbildPa(lm, del === "golv" ? 2 : 1);
       m = lm;
@@ -425,7 +440,7 @@ export class Karta3d implements Kartvy {
   // bygg bygger chunken till former.
   private bygg(c: Chunkvy): Byggd {
     const n = this.lage!.chunkSida;
-    const sort: Sort = c.sort === "grottor" ? "grottor" : "salar";
+    const tema = c.tema in TEMAN ? c.tema : FORSTA_TEMAT;
     const ox = c.cx * n, oz = c.cy * n;
     const b: Record<Del, Byggare> = { golv: new Byggare(), mur: new Byggare(), murtopp: new Byggare(), berg: new Byggare() };
     const extra: THREE.BufferGeometry[] = []; // ras
@@ -442,7 +457,7 @@ export class Karta3d implements Kartvy {
           if (t === "%") extra.push(...ras(x, z));
           if (t === "=") galler.push(...gallret(x, z, lx === 0 || lx === n - 1));
           if (t === "<") {
-            const tr = trappa(x, z, this.lage!.vandrare.find((v) => v.ingang[0] === x && v.ingang[1] === z)?.nr ?? 0, this.mat(sort, "mur"));
+            const tr = trappa(x, z, this.lage!.vandrare.find((v) => v.ingang[0] === x && v.ingang[1] === z)?.nr ?? 0, this.mat(tema, "mur"));
             grupp.add(tr);
             synliga.push({ x, y: z, o: tr });
           }
@@ -468,7 +483,7 @@ export class Karta3d implements Kartvy {
     for (const del of ["golv", "mur", "murtopp", "berg"] as Del[]) {
       const g = b[del].geometri();
       if (!g) continue;
-      const m = new THREE.Mesh(g, this.mat(sort, del));
+      const m = new THREE.Mesh(g, this.mat(tema, del));
       m.userData.egen = true;
       m.receiveShadow = del !== "berg";
       m.castShadow = del === "mur";
@@ -484,6 +499,22 @@ export class Karta3d implements Kartvy {
       const m = new THREE.Mesh(mergeGeometries(galler), this.enkel("galler", K.farger.galler));
       m.userData.egen = true;
       m.castShadow = true;
+      grupp.add(m);
+    }
+    // Dekoren, en form per typ och färg (dekor.ts). Den syns som murarna,
+    // efter sikten, så att den inte avslöjar det okända.
+    const dekor = new Map<string, THREE.BufferGeometry[]>();
+    for (const d of c.dekor ?? []) dekorDelar(dekor, d, ox, oz);
+    for (const [k, lista] of dekor) {
+      const [typ, nr] = k.split(":");
+      const farger = DEKOR[typ] ?? ["#808080"];
+      const farg = farger[Math.min(+nr, farger.length - 1)];
+      const g = mergeGeometries(lista);
+      if (!g) continue;
+      const m = new THREE.Mesh(g, this.enkel("dekor" + farg, farg));
+      m.userData.egen = true;
+      m.castShadow = true;
+      m.receiveShadow = true;
       grupp.add(m);
     }
     // Facklorna på murarna, mot kameran, och de släckta på golvet. En
