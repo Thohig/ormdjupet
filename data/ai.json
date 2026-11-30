@@ -8,7 +8,7 @@
     ],
     "ta_fackla": 0.5,
     "_ut_igen": "Hur många gånger en AI-vandrare som har flytt går ut igen när vilan har gett tillbaka liven. Flyr den fler gånger går den upp.",
-    "ut_igen": 1,
+    "ut_igen": 3,
     "personligheter": [
       {
         "id": "forsiktig",

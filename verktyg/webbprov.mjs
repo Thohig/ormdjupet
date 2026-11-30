@@ -2,8 +2,10 @@
 // Chromium, med spelledaren på en dator och den andra på en telefon som
 // kommer med länken över WebRTC. Det letar efter det som
 // robotarna inte ser: fel i skripten och konsolen, filer som inte går att
-// hämta, trasiga texter och [nycklar] på sidan, och en sida som är bredare
-// än skärmen. Under vägen provar det att
+// hämta, trasiga texter och [nycklar] på sidan, en sida som är bredare
+// än skärmen, och delar av spelarsidan som ligger på varandra under
+// vandringen (loggen, hjälptexten, knapparna, minikartan och de andra).
+// Under vägen provar det att
 //
 // - spelledaren som öppnar sidan kommer till skalet och värdsidan,
 // - den andra kommer in med länken och får en prick och ett namn,
@@ -15,6 +17,7 @@
 // - Gå ner, att gå med piltangenten på datorn och med ett tryck på
 //   telefonen, och att båda ser samma sak om varandra,
 // - att det okända är svart och att man ser runt sig,
+// - att ett tryck på en mur går till golvet framför den,
 // - att ta en fackla från väggen,
 // - att öppna och stänga ryggsäcken och dockan på datorn och telefonen,
 // - hur lång tid en bildruta tar på telefonen,
@@ -169,7 +172,8 @@ async function vantaPa(vad, fran, fn, arg, sekunder = 30) {
 }
 
 // granska letar i det som syns efter trasiga texter, [nycklar] som saknar
-// text och en sida som är bredare än skärmen.
+// text, en sida som är bredare än skärmen, och, under vandringen, delar av
+// spelarsidan som ligger på varandra.
 async function granska(w, fran, fas) {
   let g;
   try {
@@ -183,7 +187,48 @@ async function granska(w, fran, fas) {
         const t = n.textContent.trim();
         if (t && r.width > 0 && r.height > 0) texter.push(t);
       }
-      return { texter, bred: document.documentElement.scrollWidth, skarm: window.innerWidth };
+      // Delarna ovanpå kartan, med rutan runt det som syns i dem. Loggens
+      // rader mäts efter texten, eftersom listan är bredare än raderna.
+      const krockar = [];
+      if (document.body.classList.contains("nere") && !document.body.classList.contains("slut")) {
+        const syns = (el) => {
+          if (!el || el.closest("[hidden]")) return false;
+          const st = getComputedStyle(el);
+          return st.display !== "none" && st.visibility !== "hidden" && Number(st.opacity) > 0.05;
+        };
+        const ruta = (rs) => {
+          rs = rs.filter((r) => r.width > 0 && r.height > 0);
+          if (!rs.length) return null;
+          return {
+            l: Math.min(...rs.map((r) => r.left)), t: Math.min(...rs.map((r) => r.top)),
+            r: Math.max(...rs.map((r) => r.right)), b: Math.max(...rs.map((r) => r.bottom)),
+          };
+        };
+        const texten = (el) => {
+          const rg = document.createRange();
+          rg.selectNodeContents(el);
+          return rg.getBoundingClientRect();
+        };
+        const delar = {
+          facklan: ["#facklan"], status: [".status"], header: ["main > header"], zoom: ["#zoomknappar"],
+          styrning: ["#styrning"], kartrad: ["#kartrad"], minikartan: ["#minikartan"],
+        };
+        const rutor = {};
+        for (const [namn, sel] of Object.entries(delar)) {
+          const el = document.querySelector(sel[0]);
+          if (syns(el)) rutor[namn] = ruta([namn === "styrning" ? texten(el) : el.getBoundingClientRect()]);
+        }
+        const rader = [...document.querySelectorAll("#loggen:not([hidden]) #logg li")].filter(syns);
+        if (rader.length) rutor.loggen = ruta(rader.map(texten));
+        const namn = Object.keys(rutor).filter((n) => rutor[n]);
+        for (let i = 0; i < namn.length; i++) {
+          for (let j = i + 1; j < namn.length; j++) {
+            const a = rutor[namn[i]], b = rutor[namn[j]];
+            if (a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1) krockar.push(`${namn[i]} och ${namn[j]}`);
+          }
+        }
+      }
+      return { texter, krockar, bred: document.documentElement.scrollWidth, skarm: window.innerWidth };
     });
   } catch (e) {
     fynna(w.namn, `${fas}: sidan gick inte att granska (${e.message})`);
@@ -195,6 +240,7 @@ async function granska(w, fran, fas) {
     if (fel.length) fynna(w.namn, `${fas}: [${fel.join(", ")}] ${t}`);
   }
   if (g.bred > g.skarm + 1) fynna(w.namn, `${fas}: sidan är ${g.bred} punkter bred på en skärm som är ${g.skarm}`);
+  for (const k of g.krockar) fynna(w.namn, `${fas}: ${k} ligger på varandra`);
 }
 
 let bildnr = 0;
@@ -343,6 +389,36 @@ const sikt = await telefon.page.evaluate((p) => ({
 }), efterTryck);
 if (!sikt.har) fynna("telefonen", "ser inte rutan den står på");
 if (sikt.langtBort) fynna("telefonen", "har sett en ruta 600 rutor bort");
+
+logga("telefonen trycker på en mur och går till golvet framför den");
+// Kameran tittar från sydost, så golvet framför en mur ligger åt öster
+// och söder om den. Ett tryck på muren ska gå dit, inte ingenstans.
+const mur = await telefon.page.evaluate((p) => {
+  const d = window.djupet;
+  const golv = (x, y) => [".", "<", "~"].includes(d.ruta(x, y));
+  for (let r = 2; r <= 6; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        const x = p.x + dx, y = p.y + dy;
+        if (x + 1 === p.x && y + 1 === p.y) continue; // där står vandraren redan
+        if (d.ruta(x, y) === "#" && d.harSett(x, y) && golv(x + 1, y + 1) && golv(x + 1, y) && golv(x, y + 1)) return { x, y };
+      }
+    }
+  }
+  return null;
+}, efterTryck);
+if (!mur) {
+  observera("telefonen", "ingen mur att trycka på nära vandraren med det här fröet");
+} else {
+  await vanta(800);
+  const pa = await telefon.page.evaluate((m) => window.djupet.skarmpunkt(m.x, m.y), mur);
+  await telefon.page.touchscreen.tap(pa.x, pa.y);
+  await vanta(3000);
+  const efterMur = (await vandrarna(telefon.page.mainFrame())).jag;
+  const avst = Math.max(Math.abs(efterMur.x - mur.x), Math.abs(efterMur.y - mur.y));
+  if (efterMur.x === efterTryck.x && efterMur.y === efterTryck.y) fynna("telefonen", `ett tryck på muren vid ${mur.x},${mur.y} flyttade inte vandraren`);
+  else if (avst > 2) fynna("telefonen", `ett tryck på muren vid ${mur.x},${mur.y} gick till ${efterMur.x},${efterMur.y}, ${avst} rutor från den`);
+}
 
 logga("telefonen tar en fackla från väggen");
 const fackla = await telefon.page.evaluate((p) => window.djupet.narmasteFackla(p.x, p.y), efterTryck);

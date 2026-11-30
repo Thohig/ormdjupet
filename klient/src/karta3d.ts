@@ -20,7 +20,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import kartan from "../../data/kartan.json";
 import sparen from "../../data/sparen.json";
-import { Kamera } from "./grund/kamera";
+import { FRAN, Kamera } from "./grund/kamera";
 import { jord, konturer, kullersten, murverk, sken, skugga, stengolv } from "./grund/stil";
 import { dekorDelar } from "./dekor";
 import { platsfarg } from "./farger";
@@ -38,6 +38,9 @@ const H = K.murhojd;
 
 // golv är sant för en ruta man kan stå på, också grunt vatten.
 const golv = (t: string) => t === "." || t === "<" || t === "~";
+// TRYCK_TILLBAKA är hur många rutor ett tryck på en mur går tillbaka mot
+// kameran för att hitta golvet framför den.
+const TRYCK_TILLBAKA = 4;
 // oppen är sant för en ruta som inte är mur eller berg: golv, djupt vatten,
 // klyftor och de stängda portarna, som står på golvet.
 const oppen = (t: string) => golv(t) || t === "w" || t === "_" || t === "%" || t === "=";
@@ -231,9 +234,18 @@ export class Karta3d implements Kartvy {
     this.kamera = new Kamera(this.canvas);
     this.kamera.dragning = false;
     this.kamera.granser(1.5, 80);
+    // Ett tryck på en mur träffar golvet bakom den, sett från kameran.
+    // Den som trycker på en mur menar golvet framför den, så trycket går
+    // tillbaka mot kameran till den första golvruta det kommer till.
     this.kamera.vidTryck = (p) => {
-      const x = Math.floor(p.x), y = Math.floor(p.z);
-      if (golv(this.ruta(x, y))) this.vidTryck(x, y);
+      const mot = new THREE.Vector2(FRAN.x, FRAN.z).normalize();
+      for (let d = 0; d <= TRYCK_TILLBAKA; d += 0.25) {
+        const x = Math.floor(p.x + mot.x * d), y = Math.floor(p.z + mot.y * d);
+        if (golv(this.ruta(x, y))) {
+          this.vidTryck(x, y);
+          return;
+        }
+      }
     };
     this.kamera.vidZoom = () => this.vidNiva(""); // hjulet och fingrarna: mellan nivåerna
 

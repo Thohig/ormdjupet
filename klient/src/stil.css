@@ -112,7 +112,7 @@ details[open] > summary { margin-bottom: 8px; }
 }
 @media (max-width: 700px) {
   /* Ovanför minikartan (104 punkter, 84 från botten), som på datorn. */
-  .spelkort { right: 10px; bottom: 198px; width: 130px; }
+  .spelkort { right: 10px; bottom: calc(var(--kartrad, 60px) + 138px); width: 130px; }
   .storkort { width: 190px; }
 }
 .okort { perspective: 800px; }
@@ -170,8 +170,16 @@ details[open] > summary { margin-bottom: 8px; }
   position: absolute; right: 14px; bottom: 14px; z-index: 3; border-radius: 50%; cursor: pointer;
   box-shadow: 0 2px 10px rgba(0, 0, 0, .6);
 }
+.minikartan.blinkar { animation: blinkar 1.2s ease-out; }
+@keyframes blinkar {
+  0%, 60% { box-shadow: 0 0 0 3px var(--guld2), 0 0 18px var(--guld); }
+  100% { box-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .minikartan.blinkar { animation: none; }
+}
 @media (max-width: 700px) {
-  .minikartan { right: 10px; bottom: 84px; }
+  .minikartan { right: 10px; bottom: calc(var(--kartrad, 60px) + 24px); }
 }
 /* Pergamentet över hela kartan (src/pergamentet.ts). Halvt genomskinligt
    när en varelse syns eller man nyss blev träffad. */
@@ -192,18 +200,32 @@ details[open] > summary { margin-bottom: 8px; }
 .kartrad, .styrning, body.nere #loggen {
   text-shadow: 0 1px 3px #000, 0 0 8px #000;
 }
-.kartrad {
+/* Botten: hjälptexten och raden med knappar i en kolumn mitt på, så att
+   texten alltid står ovanför knapparna. Den slutar före minikartan.
+   Höjden mäts till --botten och --kartrad (spelarsida.ts). */
+.botten {
   position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 3;
-  display: flex; gap: 12px; align-items: center; padding: 8px 14px; border-radius: 10px;
-  background: rgba(13, 11, 17, .72); max-width: calc(100vw - 24px);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  width: min(640px, calc(100vw - 356px)); pointer-events: none;
 }
-/* Facklans mätare uppe till vänster, med fast bredd. */
+.kartrad {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; align-items: center;
+  padding: 8px 14px; border-radius: 10px; background: rgba(13, 11, 17, .72); max-width: 100%;
+  pointer-events: auto;
+}
+/* Toppen: facklans mätare, med fast bredd, och under den hjärtana och
+   guldet, i en kolumn uppe till vänster som slutar före Värdsidan och
+   zoomknapparna. Höjden mäts till --toppen (spelarsida.ts). */
+.toppen {
+  position: absolute; left: 14px; top: 14px; z-index: 3; display: flex; flex-direction: column; gap: 4px;
+  max-width: calc(100vw - 150px);
+}
 .facklan {
-  position: absolute; left: 14px; top: 14px; z-index: 3; display: flex; align-items: center; gap: 8px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
   font-size: 13px; text-shadow: 0 1px 3px #000;
 }
 .status {
-  position: absolute; left: 14px; top: 36px; z-index: 3; display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; gap: 12px;
   font-size: 15px; text-shadow: 0 1px 3px #000;
 }
 .hjarta { color: #d8483c; margin-right: 2px; }
@@ -215,11 +237,12 @@ details[open] > summary { margin-bottom: 8px; }
 }
 .matare > span { display: block; height: 100%; background: var(--guld); transition: width .3s; }
 .matare.lag > span { background: var(--varn); }
+/* Hjälptexten tonar bort efter de första stegen, och ? visar den igen. */
 .styrning {
-  position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); z-index: 3; margin: 0;
-  width: min(640px, calc(100vw - 28px)); text-align: center;
-  font-size: 13px; color: var(--svag); pointer-events: none;
+  margin: 0; width: 100%; text-align: center;
+  font-size: 13px; color: var(--svag); pointer-events: none; transition: opacity .6s;
 }
+.styrning.tonar { opacity: 0; }
 .slutet {
   position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center;
   gap: 8px; text-align: center; background: rgba(13, 11, 17, .9); overflow-y: auto; padding: 24px 12px 40px;
@@ -319,28 +342,15 @@ body.nere #loggen {
   margin: 0; padding: 0; background: none; border: 0; pointer-events: none;
 }
 body.nere .logg li:nth-last-child(n+6) { display: none; }
+/* Loggen står ovanför botten, så att den aldrig hamnar under knapparna. */
+body.nere #loggen { bottom: calc(var(--botten, 0px) + 26px); }
 @media (max-width: 700px) {
-  body.nere #loggen { top: 40px; bottom: auto; max-width: calc(100vw - 28px); }
+  /* På telefonen står loggen under toppen, och botten går över hela
+     bredden, med hjälptexten till vänster om minikartan. */
+  body.nere #loggen { top: calc(var(--toppen, 46px) + 22px); bottom: auto; max-width: calc(100vw - 80px); }
   body.nere .logg li:nth-last-child(n+4) { display: none; }
-  /* Facklans mätare uppe till vänster, med fast bredd. */
-.facklan {
-  position: absolute; left: 14px; top: 14px; z-index: 3; display: flex; align-items: center; gap: 8px;
-  font-size: 13px; text-shadow: 0 1px 3px #000;
-}
-.status {
-  position: absolute; left: 14px; top: 36px; z-index: 3; display: flex; align-items: center; gap: 12px;
-  font-size: 15px; text-shadow: 0 1px 3px #000;
-}
-.hjarta { color: #d8483c; margin-right: 2px; }
-.hjarta.tomt { color: #4a3a3e; }
-.guldet { color: var(--guld2); font-size: 13px; }
-.matare {
-  display: inline-block; width: 120px; height: 8px; border: 1px solid var(--linje); border-radius: 4px;
-  background: rgba(13, 11, 17, .72); overflow: hidden;
-}
-.matare > span { display: block; height: 100%; background: var(--guld); transition: width .3s; }
-.matare.lag > span { background: var(--varn); }
-.styrning { right: 14px; top: auto; bottom: 74px; text-align: center; }
+  .botten { left: 10px; right: 10px; bottom: 10px; transform: none; width: auto; }
+  .styrning { align-self: stretch; width: auto; margin-right: 118px; text-align: left; }
 }
 
 /* Klasserna i lobbyn: ett spelkort för var och en (src/spelkort.ts), med

@@ -140,7 +140,7 @@ senare steg fylls i när stegen byggs.
 - **takten** (`grund/takt.go`): spelledarens flik avgör världen tio
   gånger i sekunden. En **takt** är ett sådant avgörande, och allt i
   spelet räknas i takter. Det man vill göra är ett **önskemål** som tas
-  emot mellan takterna: gå åt ett håll (`g:n`), gå till en ruta
+  emot mellan takterna, i den ordning de kom (`data/takt.json`): gå åt ett håll (`g:n`), gå till en ruta
   (`m:x,y`), stanna (`sta`) och gå upp (`upp`). Ett **steg** tar tre
   takter (`data/takt.json`), och pricken **glider** mellan rutorna.
 - **djupet** (`djupet.go`): världen, i **chunks** på 32 × 32 **rutor**,
@@ -217,7 +217,10 @@ senare steg fylls i när stegen byggs.
   `-simulera` mäter det.
 - **klassen** (`data/klasser.json`): **Legoknekten**, **Tjuven** eller
   **Magikern**, vald på kortet i lobbyn. AI:n väljer själv. Tjuven
-  **smyger** (`syn_mot`): varelserna ser hen på kortare håll.
+  **smyger** (`syn_mot`): varelserna ser hen på kortare håll. Hen gör ett
+  **hugg i ryggen** (`ryggstot`) mot en varelse som inte jagar hen, och
+  har **undanflykt** (`undanflykt`): en stund efter en träff går hen
+  fortare (`docs/tjuven.md`).
 - **varelserna** (`varelser.go`, `data/varelser.json`): läggs ut per
   chunk, fler och farligare längre bort, **vaknar** när en vandrare kommer
   inom två chunks, **jagar** den de ser och ger upp `koppel` rutor
@@ -368,3 +371,9 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   landmärkena, färdigritade platser med namn. Allt är byggt.
 - [docs/lobbyn.md](docs/lobbyn.md): lobbyn som trappans topp i 3D, med
   de två vandrarna och deras facklor. Allt är byggt.
+- [docs/provspelet.md](docs/provspelet.md): det provspelet hittade:
+  önskemålen som försvinner mellan takterna, skärmen på telefonen,
+  svar när inget händer, reläet, och Tjuven och AI:n som ger upp.
+  Allt är byggt; Tjuven fick i stället det i tjuven.md.
+- [docs/tjuven.md](docs/tjuven.md): Tjuvens undanflykt och hugg i
+  ryggen, så att hen inte dör oftare än de andra. Allt är byggt.

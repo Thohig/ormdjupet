@@ -80,6 +80,12 @@ type Striddata struct {
 type Taktdata struct {
 	TakterISekunden int `json:"takter_i_sekunden"`
 	TakterPerSteg   int `json:"takter_per_steg"`
+	// OnskemalPerTakt är hur många önskemål en sida högst får ha i kön
+	// mellan två takter (grund.Regler).
+	OnskemalPerTakt int `json:"onskemal_per_takt"`
+	// SvarSek är hur ofta en vandrare högst får veta att F eller U inte
+	// gjorde något (lobby.svara).
+	SvarSek float64 `json:"svar_sekunder"`
 }
 
 // takt ger en takts längd.
@@ -237,6 +243,12 @@ func (d *Data) kontrollera() error {
 	}
 	if t.TakterPerSteg < 1 || t.TakterPerSteg > 20 {
 		k.Fel("takt.json", "takter_per_steg ska vara 1–20 (%d)", t.TakterPerSteg)
+	}
+	if t.OnskemalPerTakt < 2 || t.OnskemalPerTakt > 32 {
+		k.Fel("takt.json", "onskemal_per_takt ska vara 2–32 (%d)", t.OnskemalPerTakt)
+	}
+	if t.SvarSek < 0 || t.SvarSek > 60 {
+		k.Fel("takt.json", "svar_sekunder ska vara 0–60 (%g)", t.SvarSek)
 	}
 	d.AI.kontrollera(&k, d.Klasser)
 	d.Djupet.kontrollera(&k)

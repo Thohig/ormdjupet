@@ -19,7 +19,8 @@ type provspel struct {
 	takter    int // omgången slutar efter så många takter
 	namn      int
 	ute       map[int]bool
-	hall      map[int]string // det senaste önskemålet, som gäller tills ett nytt kommer
+	hall      map[int]string   // det senaste önskemålet, som gäller tills ett nytt kommer
+	ko        map[int][]string // önskemålen som kom till den senaste takten
 	x         map[int]int
 	historia  []string // var prickarna stod efter varje takt
 	handelser []Handelse
@@ -61,12 +62,15 @@ func (s *provspel) AIOnskan(k *Kvall, _ *Plats) string {
 	return []string{"h", "v", "sta"}[k.Fro.Slump.IntN(3)]
 }
 
-func (s *provspel) Takt(k *Kvall, onskan map[int]string) bool {
-	for nr, o := range onskan {
-		if o == "ut" {
-			s.ute[nr] = true
-		} else {
-			s.hall[nr] = o
+func (s *provspel) Takt(k *Kvall, onskan map[int][]string) bool {
+	s.ko = onskan
+	for nr, ko := range onskan {
+		for _, o := range ko {
+			if o == "ut" {
+				s.ute[nr] = true
+			} else {
+				s.hall[nr] = o
+			}
 		}
 	}
 	var rad []string

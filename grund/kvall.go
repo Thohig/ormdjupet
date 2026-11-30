@@ -50,9 +50,10 @@ type Spel interface {
 	// varje takt. Tomt betyder att fortsätta som förut.
 	AIOnskan(k *Kvall, p *Plats) string
 	// Takt avgör en takt. onskan har de nya önskemålen sedan förra takten,
+	// i den ordning de kom,
 	// bara för de platser som har något nytt. Svarar sant när omgången är
 	// slut.
-	Takt(k *Kvall, onskan map[int]string) bool
+	Takt(k *Kvall, onskan map[int][]string) bool
 	// Handelse säger att något har hänt med en plats, så att spelet kan
 	// berätta det.
 	Handelse(k *Kvall, h Handelse)
@@ -70,6 +71,9 @@ type Regler struct {
 	MaxPlatser int           // högst så många platser, förval 8
 	Takt       time.Duration // en takts längd, förval 100 ms
 	Franvaro   time.Duration // så länge en sida får vara borta innan AI tar över; 0 = aldrig
+	// OnskemalPerTakt är hur många önskemål en plats högst får ha i kön
+	// mellan två takter, förval 8. Kommer fler släpps de äldsta.
+	OnskemalPerTakt int
 	// UtanKlocka stänger av klockan: takterna kommer bara med TaktNu. För
 	// testerna och simuleringen.
 	UtanKlocka bool
@@ -100,6 +104,9 @@ func NyKvall(spel Spel, r Regler, fro uint64) *Kvall {
 	}
 	if r.Takt <= 0 {
 		r.Takt = 100 * time.Millisecond
+	}
+	if r.OnskemalPerTakt <= 0 {
+		r.OnskemalPerTakt = 8
 	}
 	k := &Kvall{
 		spel:     spel,

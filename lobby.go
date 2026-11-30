@@ -98,6 +98,8 @@ func (l *lobby) regler(franvaro int) grund.Regler {
 		MaxPlatser: maxPlatser,
 		Takt:       l.data.Takt.takt(),
 		Franvaro:   time.Duration(franvaro) * time.Second,
+
+		OnskemalPerTakt: l.data.Takt.OnskemalPerTakt,
 	}
 }
 
@@ -109,6 +111,17 @@ func (l *lobby) logga(key string, vars ...string) {
 func (l *lobby) loggaTill(nr int, r loggrad) {
 	r.Till = nr + 1
 	l.loggaRad(r)
+}
+
+// svara säger i den egnas logg varför ett önskemål inte gjorde något, som F
+// utan något att ta eller U utan att stå på ingången, högst en gång var
+// svar_sekunder (takt.json). AI:n får inga sådana rader.
+func (l *lobby) svara(p *grund.Plats, v *vandrare, takt int, nyckel string) {
+	if p.AIStyr() || v.SvarTakt > 0 && takt-v.SvarTakt < l.data.takter(l.data.Takt.SvarSek) {
+		return
+	}
+	v.SvarTakt = takt
+	l.loggaTill(p.Nr, loggrad{Key: nyckel})
 }
 
 // loggaRad lägger till en rad och glömmer de äldsta.
@@ -471,7 +484,7 @@ func (l *lobby) AIOnskan(k *grund.Kvall, p *grund.Plats) string {
 
 // Takt tar de nya önskemålen och låter var och en ta ett steg om det är
 // dags, i platsernas ordning så att samma önskemål ger samma vandring.
-func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
+func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	takt := k.Takt()
 	l.vandTakt = takt
 	slut := true
@@ -480,16 +493,18 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 		if v == nil {
 			continue
 		}
-		// Nålarna går att sätta också uppe och efter döden.
-		o, ok := onskan[p.Nr]
-		if n, ar := tolkaNal(o); ok && ar {
-			v.sattNal(n, l.data)
-			ok = false
-		}
-		if v.Uppe || v.Dod {
-			continue
-		}
-		if ok {
+		// Önskemålen i den ordning de kom, så att Esc och sedan F både
+		// stannar och tar facklan. Nålarna går att sätta också uppe och
+		// efter döden.
+		borta := v.Uppe || v.Dod
+		for _, o := range onskan[p.Nr] {
+			if n, ar := tolkaNal(o); ar {
+				v.sattNal(n, l.data)
+				continue
+			}
+			if v.Uppe || v.Dod {
+				continue
+			}
 			switch o {
 			case "ta":
 				// F öppnar en kista bredvid, tar en väggfackla, eller sätter
@@ -500,6 +515,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 				} else if !l.taTillbaka(p.Nr, v) {
 					if l.vand.sattUpp(p.Nr, v, takt, l.data) {
 						l.kortUr(v, "uppsatt", l.radFacklor(v))
+					} else if v.Oppnar == nil {
+						l.svara(p, v, takt, "logg_inget_att_ta")
 					}
 				}
 			case "l":
@@ -532,9 +549,12 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 					l.vand.rista(p.Nr, v, typ, l.data)
 				} else if id, ok := tolkaAnfall(o); ok {
 					v.Anfaller = id
-					v.Hall = ""
+					v.Hall, v.Minst = "", ""
 				} else {
 					v.Anfaller = 0
+					if o == "upp" && !v.paIngangen() {
+						l.svara(p, v, takt, "logg_inte_ingangen")
+					}
 					if v.onska(o) {
 						v.UppeTakt = takt
 						l.logga("logg_upp", "namn", p.Namn, "guld", strconv.Itoa(v.Guld))
@@ -542,6 +562,9 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 					}
 				}
 			}
+		}
+		if borta {
+			continue
 		}
 		l.forfolj(k, p.Nr, v)
 		// Ett steg mot en varelse är ett slag.

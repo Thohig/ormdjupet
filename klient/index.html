@@ -56,6 +56,7 @@
       <button id="zoomIn" class="andra liten" data-t-title="zoom_in" aria-label="+">+</button>
       <span id="zoomNiva" class="zoomniva"></span>
       <button id="zoomUt" class="andra liten" data-t-title="zoom_ut" aria-label="−">−</button>
+      <button id="hjalpen" class="andra liten" data-t-title="hjalpen" aria-label="?">?</button>
     </div>
     <div id="teckenval" class="nalval teckenval" hidden></div>
     <div id="ryggsacken" class="ryggsacken" hidden>
@@ -90,26 +91,35 @@
       <div id="nalval" class="nalval" hidden></div>
       <button id="stangPergamentet" class="andra liten stang" data-t-title="pergamentet_stang" aria-label="×">×</button>
     </div>
-    <p id="styrning" class="styrning"></p>
-    <div id="facklan" class="facklan" hidden>
-      <span data-t="facklan"></span>
-      <span class="matare"><span id="facklanKvar"></span></span>
-      <span id="facklorKvar" class="svag"></span>
-      <button id="tandNy" class="andra liten" data-t="tand_ny" hidden></button>
+    <!-- Toppen och botten är kolumner, så att det som står i dem aldrig
+         hamnar på varandra. Deras höjd mäts (spelarsida.ts) och flyttar
+         loggen, minikartan och spelkorten (docs/provspelet.md). -->
+    <div id="toppen" class="toppen">
+      <div id="facklan" class="facklan" hidden>
+        <span data-t="facklan"></span>
+        <span class="matare"><span id="facklanKvar"></span></span>
+        <span id="facklorKvar" class="svag"></span>
+        <button id="tandNy" class="andra liten" hidden></button>
+      </div>
+      <div class="status">
+        <span id="hjartan" class="hjartan" data-t-title="liv"></span>
+        <span id="guldet" class="guldet"></span>
+      </div>
     </div>
-    <div class="status">
-      <span id="hjartan" class="hjartan" data-t-title="liv"></span>
-      <span id="guldet" class="guldet"></span>
-    </div>
-    <div id="kartrad" class="kartrad" hidden>
-      <button id="taFacklan" data-t="ta_facklan" hidden></button>
-      <button id="rista" class="andra" data-t="rista" hidden></button>
-      <button id="laggFackla" class="andra" data-t="lagg_fackla" hidden></button>
-      <button id="oppnaSacken" class="andra" data-t="ryggsacken_knapp" hidden></button>
-      <button id="oppnaDockan" class="andra" data-t="dockan_knapp" hidden></button>
-      <button id="folj" class="andra" hidden></button>
-      <button id="gaUpp" data-t="ga_upp" hidden></button>
-      <span id="vandringText"></span>
+    <div id="botten" class="botten">
+      <p id="styrning" class="styrning"></p>
+      <!-- Knapparnas texter sätts i spelarsida.ts, med tangenten bara när
+           det finns ett tangentbord. -->
+      <div id="kartrad" class="kartrad" hidden>
+        <button id="taFacklan" hidden></button>
+        <button id="rista" class="andra" hidden></button>
+        <button id="laggFackla" class="andra" hidden></button>
+        <button id="oppnaSacken" class="andra" hidden></button>
+        <button id="oppnaDockan" class="andra" hidden></button>
+        <button id="folj" class="andra" hidden></button>
+        <button id="gaUpp" data-t="ga_upp" hidden></button>
+        <span id="vandringText"></span>
+      </div>
     </div>
     <div id="slutet" class="slutet" hidden>
       <h2 data-t="slut_rubrik"></h2>

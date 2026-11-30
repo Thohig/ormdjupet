@@ -117,6 +117,52 @@ func TestAttGaAtEttHall(t *testing.T) {
 	}
 }
 
+// Ett kort tryck på en piltangent skickar g: och sta innan nästa takt.
+// Det ska ändå ge ett steg, och bara ett.
+func TestEttKortTryckArEttSteg(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	start := vandrareNr(k, l, 0)
+	onska(t, a, k, "g:n")
+	onska(t, a, k, "sta")
+	takter(k, 4*l.data.Takt.TakterPerSteg)
+	v := vandrareNr(k, l, 0)
+	if v.Y != start.Y-1 || v.X != start.X || v.Minst != "" {
+		t.Fatalf("efter ett kort tryck står vandraren på %d,%d (från %d,%d), minst %q", v.X, v.Y, start.X, start.Y, v.Minst)
+	}
+}
+
+// Den som släpper piltangenten och genast trycker F skickar sta och ta
+// till samma takt. Vandraren ska stanna, inte gå vidare.
+func TestStaOchTaStannar(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	start := vandrareNr(k, l, 0)
+	onska(t, a, k, "g:n")
+	takter(k, 1)
+	onska(t, a, k, "sta")
+	onska(t, a, k, "ta")
+	takter(k, 4*l.data.Takt.TakterPerSteg)
+	if v := vandrareNr(k, l, 0); v.Y != start.Y-1 {
+		t.Fatalf("vandraren gick vidare till %d (från %d)", v.Y, start.Y)
+	}
+}
+
+// Ett kort tryck mot en mur ger inget steg, och glöms.
+func TestEttKortTryckMotMuren(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	onska(t, a, k, "g:v")
+	takter(k, 300*l.data.Takt.TakterPerSteg)
+	onska(t, a, k, "sta")
+	takter(k, 1)
+	fore := vandrareNr(k, l, 0)
+	onska(t, a, k, "g:v")
+	onska(t, a, k, "sta")
+	takter(k, 4*l.data.Takt.TakterPerSteg)
+	v := vandrareNr(k, l, 0)
+	if v.X != fore.X || v.Y != fore.Y || v.Minst != "" {
+		t.Fatalf("vid muren: %d,%d (från %d,%d), minst %q", v.X, v.Y, fore.X, fore.Y, v.Minst)
+	}
+}
+
 func TestVaggenStopparVandraren(t *testing.T) {
 	k, l, a, _ := provvandring(t)
 	for _, h := range []string{"v", "s", "o", "n"} {
@@ -391,5 +437,38 @@ func TestSammaFroSammaVandring(t *testing.T) {
 				t.Fatalf("frö %d: %d och %d takter", fro, len(a), len(b))
 			}
 		}
+	}
+}
+
+// F utan något att ta och U utan att stå på ingången ger en rad i den
+// egna loggen, högst en gång var svar_sekunder.
+func TestSvarNarIngetHander(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	rader := func(nyckel string) int {
+		return gor(k, func() int {
+			n := 0
+			for _, r := range l.logg {
+				if r.Key == nyckel && r.Till == 1 {
+					n++
+				}
+			}
+			return n
+		})
+	}
+	onska(t, a, k, "ta")
+	takter(k, 1)
+	onska(t, a, k, "ta")
+	takter(k, 1)
+	if n := rader("logg_inget_att_ta"); n != 1 {
+		t.Fatalf("F utan något att ta gav %d rader", n)
+	}
+	onska(t, a, k, "g:n")
+	takter(k, 1)
+	onska(t, a, k, "sta")
+	takter(k, l.data.takter(l.data.Takt.SvarSek))
+	onska(t, a, k, "upp")
+	takter(k, 1)
+	if n := rader("logg_inte_ingangen"); n != 1 || vandrareNr(k, l, 0).Uppe {
+		t.Fatalf("U utanför ingången gav %d rader", n)
 	}
 }

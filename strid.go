@@ -59,10 +59,15 @@ func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse, narstrid
 	if narstrid {
 		kraft += int(d.varde(v, "narstrid", 0))
 	}
-	if !d.traffar(k, kraft, t.Forsvar) {
+	// Hugget i ryggen (docs/tjuven.md): ett slag mot en varelse som inte
+	// jagar vandraren träffar alltid och tar ryggstot liv.
+	skada := 1
+	if r := int(d.varde(v, "ryggstot", 0)); r > 0 && e.Jagar != nr {
+		skada = r
+	} else if !d.traffar(k, kraft, t.Forsvar) {
 		return
 	}
-	e.Liv--
+	e.Liv -= skada
 	e.Traffad = takt
 	// Den som slår väcker varelsen, om den inte redan jagade.
 	if e.Jagar < 0 {
