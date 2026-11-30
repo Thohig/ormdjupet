@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json", "stamningen.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -58,6 +58,7 @@ type Data struct {
 	AI          AIdata            `json:"ai"`
 	Kronikan    Kronikdata        `json:"kronikan"`
 	Foremal     Foremaldata       `json:"foremal"`
+	Stamningen  Stamningdata      `json:"stamningen"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -104,6 +105,7 @@ var oversattning = grund.Oversattningsregler{
 			strings.HasPrefix(s, ".spelkort.") || strings.HasPrefix(s, ".kronikan.") ||
 			strings.HasPrefix(s, ".ai.personligheter[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].klasser")) || strings.HasSuffix(s, "].bild") ||
 			strings.HasPrefix(s, ".sparen.tecken[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].glyf")) ||
+			(strings.HasPrefix(s, ".stamningen.intro[") || strings.HasPrefix(s, ".stamningen.djupet[")) && strings.HasSuffix(s, "].id") ||
 			strings.HasPrefix(s, ".foremal.typer[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].plats") || strings.Contains(s, "].varden") || strings.Contains(s, "].vikter") || strings.Contains(s, "].straff"))
 	},
 	Utan: func(s string) bool { return s == ".namn.fornamn" },
@@ -191,6 +193,9 @@ func laggTill(d, del *Data) {
 	if len(del.Foremal.Typer) > 0 {
 		d.Foremal = del.Foremal
 	}
+	if len(del.Stamningen.Djupet) > 0 {
+		d.Stamningen = del.Stamningen
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -231,6 +236,7 @@ func (d *Data) kontrollera() error {
 	d.AI.kontrollera(&k, d.Klasser)
 	d.Djupet.kontrollera(&k)
 	d.kontrolleraMiljoerna(&k)
+	d.Stamningen.kontrollera(&k)
 	d.Kartan.kontrollera(&k, d.Spelarsidan)
 	d.Sikten.kontrollera(&k)
 	kontrolleraKlasser(&k, d.Klasser)

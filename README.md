@@ -456,6 +456,8 @@ svenska texten saknar.
 - `foremal.json` föremålen: tyngdgränsen, hur ofta en kista har ett,
   och för vart och ett platsen på kroppen, tyngden, var det hittas och
   värdena; varelsernas chans att tappa ett står i `varelser.json`
+- `stamningen.json` stämningen: introts stycken, raderna från djupet och
+  hur ofta de kommer i spelledarens loggbok
 - `spelkort.json` spelkorten: ordningen, hur länge de står, motiven som
   finns och korten som inte kommer från en varelse, fälla eller klass
   (rubrikerna står i `spelarsidan.json` som `kort_<id>`)
@@ -492,6 +494,7 @@ svenska texten saknar.
   motiven
 - `kronika.go` krönikan: vägarna, höjdpunkterna, mötet, korsningen och
   närmast, och det båda har utforskat
+- `stamningen.go` stämningen: raderna från djupet i spelledarens loggbok
 - `ai.go` AI-kamratens personligheter, tecknen den läser, mötet och det
   som gör den till en person
 - `pergamentet.go` det kartorna behöver av kvällen: nålarna, var man
@@ -519,7 +522,8 @@ svenska texten saknar.
     spelkorten
     och deras motiv (alla syns på `kortbilder.html`), och `src/platt.ts`
     den platta kartan utan WebGL
-  - `vardsida.html` och `src/vardsida.ts` värdsidan
+  - `vardsida.html` och `src/vardsida.ts` värdsidan, med facklan i
+    hörnet, facklorna vid platserna och ljudet i `src/stamning.ts`
 - `wasm.go` Ormdjupet i skalet, byggt till WebAssembly
   - `grund/wasm/` bryggan mellan workern och kvällen
   - `klient/skal.html` och `src/skal.ts` skalet

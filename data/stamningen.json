@@ -1,0 +1,32 @@
+{
+  "_om": "Stämningen (stamningen.go, docs/stamningen.md): det som antyder djupets hemlighet, att något stort lever längre ner, utan att säga vad. Inga texter här nämner ormar eller säger vad som finns längst ner. intro är introts stycken innan lobbyn, med raderna åtskilda av \\n, och ett lottas varje gång. djupet är raderna från djupet, när man går ner och i spelledarens loggbok. intro_ms_per_rad är hur länge en rad i introt står innan nästa, nedstigning_ms hur lång nedstigningen är, och loggbok_minuter hur ofta en rad från djupet kommer i loggboken.",
+  "stamningen": {
+    "intro": [
+      {
+        "id": "gruvfolket",
+        "text": "Gruvfolket slutade gräva här för länge sedan.\nDe sa att gångarna inte låg kvar där de lämnat dem,\noch att det som höll dem vakna inte var mörkret,\nutan det som väntade i det.\nI natt går två ner. Ta med facklor."
+      },
+      {
+        "id": "varmen",
+        "text": "Stenen här nere är varm, fast ingen eld har brunnit på hundra år.\nDen som lägger handen mot väggen känner det:\nett långsamt slag, långt borta.\nI natt går två ner, var och en genom sin trappa."
+      },
+      {
+        "id": "kartorna",
+        "text": "Ingen karta över djupet stämmer två gånger.\nDe som ritade dem skrev samma sak i kanten:\ngå inte längre ner än facklan räcker.\nI natt går två ner. De har var sin fackla."
+      }
+    ],
+    "djupet": [
+      { "id": "stenen", "text": "Långt nere rör sig något, och stenen svarar." },
+      { "id": "andas", "text": "Luften är varm, som om något andas här under." },
+      { "id": "tystnad", "text": "Ett ljud, för djupt för att höras. Sedan tystnad." },
+      { "id": "draget", "text": "Facklan fladdrar mot ett drag som inte borde finnas." },
+      { "id": "dammet", "text": "Damm sipprar ner från taket, fast ingen går där uppe." },
+      { "id": "vattnet", "text": "Vattnet i tjärnarna krusar sig, fast allt är stilla." },
+      { "id": "vantar", "text": "Djupet är tyst. Det låter som om det väntar." },
+      { "id": "slaget", "text": "Ett långsamt slag, långt nere. Och ett till." }
+    ],
+    "intro_ms_per_rad": 2400,
+    "nedstigning_ms": 3200,
+    "loggbok_minuter": 5
+  }
+}

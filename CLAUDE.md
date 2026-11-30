@@ -93,7 +93,15 @@ senare steg fylls i när stegen byggs.
 - **spelledarens dator**: datorn där skalet, eller den lokala servern,
   körs.
 - **värdsidan**: spelledarens sida, med länken, vem som har anslutit och
-  inställningarna. Den andra spelaren ser den aldrig.
+  inställningarna. Den andra spelaren ser den aldrig. Vid trappan har var
+  och en ett kort med klassens motiv och en **fackla** som är tänd, osar
+  eller har slocknat, och under vandringen står **loggboken** där, med
+  det som har hänt men aldrig var någon är.
+- **stämningen** (`stamningen.go`, `klient/src/stamning.ts`,
+  `data/stamningen.json`, `docs/stamningen.md`): det som antyder
+  **djupets hemlighet**, att något stort lever längre ner, utan att säga
+  vad. Hemligheten är inte ormen och bestäms senare. Raderna från djupet
+  kommer i loggboken, och senare i **nedstigningen** och **introt**.
 - **skalet**: spelledarens flik när spelet kommer som en sida. Det kör
   spelet i en Web Worker med WebAssembly och visar värdsidan eller
   spelarsidan i en ram. Ramen kan byta sida, men skalet ligger kvar.
@@ -341,3 +349,6 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   rumsformerna och dekoren. Allt är byggt; del B och C väntar.
 - [docs/miljoerna-b.md](docs/miljoerna-b.md): miljöerna, del B: vattnet,
   klyftorna och skenet, terräng med egna regler. Allt är byggt.
+- [docs/stamningen.md](docs/stamningen.md): stämningen: värdsidan,
+  nedstigningen och introt, som antyder djupets hemlighet. Värdsidan är
+  byggd; nedstigningen och introt väntar.

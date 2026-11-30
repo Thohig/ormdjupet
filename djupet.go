@@ -53,6 +53,7 @@ const (
 	delForemal
 	delTappar
 	delTema
+	delStamning
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.

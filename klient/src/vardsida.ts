@@ -1,13 +1,17 @@
 // Värdsidan: länken att skicka, vem som har anslutit, inställningarna,
 // fröet, och att ta er ner, avsluta vandringen och gå till lobbyn. Sidan frågar efter läget varje sekund
 // (/spelledare/status i vard.go) och gör det spelledaren väljer med
-// atgard(). Den visar inget av vandringen, så att spelledaren kan spela med.
+// atgard(). Den visar inget av vandringen, så att spelledaren kan spela med:
+// loggboken säger bara det som har hänt, aldrig var någon är. Facklan i
+// hörnet och ljudet är stämningen (stamning.ts, docs/stamningen.md).
 import "./stil.css";
 import "./installning";
 import { atgard, fraga } from "./grund/natet";
 import { byttSprak, laddade, laddaTexter, t, tillampa } from "./grund/texter";
 import { el, type Fas, type PlatsVy } from "./grund/vy";
 import { platsfarg } from "./farger";
+import { bild } from "./kortbilder";
+import { Djupljud, type Facklelage, facklaIkon, fladdra } from "./stamning";
 
 type Installningar = { ai: number; franvaro: number; sprak: string; mote: string; personlighet: string };
 
@@ -18,7 +22,7 @@ type Vardvy = {
   pausad: boolean;
   allaRedo: boolean;
   minst: number;
-  platser: (PlatsVy & { redo?: boolean; uppe?: boolean; personlighet?: string })[];
+  platser: (PlatsVy & { redo?: boolean; uppe?: boolean; personlighet?: string; klass?: string; dod?: boolean })[];
   personligheter?: { id: string; namn: string }[]; // AI-kamratens personligheter (ai.go)
   installningar: Installningar;
   fro: { nu: number; nasta: number; max: number };
@@ -26,7 +30,35 @@ type Vardvy = {
   stangd: boolean;
   sida: boolean; // kvällen körs i skalet, och spelarna kommer med länken
   provlage?: boolean; // båda platserna är AI-vandrare, och värdsidan kan titta
+  motet?: number; // sekunder in i vandringen då de först möttes
+  radNr?: number; // numret på den senaste raden från djupet
+  raden?: string; // den raden
 };
+
+// Loggboken: det som har hänt under vandringen, med tiden. En post är en
+// text ur vardsidan.json med sina värden, eller en rad från djupet som
+// den kom. Den sparas i fliken, så att en omladdning inte tömmer den.
+type Post = { tid: number; nyckel?: string; varden?: Record<string, string>; rad?: string };
+type Loggbok = {
+  fro: number;
+  poster: Post[];
+  motet: boolean;
+  radNr: number;
+  uppe: number[];
+  doda: number[];
+  borta: number[];
+  slut: boolean;
+};
+const LOGGBOK = "vardsida-loggbok";
+
+function lasLoggbok(): Loggbok | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(LOGGBOK) ?? "null");
+  } catch {
+    return null;
+  }
+}
+let loggbok: Loggbok | null = lasLoggbok();
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -149,6 +181,57 @@ $("gaNer").onclick = () => gor("/spelledare/ner");
 $("avsluta").onclick = () => confirm(t("avsluta_fraga")) && gor("/spelledare/avsluta");
 $("tillLobbyn").onclick = () => gor("/spelledare/lobby");
 
+// fyllLoggbok lägger till det som har hänt sedan förra frågan.
+function fyllLoggbok(v: Vardvy) {
+  if (v.fas === "lobby") return;
+  if (!loggbok || loggbok.fro !== v.fro.nu) {
+    loggbok = { fro: v.fro.nu, poster: [{ tid: 0, nyckel: "loggbok_ner" }], motet: false, radNr: 0, uppe: [], doda: [], borta: [], slut: false };
+  }
+  const b = loggbok;
+  const lagg = (p: Post) => b.poster.push(p);
+  if (v.motet && !b.motet) {
+    b.motet = true;
+    lagg({ tid: v.motet, nyckel: "loggbok_motet", varden: { tid: klocka(v.motet) } });
+  }
+  for (const p of v.platser) {
+    if (p.uppe && !b.uppe.includes(p.nr)) {
+      b.uppe.push(p.nr);
+      lagg({ tid: v.tid, nyckel: "loggbok_uppe", varden: { namn: p.namn, tid: klocka(v.tid) } });
+    }
+    if (p.dod && !b.doda.includes(p.nr)) {
+      b.doda.push(p.nr);
+      lagg({ tid: v.tid, nyckel: "loggbok_dod", varden: { namn: p.namn } });
+    }
+    if (v.fas === "omgang" && !p.ai && !p.uppe && !p.dod) {
+      const borta = !p.ansluten;
+      if (borta && !b.borta.includes(p.nr)) {
+        b.borta.push(p.nr);
+        lagg({ tid: v.tid, nyckel: "loggbok_borta", varden: { namn: p.namn } });
+      } else if (!borta && b.borta.includes(p.nr)) {
+        b.borta = b.borta.filter((n) => n !== p.nr);
+        lagg({ tid: v.tid, nyckel: "loggbok_tillbaka", varden: { namn: p.namn } });
+      }
+    }
+  }
+  if (v.radNr && v.raden && v.radNr > b.radNr) {
+    b.radNr = v.radNr;
+    lagg({ tid: v.tid, rad: v.raden });
+  }
+  if (v.fas === "slut" && !b.slut) {
+    b.slut = true;
+    lagg({ tid: v.tid, nyckel: "loggbok_slut", varden: { tid: klocka(v.tid) } });
+  }
+  sessionStorage.setItem(LOGGBOK, JSON.stringify(b));
+}
+
+// facklelage är facklan vid platsen: tänd för den som är redo eller nere,
+// osande för den som väntar, och släckt för den som är borta eller dog.
+function facklelage(v: Vardvy, p: Vardvy["platser"][number]): Facklelage {
+  if (p.dod || (!p.ai && !p.ansluten && !p.overtagen)) return "slocknad";
+  if (v.fas === "lobby" && !p.redo) return "osar";
+  return "tand";
+}
+
 // klocka skriver sekunder som m:ss.
 function klocka(s: number): string {
   const m = Math.floor(s / 60);
@@ -202,13 +285,19 @@ function rita() {
   $("adresser").replaceChildren(...v.adresser.map((a) => el("div", "", a)));
   $("visaAdressen").textContent = t($("adresser").hidden ? "visa_adressen" : "dolj_adressen");
 
-  // Vid dörren.
+  // Vid trappan: ett kort för var och en, med klassens motiv och facklan.
   $("ingen").hidden = v.platser.length > 0;
   $("platser").replaceChildren(
     ...v.platser.map((p) => {
       const li = el("li");
       li.style.setProperty("--farg", platsfarg(p.nr));
-      li.append(el("span", "punkt"), el("span", "", p.namn));
+      const motiv = el("span", "motiv");
+      motiv.innerHTML = bild(p.klass || "fackla", { svag: !p.klass, fallen: !!p.dod });
+      const lage = facklelage(v, p);
+      const fackla = el("span", "fackla " + lage);
+      fackla.innerHTML = facklaIkon(lage);
+      fackla.title = t(lage === "tand" ? "fackla_tand" : lage === "osar" ? "fackla_osar" : "fackla_slocknad");
+      li.append(motiv, el("span", "punkt"), el("span", "namn", p.namn), fackla);
       let status: string;
       if (p.ai) status = t("status_ai") + (p.personlighet ? ", " + p.personlighet : "");
       else if (v.fas !== "lobby" && p.uppe) status = t("status_uppe");
@@ -217,7 +306,7 @@ function rita() {
       else if (v.fas === "lobby") status = t(p.redo ? "status_redo" : "status_vantar");
       else status = t("status_nere");
       if (p.spelledare) status = (status ? status + " · " : "") + t("status_spelledare");
-      li.append(el("span", "status", status));
+      li.append(el("span", "vardstatus", status));
       if (v.provlage && v.fas === "omgang") {
         const lank = el("a", "knapp andra liten", t("titta"));
         lank.href = "./?titta=" + p.nr;
@@ -232,6 +321,19 @@ function rita() {
       return li;
     }),
   );
+
+  // Loggboken, under och efter vandringen.
+  fyllLoggbok(v);
+  $("loggboken").hidden = v.fas === "lobby" || !loggbok;
+  if (loggbok) {
+    $("loggbok").replaceChildren(
+      ...loggbok.poster.map((p) => {
+        const li = el("li", p.rad ? "djupet" : "");
+        li.append(el("span", "tid", klocka(p.tid)), el("span", "", p.rad ?? t(p.nyckel ?? "", p.varden)));
+        return li;
+      }),
+    );
+  }
 
   // Inför nästa vandring.
   const inst = v.installningar;
@@ -258,6 +360,9 @@ function rita() {
   $("frotNu").textContent = t("frot_nu") + ": " + v.fro.nu;
   if (!rorFro) froFalt.value = String(v.fro.nasta);
 }
+
+fladdra($<HTMLCanvasElement>("facklan"));
+new Djupljud();
 
 laddaTexter("vardsidan").then(() => {
   fyllVal();

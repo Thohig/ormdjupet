@@ -111,6 +111,10 @@ type Vardplats struct {
 	Redo         bool   `json:"redo,omitempty"`
 	Uppe         bool   `json:"uppe,omitempty"`
 	Personlighet string `json:"personlighet,omitempty"` // AI-platsens personlighet (ai.go)
+	// Klass är klassen vandraren har valt, och Dod om hen dog under
+	// vandringen. Värdsidan visar klassens motiv (docs/stamningen.md).
+	Klass string `json:"klass,omitempty"`
+	Dod   bool   `json:"dod,omitempty"`
 }
 
 // Vardvy är läget på värdsidan. Den visar inget av vandringen, så att
@@ -135,6 +139,12 @@ type Vardvy struct {
 	Provlage bool     `json:"provlage,omitempty"` // båda platserna är AI-vandrare, och värdsidan kan titta
 	// Personligheter är AI-kamratens personligheter att välja mellan.
 	Personligheter []personlighetvy `json:"personligheter"`
+	// Loggboken under vandringen (docs/stamningen.md): sekunderna in i
+	// vandringen då de först möttes, 0 innan, och den senaste raden från
+	// djupet med sitt nummer, en rad var loggbok_minuter.
+	Motet float64 `json:"motet,omitempty"`
+	RadNr int     `json:"radNr,omitempty"`
+	Raden string  `json:"raden,omitempty"`
 }
 
 func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
@@ -149,9 +159,9 @@ func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
 		v.matTakten(k)
 		vy.TakterPS = v.takterPS
 		for _, p := range k.Platser() {
-			vp := Vardplats{PlatsVy: p.Vy(), Redo: v.l.arRedo(p)}
+			vp := Vardplats{PlatsVy: p.Vy(), Redo: v.l.arRedo(p), Klass: v.l.klass[p.Nr]}
 			if w := v.l.vandrare(p); w != nil && k.Fas() != grund.FasLobby {
-				vp.Uppe = w.Uppe
+				vp.Uppe, vp.Dod, vp.Klass = w.Uppe, w.Dod, w.Klass
 			}
 			if p.AI {
 				vp.Personlighet = v.l.aiNamn(k, p.Nr)
@@ -159,6 +169,15 @@ func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
 			vy.Platser = append(vy.Platser, vp)
 		}
 		vy.Fro.Nu, vy.Fro.Nasta, vy.Fro.Max = k.Fro.Nu, k.Fro.Nasta, grund.MaxFro
+		if k.Fas() != grund.FasLobby && v.l.vand != nil {
+			if t := v.l.vand.Motet; t > 0 {
+				vy.Motet = (time.Duration(t) * k.Regler().Takt).Seconds()
+			}
+			s := &v.l.data.Stamningen
+			if nr := int(vy.Tid / (s.LoggbokMinuter * 60)); k.Fas() == grund.FasOmgang && nr >= 1 {
+				vy.RadNr, vy.Raden = nr, s.radFranDjupet(k.Fro.Nu, nr)
+			}
+		}
 		for _, p := range v.l.data.AI.Personligheter {
 			vy.Personligheter = append(vy.Personligheter, personlighetvy{p.ID, p.Namn})
 		}
