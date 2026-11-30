@@ -5,6 +5,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"djupet/grund"
 )
 
 func TestRadernaFranDjupet(t *testing.T) {
@@ -56,4 +58,16 @@ func TestVardsidansLoggbok(t *testing.T) {
 	if vy.RadNr != 1 || vy.Raden == "" || vy.Motet != 5 {
 		t.Fatalf("efter %g sekunder: rad %d %q, mötet %g", sek, vy.RadNr, vy.Raden, vy.Motet)
 	}
+}
+
+// TestNedstigningen: spelarsidan får raden från djupet när vandringen
+// börjar, men inte när den har pågått en stund.
+func TestNedstigningen(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	_, s := a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.Nedstigning != "" })
+	if s.NedstigningMs != l.data.Stamningen.NedstigningMs || s.Nedstigning != l.data.Stamningen.radFranDjupet(k.Fro.Nu, 0) {
+		t.Fatalf("nedstigningen: %q, %d ms", s.Nedstigning, s.NedstigningMs)
+	}
+	takter(k, l.data.takter(float64(l.data.Stamningen.NedstigningMs)/1000+4))
+	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.Nedstigning == "" && s.Vandrare != nil })
 }

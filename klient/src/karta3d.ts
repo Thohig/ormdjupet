@@ -320,7 +320,43 @@ export class Karta3d implements Kartvy {
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
     this.kamera.storlek(w, h);
-    this.kamera.zoomaTill(this.halvFor(this.nivaer()[Math.min(this.niva, this.nivaer().length - 1)].rutor), 0);
+    this.kamera.zoomaTill(this.vanligHalv(), 0);
+  }
+
+  // vanligHalv är halva höjden för den nivå kameran står på.
+  private vanligHalv(): number {
+    return this.halvFor(this.nivaer()[Math.min(this.niva, this.nivaer().length - 1)].rutor);
+  }
+
+  // Nedstigningen (docs/stamningen.md): kameran börjar högt ovanför och
+  // sjunker ner till nivån den står på, och den egna facklan tänds sist.
+  private nedstiger: { start: number; ms: number } | null = null;
+
+  nedstigning(ms: number) {
+    this.nedstiger = { start: performance.now(), ms };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    this.kamera.zoomaTill(this.halvFor(70), 0);
+    this.kamera.zoomaTill(this.vanligHalv(), ms * 0.9);
+  }
+
+  // hoppaOver avslutar nedstigningen direkt.
+  hoppaOver() {
+    if (!this.nedstiger) return;
+    this.nedstiger = null;
+    this.kamera.zoomaTill(this.vanligHalv(), 250);
+  }
+
+  // facklanTands är hur mycket av den egna facklan som har tänts under
+  // nedstigningen, 0–1: den tänds under den sista tredjedelen.
+  private facklanTands(): number {
+    const n = this.nedstiger;
+    if (!n) return 1;
+    const f = (performance.now() - n.start) / n.ms;
+    if (f >= 1) {
+      this.nedstiger = null;
+      return 1;
+    }
+    return Math.max(0, Math.min(1, (f - 0.6) / 0.4));
   }
 
   // --- Kartvy --------------------------------------------------------
@@ -955,7 +991,7 @@ export class Karta3d implements Kartvy {
       const slocknad = l.vandrare.find((v) => v.nr === nr)?.slocknad;
       const kvar = nr === l.du ? Math.max(0.12, l.radie / K.vandrarens_fackla.radie) : slocknad ? 0 : 1;
       ljus.distance = K.vandrarens_fackla.radie * (nr === l.du ? Math.max(0.3, kvar) : 1);
-      ljus.intensity = K.vandrarens_fackla.styrka * kvar * (0.9 + 0.1 * Math.sin(t / 83 + nr));
+      ljus.intensity = K.vandrarens_fackla.styrka * kvar * (0.9 + 0.1 * Math.sin(t / 83 + nr)) * (nr === l.du ? this.facklanTands() : 1);
     }
     for (; i < this.egnaFacklor.length; i++) this.egnaFacklor[i].intensity = 0;
 

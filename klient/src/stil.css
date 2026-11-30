@@ -423,3 +423,20 @@ main.vard header { padding-right: 110px; }
 .falt { display: grid; gap: 4px; margin-bottom: 10px; }
 .falt label { font-size: 14px; color: var(--svag); }
 .fel { color: var(--varn); }
+
+/* Nedstigningen (docs/stamningen.md): mörkret tonar bort på --ms, och
+   raden kommer fram när det har ljusnat lite och står kvar en stund. */
+.nedstigning { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.nedstigning .morker { position: absolute; inset: 0; background: #000; opacity: 0; }
+.nedstigning p {
+  position: relative; max-width: 30em; padding: 0 24px; text-align: center; opacity: 0;
+  font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 22px; color: #e3d3ae;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.9);
+}
+.nedstigning.igang .morker { animation: nedMorker var(--ms) ease-in forwards; }
+.nedstigning.igang p { animation: nedRad calc(var(--ms) + 2600ms) ease-in-out forwards; }
+@keyframes nedMorker { 0% { opacity: 1; } 55% { opacity: 0.9; } 100% { opacity: 0; } }
+@keyframes nedRad { 0% { opacity: 0; } 25% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .nedstigning.igang .morker { animation-timing-function: linear; }
+}

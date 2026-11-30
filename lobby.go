@@ -188,7 +188,12 @@ type spelarvy struct {
 	Personligheter []personlighetvy `json:"personligheter,omitempty"`
 
 	// Under vandringen och i slutet.
-	TakterPerSteg int         `json:"takterPerSteg,omitempty"`
+	TakterPerSteg int `json:"takterPerSteg,omitempty"`
+	// Nedstigningen (docs/stamningen.md): raden från djupet och hur länge
+	// den varar, bara de första sekunderna av vandringen, så att den inte
+	// kommer igen efter en omladdning senare.
+	Nedstigning   string      `json:"nedstigning,omitempty"`
+	NedstigningMs int         `json:"nedstigningMs,omitempty"`
 	Vandrare      []vandrarvy `json:"vandrare,omitempty"`
 	ChunkSida     int         `json:"chunkSida,omitempty"` // rutor längs en chunks sida
 	Chunks        []chunkvy   `json:"chunks,omitempty"`    // de nya chunkarna nära den egna vandraren
@@ -358,6 +363,9 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 	if k.Fas() != grund.FasLobby && l.vand != nil {
 		v.TakterPerSteg = l.data.Takt.TakterPerSteg
 		v.ChunkSida = l.vand.djup.n
+		if s := &l.data.Stamningen; k.Fas() == grund.FasOmgang && s.NedstigningMs > 0 && k.Takt() < l.data.takter(float64(s.NedstigningMs)/1000+3) {
+			v.Nedstigning, v.NedstigningMs = s.radFranDjupet(k.Fro.Nu, 0), s.NedstigningMs
+		}
 
 	}
 	return v

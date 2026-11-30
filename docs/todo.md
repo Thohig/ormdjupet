@@ -16,3 +16,10 @@ viktigaste först.
    i webbläsaren. Mötesprovet ([losa-tradar.md](losa-tradar.md)) provar
    mötet och krönikan, men AI:n ger sällan, och viskningen kräver att
    någon dör efter mötet.
+4. **Mötesprovet följer inte alltid simuleringen** (2026-11-30). Det
+   väljer frön ur simuleringen och väntar på krönikan i webbläsaren, men
+   AI:n och varelserna drar ur samma slump som resten av spelet
+   (`k.Fro.Slump`), så vandringen i webbläsaren kan gå annorlunda. Då
+   kommer krönikan inte i tid och provet säger fynd fast inget är
+   trasigt. Det hände två gånger av fyra 2026-11-30, utan något i
+   ändringarna som rörde spelet på servern.

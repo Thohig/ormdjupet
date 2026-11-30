@@ -19,6 +19,16 @@ export class Ljuden {
   }
 
   // glom glömmer vilka ljud som har spelats, när en ny vandring börjar.
+  // mullra spelar ett lågt mullrande långt nere, som växer och dör bort,
+  // när vandringen börjar (docs/stamningen.md).
+  mullra(sek: number) {
+    const lj = this.ljud;
+    if (!lj.igang()) return;
+    const nu = lj.nu() + 0.05;
+    lj.brus("lowpass", 85, nu, sek, 0.55);
+    lj.glidton("sine", 46, 31, nu + 0.2, sek * 0.9, 0.4, 220);
+  }
+
   glom() {
     this.senast = -1;
   }

@@ -30,6 +30,8 @@ type Spelvy = {
   allaRedo?: boolean;
   logg: string[];
   takterPerSteg?: number;
+  nedstigning?: string; // raden från djupet när vandringen börjar (docs/stamningen.md)
+  nedstigningMs?: number;
   vandrare?: Vandrarvy[];
   chunkSida?: number;
   chunks?: Chunkvy[];
@@ -186,6 +188,7 @@ const kanal = oppnaKanal({
           spelkort.glom();
           kronikan.glom();
           kronika = null;
+          nedstigen = false;
         }
         if (spel.chunks) {
           for (const c of spel.chunks) minne.chunk(c, spel.chunkSida ?? 32);
@@ -197,6 +200,10 @@ const kanal = oppnaKanal({
         if (vy.fas === "omgang") {
           ljuden.nya(spel.ljud ?? []);
           spelkort.nya(spel.kort ?? []);
+          if (spel.nedstigning && !nedstigen) {
+            nedstigen = true;
+            stigNer(spel.nedstigning, spel.nedstigningMs ?? 3000);
+          }
         }
         if (vy.du >= 0) besked = "";
         byttSprak("spelarsidan", spel.sprak).then((bytt) => bytt && rita());
@@ -224,6 +231,35 @@ const kanal = oppnaKanal({
     rita();
   },
 });
+
+// Nedstigningen (docs/stamningen.md): när vandringen börjar tonar mörkret
+// bort medan kameran sjunker ner till trappan, en rad från djupet står en
+// stund mitt på skärmen, och något mullrar långt nere. Ett tryck eller en
+// tangent hoppar över.
+let nedstigen = false;
+let nedstigningSlut = 0;
+function stigNer(rad: string, ms: number) {
+  const ruta = $("nedstigning");
+  $("nedstigningRad").textContent = rad;
+  ruta.style.setProperty("--ms", ms + "ms");
+  ruta.classList.remove("igang");
+  void ruta.offsetWidth; // så att animationen börjar om
+  ruta.classList.add("igang");
+  ruta.hidden = false;
+  karta3d?.nedstigning(ms);
+  ljuden.mullra(ms / 1000 + 1);
+  clearTimeout(nedstigningSlut);
+  nedstigningSlut = window.setTimeout(() => (ruta.hidden = true), ms + 2600);
+}
+function hoppaOver() {
+  const ruta = $("nedstigning");
+  if (ruta.hidden) return;
+  ruta.hidden = true;
+  clearTimeout(nedstigningSlut);
+  karta3d?.hoppaOver();
+}
+$("nedstigning").addEventListener("pointerdown", hoppaOver);
+window.addEventListener("keydown", hoppaOver, true);
 
 $("redo").onclick = () => kanal.skicka({ t: "redo" });
 $("gaNer").onclick = () => atgard("/spelledare/ner").catch(() => {});

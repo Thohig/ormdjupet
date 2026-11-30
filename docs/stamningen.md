@@ -3,7 +3,7 @@
 Användaren bad om förslag på ett intro och en mer stämningsfull värdsida
 2026-11-30, och om en plan samma dag, och sa ja till alla förslagen. Det
 byggs i tre steg med en paus efter varje: värdsidan, nedstigningen och
-introt. Värdsidan är byggd (Byggt, sist).
+introt. Värdsidan och nedstigningen är byggda (Byggt, sist).
 
 ## Hemligheten
 
@@ -165,3 +165,16 @@ här ändringarna:
   efter ett klick. Det tystnar när fliken inte syns.
 - **`data/stamningen.json`** har redan introts stycken och tiderna för
   nedstigningen, som kommer i nästa steg.
+
+**Nedstigningen** är byggd 2026-11-30 (`klient/src/spelarsida.ts`,
+`klient/src/karta3d.ts`, `klient/src/ljuden.ts`), med de här ändringarna:
+
+- **Raden** kommer från servern (`Nedstigning` i spelarvyn) de första
+  sekunderna av vandringen, lottad från fröet. Det är rad 0 ur samma
+  lista som loggboken, så den första raden i loggboken är alltid en annan.
+- **Kameran** sjunker med den zoom som redan fanns
+  (`Kamera.zoomaTill`); grunden behövde ingen ny rörelse.
+- **Mörkret** ligger över kartan men under loggen och knappen till
+  spelledaren, så att raden ”Ni går ner …” syns hela tiden.
+- **Den som har bett om mindre rörelse** får mörkret och raden men ingen
+  rörelse med kameran.
