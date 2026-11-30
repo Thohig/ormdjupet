@@ -111,8 +111,9 @@ details[open] > summary { margin-bottom: 8px; }
   cursor: pointer;
 }
 @media (max-width: 700px) {
-  /* Ovanför minikartan (104 punkter, 10 från botten) och botten. */
-  .spelkort { right: 10px; bottom: max(calc(var(--botten, 60px) + 20px), 128px); width: 130px; }
+  /* Ovanför minikartan (104 punkter, 10 från botten), på en fast plats så
+     att kortet står still; botten slutar före det. */
+  .spelkort { right: 10px; bottom: 128px; width: 130px; }
   .storkort { width: 190px; }
 }
 .okort { perspective: 800px; }
@@ -165,6 +166,10 @@ details[open] > summary { margin-bottom: 8px; }
 }
 /* Sidan med alla motiv (kortbilder.html). */
 .motiven { display: grid; grid-template-columns: repeat(auto-fill, 165px); gap: 16px; }
+/* Sidan med dekoren (dekorbilder.html). */
+.dekorbild { margin: 0; text-align: center; font-size: 12px; }
+.dekorbild img { display: block; border-radius: 6px; }
+.dekorbild.saknas figcaption { color: #d8483c; }
 /* Minikartan nere till höger (src/minikartan.ts). */
 .minikartan {
   position: absolute; right: 14px; bottom: 14px; z-index: 3; border-radius: 50%; cursor: pointer;
@@ -368,7 +373,7 @@ body.nere #loggen { bottom: calc(var(--botten, 0px) + 26px); }
   body.nere .logg li:nth-last-child(n+4) { display: none; }
   /* Kistans fönster står under loggen, så att raderna inte hamnar på det. */
   body.nere .kistan { top: calc(var(--toppen, 46px) + 22px + var(--loggen, 0px) + 8px); }
-  .botten { left: 10px; right: 124px; bottom: 10px; transform: none; width: auto; }
+  .botten { left: 10px; right: 148px; bottom: 10px; transform: none; width: auto; }
   .styrning { align-self: stretch; width: auto; text-align: left; }
 }
 

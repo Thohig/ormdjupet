@@ -13,6 +13,9 @@ package main
 //     guld och ett föremål att ge.
 //   - nara: den andras ingång är rutan hen står på, så att de kan gå upp
 //     utan att någonsin se varandra.
+//   - viskning: den andra står som i nara men dör när ni går ner, med
+//     sitt guld i en hög, så att den första kan gå dit och få viskningen
+//     (lobby.go).
 
 // provmote ställer den andra vandraren efter sorten.
 func (w *vandring) provmote(sort string) {
@@ -36,6 +39,9 @@ func (w *vandring) provmote(sort string) {
 		return
 	}
 	b.X, b.Y, b.FranX, b.FranY, b.Ingang = ruta[0], ruta[1], ruta[0], ruta[1], ruta
+	if sort == "viskning" {
+		b.Guld += 15
+	}
 	if sort == "mote" {
 		// Rutan bredvid den första som ligger närmast vägen från den andra,
 		// så att den andra inte behöver gå förbi den första och byta plats.
@@ -51,5 +57,8 @@ func (w *vandring) provmote(sort string) {
 		}
 		a.Guld += 30
 		a.Ryggsack = append(a.Ryggsack, w.nyttForemal("kortsvard"))
+		// En fackla att ge också (docs/losa-tradar-2.md).
+		a.Facklor = max(a.Facklor, 1)
+		b.Facklor = 0
 	}
 }

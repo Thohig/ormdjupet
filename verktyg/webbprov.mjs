@@ -266,6 +266,25 @@ async function bild(fas) {
 
 // --- Spelledaren öppnar sidan ---------------------------------------
 
+// Dekoren och inredningen (dekorbilder.html): varje sort i djupet.json
+// ritas, och vägarna upp (docs/losa-tradar-2.md). Bara mot den egna
+// servern, där sidan finns.
+if (!adress) {
+  const dekorsida = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+  await dekorsida.goto(bas + "/dekorbilder.html");
+  await dekorsida.waitForSelector(".dekorbild", { timeout: 20000 }).catch(() => {});
+  const typer = Object.keys(JSON.parse(fs.readFileSync(path.join(rot, "data", "djupet.json"), "utf8")).djupet.dekortyper);
+  const ritade = await dekorsida.evaluate(() => [...document.querySelectorAll(".dekorbild")].map((e) => ({ typ: e.dataset.typ, saknas: e.classList.contains("saknas") })));
+  for (const typ of typer) {
+    const r = ritade.find((d) => d.typ === typ);
+    if (!r) fynna("dekoren", `${typ} finns inte på dekorbilder.html`);
+    else if (r.saknas) fynna("dekoren", `${typ} går inte att rita`);
+  }
+  await dekorsida.screenshot({ path: path.join(mapp, "dekoren.png"), fullPage: true });
+  logga(`dekorbilder.html ritar ${ritade.length} sorter`);
+  await dekorsida.close();
+}
+
 logga("spelledaren öppnar sidan");
 await dator.page.goto(bas + "/");
 const tillSkalet = await vantaPa("skalet", () => dator.page.mainFrame(), () => location.pathname.endsWith("skal.html"));
@@ -645,6 +664,78 @@ const namnIgen = await vantaPa("telefonens plats igen", () => telefon.page.mainF
 if (namnIgen !== namn) fynna("telefonen", `har ${namnIgen} efter sin omladdning, hade ${namn}`);
 await new Promise((r) => setTimeout(r, 1000));
 if (!(await telefon.page.evaluate(() => document.getElementById("intro").hidden))) fynna("telefonen", "introt kom igen efter omladdningen");
+
+// --- Natten -----------------------------------------------------------
+
+// En andra vandring med provlängden på natten (data/natten.json,
+// docs/losa-tradar-2.md) och Möten Ofta, så att ljusschaktet ligger nära.
+// Spelledaren går upp vid ljusschaktet efter dånet, och telefonen blir kvar
+// när det gryr.
+logga("spelledaren väljer en kort natt och går ner igen");
+const provMinuter = JSON.parse(fs.readFileSync(path.join(rot, "data", "natten.json"), "utf8")).natten.prov_minuter;
+await ramen(dator).goto(bas + "/vardsida.html").catch(() => {});
+await vantaPa("värdsidan", () => ramen(dator), () => !!document.getElementById("natt")?.options.length);
+await ramen(dator).selectOption("#mote", "ofta");
+await vantaPa("Möten sparat", () => ramen(dator), () => document.getElementById("sparat").textContent !== "", null, 5);
+// Provlängden finns inte bland valen; den läggs till som ett val här.
+await ramen(dator).evaluate((n) => {
+  const s = document.getElementById("natt");
+  s.append(new Option(String(n), String(n)));
+  s.value = String(n);
+  s.dispatchEvent(new Event("change"));
+}, provMinuter);
+await vantaPa("natten sparad", () => ramen(dator), () => document.getElementById("sparat").textContent !== "", null, 5);
+await ramen(dator).click('a[data-t="ga_in"]');
+await vantaPa("spelledarens plats igen", () => ramen(dator), () => !!document.querySelector(".prick.du"));
+await telefon.page.click("#redo");
+await ramen(dator).click("#redo");
+await vantaPa("Båda är redo igen", () => telefon.page.mainFrame(), (t) => document.getElementById("redoText").textContent === t, spelartext.alla_redo);
+await ramen(dator).click("#gaNer");
+await vantaPa("natten på telefonen", () => telefon.page.mainFrame(), () => !!window.djupet.spel()?.natt);
+const nattFore = await telefon.page.evaluate(() => window.djupet.spel()?.natt?.kvar ?? 0);
+await new Promise((r) => setTimeout(r, 3000));
+const nattEfter = await telefon.page.evaluate(() => window.djupet.spel()?.natt?.kvar ?? 0);
+if (!(nattEfter < nattFore && nattFore <= 1)) fynna("telefonen", `bågen krymper inte: ${nattFore} och sedan ${nattEfter}`);
+else logga(`bågen krymper: ${nattFore.toFixed(3)} och sedan ${nattEfter.toFixed(3)}`);
+// Dånet: det stora kortet, skakningen och ljusschaktet, hos båda.
+const kortet = (t) => !!document.getElementById("storkort") && !document.getElementById("storkort").hidden && document.getElementById("storkort").innerText.toLowerCase().includes(t);
+const danet = spelartext.kort_danet.toLowerCase();
+for (const [w, fran] of [[telefon, () => telefon.page.mainFrame()], [dator, () => ramen(dator)]]) {
+  const sag = await vantaPa(`dånet hos ${w.namn}`, fran, (t) => {
+    const n = window.djupet.spel()?.natt;
+    const storkort = document.getElementById("storkort");
+    const kort = !!storkort && !storkort.hidden && storkort.innerText.toLowerCase().includes(t);
+    return n?.danat && n.schakt && kort ? { skakar: document.getElementById("vandringen").classList.contains("skakar"), schakt: n.schakt } : null;
+  }, danet, provMinuter * 60);
+  if (!sag) fynna(w.namn, "djupet dånade inte, eller inget stort kort eller ljusschakt");
+  else {
+    logga(`${w.namn} ser dånet och ljusschaktet vid ${sag.schakt.join(",")}`);
+    if (!sag.skakar) fynna(w.namn, "kartan skakade inte när djupet dånade");
+  }
+}
+await bild("danet");
+// Spelledaren går till ljusschaktet och upp där.
+const schakt = await ramen(dator).evaluate(() => window.djupet.spel()?.natt?.schakt);
+if (schakt) {
+  await ramen(dator).evaluate(([x, y]) => window.djupet.onska(`m:${x},${y}`), schakt);
+  const vid = await vantaPa("spelledaren vid ljusschaktet", () => ramen(dator), () => !document.getElementById("gaUpp").hidden && !!window.djupet.spel()?.paUppgang, null, provMinuter * 60);
+  if (vid) {
+    await ramen(dator).click("#gaUpp");
+    logga("spelledaren gick upp vid ljusschaktet");
+  } else fynna("spelledaren", "kom inte fram till ljusschaktet före gryningen");
+}
+// Gryningen: telefonen blir kvar, med det stora kortet, och krönikan säger det.
+const gryr = spelartext.kort_gryningen.toLowerCase();
+if (await vantaPa("gryningen hos telefonen", () => telefon.page.mainFrame(), kortet, gryr, provMinuter * 60)) logga("det gryr, och telefonen blir kvar");
+else fynna("telefonen", "fick inte kortet när det grydde");
+if (await vantaPa("krönikan efter natten", () => telefon.page.mainFrame(), kronikan, null, 20)) {
+  const slutet = await telefon.page.evaluate(() => [...document.querySelectorAll("#kronikan .kronika-slut")].map((e) => e.innerText).join(" | "));
+  const kvarText = spelartext.kronika_kvar_djupet, schaktText = spelartext.kronika_upp_schaktet;
+  if (!slutet.includes(kvarText)) fynna("telefonen", `krönikan säger inte ”${kvarText}”: ${slutet}`);
+  if (schakt && !slutet.includes(schaktText)) fynna("telefonen", `krönikan säger inte ”${schaktText}”: ${slutet}`);
+} else fynna("telefonen", "ingen krönika efter gryningen");
+await granska(telefon, telefon.page.mainFrame(), "gryningen");
+await bild("gryningen");
 
 // --- Stäng kvällen -------------------------------------------------
 

@@ -141,6 +141,9 @@ func TestNattenIBilden(t *testing.T) {
 // TestIngenGrans: utan gräns finns ingen natt.
 func TestIngenGrans(t *testing.T) {
 	d := provdata(t, "sv")
+	if d.nattMinuter(d.Natten.ProvMinuter) != float64(d.Natten.ProvMinuter) {
+		t.Fatal("provlängden blev förvalet")
+	}
 	if d.nyNatt(0) != nil || d.nattMinuter(0) != 0 || d.nattMinuter(7) != float64(d.Natten.Forval) {
 		t.Fatal("ingen gräns ger en natt, eller ett okänt val blir inte förvalet")
 	}

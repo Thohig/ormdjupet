@@ -258,6 +258,10 @@ const kanal = oppnaKanal({
         if (spel.avritat) minne.nyttAvritat(spel.avritat, spel.chunkSida ?? 32);
         if (spel.kronika) kronika = { k: spel.kronika, chunkar: spel.kronikaChunkar ?? [] };
         if (vy.fas === "lobby" && tittar < 0 && spel.intro?.length && !introVisat()) beratta(spel.intro, spel.introMsPerRad ?? 2400);
+        // Korten som kom i vandringens sista takt, som gryningen och den
+        // sista som går upp, visas också när den just har slutat, men inte
+        // efter en omladdning i slutet (docs/losa-tradar-2.md).
+        if (vy.fas === "slut" && forut === "omgang") spelkort.nya(spel.kort ?? []);
         if (vy.fas === "omgang") {
           danar(spel.natt, vy.takt ?? 0);
           ljuden.nya(spel.ljud ?? []);

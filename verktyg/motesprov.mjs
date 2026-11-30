@@ -108,8 +108,10 @@ async function starta(sort) {
 }
 
 // webblasare öppnar en sida, utan introt, och fångar det som går fel i den.
+const kontexter = [];
 async function webblasare(namn, opt) {
   const ctx = await browser.newContext(opt);
+  kontexter.push(ctx);
   await ctx.addInitScript(() => localStorage.setItem("djupet-intro", "1"));
   const page = await ctx.newPage();
   page.on("pageerror", (e) => fynna(namn, `skriptfel: ${e.message}`));
@@ -195,6 +197,41 @@ async function prova(sort) {
     if (!(await vantaPa(s.page, () => window.djupet.vy()?.fas === "omgang" && !!window.djupet.spel()?.vandrare))) fynna(s.vem, "kom inte ner");
   }
 
+  // Viskningen: den andra dog när ni gick ner, och den första går dit och
+  // får hens sista ord, i loggen och på ett kort (docs/losa-tradar-2.md).
+  if (sort === "viskning") {
+    const dod = await sidor[1].page.evaluate(() => {
+      const s = window.djupet.spel();
+      const jag = s.vandrare.find((v) => v.nr === window.djupet.vy().du);
+      return jag.dod ? [jag.x, jag.y] : null;
+    });
+    if (!dod) {
+      fynna(sort, "den andra dog inte när ni gick ner");
+      return null;
+    }
+    await sidor[0].page.evaluate(([x, y]) => window.djupet.onska(`m:${x},${y}`), dod);
+    const viskar = fast("viskning_tyst");
+    const fick = await vantaPa(sidor[0].page, (t) => (window.djupet.spel()?.logg ?? []).some((r) => r.includes(t)), viskar, 30);
+    if (!fick) fynna(sort, `datorn fick ingen viskning (${viskar})`);
+    else logga(`${sort}: datorn fick viskningen`);
+    await sidor[0].page.screenshot({ path: path.join(mapp, "viskning-dator.png") });
+    await granska(sidor[0].vem, sidor[0].page, "viskningen");
+    // Hem och upp, och krönikan kommer.
+    await sidor[0].page.evaluate(() => {
+      const s = window.djupet.spel();
+      const jag = s.vandrare.find((v) => v.nr === window.djupet.vy().du);
+      window.djupet.onska(`m:${jag.ingang[0]},${jag.ingang[1]}`);
+    });
+    await vantaPa(sidor[0].page, () => {
+      const s = window.djupet.spel();
+      const jag = s.vandrare.find((v) => v.nr === window.djupet.vy().du);
+      return jag.x === jag.ingang[0] && jag.y === jag.ingang[1];
+    }, null, 30);
+    await sidor[0].page.evaluate(() => window.djupet.onska("upp"));
+    for (const s of sidor) if (!(await vantaPa(s.page, kronikanFinns, null, 30))) fynna(s.vem, "ingen krönika efter viskningen");
+    return { viskning: !!fick };
+  }
+
   // Mötet: kortet hos båda, en bild, och gåvorna.
   const motes = text.kort_motet.toLowerCase();
   const motet = [false, false];
@@ -233,6 +270,10 @@ async function prova(sort) {
     else fynna(sort, "telefonen fick inte föremålet");
     await sidor[0].page.evaluate(() => window.djupet.onska("gg:10"));
     await vanta(1500);
+    // En fackla med L till den bredvid (docs/losa-tradar-2.md).
+    await sidor[0].page.evaluate(() => window.djupet.onska("l"));
+    if (await vantaPa(sidor[1].page, () => (window.djupet.spel()?.facklor ?? 0) >= 1, null, 10)) logga(`${sort}: telefonen fick facklan`);
+    else fynna(sort, "telefonen fick inte facklan");
   } else {
     await vanta(3000);
     for (const [i, s] of sidor.entries()) motet[i] = (await s.page.evaluate(stortKort)).includes(motes);
@@ -259,6 +300,9 @@ async function prova(sort) {
 }
 
 const [mote, nara] = await Promise.all([prova("mote"), prova("nara")]);
+// Sidorna från mötet stängs, så att viskningens sidor får ladda.
+for (const ctx of kontexter.splice(0)) await ctx.close().catch(() => {});
+await prova("viskning");
 
 if (mote) {
   for (const [i, m] of mote.motet.entries()) {

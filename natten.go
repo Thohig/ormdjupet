@@ -21,7 +21,10 @@ const uppgangSchakt = "schaktet"
 
 // Nattdata är nattens siffror ur data/natten.json.
 type Nattdata struct {
-	Langder        []int   `json:"langder"` // minuter, 0 för ingen gräns
+	Langder []int `json:"langder"` // minuter, 0 för ingen gräns
+	// ProvMinuter är en längd för webbläsarprovet, som skalet tar emot men
+	// värdsidan inte visar (docs/losa-tradar-2.md).
+	ProvMinuter    int     `json:"prov_minuter"`
 	Forval         int     `json:"forval"`
 	DanetMinuter   float64 `json:"danet_minuter"`
 	DanetFart      float64 `json:"danet_fart"`
@@ -36,6 +39,9 @@ func (d *Nattdata) kontrollera(k *grund.Kontroll) {
 	const fil = "natten.json"
 	if len(d.Langder) == 0 || !slices.Contains(d.Langder, d.Forval) {
 		k.Fel(fil, "langder behöver minst en längd, och forval ska vara en av dem (%d)", d.Forval)
+	}
+	if d.ProvMinuter < 1 || d.ProvMinuter > 10 || slices.Contains(d.Langder, d.ProvMinuter) {
+		k.Fel(fil, "prov_minuter ska vara 1–10 och inte en av längderna (%d)", d.ProvMinuter)
 	}
 	for _, l := range d.Langder {
 		if l < 0 || l > 600 {
@@ -73,7 +79,7 @@ type natt struct {
 // nattMinuter ger nattens längd för valet på värdsidan: ett av valen i
 // datan, annars förvalet.
 func (d *Data) nattMinuter(val int) float64 {
-	if !slices.Contains(d.Natten.Langder, val) {
+	if !slices.Contains(d.Natten.Langder, val) && (val == 0 || val != d.Natten.ProvMinuter) {
 		val = d.Natten.Forval
 	}
 	return float64(val)

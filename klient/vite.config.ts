@@ -33,6 +33,7 @@ const sidor = {
   vardsidan: "vardsida.html",
   skal: "skal.html",
   kortbilder: "kortbilder.html",
+  dekorbilder: "dekorbilder.html",
 };
 
 // version är byggets versionsnummer: början av commiten på GitHub, annars

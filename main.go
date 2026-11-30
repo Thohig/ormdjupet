@@ -32,7 +32,7 @@ func main() {
 	kontrollera := flag.Bool("kontrollera", false, "kontrollera datafilerna och avsluta")
 	oppna := flag.Bool("oppna", false, "öppna värdsidan i webbläsaren när servern har startat")
 	karta := flag.String("karta", "", "rita djupet runt ingångarna för fröet (-fro) som en PNG i filen och avsluta")
-	provmote := flag.String("provmote", "", "provet av mötet (verktyg/motesprov.mjs): ställ den andra vandraren bredvid den första (mote) eller nära bakom en mur (nara) när ni går ner; bara lokalt")
+	provmote := flag.String("provmote", "", "provet av mötet (verktyg/motesprov.mjs): ställ den andra vandraren bredvid den första (mote), nära bakom en mur (nara) eller död nära bakom en mur (viskning) när ni går ner; bara lokalt")
 	sim := flag.Int("simulera", 0, "bygg djupet för så många frön från -fro och skriv hur det blev")
 	mote := flag.String("mote", "ibland", "mötesläget för -karta och -simulera: sallan, ibland eller ofta")
 	rader := flag.Int("rader", 6, "chunkrader åt varje håll från ingångarna för -karta och -simulera")

@@ -448,6 +448,10 @@ func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 	l.vand = nyVandring(k, l.data, l.mote, l.klass)
 	if l.provmote != "" {
 		l.vand.provmote(l.provmote)
+		// Den andra dör när ni går ner, för viskningen (provmote.go).
+		if v := l.vand.V[1]; l.provmote == "viskning" && v != nil {
+			l.vandrarenDor(k, 1, v, "")
+		}
 	}
 	for nr, id := range pers {
 		if v := l.vand.V[nr]; v != nil {
