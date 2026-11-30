@@ -34,18 +34,22 @@ const sokgrans = 20000
 
 // vandrare är en plats i djupet.
 type vandrare struct {
-	Klass  string  `json:"klass"`
-	Liv    int     `json:"liv"`
-	MaxLiv int     `json:"maxLiv"`
-	X      int     `json:"x"`
-	Y      int     `json:"y"`
-	FranX  int     `json:"franX"` // rutan före det senaste steget
-	FranY  int     `json:"franY"`
-	Steg   int     `json:"steg"`           // takten då det senaste steget togs
-	Hall   string  `json:"hall,omitempty"` // går åt det här hållet tills något annat önskas
-	Mal    *[2]int `json:"mal,omitempty"`  // går mot den här rutan
-	Uppe   bool    `json:"uppe,omitempty"`
-	Dod    bool    `json:"dod,omitempty"`
+	Klass  string `json:"klass"`
+	Liv    int    `json:"liv"`
+	MaxLiv int    `json:"maxLiv"`
+	X      int    `json:"x"`
+	Y      int    `json:"y"`
+	FranX  int    `json:"franX"` // rutan före det senaste steget
+	FranY  int    `json:"franY"`
+	Steg   int    `json:"steg"`           // takten då det senaste steget togs
+	Hall   string `json:"hall,omitempty"` // går åt det här hållet tills något annat önskas
+	// Minst är hållet från det senaste g:, tills ett steg åt det hållet är
+	// taget. Ett kort tryck på en piltangent, där sta kommer i samma takt
+	// som g:, ger på så sätt ändå ett steg.
+	Minst string  `json:"minst,omitempty"`
+	Mal   *[2]int `json:"mal,omitempty"` // går mot den här rutan
+	Uppe  bool    `json:"uppe,omitempty"`
+	Dod   bool    `json:"dod,omitempty"`
 
 	// Striden (strid.go): takten för det senaste slaget, den senaste
 	// striden, när vandraren senast träffades och när hen dog; varelsen
@@ -435,9 +439,9 @@ func (v *vandrare) onska(o string) bool {
 	typ, hall, ruta, _ := tolkaOnskan(o)
 	switch typ {
 	case "g":
-		v.Hall, v.Mal = hall, nil
+		v.Hall, v.Mal, v.Minst = hall, nil, hall
 	case "m":
-		v.Hall, v.Mal = "", &ruta
+		v.Hall, v.Mal, v.Minst = "", &ruta, ""
 		if ruta == [2]int{v.X, v.Y} {
 			v.Mal = nil
 		}
@@ -446,7 +450,7 @@ func (v *vandrare) onska(o string) bool {
 	case "upp":
 		if v.paIngangen() {
 			v.Uppe = true
-			v.Hall, v.Mal = "", nil
+			v.Hall, v.Mal, v.Minst = "", nil, ""
 			v.FranX, v.FranY = v.X, v.Y
 			return true
 		}
@@ -469,6 +473,9 @@ func (w *vandring) upptagen(nr, x, y int) bool {
 // väggarna; finns ingen väg glömmer vandraren målet.
 func (w *vandring) nastaRuta(v *vandrare) (int, int, bool) {
 	if d, ok := hallen[v.Hall]; ok {
+		return v.X + d[0], v.Y + d[1], true
+	}
+	if d, ok := hallen[v.Minst]; ok && v.Mal == nil {
 		return v.X + d[0], v.Y + d[1], true
 	}
 	if v.Mal == nil {
@@ -516,6 +523,12 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 		return nil
 	}
 	x, y, ska := w.nastaRuta(v)
+	// Steget för ett kort tryck tas en gång, eller inte alls om det inte
+	// går: mot en mur, en varelse (som då får ett slag) eller den andra.
+	minst := v.Hall == "" && v.Mal == nil && v.Minst != ""
+	if minst || v.Hall == v.Minst {
+		v.Minst = ""
+	}
 	if !ska || !w.djup.Gangbar(x, y) {
 		return nil // väntar, som mot en vägg
 	}

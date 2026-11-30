@@ -26,9 +26,9 @@ var ErrForMangaTakter = errors.New("vandringen tog aldrig slut")
 
 type omgangsdata struct {
 	fas    Fas
-	takt   int            // 1, 2 … under omgången, 0 innan första takten
-	onskan map[int]string // nya önskemål sedan förra takten, på plats
-	nasta  time.Time      // när nästa takt ska avgöras
+	takt   int              // 1, 2 … under omgången, 0 innan första takten
+	onskan map[int][]string // nya önskemål sedan förra takten, på plats, i den ordning de kom
+	nasta  time.Time        // när nästa takt ska avgöras
 	timer  *time.Timer
 	gang   int  // ökar när klockan startas om, så att en gammal timer inget gör
 	pausad bool // ingen människa är ansluten
@@ -66,7 +66,7 @@ func (k *Kvall) StartaOmgang() error {
 	}
 	k.Fro.Borja()
 	gang := k.omgang.gang
-	k.omgang = omgangsdata{fas: FasOmgang, onskan: map[int]string{}, gang: gang}
+	k.omgang = omgangsdata{fas: FasOmgang, onskan: map[int][]string{}, gang: gang}
 	k.spel.BorjaOmgang(k)
 	k.kollaPaus()
 	if !k.omgang.pausad {
@@ -163,12 +163,12 @@ func (k *Kvall) takt() {
 	for _, p := range k.Platser() {
 		if p.AIStyr() && k.spel.ArKvar(k, p) {
 			if onskan := k.spel.AIOnskan(k, p); onskan != "" {
-				o.onskan[p.Nr] = onskan
+				k.koa(p.Nr, onskan)
 			}
 		}
 	}
 	nya := o.onskan
-	o.onskan = map[int]string{}
+	o.onskan = map[int][]string{}
 	if k.spel.Takt(k, nya) {
 		k.avsluta()
 		return
@@ -188,8 +188,20 @@ func (k *Kvall) valjOnskan(kl *Klient, onskan string) {
 		p.Overtagen = false
 		k.handelse(HandelseAterfick, p)
 	}
-	o.onskan[p.Nr] = onskan
+	k.koa(p.Nr, onskan)
 	k.Andrad()
+}
+
+// koa lägger ett önskemål sist i platsens kö till nästa takt. Två
+// önskemål mellan samma takter kommer alltså båda fram, i ordning. Kön
+// håller högst OnskemalPerTakt; kommer fler släpps de äldsta.
+func (k *Kvall) koa(nr int, onskan string) {
+	o := &k.omgang
+	ko := append(o.onskan[nr], onskan)
+	if n := k.regler.OnskemalPerTakt; len(ko) > n {
+		ko = ko[len(ko)-n:]
+	}
+	o.onskan[nr] = ko
 }
 
 // avsluta gör slut på omgången. AI:n släpper de platser den har tagit

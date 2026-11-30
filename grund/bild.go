@@ -19,7 +19,7 @@ import (
 )
 
 // bildversion ändras när bilden ändras så att en gammal inte går att läsa.
-const bildversion = 2
+const bildversion = 3
 
 // Bildbar är det spel som har något eget att spara i ögonblicksbilden.
 // Båda anropas med låset taget.
@@ -46,15 +46,15 @@ type frobild struct {
 }
 
 type kvallsbild struct {
-	Version  int             `json:"version"`
-	Fas      Fas             `json:"fas"`
-	Takt     int             `json:"takt,omitempty"`
-	Onskan   map[int]string  `json:"onskan,omitempty"`
-	AIAntal  int             `json:"aiAntal"`
-	Platser  []platsbild     `json:"platser"`
-	Fro      frobild         `json:"fro"`
-	Spel     json.RawMessage `json:"spel,omitempty"`
-	Franvaro int64           `json:"franvaroMs"`
+	Version  int              `json:"version"`
+	Fas      Fas              `json:"fas"`
+	Takt     int              `json:"takt,omitempty"`
+	Onskan   map[int][]string `json:"onskan,omitempty"`
+	AIAntal  int              `json:"aiAntal"`
+	Platser  []platsbild      `json:"platser"`
+	Fro      frobild          `json:"fro"`
+	Spel     json.RawMessage  `json:"spel,omitempty"`
+	Franvaro int64            `json:"franvaroMs"`
 }
 
 // Bild ger kvällen som JSON. Anropas med låset taget.
@@ -136,7 +136,7 @@ func (k *Kvall) Atersta(raw []byte) error {
 	}
 	if b.Fas == FasOmgang {
 		if k.omgang.onskan == nil {
-			k.omgang.onskan = map[int]string{}
+			k.omgang.onskan = map[int][]string{}
 		}
 		// Takten står pausad tills en människa ansluter (kollaPaus). En
 		// omgång med bara AI-spelare fortsätter.

@@ -1,7 +1,8 @@
 {
-  "_om": "Takten och rörelsen (docs/takten.md). Spelledarens flik avgör världen så många gånger i sekunden, och allt i spelet räknas i takter. En vandrare tar ett steg på så många takter; med 10 takter i sekunden och 3 takter per steg blir det drygt tre rutor i sekunden.",
+  "_om": "Takten och rörelsen (docs/takten.md). Spelledarens flik avgör världen så många gånger i sekunden, och allt i spelet räknas i takter. En vandrare tar ett steg på så många takter; med 10 takter i sekunden och 3 takter per steg blir det drygt tre rutor i sekunden. onskemal_per_takt är hur många önskemål en sida högst får skicka mellan två takter; de kommer fram i ordning, och kommer fler släpps de äldsta (docs/provspelet.md).",
   "takt": {
     "takter_i_sekunden": 10,
-    "takter_per_steg": 3
+    "takter_per_steg": 3,
+    "onskemal_per_takt": 8
   }
 }

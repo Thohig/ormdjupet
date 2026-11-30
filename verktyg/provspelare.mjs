@@ -3,7 +3,8 @@
 // spelledaren. Nere går den åt slumpade håll och till slumpade rutor, går
 // en gång och kommer tillbaka med sin platsnyckel och ser att den får
 // samma plats, och går till sin ingång och upp efter drygt halva tiden. Den
-// räknar takterna och ser att pricken aldrig hoppar mer än en ruta.
+// räknar takterna och ser att pricken aldrig hoppar mer än en ruta, och
+// att ett kort tryck (g: och sta direkt efter) ger högst ett steg.
 // Alla rader den får skrivs till en fil (eller terminalen), och texter som
 // ser trasiga ut märks med MISSTÄNKT och regeln (textkontroll.mjs). Ett fel i kvällen, som en annan plats
 // efter återkomsten, står på en rad som börjar med FEL.
@@ -32,6 +33,8 @@ let fynd = 0;
 let slutat = false;
 let redoGanger = 0; // så många gånger roboten har sett sig själv redo
 let gick = false; // har gått och kommit tillbaka en gång
+let tryck = null; // rutan där roboten gjorde ett kort tryck, tills nästa önskemål
+const tryckSteg = [0, 0]; // korta tryck som gav inget steg och ett steg
 let varRedo = false;
 let vantarRedo = false; // ett Redo är på väg
 let valdeKlass = false;
@@ -271,6 +274,7 @@ function vandringen(g, s) {
   // En gång, efter några sekunder, går roboten och kommer tillbaka.
   if (!gick && nere > 3 + Math.random() * 3) {
     gick = true;
+    tryck = null;
     skriv(`går i takt ${g.takt}`);
     forra = null;
     chunks.clear(); // den som kommer tillbaka får djupet på nytt
@@ -283,6 +287,7 @@ function vandringen(g, s) {
     return;
   }
   if (nere > sekunder * 0.6) {
+    tryck = null;
     // Hem och upp.
     if (jag.x === jag.ingang[0] && jag.y === jag.ingang[1]) {
       if (!bettUpp) skriv("går upp");
@@ -295,8 +300,23 @@ function vandringen(g, s) {
     return;
   }
   if (nu > nastaOnskan) {
+    // Ett kort tryck ger högst ett steg, och vandraren stannar efter det.
+    if (tryck) {
+      const d = Math.abs(jag.x - tryck.x) + Math.abs(jag.y - tryck.y);
+      if (d > 1) fel(`gick ${d} rutor efter ett kort tryck från ${tryck.x},${tryck.y}`);
+      else tryckSteg[d]++;
+      tryck = null;
+    }
     nastaOnskan = nu + 600 + Math.random() * 1400;
     const r = Math.random();
+    if (r >= 0.9 && r < 0.96) {
+      // Ett kort tryck: g: och sta innan nästa takt.
+      tryck = { x: jag.x, y: jag.y };
+      nastaOnskan = nu + 1500;
+      skicka({ t: "onskan", onskan: "g:" + "nosv"[Math.floor(Math.random() * 4)] });
+      skicka({ t: "onskan", onskan: "sta" });
+      return;
+    }
     let o = "sta";
     if (r < 0.45) o = "g:" + "nosv"[Math.floor(Math.random() * 4)];
     else if (r < 0.7 && r >= 0.65) o = "r:" + ["fara", "pil", "halsning"][Math.floor(Math.random() * 3)];
@@ -329,6 +349,7 @@ function sluta() {
   const perSek = tid > 0 ? (takter * 1000) / tid : 0;
   if (tid > 2000 && perSek < 8) fel(`bara ${perSek.toFixed(1)} takter i sekunden`);
   const slutet = vandrade ? "vandringen tog slut" : "vandringen pågår";
+  skriv(`korta tryck: ${tryckSteg[1]} gav ett steg, ${tryckSteg[0]} inget (mot en mur eller annat)`);
   skriv(`RESULTAT plats ${nr}, redo ${redoGanger} gånger, ${perSek.toFixed(1)} takter/s, ${slutet}, ${fynd} fynd`);
   ut.end(() => process.exit(fynd ? 1 : 0));
 }

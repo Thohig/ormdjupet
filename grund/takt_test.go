@@ -1,6 +1,7 @@
 package grund
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -33,6 +34,36 @@ func TestDetSenasteOnskemaletGaller(t *testing.T) {
 	takter(k, 2)
 	if s.historia[0] != "0:-1" || s.historia[2] != "0:-1" {
 		t.Fatalf("historien: %v", s.historia)
+	}
+}
+
+func TestOnskemalenKommerIOrdning(t *testing.T) {
+	k, s := provkvall(t, Regler{})
+	a := ny(t, k, false).anslut("")
+	starta(t, k)
+	a.onska("h")
+	a.onska("sta")
+	a.onska("v")
+	takter(k, 1)
+	if got := strings.Join(s.ko[0], ","); got != "h,sta,v" {
+		t.Fatalf("kön till takten: %q", got)
+	}
+	takter(k, 1)
+	if len(s.ko[0]) != 0 {
+		t.Fatalf("kön tömdes inte: %v", s.ko[0])
+	}
+}
+
+func TestKonHallerGransen(t *testing.T) {
+	k, s := provkvall(t, Regler{OnskemalPerTakt: 3})
+	a := ny(t, k, false).anslut("")
+	starta(t, k)
+	for _, o := range []string{"h", "v", "h", "sta", "v"} {
+		a.onska(o)
+	}
+	takter(k, 1)
+	if got := strings.Join(s.ko[0], ","); got != "h,sta,v" {
+		t.Fatalf("de äldsta skulle släppas: %q", got)
 	}
 }
 

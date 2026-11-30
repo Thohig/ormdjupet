@@ -140,7 +140,7 @@ senare steg fylls i när stegen byggs.
 - **takten** (`grund/takt.go`): spelledarens flik avgör världen tio
   gånger i sekunden. En **takt** är ett sådant avgörande, och allt i
   spelet räknas i takter. Det man vill göra är ett **önskemål** som tas
-  emot mellan takterna: gå åt ett håll (`g:n`), gå till en ruta
+  emot mellan takterna, i den ordning de kom (`data/takt.json`): gå åt ett håll (`g:n`), gå till en ruta
   (`m:x,y`), stanna (`sta`) och gå upp (`upp`). Ett **steg** tar tre
   takter (`data/takt.json`), och pricken **glider** mellan rutorna.
 - **djupet** (`djupet.go`): världen, i **chunks** på 32 × 32 **rutor**,
@@ -368,3 +368,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   landmärkena, färdigritade platser med namn. Allt är byggt.
 - [docs/lobbyn.md](docs/lobbyn.md): lobbyn som trappans topp i 3D, med
   de två vandrarna och deras facklor. Allt är byggt.
+- [docs/provspelet.md](docs/provspelet.md): det provspelet hittade:
+  önskemålen som försvinner mellan takterna, skärmen på telefonen,
+  svar när inget händer, reläet, och Tjuven och AI:n som ger upp.
+  Godkänd 2026-11-30; byggs.
