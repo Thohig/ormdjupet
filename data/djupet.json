@@ -101,6 +101,12 @@
     },
     "_stangda": "stangd_port är chansen att en port är stängd, men bara där kanten har minst två och alltid så att en är öppen. stangda är hur ofta varje sort lottas: rasad, låst från andra sidan eller gömd (ser ut som vägg).",
     "stangd_port": 0.1,
-    "stangda": { "rasad": 1, "last": 1, "gomd": 1 }
+    "stangda": { "rasad": 1, "last": 1, "gomd": 1 },
+    "_uppgangar": "Vägarna upp (uppgangar.go, docs/natten.md): chans är chansen att en chunk lottar en uppgång, från så många chunks från närmaste ingång och utåt; ingen ligger i en ingångschunk eller bredvid en, och av två grannar som lottar en får den med lägst tal den. sorter är sorten i varje tema: trappan (den gamla trappan), repet eller rotterna. Uppgången ligger på golv med golv runt om, inte i en plats eller vid en kista. sken är hur många rutor dagsljuset ner genom den lyser upp, som skenet (docs/miljoerna-b.md).",
+    "uppgangar": {
+      "chans": [{ "fran": 2, "chans": 0.9 }, { "fran": 5, "chans": 0.35 }],
+      "sken": 2,
+      "sorter": { "salarna": "trappan", "kryptorna": "trappan", "gruvan": "repet", "grottorna": "rotterna", "svampdjupet": "rotterna" }
+    }
   }
 }

@@ -55,6 +55,7 @@ const (
 	delTema
 	delStamning
 	delPlats
+	delUppgang
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -80,6 +81,8 @@ type Djupdata struct {
 	// två, och Stangda hur ofta varje sort lottas.
 	StangdPort float64            `json:"stangd_port"`
 	Stangda    map[string]float64 `json:"stangda"`
+	// Uppgangar är vägarna upp i djupet (uppgangar.go).
+	Uppgangar Uppgangsdata `json:"uppgangar"`
 }
 
 // Salardata är siffrorna för salar: hur många rum, hur stora, och
@@ -135,6 +138,8 @@ type Chunk struct {
 	// Plats är landmärket i chunken och dess ruta, nil för ingen
 	// (platser.go).
 	Plats *ChunkPlats
+	// Uppgang är chunkens väg upp, nil för ingen (uppgangar.go).
+	Uppgang *ChunkUppgang
 }
 
 // Hållen en fackla vetter åt. Kameran tittar från sydost, så facklorna
@@ -501,6 +506,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	var plats *ChunkPlats
 	var platsLosa [][2]int
 	var platsDekor []ChunkDekor
+	var uppgang *ChunkUppgang
 	if ingang {
 		b.satt(n/2, n/2, rutaTrappa)
 	} else {
@@ -509,6 +515,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 		}
 		dj.lagKlyftor(b, t, punkter)
 		dj.lagVatten(b, t, punkter)
+		uppgang = dj.lagUppgang(b, t, dj.slump(delUppgang, int64(cx), int64(cy), 1))
 	}
 	losa := append(dj.losaFacklor(b, cx, cy), platsLosa...)
 	c := &Chunk{
@@ -517,6 +524,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	}
 	c.Dekor = append(dj.lottaDekor(b, t, losa, c.Fallor), platsDekor...)
 	c.Plats = plats
+	c.Uppgang = uppgang
 	return c
 }
 
@@ -770,6 +778,7 @@ func (d *Djupdata) kontrollera(k *grund.Kontroll) {
 	if summa <= 0 {
 		k.Fel(fil, "stangda: minst en sort behöver en vikt över 0")
 	}
+	d.Uppgangar.kontrollera(k, d.Teman)
 }
 
 // kontrolleraSalar letar efter siffror för salar som generatorn inte

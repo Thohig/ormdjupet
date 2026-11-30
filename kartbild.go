@@ -33,6 +33,9 @@ var (
 
 // kartomrade ger chunkarna kartan visar: två kolumner utanför ingångarna
 // och rader rader åt varje håll från dem.
+// uppgangFarg är vägarna upp på bilden.
+var uppgangFarg = color.RGBA{236, 240, 250, 255}
+
 func (dj *Djup) kartomrade(rader int) (cx0, cy0, cx1, cy1 int) {
 	return dj.ingangX[0] - 2, min(dj.ingangY[0], dj.ingangY[1]) - rader, dj.ingangX[1] + 2, max(dj.ingangY[0], dj.ingangY[1]) + rader
 }
@@ -91,6 +94,24 @@ func ritaKarta(dj *Djup, w io.Writer, rader, punkter int, golvfarg map[string]co
 				for d := range punkter {
 					bild.SetRGBA(px+d, py+punkter/2, facklansFarg)
 					bild.SetRGBA(px+punkter/2, py+d, facklansFarg)
+				}
+			}
+		}
+	}
+	// Vägarna upp, som en ljus ruta med en ram (uppgangar.go).
+	for cy := cy0; cy <= cy1; cy++ {
+		for cx := cx0; cx <= cx1; cx++ {
+			u := dj.Chunk(cx, cy).Uppgang
+			if u == nil {
+				continue
+			}
+			px, py := ((cx-cx0)*n+u.X-1)*punkter, ((cy-cy0)*n+u.Y-1)*punkter
+			for dy := range 3 * punkter {
+				for dx := range 3 * punkter {
+					kant := dx == 0 || dy == 0 || dx == 3*punkter-1 || dy == 3*punkter-1
+					if kant || dx >= punkter && dx < 2*punkter && dy >= punkter && dy < 2*punkter {
+						bild.SetRGBA(px+dx, py+dy, uppgangFarg)
+					}
 				}
 			}
 		}

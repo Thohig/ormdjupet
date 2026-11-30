@@ -225,19 +225,21 @@ type spelarvy struct {
 	Fackla        float64     `json:"fackla"`              // hur mycket som är kvar av den egna facklan, 0–1
 	Facklor       int         `json:"facklor"`             // släckta facklor i packningen
 	FacklorMax    int         `json:"facklorMax,omitempty"`
-	Radie         int         `json:"radie,omitempty"`    // hur långt den egna facklan lyser
-	KanTa         bool        `json:"kanTa,omitempty"`    // den egna vandraren står framför en väggfackla
-	KanOppna      bool        `json:"kanOppna,omitempty"` // den egna vandraren står vid en kista
-	Oppnar        float64     `json:"oppnar,omitempty"`   // hur långt den har kommit med kistan, 0–1
-	Tittar        *int        `json:"tittar,omitempty"`   // vandraren en åskådare följer
-	Provlage      bool        `json:"provlage,omitempty"` // båda platserna får vara AI-vandrare
-	Sken          [][2]int    `json:"sken,omitempty"`     // facklor man ser på avstånd utan att se den som bär dem
-	Senast        *senast     `json:"senast,omitempty"`   // var och när man senast såg den andra (pergamentet.go)
-	Nalar         []nal       `json:"nalar,omitempty"`    // nålarna man har satt på pergamentet
-	Spar          []sparvy    `json:"spar,omitempty"`     // den andras fotspår där man ser (sparen.go)
-	Uppsatta      []uppsattvy `json:"uppsatta,omitempty"` // facklorna vandrarna har satt upp, nära
-	KanSatta      bool        `json:"kanSatta,omitempty"` // F sätter upp en fackla på muren
-	Tecken        []teckenvy  `json:"tecken,omitempty"`   // tecknen man har ristat eller sett, nära
+	Radie         int         `json:"radie,omitempty"`     // hur långt den egna facklan lyser
+	KanTa         bool        `json:"kanTa,omitempty"`     // den egna vandraren står framför en väggfackla
+	KanOppna      bool        `json:"kanOppna,omitempty"`  // den egna vandraren står vid en kista
+	PaUppgang     bool        `json:"paUppgang,omitempty"` // den egna vandraren står på en väg upp (uppgangar.go)
+	Hem           *[2]int     `json:"hem,omitempty"`       // den närmaste väg upp den egna vandraren känner till
+	Oppnar        float64     `json:"oppnar,omitempty"`    // hur långt den har kommit med kistan, 0–1
+	Tittar        *int        `json:"tittar,omitempty"`    // vandraren en åskådare följer
+	Provlage      bool        `json:"provlage,omitempty"`  // båda platserna får vara AI-vandrare
+	Sken          [][2]int    `json:"sken,omitempty"`      // facklor man ser på avstånd utan att se den som bär dem
+	Senast        *senast     `json:"senast,omitempty"`    // var och när man senast såg den andra (pergamentet.go)
+	Nalar         []nal       `json:"nalar,omitempty"`     // nålarna man har satt på pergamentet
+	Spar          []sparvy    `json:"spar,omitempty"`      // den andras fotspår där man ser (sparen.go)
+	Uppsatta      []uppsattvy `json:"uppsatta,omitempty"`  // facklorna vandrarna har satt upp, nära
+	KanSatta      bool        `json:"kanSatta,omitempty"`  // F sätter upp en fackla på muren
+	Tecken        []teckenvy  `json:"tecken,omitempty"`    // tecknen man har ristat eller sett, nära
 	Teckenlista   []Teckentyp `json:"teckenlista,omitempty"`
 	Ljud          []ljudvy    `json:"ljud,omitempty"` // de senaste ljuden genom väggarna
 	Kort          []spelkort  `json:"kort,omitempty"` // de senaste spelkorten (spelkort.go)
@@ -284,6 +286,8 @@ type chunkvy struct {
 	// med sitt namn (platser.go).
 	Dekor []ChunkDekor `json:"dekor,omitempty"`
 	Plats *platsvy     `json:"plats,omitempty"`
+	// Uppgang är chunkens väg upp (uppgangar.go).
+	Uppgang *ChunkUppgang `json:"uppgang,omitempty"`
 }
 
 // chunkRadie är hur många chunks åt varje håll från den egna vandraren
@@ -552,10 +556,11 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 					v.Hall, v.Minst = "", ""
 				} else {
 					v.Anfaller = 0
-					if o == "upp" && !v.paIngangen() {
+					kanUpp := l.vand.paUppgang(v)
+					if o == "upp" && !kanUpp {
 						l.svara(p, v, takt, "logg_inte_ingangen")
 					}
-					if v.onska(o) {
+					if v.onska(o, kanUpp) {
 						v.UppeTakt = takt
 						l.logga("logg_upp", "namn", p.Namn, "guld", strconv.Itoa(v.Guld))
 						l.kortUr(v, "uppe", kortrad{l.data.Text("rad_uppe", "guld", strconv.Itoa(v.Guld)), "gold"})
@@ -609,6 +614,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	l.loggaSedda()
 	l.loggaTeman()
 	l.loggaPlatser()
+	l.loggaUppgangar()
 	l.kollaMotet(k)
 	if takt%600 == 0 {
 		l.glomStangda()
@@ -735,6 +741,11 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 	v.Fackla = float64(jag.Fackla) / float64(max(1, l.data.takter(l.data.Sikten.Brinntid)))
 	v.Facklor, v.FacklorMax, v.Radie = jag.Facklor, l.data.Sikten.FacklorMax, jag.radie(l.data)
 	_, v.KanTa = l.vand.vaggfackla(jag)
+	v.PaUppgang = !jag.Uppe && !jag.Dod && l.vand.paUppgang(jag)
+	if !jag.Uppe && !jag.Dod {
+		hem := jag.hem()
+		v.Hem = &hem
+	}
 	_, _, v.KanOppna = l.vand.kistaNara(jag)
 	if o := jag.Oppnar; o != nil && o.Klar > o.Start {
 		v.Oppnar = float64(takt-o.Start) / float64(o.Klar-o.Start)
@@ -824,7 +835,7 @@ func (l *lobby) chunkvy(v *vandrare, x, y int) chunkvy {
 	if p := c.Plats; p != nil {
 		plats = &platsvy{*p, l.data.platsNamn(p.ID)}
 	}
-	return chunkvy{x, y, c.Sort, c.Tema, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, v.avritatBitar(dj.n, x, y), c.Dekor, plats}
+	return chunkvy{x, y, c.Sort, c.Tema, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, v.avritatBitar(dj.n, x, y), c.Dekor, plats, c.Uppgang}
 }
 
 // tillLobbyn tar kvällen från slutet till lobbyn. Anropas med låset taget.

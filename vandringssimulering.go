@@ -51,6 +51,10 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		}
 		perP := map[string]*perPers{}
 		dodaKlass, allaKlass := map[string]int{}, map[string]int{}
+		// Var de gick upp, och hur långt det var hem när de vände
+		// (uppgangar.go).
+		uppVid := map[string]int{}
+		var hemAvst []int
 		nytt := func() grund.Spel {
 			l := nyLobby(d, 1)
 			l.mote, l.provlage, l.provPers = mote, true, provPers
@@ -109,7 +113,18 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 				if v.Morker {
 					morker++
 				}
+				if v.AIVande != nil {
+					hemAvst = append(hemAvst, v.AIHemAvst)
+				}
 				if v.Uppe {
+					switch sort := l.vand.djup.uppgangVid(v.X, v.Y); {
+					case [2]int{v.X, v.Y} == v.Ingang:
+						uppVid["egen"]++
+					case sort == uppgangIngang:
+						uppVid["andras"]++
+					default:
+						uppVid[sort]++
+					}
 					uppburna += len(v.Ryggsack) + len(v.Pa)
 					pa += len(v.Pa)
 				}
@@ -159,6 +174,8 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		fmt.Fprintf(ut, "  Utan att följa spår möttes de i %d av %d (%.0f %%).\n", motesUtan, antal, 100*float64(motesUtan)/float64(antal))
 		fmt.Fprintf(ut, "  AI:n ristade %d tecken, satte upp %d facklor, gav %d och följde spår eller ljud %d gånger.\n", ristade, satteUpp, gav, foljde)
 		fmt.Fprintf(ut, "  Vände hem: för flykt %d gånger, för facklorna %d och längst bort %d.\n", vande["flykt"], vande["facklor"], vande["langst"])
+		fmt.Fprintf(ut, "  Gick upp vid den egna ingången %d gånger, den andras %d, trappan %d, repet %d och rötterna %d.\n", uppVid["egen"], uppVid["andras"], uppVid["trappan"], uppVid["repet"], uppVid["rotterna"])
+		fmt.Fprintf(ut, "  Rutor till den närmaste vägen upp när AI:n vände: %s.\n", spann(hemAvst))
 		fmt.Fprintf(ut, "  Kom halvvägs till den andras ingång: %d av %d vandrare, båda i %d vandringar.\n", over, 2*antal, bada)
 		fmt.Fprintf(ut, "  Stegen i varje tema: %s.\n", andelar(temaSteg, d.Djupet.Teman))
 		fmt.Fprintf(ut, "  Längst från ingången, i rutor: %s.\n", spann(langst))

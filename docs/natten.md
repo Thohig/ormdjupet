@@ -1,7 +1,8 @@
 # Plan: vägarna upp och natten
 
 Användaren valde den här riktningen 2026-11-30, bland förslagen om ett
-annat mål än att gå hem med guld. Inget är byggt än.
+annat mål än att gå hem med guld. Del 1, vägarna upp, är byggd
+(`uppgangar.go`); natten väntar.
 
 Två saker gör slutet på en vandring tråkigt i dag:
 
@@ -32,6 +33,12 @@ Generatorn lägger ut dem i djupet, och sorten följer temat:
   en chunk efter avståndet från närmaste ingång, glesare längre bort; att
   två uppgångar aldrig ligger i grannchunkar; och sorten för varje tema.
   Ingen uppgång läggs i en ingångschunk eller i ett landmärke.
+- **Hur tätt:** att två grannar aldrig båda har en uppgång gör att det
+  blir högst ungefär en på nio chunks, även när varje chunk lottar en.
+  Med chansen 0,9 från två chunks och 0,35 från fem blir det en på nio
+  till tio, och den närmaste ligger sällan mer än två chunks bort.
+- **Dagsljuset** ner genom en uppgång lyser upp rutorna runt den för
+  sikten (`sken` i `uppgangar`), som skenet i `docs/miljoerna-b.md`.
 - **Generatorn** lägger uppgången på golvet i ett rum eller en grotta,
   inte i en dörr eller korridor, så att allt i chunken hänger ihop som
   förut. Den byggs från fröet, så den behöver inte sparas i bilden.
@@ -47,7 +54,11 @@ Generatorn lägger ut dem i djupet, och sorten följer temat:
   - **Pilen hem** pekar mot den närmaste uppgång man har sett, inte mot
     ingången.
 - **AI:n** vänder hem mot den närmaste uppgång den har sett, och
-  `langst_bort` räknas därifrån. Tecknet ”hem” räknas på samma sätt.
+  facklorna räknas mot den. `langst_bort` och tecknet ”hem” räknas
+  däremot från den egna ingången som förut: räknat från den närmaste
+  uppgången gick AI:n allt längre bort i simuleringen (högst 758 rutor i
+  stället för 257), dog ungefär dubbelt så ofta och mötte den andra mer
+  sällan.
 - **Krönikan** säger var man gick upp (”Gick upp längs rötterna i
   svampdjupet.”), och uppgången står på krönikans karta.
 

@@ -17,7 +17,7 @@
     "slapp_radie": 3,
     "_murar": "Murarnas höjd i rutor.",
     "murhojd": 0.55,
-    "_farger": "Färgerna. teman är hur varje tema i djupet.json ser ut (docs/miljoerna.md): golvet, murarnas sidor och toppar, berget bakom murarna, och mönstren: golv_monster är plattor, kullersten eller jord, och mur_monster murverk eller berg. dekor är dekorens färger (klient/src/dekor.ts), en eller flera per typ, vatten det grunda och djupa vattnet, klyfta klyftornas kanter och botten, och sken färgen på det som lyser (docs/miljoerna-b.md).",
+    "_farger": "Färgerna. teman är hur varje tema i djupet.json ser ut (docs/miljoerna.md): golvet, murarnas sidor och toppar, berget bakom murarna, och mönstren: golv_monster är plattor, kullersten eller jord, och mur_monster murverk eller berg. dekor är dekorens färger (klient/src/dekor.ts), en eller flera per typ, vatten det grunda och djupa vattnet, klyfta klyftornas kanter och botten, sken färgen på det som lyser (docs/miljoerna-b.md), och uppgang vägarna upp (docs/natten.md): dagsljuset ner genom dem, repet, hinken och rötterna.",
     "farger": {
       "bakgrund": "#0b0a0e",
       "teman": {
@@ -47,6 +47,7 @@
         "faror": ["#3a342e"]
       },
       "sken": { "jattesvamp": "#5ad4b0", "kristall": "#7cc4ff" },
+      "uppgang": { "ljus": "#dfe8f4", "rep": "#9a7a50", "hink": "#5a4a3a", "rot": "#5c4430" },
       "vatten": { "grunt": "#3f7f8c", "djupt": "#173a52" },
       "klyfta": { "kant": "#3a332d", "botten": "#050407" },
       "ras": "#6e5e4c",
@@ -63,7 +64,7 @@
     "manljus": 0.15,
     "_trogt": "Tar en bildruta längre än så många millisekunder (median) slås konturerna och skuggorna av och upplösningen sänks.",
     "trogt_ms": 40,
-    "_minikartan": "Minikartan nere till höger (klient/src/minikartan.ts, docs/pergamentet.md). storlek är sidan i punkter, storlek_smal på en smal skärm, och radie hur många rutor från vandraren den visar. Den ritas från det man har sett: golvet, murarna som gränsar till golv, kistorna (oppnad när den har öppnats), fällorna, den egna ingången, och en pil hem i kanten när ingången ligger utanför.",
+    "_minikartan": "Minikartan nere till höger (klient/src/minikartan.ts, docs/pergamentet.md). storlek är sidan i punkter, storlek_smal på en smal skärm, och radie hur många rutor från vandraren den visar. Den ritas från det man har sett: golvet, murarna som gränsar till golv, kistorna (oppnad när den har öppnats), fällorna, den egna ingången, vägarna upp man har sett (uppgang), och en pil hem i kanten när den närmaste vägen upp ligger utanför.",
     "minikartan": {
       "storlek": 150,
       "storlek_smal": 104,
@@ -81,6 +82,7 @@
         "kista": "#e0b04a",
         "oppnad": "#7a6a48",
         "falla": "#d0503f",
+        "uppgang": "#f2eed2",
         "kant": "#c9b48a"
       }
     },
@@ -112,7 +114,8 @@
         "ras": "#7a5230",
         "galler": "#2f5f8a",
         "kista": "#a8741c",
-        "falla": "#a8321f"
+        "falla": "#a8321f",
+        "uppgang": "#2f6a8a"
       }
     }
   }

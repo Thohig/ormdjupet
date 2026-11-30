@@ -302,7 +302,7 @@ func TestGaUppOchSlutet(t *testing.T) {
 	}
 	onska(t, b, k, "g:n")
 	takter(k, 2*l.data.Takt.TakterPerSteg)
-	if w := vandrareNr(k, l, 1); w.paIngangen() {
+	if w := vandrareNr(k, l, 1); [2]int{w.X, w.Y} == w.Ingang {
 		t.Fatal("b gick inte från sin ingång")
 	}
 	onska(t, b, k, "upp") // inte på ingången

@@ -242,3 +242,65 @@ export function dekorDelar(delar: Map<string, THREE.BufferGeometry[]>, d: Dekorv
     delar.set(k, ut);
   }
 }
+
+// uppgangFigur är en väg upp i djupet (uppgangar.go, docs/natten.md), på
+// rutan (x, z): den gamla trappan i sten som vindlar upp i taket, repet
+// som hänger ner i ett schakt med en hink, eller rötterna mot ett hål där
+// det dagas. Ett svagt dagsljus faller ner genom den.
+// mat ger kartans material för en färg, så att figuren följer sikten.
+export function uppgangFigur(
+  x: number, z: number, sort: string, sten: THREE.Material,
+  farger: { ljus: string; rep: string; hink: string; rot: string }, mat: (farg: string) => THREE.Material,
+): THREE.Group {
+  const g = new THREE.Group();
+  g.position.set(x + 0.5, 0, z + 0.5);
+  const lagg = (geo: THREE.BufferGeometry, m: THREE.Material) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.castShadow = mesh.receiveShadow = true;
+    g.add(mesh);
+    return mesh;
+  };
+  const enkel = mat;
+  if (sort === "trappan") {
+    // Steg i en spiral runt en pelare, upp i mörkret.
+    lagg(new THREE.CylinderGeometry(0.08, 0.1, 2.4, 8).translate(0, 1.2, 0), sten);
+    for (let i = 0; i < 9; i++) {
+      const v = i * 0.75;
+      const steg = new THREE.BoxGeometry(0.36, 0.08, 0.2);
+      steg.translate(0.24, 0.1 + i * 0.24, 0);
+      steg.rotateY(v);
+      lagg(steg, sten);
+    }
+  } else if (sort === "repet") {
+    // Ett schakt i taket, repet ner och en hink på golvet.
+    lagg(new THREE.CylinderGeometry(0.015, 0.015, 3, 5).translate(0.05, 1.6, 0), enkel(farger.rep));
+    const hink = new THREE.CylinderGeometry(0.12, 0.09, 0.18, 10, 1, true);
+    hink.translate(0.05, 0.09, 0);
+    lagg(hink, enkel(farger.hink));
+    lagg(new THREE.TorusGeometry(0.11, 0.008, 4, 12, Math.PI).translate(0.05, 0.18, 0), enkel(farger.rep));
+    const ring = new THREE.RingGeometry(0.3, 0.45, 12);
+    ring.rotateX(-Math.PI / 2);
+    ring.translate(0, 0.01, 0);
+    lagg(ring, enkel(farger.hink));
+  } else {
+    // Rötter som klättrar ihop mot ett hål.
+    const rot = enkel(farger.rot);
+    for (let i = 0; i < 5; i++) {
+      const v = (i / 5) * Math.PI * 2;
+      const r = new THREE.CylinderGeometry(0.03, 0.07, 2.2, 6);
+      r.translate(0, 1.1, 0);
+      r.rotateX(0.32);
+      r.rotateY(v);
+      r.translate(Math.cos(v) * -0.05, 0, Math.sin(v) * -0.05);
+      lagg(r, rot);
+    }
+  }
+  // Dagsljuset, en svag pelare ovanifrån.
+  const ljus = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35, 0.55, 6, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color: farger.ljus, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
+  );
+  ljus.position.y = 3;
+  g.add(ljus);
+  return g;
+}

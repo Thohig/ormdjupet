@@ -68,6 +68,9 @@ type vandrare struct {
 	// Oppnar är kistan vandraren håller på att öppna (skatter.go).
 	Oppnar *oppning `json:"oppnar,omitempty"`
 	Ingang [2]int   `json:"ingang"`
+	// Uppgangar är vägarna upp vandraren har sett, utom den egna ingången
+	// (uppgangar.go).
+	Uppgangar [][2]int `json:"uppgangar,omitempty"`
 
 	// AI-kamraten: personligheten (ai.go), takten när den väljer en ny
 	// ruta; -1 medan den är på väg. Hem gör den när facklorna inte räcker
@@ -93,8 +96,10 @@ type vandrare struct {
 	AIFoljde     int `json:"aiFoljde,omitempty"`
 	AILaste      int `json:"aiLaste,omitempty"` // tecken den andra ristade som AI:n läste
 	AIBackade    int `json:"aiBackade,omitempty"`
-	// Varför AI:n vände hem: flykt, facklorna eller längst bort.
-	AIVande map[string]int `json:"aiVande,omitempty"`
+	// Varför AI:n vände hem: flykt, facklorna eller längst bort, och hur
+	// långt det var till den närmaste vägen upp när den vände senast.
+	AIVande   map[string]int `json:"aiVande,omitempty"`
+	AIHemAvst int            `json:"aiHemAvst,omitempty"`
 
 	// Sett är det vandraren har sett, en bitmask per chunk (sikt.go).
 	Sett map[string][]uint64 `json:"sett,omitempty"`
@@ -180,8 +185,6 @@ type vandrare struct {
 	kort     []spelkort
 	sparKort int
 }
-
-func (v *vandrare) paIngangen() bool { return [2]int{v.X, v.Y} == v.Ingang }
 
 // vandring är en vandring i djupet. Djupet själv sparas inte; det byggs
 // igen från fröet och mötesläget.
@@ -438,7 +441,8 @@ func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 
 // onska tar ett önskemål som redan är kontrollerat. Svarar sant när
 // vandraren gick upp.
-func (v *vandrare) onska(o string) bool {
+// kanUpp är sant när vandraren står på en uppgång (uppgangar.go).
+func (v *vandrare) onska(o string, kanUpp bool) bool {
 	typ, hall, ruta, _ := tolkaOnskan(o)
 	switch typ {
 	case "g":
@@ -451,7 +455,7 @@ func (v *vandrare) onska(o string) bool {
 	case "sta":
 		v.Hall, v.Mal = "", nil
 	case "upp":
-		if v.paIngangen() {
+		if kanUpp {
 			v.Uppe = true
 			v.Hall, v.Mal, v.Minst = "", nil, ""
 			v.FranX, v.FranY = v.X, v.Y
@@ -635,6 +639,7 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 			v.AIVande["facklor"]++
 		}
 		v.Mal = nil
+		v.AIHemAvst = avstand([2]int{v.X, v.Y}, v.hem())
 		// Den ristar varför den vänder (sparen.go).
 		v.aiRista = "hem"
 		if flyr {
@@ -670,7 +675,7 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 		return o
 	}
 	if v.AIHem {
-		if v.paIngangen() {
+		if w.paUppgang(v) {
 			// Den som flydde vilar vid ingången tills liven är tillbaka,
 			// och går sedan ut igen, högst ut_igen gånger.
 			if utIgen {
@@ -678,8 +683,9 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 			}
 			return "upp"
 		}
-		if v.Mal == nil || *v.Mal != v.Ingang {
-			return fmt.Sprintf("m:%d,%d", v.Ingang[0], v.Ingang[1])
+		// Hem är den närmaste väg upp den har sett (uppgangar.go).
+		if hem := v.hem(); v.Mal == nil || *v.Mal != hem {
+			return fmt.Sprintf("m:%d,%d", hem[0], hem[1])
 		}
 		return ""
 	}
@@ -748,11 +754,15 @@ func (w *vandring) aiMotstandare(nr int, v *vandrare, d *Data, hem bool) int {
 // dagsAttVanda är sant när det som är kvar av facklorna, med marginal,
 // bara räcker till vägen hem.
 func (w *vandring) dagsAttVanda(v *vandrare, d *Data) bool {
+	// Längst bort räknas från den egna ingången, så att AI:n inte går allt
+	// längre bort för varje väg upp den hittar; vägen hem är den närmaste
+	// väg upp den har sett (uppgangar.go).
 	if avstand([2]int{v.X, v.Y}, v.Ingang) >= v.pers(d).LangstBort {
 		return true
 	}
+	h := v.hem()
 	kvar := v.Fackla + v.Facklor*d.takter(d.Sikten.Brinntid)
-	hem := float64(avstand([2]int{v.X, v.Y}, v.Ingang))*1.4 + 10
+	hem := float64(avstand([2]int{v.X, v.Y}, h))*1.4 + 10
 	return float64(kvar) <= hem*float64(d.Takt.TakterPerSteg)*v.pers(d).Marginal
 }
 

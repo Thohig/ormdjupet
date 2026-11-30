@@ -1,9 +1,10 @@
 // Minikartan (docs/pergamentet.md): ett runt fält nere till höger som visar
 // det man har sett runt vandraren, med norr uppåt. Golvet man ser just nu är
 // ljust och det man minns mörkare; det okända syns inte. Kistorna, fällorna
-// man känner till och den egna ingången har små märken, den andra syns bara
-// när hen syns, och skenet från hens fackla som ett sken vid kanten. Ligger
-// ingången utanför fältet pekar en pil i kanten hem.
+// man känner till, den egna ingången och vägarna upp man har sett har små
+// märken, den andra syns bara när hen syns, och skenet från hens fackla som
+// ett sken vid kanten. Ligger den närmaste vägen upp utanför fältet pekar en
+// pil i kanten hem.
 import kartan from "../../data/kartan.json";
 import { platsfarg } from "./farger";
 import type { Kartlage } from "./platt";
@@ -146,6 +147,14 @@ export class Minikartan {
     const n = l.chunkSida;
     for (let cy = Math.floor((jag.y - R) / n); cy <= Math.floor((jag.y + R) / n); cy++) {
       for (let cx = Math.floor((jag.x - R) / n); cx <= Math.floor((jag.x + R) / n); cx++) {
+        // Vägen upp, som en liten trappa i dagsljusets färg.
+        const u = m.chunken(cx, cy)?.uppgang;
+        if (u && m.harSett(cx * n + u.x, cy * n + u.y)) {
+          const [sx, sy] = skarm(cx * n + u.x, cy * n + u.y);
+          c.strokeStyle = F.uppgang;
+          c.lineWidth = 1.5;
+          for (const b of [r * 1.1, r * 0.5]) c.strokeRect(sx - b, sy - b, b * 2, b * 2);
+        }
         for (const [kx, ky] of m.chunken(cx, cy)?.kistor ?? []) {
           const x = cx * n + kx, y = cy * n + ky;
           if (!m.harSett(x, y)) continue;
@@ -235,13 +244,15 @@ export class Minikartan {
     c.restore();
     c.restore();
 
-    // Kanten, och pilen hem när ingången ligger utanför fältet.
+    // Kanten, och pilen hem när vägen upp ligger utanför fältet.
     c.beginPath();
     c.arc(mitt, mitt, mitt - 1, 0, Math.PI * 2);
     c.strokeStyle = F.kant;
     c.lineWidth = 1.5;
     c.stroke();
-    const hx = ix - jag.x, hy = iy - jag.y;
+    // Pilen pekar mot den närmaste väg upp man har sett (uppgangar.go).
+    const [hemx, hemy] = l.hem ?? jag.ingang;
+    const hx = hemx - jag.x, hy = hemy - jag.y;
     if (!jag.uppe && Math.hypot(hx, hy) > R - 1) {
       const h = Math.atan2(hy, hx);
       c.save();

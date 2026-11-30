@@ -61,6 +61,11 @@ type kronvandrare struct {
 	Takter       int      `json:"takter"` // hur länge hen var nere
 	// Foremal är föremålen hen bar upp, i ryggsäcken och på sig.
 	Foremal []foremalvy `json:"foremal,omitempty"`
+	// UppVid säger var hen gick upp, och UppX och UppY rutan, för kartan
+	// (uppgangar.go).
+	UppVid string `json:"uppVid,omitempty"`
+	UppX   int    `json:"uppX,omitempty"`
+	UppY   int    `json:"uppY,omitempty"`
 }
 
 // kronhandelse är det som står mitt emellan spalterna: mötet, en
@@ -127,6 +132,7 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 		case v.Uppe:
 			kv.Takter = v.UppeTakt
 			kv.Foremal = l.data.foremalvyer(slices.Concat(v.Pa, v.Ryggsack))
+			kv.UppVid, kv.UppX, kv.UppY = l.uppVid(v), v.X, v.Y
 		}
 		c.Vandrare = append(c.Vandrare, kv)
 	}
@@ -196,6 +202,24 @@ func (d *Data) orsak(dogAv string) string {
 	}
 	if f := d.fallatyp(id); typ == "f" && f != nil {
 		return f.Namn
+	}
+	return ""
+}
+
+// uppVid säger var vandraren gick upp: för sin egen trappa, den andras,
+// eller en väg upp i djupet, med temat.
+func (l *lobby) uppVid(v *vandrare) string {
+	dj := l.vand.djup
+	sort := dj.uppgangVid(v.X, v.Y)
+	switch {
+	case [2]int{v.X, v.Y} == v.Ingang:
+		return l.data.Text("kronika_upp_egen")
+	case sort == uppgangIngang:
+		return l.data.Text("kronika_upp_andras")
+	case sort != "":
+		tema := dj.Chunk(golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)).Tema
+		key := "kronika_upp_" + sort
+		return l.data.Text(key, "tema", l.data.temaNamn(tema))
 	}
 	return ""
 }

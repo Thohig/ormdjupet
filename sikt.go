@@ -169,6 +169,13 @@ func (dj *Djup) iSken(x, y int) bool {
 	cx, cy := golvdiv(x, n), golvdiv(y, n)
 	for by := cy - 1; by <= cy+1; by++ {
 		for bx := cx - 1; bx <= cx+1; bx++ {
+			// Dagsljuset ner genom en uppgång (uppgangar.go).
+			if u, r := dj.Chunk(bx, by).Uppgang, dj.d.Uppgangar.Sken; u != nil && r > 0 {
+				ux, uy := bx*n+u.X, by*n+u.Y
+				if abs(ux-x) <= r && abs(uy-y) <= r && dj.skenFran(ux, uy, 0, r, false)[[2]int{x, y}] {
+					return true
+				}
+			}
 			for _, d := range dj.Chunk(bx, by).Dekor {
 				r := dj.typer[d.Typ].Lyser
 				if r <= 0 {

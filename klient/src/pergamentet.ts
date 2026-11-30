@@ -1,7 +1,7 @@
 // Pergamentet (docs/pergamentet.md): allt man har utforskat under vandringen,
 // ritat med bläck på gulnat papper över hela fönstret. Murarna är lite
 // darriga streck, och det okända är tomt papper. Det visar ingången, var man
-// står, de rasade och låsta portarna, kistorna och fällorna man
+// står, de rasade och låsta portarna, vägarna upp, kistorna och fällorna man
 // känner till. Man drar för att flytta det och nyper, rullar eller trycker
 // + och − för att zooma. Spelet går vidare medan det är öppet, och det
 // blir halvt genomskinligt när en varelse syns eller man blir träffad. Ett
@@ -292,6 +292,25 @@ export class Pergamentet {
           c.fillRect(sx - b / 2, sy - b / 2, b, b * 0.75);
         }
       }
+    }
+
+    // Vägarna upp man har sett: tre trappsteg som smalnar uppåt.
+    c.strokeStyle = F.uppgang;
+    c.lineWidth = 1.6;
+    for (const ch of l.minne.allaChunkar()) {
+      const u = ch.uppgang;
+      if (!u) continue;
+      const x = ch.cx * n + u.x, y = ch.cy * n + u.y;
+      if (!l.minne.harSett(x, y)) continue;
+      const [sx, sy] = skarm(x + 0.5, y + 0.5);
+      const b = Math.max(3, r * 0.5);
+      c.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const w = b * (1 - i * 0.3), h = sy + b * 0.7 - i * b * 0.7;
+        c.moveTo(sx - w, h);
+        c.lineTo(sx + w, h);
+      }
+      c.stroke();
     }
 
     // Fällorna man känner till.

@@ -43,6 +43,8 @@ type Spelvy = {
   facklorMax?: number;
   kanTa?: boolean;
   kanOppna?: boolean;
+  paUppgang?: boolean; // den egna vandraren står på en väg upp
+  hem?: [number, number]; // den närmaste väg upp man känner till
   kanSatta?: boolean;
   tecken?: Teckenvy[];
   teckenlista?: Teckentyp[];
@@ -449,7 +451,7 @@ window.addEventListener("keydown", (e) => {
   } else if (e.key === "u" || e.key === "U") {
     onska("upp");
     const jag = spel?.vandrare?.find((w) => w.nr === vy?.du);
-    if (jag && !jag.uppe && (jag.x !== jag.ingang[0] || jag.y !== jag.ingang[1])) minikartan.blinka();
+    if (jag && !jag.uppe && !spel?.paUppgang) minikartan.blinka();
   } else if (e.key === "g" || e.key === "G") {
     anfallNarmast();
   } else if (e.key === "f" || e.key === "F") {
@@ -592,13 +594,14 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     fackla: s.fackla ?? 0, radie: s.radie ?? 1, varelser: s.varelser ?? [], hogar: s.hogar ?? [], fallor: s.fallor ?? [],
     nalar: s.nalar ?? [], senast: s.senast, spar: s.spar ?? [], uppsatta: s.uppsatta ?? [], tecken: s.tecken ?? [], teckenlista: s.teckenlista ?? [],
     andra: v.platser.find((p) => p.nr !== v.du)?.nr,
+    hem: s.hem,
   };
   karta.uppdatera(lage);
   minikartan.uppdatera(lage);
   pergamentet.uppdatera(lage);
   const jag = vandrare.find((w) => w.nr === v.du);
   const slut = v.fas === "slut";
-  const paIngangen = !!jag && !jag.uppe && jag.x === jag.ingang[0] && jag.y === jag.ingang[1];
+  const paIngangen = !!jag && !jag.uppe && !!s.paUppgang;
   $("slutet").hidden = !slut;
   document.body.classList.toggle("slut", slut);
   if (slut && kronika) kronikan.visa(kronika.k, kronika.chunkar, s.chunkSida!, v.taktMs, s.teckenlista ?? []);

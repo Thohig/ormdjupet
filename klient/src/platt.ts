@@ -19,6 +19,7 @@ export type Chunkvy = {
   tema: string; // temat (teman.go), som avgör hur chunken ser ut
   dekor?: Dekorvy[]; // det som bara syns (klient/src/dekor.ts)
   plats?: { id: string; namn: string; x: number; y: number; w: number; h: number }; // landmärket (platser.go)
+  uppgang?: Uppgangvy; // vägen upp i chunken (uppgangar.go)
   rutor: string;
   facklor: [number, number, number][];
   sett: string; // det man har sett i chunken, en bit per ruta i base64
@@ -26,6 +27,10 @@ export type Chunkvy = {
   losa: [number, number][]; // släckta facklor på golvet
   kistor: [number, number, number][]; // kistorna: x och y i chunken, och guldet; de öppnade står i borta
 };
+
+// Uppgangvy är en väg upp i en chunk (ChunkUppgang i uppgangar.go): x och
+// y i chunken, och sorten (trappan, repet eller rotterna).
+export type Uppgangvy = { x: number; y: number; sort: string };
 
 // Varelsevy är en varelse man ser (varelsevy i varelser.go).
 export type Varelsevy = {
@@ -112,6 +117,7 @@ export type Kartlage = {
   tecken?: Teckenvy[];
   teckenlista?: Teckentyp[];
   andra?: number; // den andras plats, för färgen på det avritade
+  hem?: [number, number]; // den närmaste väg upp man känner till, dit pilen hem pekar
 };
 
 // Rutornas färger (rutorna i djupet.go). En gömd port kommer som vägg.
@@ -301,6 +307,24 @@ export class PlattKarta implements Kartvy {
       }
     }
     c.globalAlpha = 1;
+
+    // Vägarna upp man har sett, som trappan men i dagsljusets färg.
+    const n = l.chunkSida;
+    for (let cy = Math.floor(y0 / n); cy <= Math.floor(y1 / n); cy++) {
+      for (let cx = Math.floor(x0 / n); cx <= Math.floor(x1 / n); cx++) {
+        const u = l.minne.chunken(cx, cy)?.uppgang;
+        if (!u) continue;
+        const x = cx * n + u.x, y = cy * n + u.y;
+        if (!l.minne.harSett(x, y)) continue;
+        const [sx, sy] = skarm(x - 0.5, y - 0.5);
+        c.strokeStyle = "#e8e4c8";
+        c.lineWidth = 2;
+        for (let s = 0; s < 3; s++) {
+          const b = r * (0.36 - s * 0.1);
+          c.strokeRect(sx + r / 2 - b, sy + r / 2 - b, b * 2, b * 2);
+        }
+      }
+    }
 
     // Fällorna man känner till, som ett kryss.
     c.strokeStyle = "#c4483a";

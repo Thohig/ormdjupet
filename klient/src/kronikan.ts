@@ -27,6 +27,9 @@ type KronVandrare = {
   vag: [number, number][] | null;
   hojd: { takt: number; kort: Kortvy }[] | null;
   uppe?: boolean;
+  uppVid?: string; // var hen gick upp (uppgangar.go)
+  uppX?: number;
+  uppY?: number;
   dod?: boolean;
   orsak?: string;
   guld: number;
@@ -120,7 +123,9 @@ export class Kronikan {
       if (!v) return d;
       d.style.borderColor = platsfarg(v.nr);
       const hur = v.uppe ? t("kronika_uppe", { guld: v.guld }) : v.dod ? (v.orsak ? t("kronika_dog", { orsak: v.orsak }) : t("kronika_dog_tyst")) : t("kronika_kvar");
-      d.append(el("div", "", hur), el("div", "svag", t("kronika_langst", { n: v.langstBort, tid: tid(v.takter) })));
+      d.append(el("div", "", hur));
+      if (v.uppVid) d.append(el("div", "svag", v.uppVid));
+      d.append(el("div", "svag", t("kronika_langst", { n: v.langstBort, tid: tid(v.takter) })));
       // Det hen bar upp, som små motiv som visar kortet.
       if (v.foremal?.length) {
         const rad = el("div", "kronika-foremal");
@@ -224,6 +229,18 @@ export class Kronikan {
       g.beginPath();
       g.arc(ix, iy, 7, 0, Math.PI * 2);
       g.stroke();
+      // Där hen gick upp, om det inte var vid ingången: tre trappsteg.
+      if (v.uppVid && (v.uppX !== v.ingang[0] || v.uppY !== v.ingang[1])) {
+        const [ux, uy] = skarm((v.uppX ?? 0) + 0.5, (v.uppY ?? 0) + 0.5);
+        g.strokeStyle = platsfarg(v.nr);
+        g.lineWidth = 2;
+        g.beginPath();
+        for (let i = 0; i < 3; i++) {
+          g.moveTo(ux - 7 + i * 2, uy + 5 - i * 5);
+          g.lineTo(ux + 7 - i * 2, uy + 5 - i * 5);
+        }
+        g.stroke();
+      }
       const sista = v.vag?.[v.vag.length - 1];
       if (v.dod && sista) {
         const [dx, dy] = skarm(sista[0] + 0.5, sista[1] + 0.5);

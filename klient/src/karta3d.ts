@@ -22,7 +22,7 @@ import kartan from "../../data/kartan.json";
 import sparen from "../../data/sparen.json";
 import { FRAN, Kamera } from "./grund/kamera";
 import { jord, konturer, kullersten, murverk, sken, skugga, stengolv } from "./grund/stil";
-import { dekorDelar } from "./dekor";
+import { dekorDelar, uppgangFigur } from "./dekor";
 import { platsfarg } from "./farger";
 import * as M from "./modeller";
 import type { Chunkvy, Kartlage, Kartvy } from "./platt";
@@ -57,6 +57,8 @@ const FORSTA_TEMAT = Object.keys(TEMAN)[0];
 const DEKOR = K.farger.dekor as Record<string, string[]>;
 // Skenets färg för det som lyser (docs/miljoerna-b.md), och facklornas.
 const SKEN = K.farger.sken as Record<string, string>;
+// Vägarnas upp färger (docs/natten.md).
+const UPPGANG = K.farger.uppgang;
 const FACKELFARG = new THREE.Color(0xffa64a);
 // skenPlats är var skenet från en lysande sak på muren (x, z) sitter:
 // framför muren, mot golvet, som den höga dekoren står.
@@ -634,6 +636,14 @@ export class Karta3d implements Kartvy {
         kanTas.push(x + "," + z);
       }
       synliga.push({ x, y: z, o: f });
+    }
+    // Vägen upp, som syns där man har sett den, med dagsljuset som ett sken.
+    if (c.uppgang) {
+      const x = ox + c.uppgang.x, z = oz + c.uppgang.y;
+      const u = uppgangFigur(x, z, c.uppgang.sort, this.mat(tema, "mur"), UPPGANG, (f) => this.enkel("uppgang" + f, f));
+      grupp.add(u);
+      synliga.push({ x, y: z, o: u });
+      sken.push({ p: new THREE.Vector3(x + 0.5, 1.2, z + 0.5), x, y: z, farg: new THREE.Color(UPPGANG.ljus), radie: 2 });
     }
     for (const [fx, fy] of c.kistor ?? []) {
       const x = ox + fx, z = oz + fy;
