@@ -197,6 +197,26 @@ mur nära telefonens vandrare och ser att den går till golvet framför.
 som svarade på en förfrågan på under en sekund. Webbläsarprovet har inga
 anmärkningar om reläerna på något av språken.
 
+**Del 5, delvis.** Tre varianter mättes med `-simulera 120 -ai 2 -fro 1`
+(`-data` med en kopia av datamappen), efter en första mätning med alla
+tre förslagen och 200 vandringar:
+
+| Variant | Möttes (Sällan, Ibland, Ofta) | Tjuven dog | Magikern dog |
+| --- | --- | --- | --- |
+| Förut (200) | 14 %, 47 %, 78 % | 34 %, 24 %, 21 % | 20 %, 12 %, 5 % |
+| Alla tre förslagen (200) | 23 %, 56 %, 77 % | 37 %, 27 %, 29 % | 21 %, 11 %, 11 % |
+| A: `ut_igen` 3, `syn_mot` −3 | 22 %, 53 %, 78 % | 40 %, 24 %, 24 % | 23 %, 12 %, 9 % |
+| B: A och Tjuven ett liv till | 24 %, 55 %, 80 % | 23 %, 16 %, 14 % | 24 %, 18 %, 12 % |
+| C: A och `syn_mot` −4 | 23 %, 52 %, 82 % | 37 %, 15 %, 21 % | 27 %, 15 %, 11 % |
+
+Den girigas `fly_vid` 0,3 gjorde att fler dog, eftersom den giriga oftast
+väljer Tjuven, så den står kvar på 0,55. Variant A är byggd: AI:n går ut
+igen upp till tre gånger efter en flykt, och mötena blir fler i Sällan och
+Ibland. Tjuven dör ändå inte mindre. Bara B når målet, men med ett liv
+till har Tjuven lika många liv som Legoknekten, vars styrka är ”Ett liv
+extra”. Det ändrar klassernas roller och byggs inte utan att användaren
+säger till.
+
 ## Frågor
 
 Besvarade av användaren 2026-11-30, som godkände planen:
