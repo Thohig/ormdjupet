@@ -39,7 +39,7 @@ man startar, provar och bygger.
   Kör också robotarna (`verktyg/provspelare.mjs`) och webbläsarprovet
   (`verktyg/webbprov.mjs`, på båda språken) efter en ändring i texterna,
   på sidorna eller i grunden. Mötesprovet (`verktyg/motesprov.mjs`) tar
-  10–15 minuter och körs efter en ändring i mötet, krönikan eller AI:n.
+  en minut och körs efter en ändring i mötet, gåvorna eller krönikan.
   README säger hur.
 - Allt innehåll (texter, namn, siffror, reläerna och senare djupet,
   varelserna, fällorna, klasserna och föremålen) ligger i `data/` och ska

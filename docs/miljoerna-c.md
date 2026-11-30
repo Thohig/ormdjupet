@@ -132,3 +132,11 @@ Ibland 27–50 %, Ofta 72–75 %, och 22–29, 21–25 och 17–19 döda av 120.
 Det är ungefär som med skenet; fröna spretar. `-simulera 200 -mote
 ibland` ger 5,6 platser per frö inom sex rader, ungefär en på tjugo
 chunks.
+
+**Mötesprovet** byttes 2026-11-30 mot ett som inte hänger på slumpen:
+servern startas med `-provmote` (`provmote.go`), som ställer den andra
+vandraren nära den första bakom en mur när de går ner, och en dator och
+en telefon spelar var sin vandrare. Det provar det stora kortet, att ge
+ett föremål och guld, och krönikans möte, gåvor och närmast, på ungefär
+en minut i stället för 10–15. Det gamla gav falska fynd när vandringen i
+webbläsaren gick annorlunda än i simuleringen.

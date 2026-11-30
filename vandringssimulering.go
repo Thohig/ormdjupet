@@ -34,7 +34,7 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		// Stegen i varje tema (teman.go).
 		temaSteg := map[string]int{}
 		// De kortaste vandringarna där de möttes och där de var nära utan
-		// att mötas, för mötesprovet (verktyg/motesprov.mjs).
+		// att mötas, att se på med samma frö i provläget.
 		type kortast struct {
 			fro           uint64
 			takter, motet int

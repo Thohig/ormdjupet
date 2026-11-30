@@ -50,6 +50,9 @@ type lobby struct {
 	// provlage är sant när båda platserna får vara AI-vandrare (-ai 2), och
 	// tittar är vandraren varje åskådare följer.
 	provlage bool
+	// provmote är provet av mötet (-provmote mote eller nara, provmote.go),
+	// tomt annars.
+	provmote string
 	tittar   map[*grund.Klient]int
 }
 
@@ -410,6 +413,9 @@ func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 		}
 	}
 	l.vand = nyVandring(k, l.data, l.mote, l.klass)
+	if l.provmote != "" {
+		l.vand.provmote(l.provmote)
+	}
 	for nr, id := range pers {
 		if v := l.vand.V[nr]; v != nil {
 			v.Personlighet = id

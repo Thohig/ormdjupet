@@ -215,6 +215,8 @@ Provläget finns bara med den lokala servern.
   mycket som är golv och hur lång tid en chunk tar (se Simulera); med
   `-ai 2` spelar den i stället hela vandringar med två AI-vandrare
 - `-ai 2` provläget: två AI-vandrare och Titta på värdsidan
+- `-provmote mote` eller `nara` ställer den andra vandraren nära den
+  första när ni går ner, för mötesprovet (`provmote.go`)
 
 AI-kamraten och språket gäller bara den här gången när de anges som
 flaggor; annars gäller det som är sparat från värdsidan.
@@ -402,23 +404,24 @@ grunden.
 ### Mötesprovet
 
 Webbläsarprovets vandrare kommer aldrig nära varandra. Mötesprovet
-tittar i stället på två AI-vandrare i provläget, med frön som
-simuleringen har valt: den kortaste vandringen där de möttes och den
-kortaste där de var nära utan att mötas. Samma frö ger samma vandring,
-så det simuleringen såg händer också på servern.
+startar i stället servern med `-provmote`, som ställer den andra
+vandraren nära den första, bakom en mur, när de går ner. En dator och en
+telefon spelar var sin vandrare, och inget hänger på slumpen:
+
+- **mote:** den andra går fram till den första, och den första ger ett
+  föremål och guld,
+- **nara:** de går upp utan att någonsin se varandra.
 
 ```bash
 node verktyg/motesprov.mjs motesprov sv
 ```
 
-Det provar att båda får det stora kortet vid mötet, och att krönikan
-säger att de möttes, var deras vägar korsades, hur nära de var och, när
-AI:n gav något, gåvan, på en
-dator och en telefon. Det letar också efter fel i konsolen och trasiga
-texter, som webbläsarprovet. Bilderna och `rapport.txt` hamnar i mappen.
-Med `en` provas de engelska texterna, och ett tal efter språket säger
-hur många frön simuleringen söker bland (förval 30). Det tar 10–15
-minuter, eftersom vandringarna går i verklig tid.
+Det provar att båda får det stora kortet vid mötet, att föremålet kommer
+fram, och att krönikan säger att de möttes, vad som gavs och, när de
+inte möttes, hur nära de var, på en dator och en telefon. Det letar
+också efter fel i konsolen och trasiga texter, som webbläsarprovet.
+Bilderna och `rapport.txt` hamnar i mappen, och med `en` provas de
+engelska texterna. Det tar ungefär en minut.
 
 ## Ändra innehåll
 
