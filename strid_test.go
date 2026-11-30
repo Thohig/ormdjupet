@@ -105,8 +105,8 @@ func TestTraffchansen(t *testing.T) {
 	k := grund.NyKvall(nyLobby(d, 1), grund.Regler{}, 5)
 	k.Fro.Borja()
 	traffar := 0
-	for range 2000 {
-		if d.traffar(k, 9, 0) {
+	for i := range 2000 {
+		if d.traffar(k, i, 9, 0) {
 			traffar++
 		}
 	}

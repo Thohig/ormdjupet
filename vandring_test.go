@@ -472,3 +472,38 @@ func TestSvarNarIngetHander(t *testing.T) {
 		t.Fatalf("U utanför ingången gav %d rader", n)
 	}
 }
+
+// TestSammaFroMedAnnanSlump: två AI-vandrare går samma vandring också när
+// något annat drar ur kvällens gemensamma slump mitt i, som ett namn när
+// en sida ansluter (docs/losa-tradar-2.md).
+func TestSammaFroMedAnnanSlump(t *testing.T) {
+	d := provdata(t, "sv")
+	kor := func(stor bool) string {
+		l := nyLobby(d, 1)
+		l.provlage = true
+		r := l.regler(0)
+		r.BaraAI, r.UtanKlocka = true, true
+		k := grund.NyKvall(l, r, 4711)
+		ut := ""
+		k.Gor(func() {
+			k.SattAI(2)
+			if err := k.StartaOmgang(); err != nil {
+				t.Fatal(err)
+			}
+			for k.Fas() == grund.FasOmgang && k.Takt() < 3000 {
+				if stor && k.Takt()%250 == 0 {
+					k.Fro.Slump.Float64()
+				}
+				k.TaktNu()
+			}
+			for nr, v := range l.vand.vandrare() {
+				ut += fmt.Sprintf("%d:%d,%d,%d,%v,%d ", nr, v.X, v.Y, v.Guld, v.Dod, len(v.Vag))
+			}
+			ut += fmt.Sprintf("takt %d möte %d varelser %d", k.Takt(), l.vand.Motet, len(l.vand.Varelser))
+		})
+		return ut
+	}
+	if a, b := kor(false), kor(true); a != b {
+		t.Fatalf("samma frö gav olika vandringar:\n%s\n%s", a, b)
+	}
+}

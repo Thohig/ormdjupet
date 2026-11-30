@@ -400,8 +400,15 @@ logga("spelledaren går uppåt med piltangenten");
 // som inte flyttar någon.
 const mitt = await ramen(dator).evaluate(() => (document.querySelector(".karta3d") || document.getElementById("karta")).getBoundingClientRect().toJSON());
 await ramen(dator).locator(".karta3d, #karta").first().click({ position: { x: mitt.width / 2, y: mitt.height / 2 } });
+// Tangenten hålls tills vandraren har gått tre steg, högst åtta sekunder,
+// så att en långsam maskin som hinner färre takter inte ger ett fynd
+// (docs/losa-tradar-2.md).
 await dator.page.keyboard.down("ArrowUp");
-await vanta(1500);
+await vantaPa("tre steg uppåt", () => ramen(dator), (y) => {
+  const d = window.djupet;
+  const jag = (d.spel()?.vandrare || []).find((w) => w.nr === d.vy().du);
+  return jag && y - jag.y >= 3;
+}, startDator.y, 8);
 await dator.page.keyboard.up("ArrowUp");
 await vanta(500);
 const efterTangent = (await vandrarna(ramen(dator))).jag;
@@ -476,7 +483,14 @@ if (!fackla) {
   }
   await bild("facklan");
   if (!(await telefon.page.evaluate(() => document.getElementById("spelkort").hidden))) {
-    await telefon.page.click("#spelkort .okort").catch((e) => fynna("telefonen", `spelkortet gick inte att trycka på: ${e.message.split("\n")[0]}`));
+    // Kortet glider undan av sig självt efter några sekunder. Hann det gå
+    // innan trycket, som på en hårt belastad maskin, är det inget fynd
+    // (docs/losa-tradar-2.md).
+    await telefon.page.click("#spelkort .okort", { timeout: 8000 }).catch(async (e) => {
+      const kvar = await telefon.page.evaluate(() => !document.getElementById("spelkort").hidden && !!document.querySelector("#spelkort .okort")).catch(() => false);
+      if (kvar) fynna("telefonen", `spelkortet gick inte att trycka på: ${e.message.split("\n")[0]}`);
+      else observera("telefonen", "spelkortet gled undan innan provet hann trycka på det");
+    });
     const borta = await vantaPa("spelkortet borta efter ett tryck", () => telefon.page.mainFrame(), () => document.getElementById("spelkort").hidden, null, 3);
     if (borta) logga("ett tryck tog bort spelkortet");
   }

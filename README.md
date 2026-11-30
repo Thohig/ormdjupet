@@ -218,8 +218,10 @@ dig: det vänds upp till höger ovanför minikartan med en bild, en rubrik och
 siffrorna, och glider undan efter några sekunder eller vid ett tryck. Kort
 som kommer nära varandra hamnar i samma rad, det viktigaste först; på
 telefonen står de andra som minikort, som visar sig stora vid ett tryck.
-Mötet, döden och att komma upp står stort mitt på kartan. Alla motiv syns
-på `kortbilder.html` (bredvid spelarsidan, inte länkad).
+Mötet, döden, att komma upp, dånet, att gå upp tillsammans och gryningen
+står stort mitt på kartan. Alla motiv syns på `kortbilder.html`, och all
+dekor och inredning i 3D på `dekorbilder.html` (bredvid spelarsidan, inte
+länkade).
 
 ### Provläget
 
@@ -424,14 +426,19 @@ nivå med Z och knappen, hur lång tid en bildruta tar på telefonen (en
 observation, eftersom Chromium ritar WebGL i programvara), att skalet kan laddas om mitt i
 vandringen så att båda är kvar och takten fortsätter, att båda kan gå
 till sin ingång och upp och tillbaka till lobbyn, att telefonen får
-tillbaka sin plats när den laddar om, och Stäng kvällen. Det letar efter
+tillbaka sin plats när den laddar om, en andra vandring med en kort natt
+(`prov_minuter` i `data/natten.json`) där bågen krymper, djupet dånar med
+kortet, skakningen och ljusschaktet, spelledaren går upp vid schaktet och
+telefonen blir kvar när det gryr, att `dekorbilder.html` ritar varje
+sorts dekor, och Stäng kvällen. Det letar efter
 
 - fel i skripten och i konsolen, varningar från three.js om
   shaderprogrammen, och filer som inte går att hämta,
 - trasiga texter på sidan (samma regler som robotarna) och `[nycklar]`
   som saknar text,
 - delar av spelarsidan som ligger på varandra under vandringen (loggen,
-  hjälptexten, knapparna, minikartan och de andra),
+  hjälptexten, knapparna, minikartan och de andra), och knapparna och
+  minikartan i varje bild provet tar,
 - och en sida som är bredare än skärmen.
 
 Ett Nostr-relä som inte svarar står på en rad som börjar med `OBS`; det
@@ -465,14 +472,16 @@ telefon spelar var sin vandrare, och inget hänger på slumpen:
 
 - **mote:** den andra går fram till den första, och den första ger ett
   föremål och guld,
-- **nara:** de går upp utan att någonsin se varandra.
+- **nara:** de går upp utan att någonsin se varandra,
+- **viskning:** den andra dör när de går ner, och den första går dit och
+  får hens viskning.
 
 ```bash
 node verktyg/motesprov.mjs motesprov sv
 ```
 
-Det provar att båda får det stora kortet vid mötet, att föremålet kommer
-fram, och att krönikan säger att de möttes, vad som gavs och, när de
+Det provar att båda får det stora kortet vid mötet, att föremålet, guldet
+och en fackla kommer fram, att viskningen kommer, och att krönikan säger att de möttes, vad som gavs och, när de
 inte möttes, hur nära de var, på en dator och en telefon. Det letar
 också efter fel i konsolen och trasiga texter, som webbläsarprovet.
 Bilderna och `rapport.txt` hamnar i mappen, och med `en` provas de

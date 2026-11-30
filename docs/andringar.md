@@ -4,6 +4,17 @@ Nyast först.
 
 ## 2026-11-30, kvällen
 
+- **De lösa trådarna** (`docs/losa-tradar-2.md`). Korten från
+  vandringens sista takt, som gryningen och den sista som går upp, visas
+  nu. Samma frö ger samma vandring, eftersom AI:n och varelserna har en
+  egen slump per takt. En chunk byggs på 300 µs i stället för 460. På
+  telefonen står minikartan i hörnet, och knapparna och spelkortet ligger
+  aldrig på den. Det står ”en ruta” och inte ”1 rutor”. Varje tema har en
+  händelse som öppnar en gömd port. Ett shaderfel som syntes ibland är
+  rättat. Webbläsarprovet provar natten och ritar all dekor på den nya
+  sidan `dekorbilder.html`, och mötesprovet provar en fackla som ges och
+  viskningen.
+
 - **Vägarna upp** (`docs/natten.md`). Djupet har gamla trappor i salarna
   och kryptorna, rep i gruvan och rötter i grottorna och svampdjupet,
   ungefär en på nio chunks, och man kan gå upp på båda ingångarna. En

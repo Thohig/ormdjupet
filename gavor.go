@@ -118,7 +118,7 @@ func (w *vandring) aiGe(k *grund.Kvall, nr int, v *vandrare, d *Data) string {
 			continue
 		}
 		v.aiProvatGe = append(v.aiProvatGe, f.ID)
-		if k.Fro.Slump.Float64() < v.pers(d).Ge {
+		if taktslump(k, slumpAIGe, int64(nr)).Float64() < v.pers(d).Ge {
 			v.AIGavForemal++
 			return "ge:" + strconv.Itoa(f.ID)
 		}

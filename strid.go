@@ -32,11 +32,12 @@ type hog struct {
 	Kista   bool      `json:"kista,omitempty"`
 }
 
-// traffar slår för en träff med kraft mot försvar.
-func (d *Data) traffar(k *grund.Kvall, kraft, forsvar int) bool {
+// traffar slår för en träff med kraft mot försvar. vem skiljer slagen i
+// samma takt åt: vandrarens plats, eller varelsens id plus 1000.
+func (d *Data) traffar(k *grund.Kvall, vem, kraft, forsvar int) bool {
 	t := d.Strid.Traff
 	chans := max(t.Min, min(t.Max, t.Bas+t.PerSteg*float64(kraft-forsvar)))
-	return k.Fro.Slump.Float64()*100 < chans
+	return taktslump(k, slumpStrid, int64(vem)).Float64()*100 < chans
 }
 
 // slagKlart är sant när vandrarens slag går att ta om.
@@ -64,7 +65,7 @@ func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse, narstrid
 	skada := 1
 	if r := int(d.varde(v, "ryggstot", 0)); r > 0 && e.Jagar != nr {
 		skada = r
-	} else if !d.traffar(k, kraft, t.Forsvar) {
+	} else if !d.traffar(k, nr, kraft, t.Forsvar) {
 		return
 	}
 	e.Liv -= skada
@@ -155,7 +156,7 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	if v.Fackla <= 0 && !l.vand.djup.iSken(v.X, v.Y) {
 		kraft += d.Strid.MorkerKraft // i ett sken är det inte mörkt
 	}
-	if !d.traffar(k, kraft, d.klass(v.Klass).Forsvar+int(d.varde(v, "forsvar", 0))) {
+	if !d.traffar(k, 1000+e.ID, kraft, d.klass(v.Klass).Forsvar+int(d.varde(v, "forsvar", 0))) {
 		return
 	}
 	v.Liv -= t.Skada

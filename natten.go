@@ -166,7 +166,7 @@ func (w *vandring) placeraSchakt(k *grund.Kvall, d *Data) ([2]int, bool) {
 	case 0:
 		return mitt, false
 	case 1:
-		v := k.Fro.Slump.Float64() * 2 * math.Pi
+		v := taktslump(k, slumpNatt).Float64() * 2 * math.Pi
 		r := float64(d.Natten.SchaktEnsam)
 		mitt = [2]int{nere[0][0] + int(r*math.Cos(v)), nere[0][1] + int(r*math.Sin(v))}
 	default:

@@ -169,7 +169,7 @@ func (w *vandring) aiTeckenOchMote(k *grund.Kvall, nr int, v *vandrare, d *Data)
 	if v.AIHem {
 		return ""
 	}
-	w.aiPerson(k, v, d)
+	w.aiPerson(k, nr, v, d)
 	// Den väntar, eller följer med den andra.
 	if takt < v.aiVantaTill {
 		if v.Hall != "" || v.Mal != nil {
@@ -230,14 +230,14 @@ func (w *vandring) aiTeckenOchMote(k *grund.Kvall, nr int, v *vandrare, d *Data)
 
 // aiPerson låter AI:n stanna och lyssna en stund när den hör något genom
 // väggarna, så gärna som personligheten vill.
-func (w *vandring) aiPerson(k *grund.Kvall, v *vandrare, d *Data) {
+func (w *vandring) aiPerson(k *grund.Kvall, nr int, v *vandrare, d *Data) {
 	for _, l := range v.ljud {
 		if l.Takt <= v.aiHorde {
 			continue
 		}
 		v.aiHorde = l.Takt
-		if k.Fro.Slump.Float64() < v.pers(d).Lyssna {
-			v.aiVantaTill = max(v.aiVantaTill, k.Takt()+k.Takter(sekunder(1.5+1.5*k.Fro.Slump.Float64())))
+		if r := taktslump(k, slumpAILyssna, int64(nr)); r.Float64() < v.pers(d).Lyssna {
+			v.aiVantaTill = max(v.aiVantaTill, k.Takt()+k.Takter(sekunder(1.5+1.5*r.Float64())))
 		}
 	}
 }

@@ -59,6 +59,8 @@ const (
 	delVariant
 	delRoll
 	delHandelse
+	// Slumpen under vandringen (taktslump i vandring.go).
+	delTaktslump
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.

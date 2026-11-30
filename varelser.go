@@ -313,9 +313,11 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 		if e.Jagar >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) > d.Varelser.Koppel {
 			e.Jagar, e.Mal = -1, &[2]int{e.Hem[0], e.Hem[1]}
 		}
+		// Varelsens egen slump för takten (vandring.go).
+		r := taktslump(k, slumpVarelse, int64(e.ID))
 		// Ser den någon, jagar den kanske; den som redan jagar fortsätter.
 		if nr := w.serVandrare(e, t, d); nr >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) <= d.Varelser.Koppel {
-			if e.Jagar == nr || e.Jagar < 0 && k.Fro.Slump.Float64() < t.Jagar/float64(d.Takt.TakterISekunden) {
+			if e.Jagar == nr || e.Jagar < 0 && r.Float64() < t.Jagar/float64(d.Takt.TakterISekunden) {
 				e.Jagar = nr
 			}
 			if e.Jagar == nr {
@@ -331,9 +333,9 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 		if w.danat() {
 			oro = d.Natten.DanetOro
 		}
-		if e.Jagar < 0 && e.Mal == nil && k.Fro.Slump.Float64() < oro*t.Vandrar/float64(5*d.Takt.TakterISekunden) {
+		if e.Jagar < 0 && e.Mal == nil && r.Float64() < oro*t.Vandrar/float64(5*d.Takt.TakterISekunden) {
 			for range 10 {
-				x, y := e.Hem[0]-4+k.Fro.Slump.IntN(9), e.Hem[1]-4+k.Fro.Slump.IntN(9)
+				x, y := e.Hem[0]-4+r.IntN(9), e.Hem[1]-4+r.IntN(9)
 				if w.djup.Gangbar(x, y) {
 					e.Mal = &[2]int{x, y}
 					break

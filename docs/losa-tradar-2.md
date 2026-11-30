@@ -2,7 +2,30 @@
 
 Användaren bad om att de lösa trådarna i [todo.md](todo.md) rättas,
 2026-11-30. Det här är vad jag tänker göra med var och en, i den ordning
-de står där. Inget är byggt än.
+de står där. Användaren sa ja till alla förslagen samma dag, och allt är
+byggt.
+
+## Hur det blev
+
+- **3:** jag letade inte reda på den första skillnaden genom att skriva ut
+  varje dragning. AI:n, varelserna, striden och natten fick en egen slump
+  per takt (`taktslump` i `vandring.go`), och ett test visar att en
+  vandring blir likadan också när något annat drar ur kvällens slump mitt
+  i. Namnen och klassen den som inte har valt får lottas fortfarande ur
+  kvällens slump, men före vandringen.
+- **4:** jag kunde inte få fram felet. Minikartan står nu i hörnet på
+  telefonen och botten slutar före den och spelkortet, så att de inte kan
+  ligga på varandra, och webbläsarprovet ser efter i varje bild.
+- **6:** provet hittade att korten från vandringens sista takt, som
+  gryningen och den sista som går upp, aldrig visades. Nu visas de när
+  vandringen just har slutat, men inte efter en omladdning. Provlängden
+  blev 2 minuter, och provet väljer Möten Ofta för den, så att
+  ljusschaktet ligger nära.
+- **7:** en chunk tar ungefär 300 µs i stället för 460, med samma djup.
+- **10:** felet kom när maskinen var hårt belastad av simuleringar och
+  hann färre takter på 1,5 sekunder. Provet håller nu tangenten tills
+  vandraren har gått tre steg, högst åtta sekunder.
+- **11:** `dekorbilder.html` ritar alla 38 sorter, också vägarna upp.
 
 ## 1. Shaderfelet med `objectNormal`
 

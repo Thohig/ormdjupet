@@ -415,4 +415,4 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   todo.md, andra omgången: shaderfelet, facklan och viskningen i
   webbläsaren, samma frö, telefonen, robotarna, natten i webbläsarprovet,
   tiden för en chunk, portarna, en ruta, provet som inte gick uppåt och
-  inredningen. Väntar på användarens ja.
+  inredningen. Allt är byggt.

@@ -690,7 +690,7 @@ func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool
 		for _, l := range v.ljud {
 			if (l.Sort == "strid" || l.Sort == "skrik" || l.Sort == "klang") && l.Takt > v.aiLjud && takt-l.Takt < d.takter(5) {
 				v.aiLjud, v.aiFoljTakt = l.Takt, takt
-				if k.Fro.Slump.Float64() >= v.pers(d).Folja {
+				if taktslump(k, slumpAIFolja, int64(nr)).Float64() >= v.pers(d).Folja {
 					continue // personligheten bryr sig inte om det
 				}
 				v.AIFoljde++
@@ -719,7 +719,7 @@ func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool
 	}
 	if bastTakt > v.aiSpar {
 		v.aiSpar = bastTakt
-		if k.Fro.Slump.Float64() >= v.pers(d).Folja {
+		if taktslump(k, slumpAIFolja, int64(nr)).Float64() >= v.pers(d).Folja {
 			return "" // personligheten bryr sig inte om spåret
 		}
 		mal := bast

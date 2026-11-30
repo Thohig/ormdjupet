@@ -14,6 +14,7 @@ import (
 	"iter"
 	"maps"
 	"math"
+	"math/rand/v2"
 	"slices"
 	"strconv"
 	"strings"
@@ -427,9 +428,30 @@ func (v *vandrare) radieUtanSporer(d *Data) int {
 	return s.RadieSlocknande + ((full-s.RadieSlocknande)*v.Fackla+sista-1)/sista
 }
 
-// lotta ger ett tal mellan de två, med fröets slump.
-func lotta(k *grund.Kvall, mellan [2]float64) float64 {
-	return mellan[0] + k.Fro.Slump.Float64()*(mellan[1]-mellan[0])
+// taktslump ger slumpen för något under vandringen: den beror bara på
+// fröet, takten och delarna (vem det gäller och varför), så att samma frö
+// ger samma vandring. En gemensam slump gjorde att en dragning till, som
+// ett namn när en sida ansluter, ändrade allt efter den
+// (docs/losa-tradar-2.md).
+func taktslump(k *grund.Kvall, delar ...int64) *rand.Rand {
+	return grund.Delslump(k.Fro.Nu, append([]int64{delTaktslump, int64(k.Takt())}, delar...)...)
+}
+
+// Vad slumpen under vandringen gäller, som en av delarna i taktslump.
+const (
+	slumpAIVanta int64 = iota + 1
+	slumpAIUtforska
+	slumpAILyssna
+	slumpAIGe
+	slumpAIFolja
+	slumpVarelse
+	slumpStrid
+	slumpNatt
+)
+
+// lotta ger ett tal mellan de två, med slumpen r.
+func lotta(r *rand.Rand, mellan [2]float64) float64 {
+	return mellan[0] + r.Float64()*(mellan[1]-mellan[0])
 }
 
 // tolkaOnskan läser ett önskemål. Svarar med vad det är och, för en ruta,
@@ -755,9 +777,10 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	if v.AIVantar < 0 {
 		// Nyss framme: står still en stund innan nästa ruta, och ibland
 		// längre, och ser sig om (ai.go).
-		vantar := lotta(k, d.AI.VantarSek)
-		if k.Fro.Slump.Float64() < v.pers(d).TittaRunt {
-			vantar += 1 + 2*k.Fro.Slump.Float64()
+		r := taktslump(k, slumpAIVanta, int64(p.Nr))
+		vantar := lotta(r, d.AI.VantarSek)
+		if r.Float64() < v.pers(d).TittaRunt {
+			vantar += 1 + 2*r.Float64()
 		}
 		v.AIVantar = takt + k.Takter(sekunder(vantar))
 	}
@@ -765,7 +788,7 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 		return ""
 	}
 	v.AIVantar = -1 // nästa gång den inte har något mål har den kommit fram
-	if mal, ok := w.utforska(v, d, lag, k.Fro.Slump.Float64() < v.pers(d).Omvag); ok {
+	if mal, ok := w.utforska(v, d, lag, taktslump(k, slumpAIUtforska, int64(p.Nr)).Float64() < v.pers(d).Omvag); ok {
 		return fmt.Sprintf("m:%d,%d", mal[0], mal[1])
 	}
 	return ""
