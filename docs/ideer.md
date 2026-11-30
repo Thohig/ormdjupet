@@ -23,9 +23,13 @@ Det som är fel eller oklart i det som redan finns står i [todo.md](todo.md).
 - **Vägarna drar ihop sig längre ner** ([forslag.md](forslag.md)): på de
   djupare nivåerna ligger ingångarnas områden närmare, så att den som går
   djupt förr eller senare hamnar nära den andra. Hör ihop med att mötena
-  är för sällsynta ([todo.md](todo.md)).
+  var för sällsynta ([losa-tradar.md](losa-tradar.md)).
 - **Ett schakt uppåt** ([forslag.md](forslag.md)): ett annat sätt upp än
-  den egna ingången.
+  den egna ingången. Planen står i [natten.md](natten.md), med natten
+  som tar slut.
+- **Väckelsen** (2026-11-30): den levande kan väcka den döda, till
+  exempel genom att jaga varelsen som bär den dödas låga, medan den döda
+  hjälper till som irrbloss. Får en egen plan efter [natten.md](natten.md).
 - **En hemlighet längst ner** ([forslag.md](forslag.md)), som djupets
   egen. Den är inte ormen; det är något stort som lever längst ner,
   kanske ett monster, och bestäms senare (användaren 2026-11-30).
