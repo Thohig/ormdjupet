@@ -411,3 +411,8 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/rummen.md](docs/rummen.md): rumsrollerna och varianterna inom
   temana, med ny inredning (A), och händelserna i djupet (B). Allt är
   byggt.
+- [docs/losa-tradar-2.md](docs/losa-tradar-2.md): de lösa trådarna i
+  todo.md, andra omgången: shaderfelet, facklan och viskningen i
+  webbläsaren, samma frö, telefonen, robotarna, natten i webbläsarprovet,
+  tiden för en chunk, portarna, en ruta, provet som inte gick uppåt och
+  inredningen. Väntar på användarens ja.
