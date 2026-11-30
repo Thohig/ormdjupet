@@ -147,8 +147,8 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	v.Strid = takt
 	l.hor(k, "strid", v.X, v.Y, e.Jagar)
 	kraft := t.Kraft
-	if v.Fackla <= 0 {
-		kraft += d.Strid.MorkerKraft
+	if v.Fackla <= 0 && !l.vand.djup.iSken(v.X, v.Y) {
+		kraft += d.Strid.MorkerKraft // i ett sken är det inte mörkt
 	}
 	if !d.traffar(k, kraft, d.klass(v.Klass).Forsvar+int(d.varde(v, "forsvar", 0))) {
 		return

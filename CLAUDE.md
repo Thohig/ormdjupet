@@ -154,6 +154,11 @@ senare steg fylls i när stegen byggs.
   man ser över men inte kommer över: **sprickor** tvärs genom grottorna,
   med **broar**, och **schakt** i gruvans rum. Den andra på andra sidan
   syns, och det räknas som ett möte.
+- **skenet** (`sikt.go`, `docs/miljoerna-b.md`): det som lyser utan
+  facklor, **lysande svampar** i svampdjupet och **kristaller** i
+  grottorna (hög dekor med `lyser`). Rutorna i ett sken är upplysta för
+  sikten, och den som står där utan fackla går inte i mörker. Skenet
+  slocknar aldrig och går inte att ta.
 - **mötesläget** (Möten på värdsidan: Sällan, Ibland, Ofta): hur långt
   isär ingångarna ligger, och hur många chunkrader isär norr–söder. Djupet
   är öppet; **rämnan** som delade det är borttagen
@@ -335,5 +340,4 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/miljoerna.md](docs/miljoerna.md): miljöerna, del A: temana,
   rumsformerna och dekoren. Allt är byggt; del B och C väntar.
 - [docs/miljoerna-b.md](docs/miljoerna-b.md): miljöerna, del B: vattnet,
-  klyftorna och skenet, terräng med egna regler. Vattnet och klyftorna är
-  byggda; skenet väntar.
+  klyftorna och skenet, terräng med egna regler. Allt är byggt.

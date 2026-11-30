@@ -278,8 +278,8 @@ func (dj *Djup) fritt(a, b [2]int) bool {
 }
 
 // serVandrare ger den närmaste vandraren varelsen ser, eller -1. En
-// vandrare utan tänd fackla syns bara på nära håll, och den som smyger
-// (klassens syn_mot) på kortare håll.
+// vandrare utan tänd fackla syns bara på nära håll, utom i ett sken, och
+// den som smyger (klassens syn_mot) på kortare håll.
 func (w *vandring) serVandrare(e *varelse, t *Varelsetyp, d *Data) int {
 	bast, bastAvst := -1, 1<<30
 	for nr, v := range w.vandrare() {
@@ -287,7 +287,7 @@ func (w *vandring) serVandrare(e *varelse, t *Varelsetyp, d *Data) int {
 			continue
 		}
 		syn := max(1, t.Syn+int(d.varde(v, "syn_mot", 0)))
-		if v.Fackla <= 0 {
+		if v.Fackla <= 0 && !w.djup.iSken(v.X, v.Y) {
 			syn = min(syn, 2)
 		}
 		a := avstand([2]int{e.X, e.Y}, [2]int{v.X, v.Y})

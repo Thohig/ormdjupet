@@ -151,6 +151,10 @@ type Djup struct {
 	// lottats (teman.go).
 	teman   []tema
 	trakter map[[2]int]trakt
+	// typer är dekorens typer, och sken rutorna varje lysande sak lyser
+	// upp (sikt.go).
+	typer map[string]Dekortyp
+	sken  map[[2]int]map[[2]int]bool
 
 	// Ingångarnas chunks. Den första ligger på chunkrad 0.
 	ingangX [2]int
@@ -200,6 +204,7 @@ func nyttDjup(fro uint64, d *Djupdata, mote string) *Djup {
 		dj.teman = []tema{{t, d.Salar, d.Grottor}}
 	}
 	dj.trakter = map[[2]int]trakt{}
+	dj.typer = d.Dekortyper
 	r := dj.slump(delIngangar)
 	avst := mellan(r, m.IngangarAvstand)
 	dj.ingangX = [2]int{-avst / 2, -avst/2 + avst}

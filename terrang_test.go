@@ -239,3 +239,49 @@ func TestManSerOverKlyftan(t *testing.T) {
 		t.Fatal("vägen gick över klyftan")
 	}
 }
+
+// skenVid sätter en kristall på muren norr om rutan (x, y), som lyser ner
+// mot den, och glömmer det djupet har räknat om ljuset.
+func skenVid(dj *Djup, x, y int) {
+	n := dj.n
+	cx, cy := golvdiv(x, n), golvdiv(y-1, n)
+	c := dj.Chunk(cx, cy)
+	c.Rutor[(y-1-cy*n)*n+x-cx*n] = rutaVagg
+	c.Dekor = append(c.Dekor, ChunkDekor{X: x - cx*n, Y: y - 1 - cy*n, Hog: true, Hall: facklaSoder, Typ: "kristall", Lyser: 2})
+	dj.sken, dj.upplysta = nil, nil
+}
+
+func TestSkenetLyserUpp(t *testing.T) {
+	dj := provdjup(t, 4, "ibland")
+	g := dj.Ingang(0)
+	if dj.iSken(g[0], g[1]) {
+		t.Fatal("ingången ligger i ett sken från början")
+	}
+	skenVid(dj, g[0], g[1])
+	if !dj.iSken(g[0], g[1]) || !dj.upplyst(g[0], g[1]) {
+		t.Fatal("rutan framför kristallen är inte upplyst")
+	}
+	if dj.iSken(g[0], g[1]+4) {
+		t.Fatal("skenet når fyra rutor bort med radien 2")
+	}
+}
+
+// TestVarelsernaSerIDetLysande: en vandrare utan fackla syns bara på nära
+// håll, utom i ett sken.
+func TestVarelsernaSerIDetLysande(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	k.Gor(func() {
+		lugn(l)
+		v := l.vand.V[0]
+		v.Fackla = 0
+		e := vidVandraren(t, l, 0, 3)
+		typ := l.data.varelsetyp(e.Typ)
+		if l.vand.serVandrare(e, typ, l.data) != -1 {
+			t.Fatal("varelsen såg vandraren utan fackla tre rutor bort")
+		}
+		skenVid(l.vand.djup, v.X, v.Y)
+		if l.vand.serVandrare(e, typ, l.data) != 0 {
+			t.Fatal("varelsen såg inte vandraren i skenet")
+		}
+	})
+}

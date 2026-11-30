@@ -7,7 +7,7 @@
 import * as THREE from "three";
 
 // Dekorvy är en sak som kvällen skickar med chunken (ChunkDekor i teman.go).
-export type Dekorvy = { x: number; y: number; hog?: boolean; h?: number; v?: number; t: string };
+export type Dekorvy = { x: number; y: number; hog?: boolean; h?: number; v?: number; t: string; l?: number };
 
 // Delar är formerna för en sak, efter färgens nummer i kartan.json.
 type Delar = Map<number, THREE.BufferGeometry[]>;
@@ -135,6 +135,22 @@ const typer: Record<string, (d: Delar, s: () => number) => void> = {
       const g = new THREE.ConeGeometry(0.06 + s() * 0.05, h, 6);
       g.translate((s() - 0.5) * 0.4, h / 2, (s() - 0.5) * 0.2);
       lagg(d, i % 2, g);
+    }
+  },
+  kristall(d, s) {
+    // En sten med kristaller som sticker upp, och lyser (docs/miljoerna-b.md).
+    const sten = new THREE.DodecahedronGeometry(0.16, 0);
+    sten.scale(1.3, 0.6, 1);
+    sten.translate(0, 0.08, 0);
+    lagg(d, 0, sten);
+    for (let i = 0; i < 4; i++) {
+      const h = 0.25 + s() * 0.3;
+      const g = new THREE.OctahedronGeometry(0.06, 0);
+      g.scale(1, h / 0.12, 1);
+      g.rotateZ((s() - 0.5) * 0.7);
+      g.rotateX((s() - 0.5) * 0.5);
+      g.translate((s() - 0.5) * 0.25, 0.1 + h / 2, (s() - 0.5) * 0.15);
+      lagg(d, 1, g);
     }
   },
   jattesvamp(d, s) {

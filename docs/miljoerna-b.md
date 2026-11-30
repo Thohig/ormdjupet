@@ -204,3 +204,23 @@ här detaljerna:
 Fröna spretar mer än förut; i snitt ligger Ibland på 37 % och Sällan en
 aning över målet. En bildruta på telefonen tar 42 ms, som förut.
 Mötesprovet kördes inte, eftersom mötet, krönikan och AI:n inte ändrades.
+
+**Skenet** är byggt 2026-11-30 (`sikt.go`, `teman.go`,
+`klient/src/karta3d.ts`, `klient/src/dekor.ts`), med de här ändringarna:
+
+- **Det som lyser** är jättesvampen i svampdjupet (radie 3) och den nya
+  **kristallen** i grottorna (radie 2), med `lyser` i `dekortyper`. Deras
+  andra färg är självlysande på kartan.
+- **Sikten:** rutorna skenet når från rutan framför saken, med fri sikt
+  inom radien, är upplysta (`iSken`), som i en väggfacklas ljus.
+- **Mörkret:** den som står i ett sken utan fackla får inte mörkrets
+  övertag i striden, och varelserna ser hen på sitt vanliga avstånd i
+  stället för bara två rutor.
+- **Kartan:** ljusbilden har nu färg, så att facklornas sken är varmt och
+  skenet har sin egen färg (`farger.sken` i `data/kartan.json`), och de
+  närmaste skenen kan vara riktiga ljus bland `ljuskallor`, utan fladder.
+
+**Mätt** med skenet, fröna 1001 och 2001: Sällan 20 %, Ibland 33–48 %,
+Ofta 68–80 %, och 22–24, 18–21 och 14–21 döda av 120, som med
+klyftorna. En bildruta på telefonen tar 48 ms. Robotarna och
+webbläsarprovet (sv och en) gick igenom.

@@ -30,6 +30,7 @@ type Kartdata struct {
 		Teman    map[string]map[string]string `json:"teman"`
 		Dekor    map[string][]string          `json:"dekor"`
 		Vatten   map[string]string            `json:"vatten"`
+		Sken     map[string]string            `json:"sken"`
 		Klyfta   map[string]string            `json:"klyfta"`
 		Ras      string                       `json:"ras"`
 		Galler   string                       `json:"galler"`
@@ -113,6 +114,9 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 		if m := t["mur_monster"]; m != "murverk" && m != "berg" {
 			k.Fel(fil, "teman.%s.mur_monster ska vara murverk eller berg (%q)", namn, m)
 		}
+	}
+	for namn, f := range d.Farger.Sken {
+		farger["sken."+namn] = f
 	}
 	for namn, f := range d.Farger.Dekor {
 		if len(f) == 0 {

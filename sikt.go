@@ -138,7 +138,53 @@ func (dj *Djup) ljusFran(x, y, hall int) map[[2]int]bool {
 	return l
 }
 
-// upplyst är sant när en väggfackla som sitter kvar lyser upp rutan.
+// skenFran ger rutorna ett sken lyser upp: det den lysande saken på muren
+// (x, y) ser från rutan framför sig inom radien, och sparar dem.
+func (dj *Djup) skenFran(x, y, hall, radie int) map[[2]int]bool {
+	k := [2]int{x, y}
+	if l, ok := dj.sken[k]; ok {
+		return l
+	}
+	l := map[[2]int]bool{}
+	f := facklansRuta(x, y, hall)
+	dj.synfalt(f[0], f[1], radie, func(a, b int) { l[[2]int{a, b}] = true })
+	if dj.sken == nil {
+		dj.sken = map[[2]int]map[[2]int]bool{}
+	}
+	dj.sken[k] = l
+	return l
+}
+
+// iSken är sant när ett sken lyser upp rutan: lysande svampar och
+// kristaller, som aldrig slocknar och inte går att ta.
+func (dj *Djup) iSken(x, y int) bool {
+	if dj.typer == nil {
+		return false
+	}
+	n := dj.n
+	cx, cy := golvdiv(x, n), golvdiv(y, n)
+	for by := cy - 1; by <= cy+1; by++ {
+		for bx := cx - 1; bx <= cx+1; bx++ {
+			for _, d := range dj.Chunk(bx, by).Dekor {
+				r := dj.typer[d.Typ].Lyser
+				if r <= 0 {
+					continue
+				}
+				dx, dy := bx*n+d.X, by*n+d.Y
+				if abs(dx-x) > r+1 || abs(dy-y) > r+1 {
+					continue
+				}
+				if dj.skenFran(dx, dy, d.Hall, r)[[2]int{x, y}] {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// upplyst är sant när en väggfackla som sitter kvar, eller ett sken,
+// lyser upp rutan.
 func (dj *Djup) upplyst(x, y int) bool {
 	if dj.upplysta == nil || dj.upplystaFor != dj.ljusversion {
 		dj.upplysta, dj.upplystaFor = map[[2]int]bool{}, dj.ljusversion
@@ -147,7 +193,7 @@ func (dj *Djup) upplyst(x, y int) bool {
 	if u, ok := dj.upplysta[p]; ok {
 		return u
 	}
-	u := dj.upplystNu(x, y)
+	u := dj.upplystNu(x, y) || dj.iSken(x, y)
 	dj.upplysta[p] = u
 	return u
 }
