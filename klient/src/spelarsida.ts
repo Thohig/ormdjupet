@@ -30,6 +30,8 @@ type Spelvy = {
   allaRedo?: boolean;
   logg: string[];
   takterPerSteg?: number;
+  intro?: string[]; // introts stycken, i lobbyn (docs/stamningen.md)
+  introMsPerRad?: number;
   nedstigning?: string; // raden från djupet när vandringen börjar (docs/stamningen.md)
   nedstigningMs?: number;
   vandrare?: Vandrarvy[];
@@ -197,6 +199,7 @@ const kanal = oppnaKanal({
         if (spel.ser) minne.nyttSer(spel.ser, spel.chunkSida ?? 32);
         if (spel.avritat) minne.nyttAvritat(spel.avritat, spel.chunkSida ?? 32);
         if (spel.kronika) kronika = { k: spel.kronika, chunkar: spel.kronikaChunkar ?? [] };
+        if (vy.fas === "lobby" && tittar < 0 && spel.intro?.length && !introVisat()) beratta(spel.intro, spel.introMsPerRad ?? 2400);
         if (vy.fas === "omgang") {
           ljuden.nya(spel.ljud ?? []);
           spelkort.nya(spel.kort ?? []);
@@ -231,6 +234,54 @@ const kanal = oppnaKanal({
     rita();
   },
 });
+
+// Introt (docs/stamningen.md): första gången sidan öppnas i webbläsaren
+// blir skärmen svart, och ett lottat stycke skrivs fram rad för rad med
+// droppar i mörkret, innan lobbyn tonar fram. Ett tryck eller en tangent
+// går vidare, och Berätta igen i lobbyn visar det på nytt.
+const INTRO = "djupet-intro";
+let introSlut = 0;
+let introDroppar = 0;
+function introVisat(): boolean {
+  try {
+    return localStorage.getItem(INTRO) === "1";
+  } catch {
+    return true;
+  }
+}
+function beratta(stycken: string[], msPerRad: number) {
+  try {
+    localStorage.setItem(INTRO, "1");
+  } catch {
+    // inget att minnas i
+  }
+  const rader = stycken[Math.floor(Math.random() * stycken.length)].split("\n");
+  $("introRader").replaceChildren(
+    ...rader.map((r, i) => {
+      const p = el("p", "", r);
+      p.style.animationDelay = i * msPerRad + 600 + "ms";
+      return p;
+    }),
+  );
+  const ruta = $("intro");
+  ruta.classList.remove("slut");
+  ruta.hidden = false;
+  clearTimeout(introSlut);
+  clearInterval(introDroppar);
+  introDroppar = window.setInterval(() => ljuden.droppe(), 2300);
+  introSlut = window.setTimeout(slutaBeratta, rader.length * msPerRad + 3500);
+}
+function slutaBeratta() {
+  const ruta = $("intro");
+  if (ruta.hidden) return;
+  clearTimeout(introSlut);
+  clearInterval(introDroppar);
+  ruta.classList.add("slut");
+  introSlut = window.setTimeout(() => (ruta.hidden = true), 900);
+}
+$("intro").addEventListener("pointerdown", slutaBeratta);
+window.addEventListener("keydown", () => !$("intro").hidden && slutaBeratta(), true);
+$("berattaIgen").onclick = () => spel?.intro?.length && beratta(spel.intro, spel.introMsPerRad ?? 2400);
 
 // Nedstigningen (docs/stamningen.md): när vandringen börjar tonar mörkret
 // bort medan kameran sjunker ner till trappan, en rad från djupet står en

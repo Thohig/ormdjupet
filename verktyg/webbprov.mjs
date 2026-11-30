@@ -7,6 +7,8 @@
 //
 // - spelledaren som öppnar sidan kommer till skalet och värdsidan,
 // - den andra kommer in med länken och får en prick och ett namn,
+// - introt i mörkret första gången, som ett tryck går vidare från, och
+//   som inte kommer igen,
 // - Gå in själv, Redo och "Båda är redo",
 // - Gå ner, att gå med piltangenten på datorn och med ett tryck på
 //   telefonen, och att båda ser samma sak om varandra,
@@ -231,11 +233,25 @@ await telefon.page.goto(lank);
 const namn = await vantaPa("telefonens plats", () => telefon.page.mainFrame(), () => document.querySelector(".prick.du .namn")?.textContent, null, 60);
 if (!namn) stang(1);
 logga(`telefonen fick platsen ${namn}`);
+
+// Introt kommer första gången spelarsidan öppnas, och ett tryck går
+// vidare (docs/stamningen.md).
+async function introt(vem, fran, sida) {
+  const rader = await vantaPa(`introt hos ${vem}`, fran, () => !document.getElementById("intro").hidden && document.querySelectorAll("#introRader p").length, null, 10);
+  if (!rader) return fynna(vem, "introt kom inte första gången");
+  if (rader < 3) fynna(vem, `introt har ${rader} rader`);
+  await new Promise((r) => setTimeout(r, 2500));
+  await sida.screenshot({ path: path.join(mapp, `00-introt-${vem}.png`) }).catch(() => {});
+  await fran().click("#intro");
+  if (await vantaPa(`introt borta hos ${vem}`, fran, () => document.getElementById("intro").hidden, null, 5)) logga(`${vem} såg introt och gick vidare`);
+}
+await introt("telefonen", () => telefon.page.mainFrame(), telefon.page);
 await bild("lobbyn");
 
 logga("spelledaren går in själv");
 await ramen(dator).click('a[data-t="ga_in"]');
 await vantaPa("spelledarens plats", () => ramen(dator), () => !!document.querySelector(".prick.du"));
+await introt("spelledaren", () => ramen(dator), dator.page);
 await vantaPa("två prickar", () => telefon.page.mainFrame(), () => document.querySelectorAll("#prickar .prick").length === 2);
 await granska(telefon, telefon.page.mainFrame(), "lobbyn");
 await granska(dator, ramen(dator), "lobbyn");
@@ -511,11 +527,14 @@ await telefon.page.reload();
 if (await vantaPa("krönikan efter omladdningen", () => telefon.page.mainFrame(), kronikan, null, 60)) logga("krönikan finns kvar efter en omladdning");
 await ramen(dator).click("#tillLobbyn");
 await vantaPa("lobbyn igen", () => telefon.page.mainFrame(), () => !document.getElementById("lobbyn").hidden);
+if (!(await telefon.page.evaluate(() => document.getElementById("intro").hidden))) fynna("telefonen", "introt kom igen i lobbyn");
 
 logga("telefonen laddar om");
 await telefon.page.reload();
 const namnIgen = await vantaPa("telefonens plats igen", () => telefon.page.mainFrame(), () => document.querySelector(".prick.du .namn")?.textContent, null, 60);
 if (namnIgen !== namn) fynna("telefonen", `har ${namnIgen} efter sin omladdning, hade ${namn}`);
+await new Promise((r) => setTimeout(r, 1000));
+if (!(await telefon.page.evaluate(() => document.getElementById("intro").hidden))) fynna("telefonen", "introt kom igen efter omladdningen");
 
 // --- Stäng kvällen -------------------------------------------------
 

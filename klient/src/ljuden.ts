@@ -19,6 +19,16 @@ export class Ljuden {
   }
 
   // glom glömmer vilka ljud som har spelats, när en ny vandring börjar.
+  // droppe spelar en droppe som faller i vatten, någonstans i mörkret.
+  droppe() {
+    const lj = this.ljud;
+    if (!lj.igang()) return;
+    const nu = lj.nu() + 0.02;
+    const till = lj.riktning(Math.random() * 1.6 - 0.8, 0.35);
+    const hz = 900 + Math.random() * 700;
+    lj.glidton("sine", hz, hz * 0.55, nu, 0.12, 0.25, 3000, till);
+  }
+
   // mullra spelar ett lågt mullrande långt nere, som växer och dör bort,
   // när vandringen börjar (docs/stamningen.md).
   mullra(sek: number) {

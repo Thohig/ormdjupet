@@ -187,6 +187,11 @@ type spelarvy struct {
 	// namnet (ai.go).
 	Personligheter []personlighetvy `json:"personligheter,omitempty"`
 
+	// Introt (docs/stamningen.md): styckena att lotta bland och hur länge
+	// varje rad står, bara i lobbyn. Sidan visar det första gången.
+	Intro         []string `json:"intro,omitempty"`
+	IntroMsPerRad int      `json:"introMsPerRad,omitempty"`
+
 	// Under vandringen och i slutet.
 	TakterPerSteg int `json:"takterPerSteg,omitempty"`
 	// Nedstigningen (docs/stamningen.md): raden från djupet och hur länge
@@ -326,6 +331,12 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 		v.Klasser = append(v.Klasser, klassvy{c.ID, motivFor(c.Bild, c.ID), c.Namn, c.Text, c.Styrka, c.Svaghet})
 	}
 	v.Teckenlista = l.data.Sparen.Tecken
+	if k.Fas() == grund.FasLobby {
+		for _, t := range l.data.Stamningen.Intro {
+			v.Intro = append(v.Intro, t.Text)
+		}
+		v.IntroMsPerRad = l.data.Stamningen.IntroMsPerRad
+	}
 	for _, r := range l.logg {
 		if r.Till != 0 && (p == nil || r.Till != p.Nr+1) {
 			continue

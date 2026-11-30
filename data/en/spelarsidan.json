@@ -160,6 +160,8 @@
     "borta": "away",
     "spelledare": "host",
     "redo": "Ready",
+    "intro_hoppa": "Tap to continue",
+    "beratta_igen": "Tell it again",
     "inte_redo": "Not ready after all",
     "ar_redo": "ready",
     "alla_redo": "Both are ready. The host takes you down.",

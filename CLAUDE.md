@@ -102,8 +102,9 @@ senare steg fylls i när stegen byggs.
   **djupets hemlighet**, att något stort lever längre ner, utan att säga
   vad. Hemligheten är inte ormen och bestäms senare. Raderna från djupet
   kommer i loggboken och i **nedstigningen**, när kameran sjunker ner
-  till trappan genom mörkret och facklan tänds sist. **Introt** kommer
-  senare.
+  till trappan genom mörkret och facklan tänds sist. **Introt** är några
+  rader i mörkret första gången spelarsidan öppnas, och **Berätta igen**
+  i lobbyn visar det på nytt.
 - **skalet**: spelledarens flik när spelet kommer som en sida. Det kör
   spelet i en Web Worker med WebAssembly och visar värdsidan eller
   spelarsidan i en ram. Ramen kan byta sida, men skalet ligger kvar.
@@ -352,5 +353,4 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/miljoerna-b.md](docs/miljoerna-b.md): miljöerna, del B: vattnet,
   klyftorna och skenet, terräng med egna regler. Allt är byggt.
 - [docs/stamningen.md](docs/stamningen.md): stämningen: värdsidan,
-  nedstigningen och introt, som antyder djupets hemlighet. Värdsidan och
-  nedstigningen är byggda; introt väntar.
+  nedstigningen och introt, som antyder djupets hemlighet. Allt är byggt.

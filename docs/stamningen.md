@@ -3,7 +3,7 @@
 Användaren bad om förslag på ett intro och en mer stämningsfull värdsida
 2026-11-30, och om en plan samma dag, och sa ja till alla förslagen. Det
 byggs i tre steg med en paus efter varje: värdsidan, nedstigningen och
-introt. Värdsidan och nedstigningen är byggda (Byggt, sist).
+introt. Allt är byggt (Byggt, sist).
 
 ## Hemligheten
 
@@ -178,3 +178,20 @@ här ändringarna:
   spelledaren, så att raden ”Ni går ner …” syns hela tiden.
 - **Den som har bett om mindre rörelse** får mörkret och raden men ingen
   rörelse med kameran.
+
+**Introt** är byggt 2026-11-30 (`klient/src/spelarsida.ts`,
+`klient/index.html`), med de här ändringarna:
+
+- **Styckena** kommer från servern i lobbyn (`Intro` i spelarvyn), på
+  kvällens språk, och sidan lottar ett av dem. Raderna tonar fram en i
+  taget med `intro_ms_per_rad` emellan, och efter den sista tonar allt
+  bort till lobbyn.
+- **Första gången** minns webbläsaren (`localStorage`), och en åskådare
+  i provläget ser det aldrig. **Berätta igen** står bredvid Redo i
+  lobbyn.
+- **Ljudet** är droppar i mörkret, när ljudet redan har startat (efter
+  ett tryck på sidan tidigare); första gången är det oftast tyst,
+  eftersom webbläsaren inte tillåter ljud innan man har tryckt.
+- **Webbläsarprovet** ser introt på telefonen och hos spelledaren, tar en
+  bild av det och går vidare med ett tryck, och ser att det inte kommer
+  igen i lobbyn eller efter en omladdning.

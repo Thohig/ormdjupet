@@ -71,3 +71,21 @@ func TestNedstigningen(t *testing.T) {
 	takter(k, l.data.takter(float64(l.data.Stamningen.NedstigningMs)/1000+4))
 	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.Nedstigning == "" && s.Vandrare != nil })
 }
+
+// TestIntrotILobbyn: spelarsidan får introts stycken i lobbyn, men inte
+// under vandringen.
+func TestIntrotILobbyn(t *testing.T) {
+	l := nyLobby(provdata(t, "sv"), 2)
+	k := grund.NyKvall(l, l.regler(30), 1)
+	a := nyAnslutning()
+	go k.Betjana(a, true)
+	a.skicka(`{"t":"anslut"}`)
+	_, s := a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
+	if len(s.Intro) != len(l.data.Stamningen.Intro) || s.IntroMsPerRad != l.data.Stamningen.IntroMsPerRad || !strings.Contains(s.Intro[0], "\n") {
+		t.Fatalf("introt i lobbyn: %d stycken, %d ms", len(s.Intro), s.IntroMsPerRad)
+	}
+	a.Stang()
+
+	_, _, b, _ := provvandring(t)
+	b.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.Vandrare != nil && len(s.Intro) == 0 })
+}
