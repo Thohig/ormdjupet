@@ -148,9 +148,10 @@ func (dj *Djup) uppgangVid(x, y int) string {
 	return ""
 }
 
-// paUppgang är sant när vandraren står på en uppgång.
+// paUppgang är sant när vandraren står på en uppgång. Den egna ingången
+// är alltid en, också när mötesprovet har flyttat den (provmote.go).
 func (w *vandring) paUppgang(v *vandrare) bool {
-	return w.djup.uppgangVid(v.X, v.Y) != ""
+	return [2]int{v.X, v.Y} == v.Ingang || w.djup.uppgangVid(v.X, v.Y) != ""
 }
 
 // hem är den närmaste uppgång vandraren känner till: den egna ingången,
