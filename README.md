@@ -473,6 +473,8 @@ svenska texten saknar.
   namnet, temana, avståndet och ritningen
 - `rummen.json` rumsrollerna: hur ofta de kommer i varje tema, hur stort
   rummet ska vara, inredningen och reglerna
+- `handelser.json` händelserna: hur ofta, sorten, temana, radien, ljudet
+  och texten för var och en
 - `natten.json` natten: längderna att välja mellan, dånet, ljusschaktet
   och hur nära i tid man går upp tillsammans
 - `stamningen.json` stämningen: introts stycken, raderna från djupet och

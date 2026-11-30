@@ -1,0 +1,19 @@
+{
+  "handelser": {
+    "typer": [
+      {"id": "bonaden", "text": "An old tapestry comes loose and falls. Behind it is a door.", "text_sen": "A tapestry falls in the dark, and behind it a door stands ajar, as if someone were waiting."},
+      {"id": "dammet", "text": "Dust trickles down from the ceiling, and something creaks in the vault.", "text_sen": "Dust runs down from the ceiling. The vault creaks, for a long time."},
+      {"id": "ekot", "text": "An echo of footsteps, far away. It stops when you stop.", "text_sen": "An echo of footsteps, and then another, heavier."},
+      {"id": "kistlocket", "text": "The lid of a stone coffin stands ajar. It did not a moment ago."},
+      {"id": "ljusstumparna", "text": "The candle stubs here are warm. Someone passed by not long ago."},
+      {"id": "vagnen", "text": "Far down the tunnel a cart rolls by itself, and stops.", "text_sen": "A cart rolls in the dark, faster and faster, and stops dead."},
+      {"id": "stottan", "text": "A rotten prop gives way, and behind it a passage opens."},
+      {"id": "lyktan", "text": "An old lantern swings slowly on its hook, though there is no draught."},
+      {"id": "droppen", "text": "Drops fall in the dark, in time, as if something were counting.", "text_sen": "The drops fall faster now, as if something were counting down."},
+      {"id": "kristallerna", "text": "The crystals chime faintly, toward the {hall}. Someone is moving there."},
+      {"id": "sporerna", "text": "Spores puff up from the ground. The torch reaches less far for a while."},
+      {"id": "mycelet", "text": "The mycelium glows faintly where someone has walked."},
+      {"id": "vagen", "text": "The fungi go dark and light again, in a wave through the cave, like a breath.", "text_sen": "The fungi go dark in a wave and slowly light again, like a deep breath."}
+    ]
+  }
+}

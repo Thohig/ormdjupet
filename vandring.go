@@ -52,6 +52,10 @@ type vandrare struct {
 	Dod   bool    `json:"dod,omitempty"`
 	// Kvar är sant för den som var nere när natten tog slut (natten.go).
 	Kvar bool `json:"kvar,omitempty"`
+	// Sporer är takterna facklan lyser kortare för sporerna, och
+	// HandelseTakt takten för den senaste händelsen (handelser.go).
+	Sporer       int `json:"sporer,omitempty"`
+	HandelseTakt int `json:"handelseTakt,omitempty"`
 
 	// Striden (strid.go): takten för det senaste slaget, den senaste
 	// striden, när vandraren senast träffades och när hen dog; varelsen
@@ -225,9 +229,13 @@ type vandring struct {
 	// Tecken är tecknen vandrarna har ristat.
 	Tecken []*tecken `json:"tecken,omitempty"`
 	// Natt är natten, nil för en vandring utan gräns (natten.go).
-	Natt    *natt `json:"natt,omitempty"`
-	nastaID int
-	djup    *Djup
+	Natt *natt `json:"natt,omitempty"`
+	// Handelser är händelsepunkterna som har skett, och Oppnade de gömda
+	// portarna de har öppnat (handelser.go).
+	Handelser map[string]bool `json:"handelser,omitempty"`
+	Oppnade   [][2]int        `json:"oppnade,omitempty"`
+	nastaID   int
+	djup      *Djup
 	// utanSpar stänger av att AI:n följer spår, för simuleringen.
 	utanSpar bool
 }
@@ -269,6 +277,10 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup.skatter = &d.Skatter
 	w.djup.platser = &d.Platser
 	w.djup.rummen = &d.Rummen
+	w.djup.handelser = &d.Handelser
+	for _, q := range w.Oppnade {
+		w.djup.oppna(q)
+	}
 	w.djup.fallor = &d.Fallor
 	w.djup.foremal = &d.Foremal
 	for _, e := range w.Varelser {
@@ -394,6 +406,15 @@ func (w *vandring) sikten(v *vandrare, d *Data) *sikt {
 // slockna, sedan mindre och mindre, och när den har slocknat bara det
 // närmaste.
 func (v *vandrare) radie(d *Data) int {
+	// Sporerna gör att facklan lyser kortare en stund (handelser.go).
+	if m := v.sporerMinus(d); m > 0 {
+		return max(1, v.radieUtanSporer(d)-m)
+	}
+	return v.radieUtanSporer(d)
+}
+
+// radieUtanSporer är hur långt facklan lyser, utan sporerna.
+func (v *vandrare) radieUtanSporer(d *Data) int {
 	s := d.Sikten
 	if v.Fackla <= 0 {
 		return s.RadieSlocknad

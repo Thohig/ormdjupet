@@ -1,0 +1,25 @@
+{
+  "_om": "Händelserna (handelser.go, docs/rummen.md): något djupet gör en gång när en vandrare är nära. chans är chansen för en händelsepunkt i en chunk, min_sekunder hur länge det minst går mellan två händelser för en vandrare, natt_radie hur många rutor längre bort de sker när natten är sen, spar_minuter hur färska den andras fotspår ska vara för ett spår, och riktning_chunks hur långt bort den andra får vara för en riktning. Varje händelse har en sort: rad (en rad och ett ljud), spar (om den andra har gått nära nyss), riktning (åt vilket håll den andra är, med {hall} i texten), sikt (facklan lyser minus rutor kortare i sekunder) eller port (en gömd port vid punkten öppnas). teman är temana den kan ske i, vikt hur ofta, radie hur nära man ska vara, ljud det sidan spelar (damm, eko, knak, vagn, droppe, klang, puff, vag eller ras), text raden och text_sen raden när natten är sen.",
+  "handelser": {
+    "chans": 0.33,
+    "min_sekunder": 60,
+    "natt_radie": 3,
+    "spar_minuter": 5,
+    "riktning_chunks": 4,
+    "typer": [
+      {"id": "bonaden", "sort": "port", "teman": ["salarna"], "vikt": 1, "radie": 3, "ljud": "ras", "text": "En gammal bonad lossnar och faller. Bakom den finns en dörr.", "text_sen": "En bonad faller i mörkret, och bakom den står en dörr på glänt, som om någon väntade."},
+      {"id": "dammet", "sort": "rad", "teman": ["salarna", "kryptorna"], "vikt": 1, "radie": 4, "ljud": "damm", "text": "Damm sipprar ner från taket, och något knakar i valvet.", "text_sen": "Damm rinner ner från taket. Valvet knakar, länge."},
+      {"id": "ekot", "sort": "rad", "teman": ["salarna"], "vikt": 0.7, "radie": 5, "ljud": "eko", "text": "Ett eko av steg, långt bort. Det tystnar när du stannar.", "text_sen": "Ett eko av steg, och sedan ett till, tyngre."},
+      {"id": "kistlocket", "sort": "rad", "teman": ["kryptorna"], "vikt": 1, "radie": 4, "ljud": "knak", "text": "Locket på en stenkista står på glänt. Det gjorde det inte nyss."},
+      {"id": "ljusstumparna", "sort": "spar", "teman": ["kryptorna"], "vikt": 1, "radie": 4, "text": "Ljusstumparna här är varma. Någon har gått förbi nyss."},
+      {"id": "vagnen", "sort": "rad", "teman": ["gruvan"], "vikt": 1, "radie": 5, "ljud": "vagn", "text": "Långt in i gången rullar en vagn av sig själv, och stannar.", "text_sen": "En vagn rullar i mörkret, fortare och fortare, och stannar tvärt."},
+      {"id": "stottan", "sort": "port", "teman": ["gruvan"], "vikt": 1, "radie": 3, "ljud": "ras", "text": "En ruttnad stötta ger vika, och bakom den öppnar sig en gång."},
+      {"id": "lyktan", "sort": "rad", "teman": ["gruvan"], "vikt": 0.7, "radie": 4, "ljud": "knak", "text": "En gammal lykta svänger sakta på sin krok, fast inget drag finns."},
+      {"id": "droppen", "sort": "rad", "teman": ["grottorna"], "vikt": 1, "radie": 5, "ljud": "droppe", "text": "Droppar faller i mörkret, i takt, som om något räknar.", "text_sen": "Dropparna faller fortare nu, som om något räknar ner."},
+      {"id": "kristallerna", "sort": "riktning", "teman": ["grottorna"], "vikt": 1.2, "radie": 4, "ljud": "klang", "text": "Kristallerna klingar svagt, mot {hall}. Någon rör sig där."},
+      {"id": "sporerna", "sort": "sikt", "teman": ["svampdjupet"], "vikt": 1, "radie": 2, "ljud": "puff", "minus": 2, "sekunder": 20, "text": "Sporer puffar upp ur marken. Facklan lyser kortare en stund."},
+      {"id": "mycelet", "sort": "spar", "teman": ["svampdjupet"], "vikt": 1, "radie": 4, "text": "Mycelet lyser svagt där någon har gått."},
+      {"id": "vagen", "sort": "rad", "teman": ["svampdjupet"], "vikt": 0.8, "radie": 6, "ljud": "vag", "text": "Svamparna slocknar och tänds igen, i en våg genom grottan, som ett andetag.", "text_sen": "Svamparna slocknar i en våg, och tänds långsamt igen, som ett djupt andetag."}
+    ]
+  }
+}

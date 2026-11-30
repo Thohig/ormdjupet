@@ -1,5 +1,6 @@
 // Ljuden genom väggarna (docs/sparen.md), gjorda i kod med grundens Web
-// Audio: strid, ett skrik, en fälla, en klocka och ett rop som tystnar.
+// Audio: strid, ett skrik, en fälla, en klocka och ett rop som tystnar, och
+// händelsernas ljud (docs/rummen.md).
 // De hörs svagare ju längre bort, och från vänster eller höger efter var de
 // är på skärmen. Webbläsaren tillåter ljud först när man har tryckt på
 // något, så ljudet startar vid första trycket.
@@ -92,6 +93,40 @@ export class Ljuden {
         break;
       case "dor":
         lj.glidton("sine", 330, 90, nu, 1.3, 0.45, 1200, till);
+        break;
+      // Händelserna (handelser.go, docs/rummen.md).
+      case "damm":
+        lj.brus("bandpass", 1800, nu, 1.6, 0.25, till);
+        lj.glidton("triangle", 90, 60, nu + 0.3, 0.5, 0.25, 400, till);
+        break;
+      case "eko":
+        for (let i = 0; i < 4; i++) lj.brus("lowpass", 300, nu + i * 0.55, 0.08, 0.45 - i * 0.08, till);
+        break;
+      case "knak":
+        lj.glidton("sawtooth", 140, 90, nu, 0.35, 0.3, 500, till);
+        lj.glidton("sawtooth", 120, 70, nu + 0.45, 0.4, 0.25, 500, till);
+        break;
+      case "vagn":
+        for (let i = 0; i < 8; i++) lj.brus("lowpass", 520, nu + i * 0.18, 0.06, 0.25 + i * 0.03, till);
+        lj.glidton("square", 80, 50, nu + 1.5, 0.3, 0.3, 300, till);
+        break;
+      case "droppe":
+        for (let i = 0; i < 3; i++) lj.glidton("sine", 1300, 700, nu + i * 0.6, 0.12, 0.25, 3000, till);
+        break;
+      case "klang":
+        lj.klocka(1318, nu, 0.25, till);
+        lj.klocka(1760, nu + 0.25, 0.2, till);
+        lj.klocka(1568, nu + 0.6, 0.18, till);
+        break;
+      case "puff":
+        lj.brus("highpass", 900, nu, 0.5, 0.35, till);
+        break;
+      case "vag":
+        lj.brus("bandpass", 420, nu, 2.5, 0.2, till);
+        break;
+      case "ras":
+        lj.brus("lowpass", 600, nu, 1.1, 0.6, till);
+        lj.glidton("square", 110, 45, nu, 0.5, 0.35, 500, till);
         break;
     }
   }

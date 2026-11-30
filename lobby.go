@@ -83,8 +83,11 @@ type loggrad struct {
 	// kom till (platser.go).
 	Tema  string `json:"tema,omitempty"`
 	Plats string `json:"plats,omitempty"`
-	// Natt är en rad under natten (natten.go).
-	Natt string `json:"natt,omitempty"`
+	// Natt är en rad under natten (natten.go), och Handelse en händelse,
+	// Sen sant när den skedde sent på natten (handelser.go).
+	Natt     string `json:"natt,omitempty"`
+	Handelse string `json:"handelse,omitempty"`
+	Sen      bool   `json:"sen,omitempty"`
 	// Ljud är ett ljud genom väggarna, med hållet och avståndet.
 	Ljud string `json:"ljud,omitempty"`
 	Hall string `json:"hall,omitempty"`
@@ -386,6 +389,8 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 			v.Logg = append(v.Logg, l.data.viskText(namn, r))
 		} else if r.Ljud != "" {
 			v.Logg = append(v.Logg, l.data.ljudText(r))
+		} else if r.Handelse != "" {
+			v.Logg = append(v.Logg, l.data.handelseText(r))
 		} else if r.Natt != "" {
 			v.Logg = append(v.Logg, l.data.nattRad(r.Natt))
 		} else if r.Plats != "" {
@@ -628,6 +633,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	l.loggaTeman()
 	l.loggaPlatser()
 	l.loggaUppgangar()
+	l.handelserna(k)
 	l.kollaMotet(k)
 	l.nattensTakt(k)
 	slut = slut || l.vand.Natt != nil && l.vand.Natt.Grytt

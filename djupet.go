@@ -58,6 +58,7 @@ const (
 	delUppgang
 	delVariant
 	delRoll
+	delHandelse
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -142,8 +143,10 @@ type Chunk struct {
 	// Plats är landmärket i chunken och dess ruta, nil för ingen
 	// (platser.go).
 	Plats *ChunkPlats
-	// Rum är rummen med en roll (rummen.go).
-	Rum []ChunkRum
+	// Rum är rummen med en roll (rummen.go), och Handelser
+	// händelsepunkterna (handelser.go).
+	Rum       []ChunkRum
+	Handelser []ChunkHandelse
 	// Uppgang är chunkens väg upp, nil för ingen (uppgangar.go).
 	Uppgang *ChunkUppgang
 }
@@ -204,8 +207,10 @@ type Djup struct {
 	fallor *Falldata
 	// foremal är föremålen, nil för ett djup utan föremål i kistorna.
 	foremal *Foremaldata
-	// rummen är rumsrollerna, nil för ett djup utan dem (rummen.go).
-	rummen *Rumdata
+	// rummen är rumsrollerna, nil för ett djup utan dem (rummen.go), och
+	// handelser händelserna (handelser.go).
+	rummen    *Rumdata
+	handelser *Handelsedata
 	// schakt är ljusschaktet efter dånet, och schaktSken hur långt det
 	// lyser (natten.go).
 	schakt     *[2]int
@@ -543,6 +548,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	c.Dekor = append(dj.lottaDekor(b, t, losa, c.Fallor), platsDekor...)
 	c.Plats = plats
 	c.Uppgang = uppgang
+	c.Handelser = dj.lottaHandelse(b, t.ID)
 	return c
 }
 

@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json", "handelser.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -62,6 +62,7 @@ type Data struct {
 	Platser     Platsdata         `json:"platser"`
 	Natten      Nattdata          `json:"natten"`
 	Rummen      Rumdata           `json:"rummen"`
+	Handelser   Handelsedata      `json:"handelser"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -109,6 +110,7 @@ type Namndata struct {
 var oversattning = grund.Oversattningsregler{
 	Kod: func(s string) bool {
 		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") || strings.HasPrefix(s, ".djupet.uppgangar.") ||
+			strings.HasPrefix(s, ".handelser.typer[") && !strings.HasSuffix(s, "].text") && !strings.HasSuffix(s, "].text_sen") ||
 			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden")) ||
 			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id") ||
 			strings.HasPrefix(s, ".spelkort.") || strings.HasPrefix(s, ".kronikan.") ||
@@ -215,6 +217,9 @@ func laggTill(d, del *Data) {
 	if len(del.Rummen.Roller) > 0 {
 		d.Rummen = del.Rummen
 	}
+	if len(del.Handelser.Typer) > 0 {
+		d.Handelser = del.Handelser
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -264,6 +269,7 @@ func (d *Data) kontrollera() error {
 	d.Stamningen.kontrollera(&k)
 	d.Natten.kontrollera(&k)
 	d.Rummen.kontrollera(&k, &d.Djupet)
+	d.Handelser.kontrollera(&k, &d.Djupet)
 	d.Platser.kontrollera(&k, &d.Djupet)
 	d.Kartan.kontrollera(&k, d.Spelarsidan)
 	d.Sikten.kontrollera(&k)

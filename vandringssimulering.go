@@ -62,6 +62,9 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, natt floa
 		// Natten: hur många som blev kvar, gick upp vid schaktet och gick
 		// upp tillsammans.
 		kvar, vidSchaktet, tillsammans := 0, 0, 0
+		// Händelserna som skedde och portarna de öppnade (handelser.go).
+		var handelser []int
+		portar := 0
 		nytt := func() grund.Spel {
 			l := nyLobby(d, 1)
 			l.mote, l.provlage, l.provPers, l.natt = mote, true, provPers, natt
@@ -85,6 +88,8 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, natt floa
 				}
 			}
 			takter = append(takter, k.Takt())
+			handelser = append(handelser, len(l.vand.Handelser))
+			portar += len(l.vand.Oppnade)
 			if n := l.vand.Natt; n != nil {
 				vidSchaktet += len(n.Upp)
 				if n.Tillsammans > 0 {
@@ -194,6 +199,7 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, natt floa
 		if natt > 0 {
 			fmt.Fprintf(ut, "  Natten: %d av %d vandrare blev kvar, %d gick upp vid ljusschaktet, och båda gick upp tillsammans i %d vandringar. Vände hem för natten %d gånger.\n", kvar, 2*antal, vidSchaktet, tillsammans, vande["natten"])
 		}
+		fmt.Fprintf(ut, "  Händelser per vandring: %s. Öppnade portar: %d.\n", spann(handelser), portar)
 		fmt.Fprintf(ut, "  Rutor till den närmaste vägen upp när AI:n vände: %s.\n", spann(hemAvst))
 		fmt.Fprintf(ut, "  Kom halvvägs till den andras ingång: %d av %d vandrare, båda i %d vandringar.\n", over, 2*antal, bada)
 		fmt.Fprintf(ut, "  Stegen i varje tema: %s.\n", andelar(temaSteg, d.Djupet.Teman))

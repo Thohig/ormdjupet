@@ -174,6 +174,13 @@ senare steg fylls i när stegen byggs.
   chunk i grottorna eller svampdjupet är, som **sjögrottan** eller **den
   lysande lunden**, med siffror ovanpå temats. Loggen säger den första
   gången.
+- **händelserna** (`handelser.go`, `data/handelser.json`,
+  `docs/rummen.md`): något djupet gör en gång när en vandrare ser en
+  **händelsepunkt** nära: en rad och ett ljud, ett **spår** av den andra
+  som gick där nyss, kristallerna som klingar mot den andra
+  (**riktningen**), **sporerna** som gör att facklan lyser kortare, eller
+  en gömd port som öppnas. Det som ändras syns för båda och sparas i
+  bilden.
 - **vägarna upp** eller **uppgångarna** (`uppgangar.go`,
   `docs/natten.md`): rutor där man kan gå upp: **den gamla trappan** i
   salarna och kryptorna, **repet** i gruvan, **rötterna** i grottorna och
@@ -401,5 +408,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/natten.md](docs/natten.md): vägarna upp i djupet och natten
   som tar slut, med dånet, ljusschaktet och gryningen. Allt är byggt.
 - [docs/rummen.md](docs/rummen.md): rumsrollerna och varianterna inom
-  temana, med ny inredning (A), och händelserna i djupet (B). A är byggd;
-  B väntar.
+  temana, med ny inredning (A), och händelserna i djupet (B). Allt är
+  byggt.

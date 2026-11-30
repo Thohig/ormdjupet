@@ -2,8 +2,8 @@
 
 Användaren bad om planen 2026-11-30, efter förslagen om mer inredning,
 händelser och variation inom varje miljö, och sa ja till alla förslagen
-i frågorna samma dag. Del A är byggd (`rummen.go`, varianterna i
-`teman.go`); del B väntar.
+i frågorna samma dag. Allt är byggt: del A i `rummen.go` och
+varianterna i `teman.go`, del B i `handelser.go`.
 
 I dag ser två chunkar i samma tema likadana ut. Temat bestämmer rummens
 former och dekoren, men dekoren lottas per chunk längs murarna, och ett
@@ -159,6 +159,27 @@ kan bli mörkare (`text_sen`).
   den genom, och sporerna gör dess sikt kortare.
 - **Riktningen** följer den som ett ljud genom väggen, efter
   personlighetens `folja`, så att den nyfikna går dit.
+
+### Hur del B byggdes
+
+- **Händelserna** står i `data/handelser.json`, texterna också i
+  `data/en/handelser.json`. Det blev tretton: bonaden, dammet och ekot i
+  salarna, kistlocket och ljusstumparna i kryptorna, vagnen, stöttan och
+  lyktan i gruvan, dropparna och kristallerna i grottorna, och sporerna,
+  mycelet och vågen i svampdjupet. Fem har en egen text när natten är sen.
+- **De gömda portarna är få**, ungefär en kant på hundra. En chunk med en
+  gömd port får därför alltid en port när den får en händelse och temat
+  har en; annars kom de nästan aldrig.
+- **Punkten** sker när vandraren ser den inom radien. Ett spår eller en
+  riktning som inte har sin förutsättning än väntar, så att den kan ske
+  senare, för den andra eller när den andra har gått där.
+- **Ljuden** görs i `klient/src/ljuden.ts` som ljuden genom väggarna,
+  från hållet där det händer; kristallernas klang kommer från den andras
+  håll, och AI:n följer den som ljudet av strid.
+- **Den öppnade porten** blir golv i chunken, ljuset och sikten räknas
+  om, och sidorna får chunken igen.
+- **Inga kort**: händelserna har bara en rad och ett ljud, så att de
+  inte tar över skärmen.
 
 ## Ord
 

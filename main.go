@@ -106,6 +106,7 @@ func main() {
 		dj := nyttDjup(f, &d.Djupet, *mote)
 		dj.platser = &d.Platser
 		dj.rummen = &d.Rummen
+		dj.handelser = &d.Handelser
 		if err := ritaKarta(dj, fil, *rader, 3, golvfarger(&d.Kartan)); err != nil {
 			log.Fatal(err)
 		}
