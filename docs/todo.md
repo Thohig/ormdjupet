@@ -6,8 +6,9 @@ viktigaste först.
 
 1. **Tjuven dör oftare** än de andra: i 79 av 276 i simuleringen, mot
    Magikerns 23 av 225, också med föremålen
-   ([foremalen.md](foremalen.md)). Ett förslag står i del 5 i
-   [provspelet.md](provspelet.md).
+   ([foremalen.md](foremalen.md)). Del 5 i
+   [provspelet.md](provspelet.md) mätte varianter; bara ett liv till
+   för Tjuven når målet, och det väntar på användaren.
 2. **Ett shaderfel** för ett MeshBasicMaterial syntes en gång i konsolen
    (`objectNormal` saknas, från skuggningens krok i
    `klient/src/grund/stil.ts`) men gick inte att få fram igen

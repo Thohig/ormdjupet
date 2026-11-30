@@ -371,4 +371,4 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/provspelet.md](docs/provspelet.md): det provspelet hittade:
   önskemålen som försvinner mellan takterna, skärmen på telefonen,
   svar när inget händer, reläet, och Tjuven och AI:n som ger upp.
-  Godkänd 2026-11-30; byggs.
+  Allt är byggt utom Tjuvens extra liv i del 5, som väntar på användaren.
