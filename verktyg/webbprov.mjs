@@ -10,6 +10,8 @@
 // - introt i mörkret första gången, som ett tryck går vidare från, och
 //   som inte kommer igen,
 // - Gå in själv, Redo och "Båda är redo",
+// - lobbyn som trappans topp: båda vandrarna i sin klass, med tända
+//   facklor när de är redo, och hur lång tid en bildruta tar där,
 // - Gå ner, att gå med piltangenten på datorn och med ett tryck på
 //   telefonen, och att båda ser samma sak om varandra,
 // - att det okända är svart och att man ser runt sig,
@@ -264,6 +266,19 @@ await vantaPa("spelledarens klass", () => ramen(dator), () => !!document.querySe
 await telefon.page.click("#redo");
 await ramen(dator).click("#redo");
 await vantaPa("Båda är redo", () => telefon.page.mainFrame(), (t) => document.getElementById("redoText").textContent === t, spelartext.alla_redo);
+
+// Trappans topp (docs/lobbyn.md): båda vandrarna i sin klass och med tänd
+// fackla, hos båda.
+for (const [vem, fran] of [["telefonen", () => telefon.page.mainFrame()], ["spelledaren", () => ramen(dator)]]) {
+  const scen = await vantaPa(`trappans topp hos ${vem}`, fran, () => {
+    const l = window.djupet.lobbyscen?.();
+    const f = l?.figurer ?? [];
+    return f.length === 2 && f.every((x) => x.lage === "tand") && f.some((x) => x.klass === "tjuv") && f.some((x) => x.klass === "magiker") ? l : null;
+  }, null, 10);
+  if (scen) logga(`${vem} ser båda vid trappan, en bildruta tar ${scen.ms.toFixed(1)} ms`);
+  else fynna(vem, `trappans topp: ${JSON.stringify(await fran().evaluate(() => window.djupet.lobbyscen?.()).catch(() => null))}`);
+}
+await bild("trappan");
 await bild("redo");
 
 // --- Vandringen -------------------------------------------------------

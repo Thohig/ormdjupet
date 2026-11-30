@@ -36,6 +36,14 @@ type Kartdata struct {
 		Galler   string                       `json:"galler"`
 		Flamma   string                       `json:"flamma"`
 	} `json:"farger"`
+	// Lobbyn är trappans topp i lobbyn (klient/src/lobbyscen.ts).
+	Lobbyn struct {
+		Dager        string     `json:"dager"`
+		DagerStyrka  float64    `json:"dager_styrka"`
+		Mork         string     `json:"mork"`
+		Dimma        [2]float64 `json:"dimma"`
+		FacklaStyrka float64    `json:"fackla_styrka"`
+	} `json:"lobbyn"`
 	Ljuskallor       int     `json:"ljuskallor"`
 	FacklaRadie      float64 `json:"fackla_radie"`
 	FacklaStyrka     float64 `json:"fackla_styrka"`
@@ -130,6 +138,10 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 		if !fargform.MatchString(f) {
 			k.Fel(fil, "färgen %s ska vara #rrggbb (%q)", namn, f)
 		}
+	}
+	if lb := d.Lobbyn; !fargform.MatchString(lb.Dager) || !fargform.MatchString(lb.Mork) || lb.DagerStyrka < 0 || lb.DagerStyrka > 5 ||
+		lb.FacklaStyrka < 0 || lb.FacklaStyrka > 30 || lb.Dimma[0] < 0 || lb.Dimma[1] <= lb.Dimma[0] {
+		k.Fel(fil, "lobbyn: dager och mork ska vara #rrggbb, styrkorna 0–5 och 0–30, och dimman börja före den slutar")
 	}
 	if d.Ljuskallor < 0 || d.Ljuskallor > 12 {
 		k.Fel(fil, "ljuskallor ska vara 0–12 (%d)", d.Ljuskallor)

@@ -37,10 +37,16 @@ func (w *vandring) provmote(sort string) {
 	}
 	b.X, b.Y, b.FranX, b.FranY, b.Ingang = ruta[0], ruta[1], ruta[0], ruta[1], ruta
 	if sort == "mote" {
+		// Rutan bredvid den första som ligger närmast vägen från den andra,
+		// så att den andra inte behöver gå förbi den första och byta plats.
+		langd := 1 << 30
 		for _, d := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
-			if p := [2]int{a.X + d[0], a.Y + d[1]}; dj.Gangbar(p[0], p[1]) {
-				b.Ingang = p
-				break
+			p := [2]int{a.X + d[0], a.Y + d[1]}
+			if !dj.Gangbar(p[0], p[1]) {
+				continue
+			}
+			if vag, ok := dj.vagenUndvik(ruta, p, func(q [2]int) bool { return q == har }); ok && len(vag) < langd {
+				b.Ingang, langd = p, len(vag)
 			}
 		}
 		a.Guld += 30

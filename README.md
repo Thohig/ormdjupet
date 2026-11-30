@@ -525,7 +525,7 @@ svenska texten saknar.
     `src/minne.ts` det man ser och har sett, `src/minikartan.ts` och
     `src/pergamentet.ts` minikartan och pergamentet, `src/ljuden.ts` ljuden
     genom väggarna, `src/kronikan.ts` krönikan, `src/ryggsacken.ts`
-    ryggsäcken och kistans fönster, `src/dockan.ts` dockan, `src/spelkort.ts` och `src/kortbilder.ts`
+    ryggsäcken och kistans fönster, `src/dockan.ts` dockan, `src/lobbyscen.ts` lobbyn som trappans topp, `src/spelkort.ts` och `src/kortbilder.ts`
     spelkorten
     och deras motiv (alla syns på `kortbilder.html`), och `src/platt.ts`
     den platta kartan utan WebGL

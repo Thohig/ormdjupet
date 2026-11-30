@@ -1,8 +1,8 @@
 # Plan: lobbyn som trappans topp
 
 Användaren bad om lobbyn i 3D 2026-11-30, efter stämningen
-([stamningen.md](stamningen.md)), där den stod som en idé till senare.
-Inget är byggt än.
+([stamningen.md](stamningen.md)), där den stod som en idé till senare,
+och sa ja till alla förslagen samma dag. Allt är byggt (Byggt, sist).
 
 I dag är lobbyn ett formulär: prickarna med namnen, klasskorten och Redo.
 Den här planen ställer de två vandrarna **överst i trappan** ner i djupet,
@@ -65,6 +65,8 @@ En commit för scenen och en för övergången till nedstigningen.
 
 ## Frågor
 
+Besvarade av användaren 2026-11-30: ja till alla förslagen.
+
 1. **Hur stor ska scenen vara?** *Förslag:* hela fönstret på datorn, med
    lobbyn ovanpå nedtill; på telefonen överst och korten under.
 2. **Ska man se den andras val direkt?** *Förslag:* ja, figuren byter
@@ -76,3 +78,31 @@ En commit för scenen och en för övergången till nedstigningen.
    ljudinställningen.
 5. **Värdsidan:** ska den få samma scen? *Förslag:* nej, värdsidan har
    sin fackla och sina kort; scenen hör till spelarna.
+
+## Byggt
+
+Allt är byggt 2026-11-30 (`klient/src/lobbyscen.ts`), med de här
+ändringarna:
+
+- **Kameran** står nedanför i trappan och tittar upp mot vandrarna, som
+  står på avsatsen överst med muren bakom sig och trappan framför. Den
+  rör sig sakta.
+- **Datorn:** på en bred skärm (från 1100 punkter) står lobbyn som en
+  spalt till höger, och scenen skjuts åt vänster så att vandrarna står
+  fria bredvid den. Mellan 800 och 1100 punkter står lobbyn i nedre
+  halvan, ovanpå scenen. Lobbyn var för hög för att få plats nedtill
+  utan att täcka vandrarna när man scrollar.
+- **Telefonen:** scenen står överst, 42 % av höjden, och lobbyn under.
+- **Facklan** är ett skaft med en låga i vänster hand och ett riktigt
+  ljus. Den som osar har en liten glöd och rök som stiger.
+- **Gå ner:** vandrarna går ner för trappan på 1,8 sekunder medan scenen
+  ligger över allt och tonar bort, och sedan kommer nedstigningen.
+- **Ljudet** är en droppe då och då och ett svagt drag uppifrån, efter
+  ljudinställningen.
+- **Färgerna och ljuset** står i `data/kartan.json` under `lobbyn`.
+- **Webbläsarprovet** ser båda vandrarna i sin klass med tända facklor
+  hos båda, tar bilden ”trappan”, och mäter en bildruta där (33 ms).
+  Att lobbyn är som förut utan WebGL provas inte; då skapas ingen scen.
+- **Mötesprovet** fick en rättelse på vägen: den andras ingång är nu den
+  ruta bredvid den första som den når utan att gå förbi, eftersom två som
+  möts i en gång byter plats och då inte står på sina ingångar.

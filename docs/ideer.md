@@ -30,8 +30,6 @@ Det som är fel eller oklart i det som redan finns står i [todo.md](todo.md).
   egen. Den är inte ormen; det är något stort som lever längst ner,
   kanske ett monster, och bestäms senare (användaren 2026-11-30).
   Stämningen antyder den redan ([stamningen.md](stamningen.md)).
-- **Lobbyn som trappans topp** ([stamningen.md](stamningen.md)): de två
-  vandrarna överst i trappan i 3D. Planen står i [lobbyn.md](lobbyn.md).
 
 ## Innehållet
 

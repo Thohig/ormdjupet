@@ -116,6 +116,10 @@ senare steg fylls i när stegen byggs.
   själv.
 - **lobbyn**: det som syns innan en vandring börjar. På spelarsidan står
   en **prick** och ett slumpat namn för var och en, och knappen **Redo**.
+  Bakom står **trappans topp** (`klient/src/lobbyscen.ts`,
+  `docs/lobbyn.md`): de två vandrarna i 3D i sin klass, med en fackla som
+  är tänd, osar eller är släckt, och som går ner för trappan när ni går
+  ner.
 - **platsen**: en av kvällens två platser, som en människa eller
   AI-kamraten sitter på.
 - **platsnyckeln**: en slumpad nyckel som bara den spelarens webbläsare
@@ -363,4 +367,4 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/miljoerna-c.md](docs/miljoerna-c.md): miljöerna, del C:
   landmärkena, färdigritade platser med namn. Allt är byggt.
 - [docs/lobbyn.md](docs/lobbyn.md): lobbyn som trappans topp i 3D, med
-  de två vandrarna och deras facklor. Väntar på svar på frågorna.
+  de två vandrarna och deras facklor. Allt är byggt.

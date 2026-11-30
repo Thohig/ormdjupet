@@ -53,6 +53,8 @@
       "galler": "#2e2a27",
       "flamma": "#ffb04a"
     },
+    "_lobbyn": "Lobbyn som trappans topp (klient/src/lobbyscen.ts, docs/lobbyn.md): dagern uppifrån bakom vandrarna och hur stark den är, mörkret nedanför trappan, var dimman börjar och slutar i rutor från kameran, och hur starkt en tänd fackla lyser.",
+    "lobbyn": { "dager": "#8796b8", "dager_styrka": 1.1, "mork": "#050407", "dimma": [6, 12], "fackla_styrka": 5 },
     "_ljus": "Ljuset. ljuskallor är hur många facklor närmast kamerans mitt som lyser som riktiga ljus (telefonen får hälften). fackla_radie är hur långt en fackla lyser i rutor, och fackla_styrka hur starkt. vandrarens_fackla lyser upp runt vandraren. manljus är ett svagt, kallt ljus uppifrån, så att det man ser i facklans sken inte är helt platt; mörkret utanför sikten ritas för sig (docs/sikten.md).",
     "ljuskallor": 6,
     "fackla_radie": 6,

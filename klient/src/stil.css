@@ -459,3 +459,28 @@ main.vard header { padding-right: 110px; }
 @media (prefers-reduced-motion: reduce) {
   .introrader p { animation-duration: 0.01s; }
 }
+
+/* Lobbyn som trappans topp (src/lobbyscen.ts, docs/lobbyn.md). På datorn
+   fyller scenen fönstret bakom lobbyn, som står i nedre delen; på
+   telefonen står den överst. När vandrarna går ner ligger den över allt. */
+.lobbyscen { position: relative; overflow: hidden; background: #050407; }
+.lobbyscen canvas { display: block; width: 100%; height: 100%; }
+.lobbyskyltar { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lobbyskyltar .skylt { transform: translate(-50%, 0); font-family: Georgia, "Times New Roman", serif; font-size: 15px; }
+.lobbyscen.nerfard { position: fixed !important; inset: 0 !important; height: auto !important; z-index: 50; animation: lobbyTona 1.8s ease-in forwards; }
+@keyframes lobbyTona { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@media (min-width: 800px) {
+  .lobbyscen { position: fixed; inset: 0; z-index: 0; }
+  body.lobby3d main { position: relative; z-index: 1; padding-top: 50vh; }
+  body.lobby3d main > header { position: fixed; top: 14px; left: 24px; right: 24px; max-width: none; }
+  body.lobby3d main > section { background: rgba(20, 17, 26, 0.86); backdrop-filter: blur(3px); }
+}
+/* På en bred skärm står lobbyn som en spalt till höger, och vandrarna
+   bredvid den (lobbyscen.ts skjuter scenen åt vänster). */
+@media (min-width: 1100px) {
+  body.lobby3d main { max-width: none; margin: 0; padding: 84px 28px 40px; display: flex; flex-direction: column; align-items: flex-end; }
+  body.lobby3d main > section { width: min(580px, 46vw); }
+}
+@media (max-width: 799px) {
+  .lobbyscen { height: 42vh; }
+}

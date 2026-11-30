@@ -14,6 +14,7 @@ import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
 import { Pergamentet } from "./pergamentet";
+import { Lobbyscen } from "./lobbyscen";
 import { Ljuden, type Ljudvy } from "./ljuden";
 import { Spelkort, type Kortvy } from "./spelkort";
 import { bild } from "./kortbilder";
@@ -120,6 +121,17 @@ function anfallNarmast() {
 const minne = new Minne();
 let karta3d: Karta3d | null = null;
 let karta: Kartvy;
+// Lobbyn som trappans topp (lobbyscen.ts), när det går att rita i 3D.
+let lobbyscen: Lobbyscen | null = null;
+if (harWebGL()) {
+  try {
+    lobbyscen = new Lobbyscen($<HTMLDivElement>("lobbyscen"));
+  } catch {
+    lobbyscen = null; // lobbyn blir som förut
+  }
+}
+let nerfard = false; // vandrarna går ner för trappan i lobbyns scen
+let efterNerfard: (() => void) | null = null; // nedstigningen, som väntar på den
 if (harWebGL()) {
   $("karta").hidden = true;
   karta3d = new Karta3d($("vandringen"), tryck, (namn) => visaNiva(namn));
@@ -180,6 +192,18 @@ const kanal = oppnaKanal({
         const forut = vy?.fas;
         vy = m.grund as Vy;
         spel = m.spel as Spelvy;
+        // Från lobbyn går vandrarna ner för trappan innan nedstigningen.
+        if (forut === "lobby" && vy.fas === "omgang" && lobbyscen && !$("lobbyscen").hidden && tittar < 0) {
+          nerfard = true;
+          $("lobbyscen").classList.add("nerfard");
+          lobbyscen.gaNer(1800).then(() => {
+            nerfard = false;
+            $("lobbyscen").classList.remove("nerfard");
+            efterNerfard?.();
+            efterNerfard = null;
+            rita();
+          });
+        }
         // En ny vandring har ett nytt djup.
         if (vy.fas === "omgang" && forut !== "omgang" && forut !== undefined) {
           karta.glom();
@@ -205,7 +229,9 @@ const kanal = oppnaKanal({
           spelkort.nya(spel.kort ?? []);
           if (spel.nedstigning && !nedstigen) {
             nedstigen = true;
-            stigNer(spel.nedstigning, spel.nedstigningMs ?? 3000);
+            const rad = spel.nedstigning, ms = spel.nedstigningMs ?? 3000;
+            if (nerfard) efterNerfard = () => stigNer(rad, ms);
+            else stigNer(rad, ms);
           }
         }
         if (vy.du >= 0) besked = "";
@@ -281,6 +307,12 @@ function slutaBeratta() {
 }
 $("intro").addEventListener("pointerdown", slutaBeratta);
 window.addEventListener("keydown", () => !$("intro").hidden && slutaBeratta(), true);
+// Ljudet i lobbyn: ett svagt drag uppifrån och droppar nerifrån.
+setInterval(() => {
+  if ($("lobbyn").hidden || document.hidden) return;
+  if (Math.random() < 0.35) ljuden.droppe();
+  if (Math.random() < 0.1) ljuden.vind();
+}, 3000);
 $("berattaIgen").onclick = () => spel?.intro?.length && beratta(spel.intro, spel.introMsPerRad ?? 2400);
 
 // Nedstigningen (docs/stamningen.md): när vandringen börjar tonar mörkret
@@ -480,6 +512,22 @@ function rita() {
   const harPlats = !!vy && (vy.du >= 0 || spel?.tittar !== undefined) && besked !== "annanflik" && besked !== "stangt";
   $("tillVard").hidden = !spel?.spelledare;
   $("lobbyn").hidden = !harPlats || vy!.fas !== "lobby";
+  // Trappans topp syns bakom lobbyn, och medan vandrarna går ner.
+  const lobby3d = !!lobbyscen && !$("lobbyn").hidden;
+  $("lobbyscen").hidden = !lobby3d && !nerfard;
+  document.body.classList.toggle("lobby3d", lobby3d);
+  lobbyscen?.visa(lobby3d || nerfard);
+  if (lobby3d && vy && spel) {
+    const redo = new Set(spel.redo);
+    lobbyscen!.uppdatera(
+      vy.platser.map((p) => ({
+        nr: p.nr,
+        namn: p.namn,
+        klass: spel!.klass?.[String(p.nr)] ?? "",
+        lage: !p.ai && !p.ansluten ? "slocknad" : redo.has(p.nr) ? "tand" : "osar",
+      })),
+    );
+  }
   const iVandring = harPlats && vy!.fas !== "lobby" && !!spel?.chunkSida;
   $("vandringen").hidden = !iVandring;
   document.body.classList.toggle("nere", iVandring);
@@ -627,6 +675,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   pergamentet: () => pergamentet.oppet,
   ryggsacken: () => ryggsacken.oppet,
   dockan: () => dockan.oppet,
+  lobbyscen: () => lobbyscen?.lage() ?? null,
   skarmpunkt: (x: number, y: number) => karta3d?.skarmpunkt(x, y),
   narmasteFackla: (x: number, y: number) => karta3d?.narmasteFackla(x, y) ?? null,
 };
