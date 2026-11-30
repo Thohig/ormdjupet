@@ -176,16 +176,17 @@ function visaNiva(namn: string) {
 $("zoomIn").onclick = () => karta3d?.byt(-1);
 $("zoomUt").onclick = () => karta3d?.byt(1);
 
-// Toppens, bottens och knappradens höjd blir --toppen, --botten och
-// --kartrad, som loggen, minikartan och spelkorten ställer sig efter
-// (stil.css), så att inget hamnar på något annat.
+// Toppens, bottens, knappradens och loggens höjd blir --toppen, --botten,
+// --kartrad och --loggen, som loggen, minikartan, spelkorten och kistans
+// fönster ställer sig efter (stil.css), så att inget hamnar på något annat.
 const matHojd = new ResizeObserver(() => {
   const rot = document.documentElement.style;
   rot.setProperty("--toppen", $("toppen").offsetHeight + "px");
   rot.setProperty("--botten", $("botten").offsetHeight + "px");
   rot.setProperty("--kartrad", $("kartrad").hidden ? "0px" : $("kartrad").offsetHeight + "px");
+  rot.setProperty("--loggen", $("loggen").hidden ? "0px" : $("loggen").offsetHeight + "px");
 });
-for (const id of ["toppen", "botten", "kartrad"]) matHojd.observe($(id));
+for (const id of ["toppen", "botten", "kartrad", "loggen"]) matHojd.observe($(id));
 
 // Med ett finger finns inget tangentbord, så knapparna visar inte
 // tangenten: ”Rista (R)” blir ”Rista”.

@@ -349,6 +349,8 @@ body.nere #loggen { bottom: calc(var(--botten, 0px) + 26px); }
      bredden, med hjälptexten till vänster om minikartan. */
   body.nere #loggen { top: calc(var(--toppen, 46px) + 22px); bottom: auto; max-width: calc(100vw - 80px); }
   body.nere .logg li:nth-last-child(n+4) { display: none; }
+  /* Kistans fönster står under loggen, så att raderna inte hamnar på det. */
+  body.nere .kistan { top: calc(var(--toppen, 46px) + 22px + var(--loggen, 0px) + 8px); }
   .botten { left: 10px; right: 10px; bottom: 10px; transform: none; width: auto; }
   .styrning { align-self: stretch; width: auto; margin-right: 118px; text-align: left; }
 }
