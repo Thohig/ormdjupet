@@ -330,6 +330,9 @@ func (dj *Djup) lottaDekor(b *bygget, t *tema, losa [][2]int, fallor []ChunkFall
 	for y := 2; y < n-2; y++ {
 		for x := 2; x < n-2; x++ {
 			p := [2]int{x, y}
+			if b.skyddad(x, y) {
+				continue // en plats har sin egen dekor (platser.go)
+			}
 			switch b.at(x, y) {
 			case rutaGolv:
 				if upptagen[p] {
@@ -348,9 +351,9 @@ func (dj *Djup) lottaDekor(b *bygget, t *tema, losa [][2]int, fallor []ChunkFall
 				if upptagen[p] {
 					continue
 				}
-				if b.at(x, y+1) == rutaGolv && !upptagen[[2]int{x, y + 1}] {
+				if b.at(x, y+1) == rutaGolv && !upptagen[[2]int{x, y + 1}] && !b.skyddad(x, y+1) {
 					hoga = append(hoga, [3]int{x, y, facklaSoder})
-				} else if b.at(x+1, y) == rutaGolv && !upptagen[[2]int{x + 1, y}] {
+				} else if b.at(x+1, y) == rutaGolv && !upptagen[[2]int{x + 1, y}] && !b.skyddad(x+1, y) {
 					hoga = append(hoga, [3]int{x, y, facklaOster})
 				}
 			}

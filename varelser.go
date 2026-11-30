@@ -128,7 +128,7 @@ func (dj *Djup) lottaVarelser(b *bygget, cx, cy int, faktor map[string]float64) 
 		}
 		for range 20 {
 			x, y := 1+b.r.IntN(b.n-2), 1+b.r.IntN(b.n-2)
-			if b.at(x, y) == rutaGolv {
+			if b.at(x, y) == rutaGolv && !b.skyddad(x, y) {
 				ut = append(ut, ChunkVarelse{typ, x, y})
 				break
 			}

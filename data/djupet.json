@@ -87,7 +87,11 @@
       "stotta": { "hog": true },
       "droppsten": { "hog": true },
       "jattesvamp": { "hog": true, "lyser": 3 },
-      "kristall": { "hog": true, "lyser": 2 }
+      "kristall": { "hog": true, "lyser": 2 },
+      "eldstad": { "hog": false },
+      "talt": { "hog": false },
+      "tron": { "hog": true },
+      "faror": { "hog": false }
     },
     "_motet": "Mötesläget som spelledaren väljer (docs/oppet-djup.md): ingangar_avstand är hur många chunks isär ingångarna ligger öst–väst, och ingangar_rader hur många chunkrader isär norr–söder, båda lottade mellan lägst och högst.",
     "motet": {

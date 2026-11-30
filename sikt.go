@@ -139,14 +139,18 @@ func (dj *Djup) ljusFran(x, y, hall int) map[[2]int]bool {
 }
 
 // skenFran ger rutorna ett sken lyser upp: det den lysande saken på muren
-// (x, y) ser från rutan framför sig inom radien, och sparar dem.
-func (dj *Djup) skenFran(x, y, hall, radie int) map[[2]int]bool {
+// (x, y) ser från rutan framför sig inom radien, eller en sak på golvet
+// från sin egen ruta, och sparar dem.
+func (dj *Djup) skenFran(x, y, hall, radie int, hog bool) map[[2]int]bool {
 	k := [2]int{x, y}
 	if l, ok := dj.sken[k]; ok {
 		return l
 	}
 	l := map[[2]int]bool{}
-	f := facklansRuta(x, y, hall)
+	f := [2]int{x, y}
+	if hog {
+		f = facklansRuta(x, y, hall)
+	}
 	dj.synfalt(f[0], f[1], radie, func(a, b int) { l[[2]int{a, b}] = true })
 	if dj.sken == nil {
 		dj.sken = map[[2]int]map[[2]int]bool{}
@@ -174,7 +178,7 @@ func (dj *Djup) iSken(x, y int) bool {
 				if abs(dx-x) > r+1 || abs(dy-y) > r+1 {
 					continue
 				}
-				if dj.skenFran(dx, dy, d.Hall, r)[[2]int{x, y}] {
+				if dj.skenFran(dx, dy, d.Hall, r, d.Hog)[[2]int{x, y}] {
 					return true
 				}
 			}

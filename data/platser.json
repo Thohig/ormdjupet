@@ -1,0 +1,153 @@
+{
+  "_om": "Landmärkena (platser.go, docs/miljoerna-c.md): färdigritade platser med namn, som lottas in sällan. chans är hur ofta en chunk får en plats, och aldrig två grannar eller en ingångschunk. Varje plats har teman den kan ligga i, fran hur många chunks från närmaste ingång den tidigast kommer, vikt hur ofta den lottas bland dem som passar, och ritningen som rader av tecken: # mur, . golv, ~ grunt vatten, w djupt vatten, _ klyfta, + en öppning som binds ihop med resten av chunken, k en kista, l en lös fackla och F en väggfackla. Bokstäverna i dekor är platsens egen dekor: en stor bokstav står i en mur, en liten på golvet. Platsen vrids och speglas när den läggs ut. Namnen står här och i data/en/platser.json.",
+  "platser": {
+    "chans": 0.05,
+    "typer": [
+      {
+        "id": "brunnen",
+        "namn": "den sjunkna brunnen",
+        "teman": ["salarna", "kryptorna"],
+        "fran": 1,
+        "vikt": 1,
+        "ritning": [
+          "#####+#####",
+          "###u...u###",
+          "#F.......##",
+          "#..#...#..#",
+          "#...~~~...#",
+          "+...~w~...+",
+          "#...~~~...#",
+          "#..#...#..#",
+          "##.......##",
+          "###.....###",
+          "#####+#####"
+        ],
+        "dekor": { "u": "urna" }
+      },
+      {
+        "id": "lagret",
+        "namn": "det gamla lägret",
+        "teman": ["gruvan", "grottorna"],
+        "fran": 2,
+        "vikt": 1,
+        "ritning": [
+          "####+#####",
+          "##......##",
+          "#.t....t.#",
+          "+........#",
+          "#...e....+",
+          "#........#",
+          "#.k...l..#",
+          "##......##",
+          "#####+####"
+        ],
+        "dekor": { "t": "talt", "e": "eldstad" }
+      },
+      {
+        "id": "tronen",
+        "namn": "den tomma tronen",
+        "teman": ["kryptorna"],
+        "fran": 3,
+        "vikt": 1,
+        "ritning": [
+          "##F#T#F##",
+          "##.....##",
+          "S.......#",
+          "#.#...#.#",
+          "S.......#",
+          "#.#...#.#",
+          "S.......#",
+          "#.#...#.#",
+          "S.......#",
+          "#.#.k.#.#",
+          "#.......#",
+          "##.....##",
+          "####+####"
+        ],
+        "dekor": { "T": "tron", "S": "staty" }
+      },
+      {
+        "id": "sjon",
+        "namn": "den underjordiska sjön",
+        "teman": ["grottorna", "svampdjupet"],
+        "fran": 3,
+        "vikt": 1,
+        "ritning": [
+          "###X###+####X###",
+          "###..........###",
+          "##..~~~~~~~~..##",
+          "#..~wwwwwwww~..#",
+          "#.~wwwwwwwwww~.#",
+          "+.~wwwwkwwwww~.#",
+          "#.~wwww.wwwww~.+",
+          "#.~~www.www~~~.#",
+          "#..~~~~.~~~~~..#",
+          "##............##",
+          "#######+########"
+        ],
+        "dekor": { "X": "kristall" }
+      },
+      {
+        "id": "bron",
+        "namn": "den långa bron",
+        "teman": ["gruvan", "grottorna"],
+        "fran": 2,
+        "vikt": 1,
+        "ritning": [
+          "#####+#####",
+          "F.........#",
+          "#.........#",
+          "#____.____#",
+          "#____.____#",
+          "#____.____#",
+          "#.........#",
+          "#.........#",
+          "#####+#####"
+        ],
+        "dekor": {}
+      },
+      {
+        "id": "katedralen",
+        "namn": "svampkatedralen",
+        "teman": ["svampdjupet"],
+        "fran": 4,
+        "vikt": 1,
+        "ritning": [
+          "###J###J###J###",
+          "##...........##",
+          "#..m.......m..#",
+          "#.............#",
+          "+...m.....m...#",
+          "#.............+",
+          "#.....j.......#",
+          "#.............#",
+          "#..m.......m..#",
+          "##...........##",
+          "######+########"
+        ],
+        "dekor": { "J": "jattesvamp", "j": "jattesvamp", "m": "svamp" }
+      },
+      {
+        "id": "boet",
+        "namn": "det tomma boet",
+        "teman": ["svampdjupet"],
+        "fran": 6,
+        "vikt": 0.5,
+        "ritning": [
+          "#####+#####",
+          "###.....###",
+          "##.b...b.##",
+          "#..r...r..#",
+          "#.b..r..b.#",
+          "+...rrr...+",
+          "#.b..r..b.#",
+          "#..r...r..#",
+          "##.b...b.##",
+          "###.....###",
+          "#####+#####"
+        ],
+        "dekor": { "b": "ben", "r": "faror" }
+      }
+    ]
+  }
+}

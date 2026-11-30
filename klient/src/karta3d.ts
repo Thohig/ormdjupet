@@ -57,7 +57,8 @@ const SKEN = K.farger.sken as Record<string, string>;
 const FACKELFARG = new THREE.Color(0xffa64a);
 // skenPlats är var skenet från en lysande sak på muren (x, z) sitter:
 // framför muren, mot golvet, som den höga dekoren står.
-function skenPlats(x: number, z: number, hall: number): THREE.Vector3 {
+function skenPlats(x: number, z: number, hall: number, hog = true): THREE.Vector3 {
+  if (!hog) return new THREE.Vector3(x + 0.5, 0.6, z + 0.5);
   return hall === SODER ? new THREE.Vector3(x + 0.5, 0.45, z + 1.15) : new THREE.Vector3(x + 1.15, 0.45, z + 0.5);
 }
 
@@ -587,7 +588,7 @@ export class Karta3d implements Kartvy {
       dekorDelar(dekor, d, ox, oz);
       if (d.l && SKEN[d.t]) {
         const x = ox + d.x, z = oz + d.y;
-        sken.push({ p: skenPlats(x, z, d.h ?? SODER), x, y: z, farg: new THREE.Color(SKEN[d.t]), radie: d.l });
+        sken.push({ p: skenPlats(x, z, d.h ?? SODER, !!d.hog), x, y: z, farg: new THREE.Color(SKEN[d.t]), radie: d.l });
       }
     }
     for (const [k, lista] of dekor) {
@@ -805,8 +806,8 @@ export class Karta3d implements Kartvy {
           if (!d.l || !SKEN[d.t]) continue;
           const f = new THREE.Color(SKEN[d.t]);
           const hall = d.h ?? SODER;
-          const px = x * n + d.x + (hall === SODER ? 0 : 1);
-          const pz = y * n + d.y + (hall === SODER ? 1 : 0);
+          const px = x * n + d.x + (!d.hog ? 0 : hall === SODER ? 0 : 1);
+          const pz = y * n + d.y + (!d.hog ? 0 : hall === SODER ? 1 : 0);
           const r: number = d.l;
           const sr = r + 0.5;
           for (let dz = -r; dz <= r; dz++) {

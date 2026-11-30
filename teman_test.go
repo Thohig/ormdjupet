@@ -182,9 +182,13 @@ func TestDekorenLiggerRatt(t *testing.T) {
 			}
 		}
 	}
-	for typ := range provdata(t, "sv").Djupet.Dekortyper {
-		if !typer[typ] {
-			t.Fatalf("dekoren %s kom aldrig", typ)
+	// Dekoren som temana lottar kommer; platsernas egen kommer bara med
+	// platserna (platser_test.go).
+	for _, tm := range provdata(t, "sv").Djupet.Teman {
+		for typ := range tm.Dekor.Typer {
+			if !typer[typ] {
+				t.Fatalf("dekoren %s kom aldrig", typ)
+			}
 		}
 	}
 }

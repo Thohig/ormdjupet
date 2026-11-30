@@ -94,14 +94,16 @@ func main() {
 				}
 				return
 			}
-			simuleraDjupet(&d.Djupet, *mote, *sim, f, *rader, os.Stdout)
+			simuleraDjupet(&d.Djupet, &d.Platser, *mote, *sim, f, *rader, os.Stdout)
 			return
 		}
 		fil, err := os.Create(*karta)
 		if err != nil {
 			log.Fatal(err)
 		}
-		if err := ritaKarta(nyttDjup(f, &d.Djupet, *mote), fil, *rader, 3, golvfarger(&d.Kartan)); err != nil {
+		dj := nyttDjup(f, &d.Djupet, *mote)
+		dj.platser = &d.Platser
+		if err := ritaKarta(dj, fil, *rader, 3, golvfarger(&d.Kartan)); err != nil {
 			log.Fatal(err)
 		}
 		fil.Close()

@@ -243,6 +243,7 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup.vaggfacklaRadie = d.Sikten.VaggfacklaRadie
 	w.djup.varelser = &d.Varelser
 	w.djup.skatter = &d.Skatter
+	w.djup.platser = &d.Platser
 	w.djup.fallor = &d.Fallor
 	w.djup.foremal = &d.Foremal
 	for _, e := range w.Varelser {

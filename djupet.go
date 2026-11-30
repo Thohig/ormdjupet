@@ -54,6 +54,7 @@ const (
 	delTappar
 	delTema
 	delStamning
+	delPlats
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -131,6 +132,9 @@ type Chunk struct {
 	Fallor []ChunkFalla
 	// Dekor är det som bara syns (teman.go).
 	Dekor []ChunkDekor
+	// Plats är landmärket i chunken och dess ruta, nil för ingen
+	// (platser.go).
+	Plats *ChunkPlats
 }
 
 // Hållen en fackla vetter åt. Kameran tittar från sydost, så facklorna
@@ -156,6 +160,10 @@ type Djup struct {
 	// upp (sikt.go).
 	typer map[string]Dekortyp
 	sken  map[[2]int]map[[2]int]bool
+	// platser är landmärkena, nil för ett djup utan dem, och platsLotter
+	// det varje chunk har lottat (platser.go).
+	platser     *Platsdata
+	platsLotter map[[2]int]platsLott
 
 	// Ingångarnas chunks. Den första ligger på chunkrad 0.
 	ingangX [2]int
@@ -358,6 +366,14 @@ type bygget struct {
 	facklor [][3]int
 	kistor  [][3]int
 	cx, cy  int
+	// skydd är rutorna en plats har (platser.go), där resten av
+	// generatorn inte lägger något eget.
+	skydd []bool
+}
+
+// skyddad är sant för en ruta i en plats.
+func (b *bygget) skyddad(x, y int) bool {
+	return b.skydd != nil && x >= 0 && y >= 0 && x < b.n && y < b.n && b.skydd[y*b.n+x]
 }
 
 func (b *bygget) satt(x, y int, v byte) {
@@ -482,18 +498,25 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	case sortGrottor:
 		dj.grottor(b, &punkter, t)
 	}
+	var plats *ChunkPlats
+	var platsLosa [][2]int
+	var platsDekor []ChunkDekor
 	if ingang {
 		b.satt(n/2, n/2, rutaTrappa)
 	} else {
+		if typ := dj.platsFor(cx, cy); typ != nil {
+			plats, platsLosa, platsDekor = dj.lagPlats(b, typ, dj.slump(delPlats, int64(cx), int64(cy), 1))
+		}
 		dj.lagKlyftor(b, t, punkter)
 		dj.lagVatten(b, t, punkter)
 	}
-	losa := dj.losaFacklor(b, cx, cy)
+	losa := append(dj.losaFacklor(b, cx, cy), platsLosa...)
 	c := &Chunk{
 		CX: cx, CY: cy, Sort: sorten, Tema: t.ID, Rutor: b.rutor, Facklor: b.facklor, Kistor: b.kistor,
 		KistForemal: dj.kistforemal(cx, cy, b.kistor), Losa: losa, Varelser: dj.lottaVarelser(b, cx, cy, t.Varelser), Fallor: dj.lottaFallor(b, cx, cy, losa),
 	}
-	c.Dekor = dj.lottaDekor(b, t, losa, c.Fallor)
+	c.Dekor = append(dj.lottaDekor(b, t, losa, c.Fallor), platsDekor...)
+	c.Plats = plats
 	return c
 }
 
@@ -512,7 +535,7 @@ func (dj *Djup) losaFacklor(b *bygget, cx, cy int) [][2]int {
 			break
 		}
 		x, y := 1+b.r.IntN(b.n-2), 1+b.r.IntN(b.n-2)
-		if b.at(x, y) == rutaGolv && !slices.Contains(ut, [2]int{x, y}) && !b.harKista(x, y) {
+		if b.at(x, y) == rutaGolv && !slices.Contains(ut, [2]int{x, y}) && !b.harKista(x, y) && !b.skyddad(x, y) {
 			ut = append(ut, [2]int{x, y})
 		}
 	}

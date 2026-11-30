@@ -92,7 +92,7 @@ func (b *bygget) spricka() {
 			j = min(n-4, max(3, j+b.r.IntN(3)-1))
 		}
 		p := at(i, j)
-		if b.at(p[0], p[1]) == rutaGolv && !b.harKista(p[0], p[1]) {
+		if b.at(p[0], p[1]) == rutaGolv && !b.harKista(p[0], p[1]) && !b.skyddad(p[0], p[1]) {
 			sprickan = append(sprickan, p)
 		}
 	}
@@ -138,7 +138,7 @@ func (b *bygget) schakt(storlek int) {
 		fritt := true
 		for dy := -1; dy <= storlek && fritt; dy++ {
 			for dx := -1; dx <= storlek; dx++ {
-				if b.at(x+dx, y+dy) != rutaGolv || b.harKista(x+dx, y+dy) {
+				if b.at(x+dx, y+dy) != rutaGolv || b.harKista(x+dx, y+dy) || b.skyddad(x+dx, y+dy) {
 					fritt = false
 					break
 				}
@@ -187,7 +187,7 @@ func (dj *Djup) lagVatten(b *bygget, t *tema, punkter [][2]int) {
 	}
 	antal := mellan(b.r, v.Tjarnar)
 	oppenRuta := func(p [2]int) bool {
-		return p[0] >= 2 && p[1] >= 2 && p[0] < n-2 && p[1] < n-2 && !port[p] && b.at(p[0], p[1]) == rutaGolv
+		return p[0] >= 2 && p[1] >= 2 && p[0] < n-2 && p[1] < n-2 && !port[p] && b.at(p[0], p[1]) == rutaGolv && !b.skyddad(p[0], p[1])
 	}
 	for range antal {
 		storlek := mellan(b.r, v.Storlek)
