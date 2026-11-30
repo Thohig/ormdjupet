@@ -182,6 +182,17 @@ minikartan, zoomknapparna och Värdsidan inte ligger på varandra; med den
 gamla platsen för loggen och hjälptexten hittar kontrollen tre överlapp,
 och med den nya inga, på båda språken.
 
+**Del 3.** Ett tryck på en mur går inte till den närmaste golvrutan
+inom två rutor, som planen sa, utan tillbaka mot kameran till den första
+golvrutan, högst fyra rutor (`TRYCK_TILLBAKA` i `karta3d.ts`). Ett tryck
+på muren träffar nämligen golvet bakom den, och den närmaste golvrutan
+kunde ligga på andra sidan muren. F utan något att ta och U utanför
+ingången ger raderna `logg_inget_att_ta` och `logg_inte_ingangen` i den
+egna loggen, högst en gång var `svar_sekunder` (5, `data/takt.json`), och
+U utanför ingången får minikartans kant att lysa upp en gång.
+`TestSvarNarIngetHander` provar raderna, och webbläsarprovet trycker på en
+mur nära telefonens vandrare och ser att den går till golvet framför.
+
 ## Frågor
 
 Besvarade av användaren 2026-11-30, som godkände planen:

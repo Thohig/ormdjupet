@@ -447,6 +447,8 @@ window.addEventListener("keydown", (e) => {
     onska("sta");
   } else if (e.key === "u" || e.key === "U") {
     onska("upp");
+    const jag = spel?.vandrare?.find((w) => w.nr === vy?.du);
+    if (jag && !jag.uppe && (jag.x !== jag.ingang[0] || jag.y !== jag.ingang[1])) minikartan.blinka();
   } else if (e.key === "g" || e.key === "G") {
     anfallNarmast();
   } else if (e.key === "f" || e.key === "F") {
@@ -727,6 +729,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   onska,
   serNu: (x: number, y: number) => minne.serNu(x, y),
   harSett: (x: number, y: number) => minne.harSett(x, y),
+  ruta: (x: number, y: number) => minne.ruta(x, y),
   karta3d: () => !!karta3d,
   kartan: () => karta3d, // för att felsöka i konsolen
   niva: () => karta3d?.nivaNamn() ?? "",

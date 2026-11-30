@@ -55,6 +55,14 @@ export class Minikartan {
 
   // uppdatera tar emot ett nytt tillstånd och ritar högst tio gånger i
   // sekunden.
+  // blinka låter kanten lysa upp en gång, när den som vill gå upp inte står
+  // på sin ingång, så att pilen hem syns.
+  blinka() {
+    this.canvas.classList.remove("blinkar");
+    void this.canvas.offsetWidth; // så att animationen börjar om
+    this.canvas.classList.add("blinkar");
+  }
+
   uppdatera(lage: Kartlage) {
     this.lage = lage;
     const jag = lage.vandrare.find((v) => v.nr === lage.du);

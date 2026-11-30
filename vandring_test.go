@@ -439,3 +439,36 @@ func TestSammaFroSammaVandring(t *testing.T) {
 		}
 	}
 }
+
+// F utan något att ta och U utan att stå på ingången ger en rad i den
+// egna loggen, högst en gång var svar_sekunder.
+func TestSvarNarIngetHander(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	rader := func(nyckel string) int {
+		return gor(k, func() int {
+			n := 0
+			for _, r := range l.logg {
+				if r.Key == nyckel && r.Till == 1 {
+					n++
+				}
+			}
+			return n
+		})
+	}
+	onska(t, a, k, "ta")
+	takter(k, 1)
+	onska(t, a, k, "ta")
+	takter(k, 1)
+	if n := rader("logg_inget_att_ta"); n != 1 {
+		t.Fatalf("F utan något att ta gav %d rader", n)
+	}
+	onska(t, a, k, "g:n")
+	takter(k, 1)
+	onska(t, a, k, "sta")
+	takter(k, l.data.takter(l.data.Takt.SvarSek))
+	onska(t, a, k, "upp")
+	takter(k, 1)
+	if n := rader("logg_inte_ingangen"); n != 1 || vandrareNr(k, l, 0).Uppe {
+		t.Fatalf("U utanför ingången gav %d rader", n)
+	}
+}

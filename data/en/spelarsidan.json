@@ -104,6 +104,8 @@
     "avstand_nara": "close",
     "avstand_bit": "a little way off",
     "avstand_langt": "far off",
+    "logg_inget_att_ta": "There is nothing to take here.",
+    "logg_inte_ingangen": "You can only go up at your own entrance.",
     "logg_tecken": "Someone has carved a sign here: “{text}”",
     "logg_tema": "You enter {tema}.",
     "logg_plats": "You have come to {plats}.",

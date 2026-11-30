@@ -114,6 +114,9 @@ type vandrare struct {
 	Vag      [][3]int `json:"vag,omitempty"`
 	Hojd     []hojd   `json:"hojd,omitempty"`
 	UppeTakt int      `json:"uppeTakt,omitempty"`
+	// SvarTakt är takten då vandraren senast fick veta att ett önskemål
+	// inte gjorde något (lobby.svara).
+	SvarTakt int `json:"svarTakt,omitempty"`
 	// Spar är vandrarens fotspår, ett per ruta (sparen.go).
 	Spar map[string]fotspar `json:"spar,omitempty"`
 	// KandaTecken är tecknen vandraren har ristat eller sett (sparen.go).

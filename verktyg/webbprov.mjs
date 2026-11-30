@@ -17,6 +17,7 @@
 // - Gå ner, att gå med piltangenten på datorn och med ett tryck på
 //   telefonen, och att båda ser samma sak om varandra,
 // - att det okända är svart och att man ser runt sig,
+// - att ett tryck på en mur går till golvet framför den,
 // - att ta en fackla från väggen,
 // - att öppna och stänga ryggsäcken och dockan på datorn och telefonen,
 // - hur lång tid en bildruta tar på telefonen,
@@ -388,6 +389,36 @@ const sikt = await telefon.page.evaluate((p) => ({
 }), efterTryck);
 if (!sikt.har) fynna("telefonen", "ser inte rutan den står på");
 if (sikt.langtBort) fynna("telefonen", "har sett en ruta 600 rutor bort");
+
+logga("telefonen trycker på en mur och går till golvet framför den");
+// Kameran tittar från sydost, så golvet framför en mur ligger åt öster
+// och söder om den. Ett tryck på muren ska gå dit, inte ingenstans.
+const mur = await telefon.page.evaluate((p) => {
+  const d = window.djupet;
+  const golv = (x, y) => [".", "<", "~"].includes(d.ruta(x, y));
+  for (let r = 2; r <= 6; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        const x = p.x + dx, y = p.y + dy;
+        if (x + 1 === p.x && y + 1 === p.y) continue; // där står vandraren redan
+        if (d.ruta(x, y) === "#" && d.harSett(x, y) && golv(x + 1, y + 1) && golv(x + 1, y) && golv(x, y + 1)) return { x, y };
+      }
+    }
+  }
+  return null;
+}, efterTryck);
+if (!mur) {
+  observera("telefonen", "ingen mur att trycka på nära vandraren med det här fröet");
+} else {
+  await vanta(800);
+  const pa = await telefon.page.evaluate((m) => window.djupet.skarmpunkt(m.x, m.y), mur);
+  await telefon.page.touchscreen.tap(pa.x, pa.y);
+  await vanta(3000);
+  const efterMur = (await vandrarna(telefon.page.mainFrame())).jag;
+  const avst = Math.max(Math.abs(efterMur.x - mur.x), Math.abs(efterMur.y - mur.y));
+  if (efterMur.x === efterTryck.x && efterMur.y === efterTryck.y) fynna("telefonen", `ett tryck på muren vid ${mur.x},${mur.y} flyttade inte vandraren`);
+  else if (avst > 2) fynna("telefonen", `ett tryck på muren vid ${mur.x},${mur.y} gick till ${efterMur.x},${efterMur.y}, ${avst} rutor från den`);
+}
 
 logga("telefonen tar en fackla från väggen");
 const fackla = await telefon.page.evaluate((p) => window.djupet.narmasteFackla(p.x, p.y), efterTryck);

@@ -113,6 +113,17 @@ func (l *lobby) loggaTill(nr int, r loggrad) {
 	l.loggaRad(r)
 }
 
+// svara säger i den egnas logg varför ett önskemål inte gjorde något, som F
+// utan något att ta eller U utan att stå på ingången, högst en gång var
+// svar_sekunder (takt.json). AI:n får inga sådana rader.
+func (l *lobby) svara(p *grund.Plats, v *vandrare, takt int, nyckel string) {
+	if p.AIStyr() || v.SvarTakt > 0 && takt-v.SvarTakt < l.data.takter(l.data.Takt.SvarSek) {
+		return
+	}
+	v.SvarTakt = takt
+	l.loggaTill(p.Nr, loggrad{Key: nyckel})
+}
+
 // loggaRad lägger till en rad och glömmer de äldsta.
 func (l *lobby) loggaRad(r loggrad) {
 	l.logg = append(l.logg, r)
@@ -504,6 +515,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 				} else if !l.taTillbaka(p.Nr, v) {
 					if l.vand.sattUpp(p.Nr, v, takt, l.data) {
 						l.kortUr(v, "uppsatt", l.radFacklor(v))
+					} else if v.Oppnar == nil {
+						l.svara(p, v, takt, "logg_inget_att_ta")
 					}
 				}
 			case "l":
@@ -539,6 +552,9 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 					v.Hall, v.Minst = "", ""
 				} else {
 					v.Anfaller = 0
+					if o == "upp" && !v.paIngangen() {
+						l.svara(p, v, takt, "logg_inte_ingangen")
+					}
 					if v.onska(o) {
 						v.UppeTakt = takt
 						l.logga("logg_upp", "namn", p.Namn, "guld", strconv.Itoa(v.Guld))
