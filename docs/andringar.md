@@ -2,6 +2,40 @@
 
 Nyast först.
 
+## 2026-11-30
+
+- **Ett öppet djup** (`docs/oppet-djup.md`). Rämnan och korsningarna är
+  borta. Mötesläget säger bara hur långt isär ingångarna ligger, och hur
+  många rader isär norr–söder. Rasade, låsta och gömda portar finns kvar
+  på vanliga kanter, men alltid med en öppen bredvid.
+- **Fem teman** (`docs/miljoerna.md`): de gamla salarna, kryptorna,
+  gruvan, de våta grottorna och svampdjupet, i fläckar över flera chunks.
+  Rummen kan vara runda, korsformade, ha pelare eller nischer, eller vara
+  gruvans smala orter, och dekoren syns överallt. Loggen säger när man
+  kommer in i ett nytt tema.
+- **Terräng** (`docs/miljoerna-b.md`): tjärnar med grunt vatten, som tar
+  dubbelt så lång tid att gå i, och djupt vatten man ser över; klyftor man
+  ser över men inte kommer över; och lysande svampar och kristaller som
+  lyser upp utan facklor.
+- **Landmärken** (`docs/miljoerna-c.md`): sju färdigritade platser med
+  namn, som den sjunkna brunnen och den tomma tronen. Loggen,
+  pergamentet och krönikan säger var de är, och AI:n väntar en stund vid
+  en plats innan den har mött den andra.
+- **Stämningen** (`docs/stamningen.md`): värdsidan har en fackla som
+  fladdrar, kort vid trappan och en loggbok med rader från djupet;
+  vandringen börjar med en nedstigning genom mörkret; och första gången
+  kommer ett intro i mörkret. Allt antyder att något stort lever längre
+  ner, utan att säga vad.
+- **Lobbyn som trappans topp** (`docs/lobbyn.md`): de två vandrarna står
+  överst i trappan i 3D, med facklor som visar vem som är redo, och går
+  ner för trappan när ni går ner.
+- **Ett nytt mötesprov.** Servern får `-provmote`, som ställer den andra
+  vandraren nära den första, och provet spelar ett möte med gåvor och en
+  vandring där de aldrig ser varandra på ungefär en minut, i stället för
+  att leta efter frön i simuleringen i 10–15 minuter.
+- **Mötena** med två AI-vandrare: 18–20 % i Sällan, 27–50 % i Ibland och
+  72–75 % i Ofta.
+
 ## 2026-11-29
 
 - **Fler möten** (`docs/losa-tradar.md`). AI:n går mot den andra och
