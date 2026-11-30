@@ -176,6 +176,35 @@ function visaNiva(namn: string) {
 $("zoomIn").onclick = () => karta3d?.byt(-1);
 $("zoomUt").onclick = () => karta3d?.byt(1);
 
+// Toppens, bottens och knappradens höjd blir --toppen, --botten och
+// --kartrad, som loggen, minikartan och spelkorten ställer sig efter
+// (stil.css), så att inget hamnar på något annat.
+const matHojd = new ResizeObserver(() => {
+  const rot = document.documentElement.style;
+  rot.setProperty("--toppen", $("toppen").offsetHeight + "px");
+  rot.setProperty("--botten", $("botten").offsetHeight + "px");
+  rot.setProperty("--kartrad", $("kartrad").hidden ? "0px" : $("kartrad").offsetHeight + "px");
+});
+for (const id of ["toppen", "botten", "kartrad"]) matHojd.observe($(id));
+
+// Med ett finger finns inget tangentbord, så knapparna visar inte
+// tangenten: ”Rista (R)” blir ”Rista”.
+const fingret = matchMedia("(pointer: coarse)");
+const knapptext = (nyckel: string) => (fingret.matches ? t(nyckel).replace(/\s*\([^()]{1,3}\)$/, "") : t(nyckel));
+
+// Hjälptexten står tills vandraren har tagit hjalpSteg steg, och tonar
+// sedan bort. ? visar den igen, eller döljer den.
+const hjalpSteg = 10;
+let hjalpen = { steg: 0, ruta: "", visad: false };
+let hjalpLage: "syns" | "tonar" | "borta" = "syns";
+let hjalpTimer = 0;
+$("hjalpen").onclick = () => {
+  const syns = hjalpen.visad || hjalpen.steg < hjalpSteg;
+  hjalpen.visad = !syns;
+  if (syns) hjalpen.steg = hjalpSteg;
+  rita();
+};
+
 // Spelledaren som öppnar sidan utan länk kommer till skalet.
 tillSkalet("skal.html");
 
@@ -541,7 +570,10 @@ function rita() {
   if (spel) $("logg").replaceChildren(...spel.logg.map((r) => el("li", "", r)));
   if (!vy || !spel || !harPlats) return;
 
-  if (vy.fas === "lobby") ritaLobbyn(vy, spel);
+  if (vy.fas === "lobby") {
+    hjalpen = { steg: 0, ruta: "", visad: false }; // varje vandring börjar med hjälpen
+    ritaLobbyn(vy, spel);
+  }
   else if (iVandring) ritaVandringen(vy, spel);
 }
 
@@ -570,7 +602,12 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   $("tillLobbyn").hidden = !slut || !s.spelledare;
   $("gaUpp").hidden = slut || !paIngangen;
   $("taFacklan").hidden = slut || !(s.kanTa || s.kanOppna || s.kanSatta) || !!jag?.uppe || !!jag?.dod || !!s.oppnar;
-  $("taFacklan").textContent = t(s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : "satt_upp_facklan");
+  $("taFacklan").textContent = knapptext(s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : "satt_upp_facklan");
+  $("tandNy").textContent = knapptext("tand_ny");
+  $("rista").textContent = knapptext("rista");
+  $("laggFackla").textContent = knapptext("lagg_fackla");
+  $("oppnaSacken").textContent = knapptext("ryggsacken_knapp");
+  $("oppnaDockan").textContent = knapptext("dockan_knapp");
 
   // Facklan.
   const fackla = s.fackla ?? 0;
@@ -618,7 +655,29 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     $("vandringText").textContent = text;
   }
   $("kartrad").hidden = !text && $("gaUpp").hidden && $("taFacklan").hidden && $("folj").hidden && $("rista").hidden && $("oppnaSacken").hidden && $("oppnaDockan").hidden;
-  $("styrning").textContent = slut || vv.du < 0 ? "" : t(matchMedia("(pointer: coarse)").matches ? "styrning_tryck" : "styrning");
+  // Hjälptexten räknar stegen den här vandringen.
+  if (jag && !jag.uppe) {
+    const ruta = jag.x + "," + jag.y;
+    if (hjalpen.ruta && ruta !== hjalpen.ruta) hjalpen.steg++;
+    hjalpen.ruta = ruta;
+  }
+  const styrning = $("styrning");
+  const visa = !slut && vv.du >= 0 && (hjalpen.visad || hjalpen.steg < hjalpSteg);
+  styrning.textContent = visa || hjalpLage === "tonar" ? t(fingret.matches ? "styrning_tryck" : "styrning") : "";
+  if (visa) {
+    clearTimeout(hjalpTimer);
+    hjalpLage = "syns";
+    styrning.hidden = false;
+    styrning.classList.remove("tonar");
+  } else if (hjalpLage === "syns") {
+    // Den tonar bort och tar sedan ingen plats, så att loggen flyttar ner.
+    hjalpLage = "tonar";
+    styrning.classList.add("tonar");
+    hjalpTimer = window.setTimeout(() => {
+      hjalpLage = "borta";
+      styrning.hidden = true;
+    }, 700);
+  }
 }
 
 function ritaLobbyn(v: Vy, s: Spelvy) {

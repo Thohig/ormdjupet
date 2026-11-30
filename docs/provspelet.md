@@ -170,6 +170,18 @@ uppdateras.
 ser att de ger högst ett steg. Kontrollen, robotarna och mötesprovet gav
 inga fynd.
 
+**Del 2.** Toppen (`#toppen`) och botten (`#botten`) är kolumner, och
+`spelarsida.ts` mäter deras höjd och knappradens till `--toppen`,
+`--botten` och `--kartrad`. Loggen står ovanför botten på datorn och
+under toppen på telefonen, och minikartan och spelkorten står ovanför
+knappraden på telefonen. Knapparnas texter sätts i `spelarsida.ts`, utan
+tangenten när pekaren är ett finger. Hjälptexten räknar stegen och tonar
+bort efter tio, och knappen ? visar och döljer den. Webbläsarprovet
+kontrollerar att facklan, hjärtana, loggen, hjälptexten, knapparna,
+minikartan, zoomknapparna och Värdsidan inte ligger på varandra; med den
+gamla platsen för loggen och hjälptexten hittar kontrollen tre överlapp,
+och med den nya inga, på båda språken.
+
 ## Frågor
 
 Besvarade av användaren 2026-11-30, som godkände planen:

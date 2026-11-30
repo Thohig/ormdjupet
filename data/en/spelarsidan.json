@@ -207,6 +207,7 @@
     "zoom_mellan": "Middle",
     "zoom_langt": "Far",
     "zoom_in": "Closer",
+    "hjalpen": "Show or hide the help",
     "zoom_ut": "Further out",
     "inget_webgl": "This browser cannot draw the map from above at an angle, so it is shown flat.",
     "logg_ny": "{namn} came in.",

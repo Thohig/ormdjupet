@@ -2,8 +2,10 @@
 // Chromium, med spelledaren på en dator och den andra på en telefon som
 // kommer med länken över WebRTC. Det letar efter det som
 // robotarna inte ser: fel i skripten och konsolen, filer som inte går att
-// hämta, trasiga texter och [nycklar] på sidan, och en sida som är bredare
-// än skärmen. Under vägen provar det att
+// hämta, trasiga texter och [nycklar] på sidan, en sida som är bredare
+// än skärmen, och delar av spelarsidan som ligger på varandra under
+// vandringen (loggen, hjälptexten, knapparna, minikartan och de andra).
+// Under vägen provar det att
 //
 // - spelledaren som öppnar sidan kommer till skalet och värdsidan,
 // - den andra kommer in med länken och får en prick och ett namn,
@@ -169,7 +171,8 @@ async function vantaPa(vad, fran, fn, arg, sekunder = 30) {
 }
 
 // granska letar i det som syns efter trasiga texter, [nycklar] som saknar
-// text och en sida som är bredare än skärmen.
+// text, en sida som är bredare än skärmen, och, under vandringen, delar av
+// spelarsidan som ligger på varandra.
 async function granska(w, fran, fas) {
   let g;
   try {
@@ -183,7 +186,48 @@ async function granska(w, fran, fas) {
         const t = n.textContent.trim();
         if (t && r.width > 0 && r.height > 0) texter.push(t);
       }
-      return { texter, bred: document.documentElement.scrollWidth, skarm: window.innerWidth };
+      // Delarna ovanpå kartan, med rutan runt det som syns i dem. Loggens
+      // rader mäts efter texten, eftersom listan är bredare än raderna.
+      const krockar = [];
+      if (document.body.classList.contains("nere") && !document.body.classList.contains("slut")) {
+        const syns = (el) => {
+          if (!el || el.closest("[hidden]")) return false;
+          const st = getComputedStyle(el);
+          return st.display !== "none" && st.visibility !== "hidden" && Number(st.opacity) > 0.05;
+        };
+        const ruta = (rs) => {
+          rs = rs.filter((r) => r.width > 0 && r.height > 0);
+          if (!rs.length) return null;
+          return {
+            l: Math.min(...rs.map((r) => r.left)), t: Math.min(...rs.map((r) => r.top)),
+            r: Math.max(...rs.map((r) => r.right)), b: Math.max(...rs.map((r) => r.bottom)),
+          };
+        };
+        const texten = (el) => {
+          const rg = document.createRange();
+          rg.selectNodeContents(el);
+          return rg.getBoundingClientRect();
+        };
+        const delar = {
+          facklan: ["#facklan"], status: [".status"], header: ["main > header"], zoom: ["#zoomknappar"],
+          styrning: ["#styrning"], kartrad: ["#kartrad"], minikartan: ["#minikartan"],
+        };
+        const rutor = {};
+        for (const [namn, sel] of Object.entries(delar)) {
+          const el = document.querySelector(sel[0]);
+          if (syns(el)) rutor[namn] = ruta([namn === "styrning" ? texten(el) : el.getBoundingClientRect()]);
+        }
+        const rader = [...document.querySelectorAll("#loggen:not([hidden]) #logg li")].filter(syns);
+        if (rader.length) rutor.loggen = ruta(rader.map(texten));
+        const namn = Object.keys(rutor).filter((n) => rutor[n]);
+        for (let i = 0; i < namn.length; i++) {
+          for (let j = i + 1; j < namn.length; j++) {
+            const a = rutor[namn[i]], b = rutor[namn[j]];
+            if (a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1) krockar.push(`${namn[i]} och ${namn[j]}`);
+          }
+        }
+      }
+      return { texter, krockar, bred: document.documentElement.scrollWidth, skarm: window.innerWidth };
     });
   } catch (e) {
     fynna(w.namn, `${fas}: sidan gick inte att granska (${e.message})`);
@@ -195,6 +239,7 @@ async function granska(w, fran, fas) {
     if (fel.length) fynna(w.namn, `${fas}: [${fel.join(", ")}] ${t}`);
   }
   if (g.bred > g.skarm + 1) fynna(w.namn, `${fas}: sidan är ${g.bred} punkter bred på en skärm som är ${g.skarm}`);
+  for (const k of g.krockar) fynna(w.namn, `${fas}: ${k} ligger på varandra`);
 }
 
 let bildnr = 0;
