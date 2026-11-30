@@ -39,7 +39,14 @@ egen plan i `docs/`. Det här är byggt:
   försiktiga, den giriga och den nyfikna, som läser tecknen, följer med
   vid mötet och håller avståndet som Magiker,
 - och krönikan ([slutet.md](docs/slutet.md), del A): när vandringen är
-  slut berättar den båda vägarna bredvid varandra.
+  slut berättar den båda vägarna bredvid varandra,
+- vägarna upp och natten ([natten.md](docs/natten.md)): trappor, rep och
+  rötter där man kan gå upp, och en natt med en längd, där djupet dånar
+  mot slutet, ett ljusschakt öppnas mellan de två och den som är nere när
+  det gryr blir kvar,
+- och rumsrollerna, varianterna och händelserna
+  ([rummen.md](docs/rummen.md)): rum med ett syfte och sin inredning,
+  grottor av olika slag, och små saker djupet gör när man är nära.
 
 Alla nio stegen i förslaget är byggda, och spelet ligger på GitHub
 Pages. Idéerna för senare står i [docs/ideer.md](docs/ideer.md), och det
@@ -78,12 +85,27 @@ mötesläget Ofta, längre i Sällan). Nere går
 man med piltangenterna eller WASD så länge de hålls, ett steg för ett
 kort tryck, eller till en ruta med ett tryck, runt väggarna; ett tryck på
 en mur går till golvet framför den, och Esc stannar. Hjälptexten nere
-tonar bort efter tio steg, och knappen ? uppe till höger visar den igen. På sin egen ingång går man upp med
-Gå upp eller U, och när båda är uppe är vandringen slut. Tappar någon
+tonar bort efter tio steg, och knappen ? uppe till höger visar den igen.
+Man går upp med Gå upp eller U på en väg upp: den egna ingången, den
+andras, eller en gammal trappa, ett rep eller rötter som man hittar i
+djupet. En väg upp syns i mörkret på ljuset ovanifrån, och loggen säger
+det första gången. Pilen hem på minikartan pekar mot den närmaste man har
+sett. När båda är uppe är vandringen slut. Tappar någon
 anslutningen tar AI:n över efter så många sekunder som står under
 Frånvarande vandrare och låter vandraren stå kvar; är ingen människa
 ansluten står allt still. Möten på värdsidan (Sällan, Ibland, Ofta) säger
 hur långt isär era ingångar ligger.
+
+Natten på värdsidan (30, 60 eller 90 minuter, eller Ingen gräns) säger hur
+lång vandringen är. Den står still medan ingen är ansluten. En tunn båge
+runt minikartan visar hur mycket som är kvar, utan siffror, och rader från
+djupet kommer i loggen. En stund före slutet dånar djupet: ett stort kort,
+mullret, kartan som skakar och varelser som blir oroliga, och ett
+ljusschakt öppnas mitt på vägen mellan er. Det syns på minikartan och
+pergamentet, och pilen hem pekar dit. Går ni båda upp där inom en minut
+från varandra gick ni upp tillsammans. När natten är slut gryr det, och
+den som fortfarande är nere blir kvar i djupet: hen är inte död, men det
+hen bär räknas inte.
 
 Kartan följer den egna vandraren. Knapparna + och − uppe till höger,
 tangenterna Z, + och −, hjulet och två fingrar byter hur nära den går:
@@ -134,6 +156,22 @@ och avstånd men utan namn. När ni ser varandra står det stort på skärmen,
 och ni ritar av varandras kartor till pergamentet. Två som står nära
 varandra vilar dubbelt så fort, och den som når en död vandrare får en
 sista viskning. Öppnade kistor och fallna varelser ligger kvar.
+
+Rummen i salarna, kryptorna och gruvan har ofta en roll: en matsal med
+långbord, ett bibliotek, ett kapell, ett vaktrum med vapen, en
+gravkammare, ett benhus, en plundrad krypta, en ort med räls, ett förråd
+eller ett läger. Det syns bara på inredningen, men ett vaktrum har oftare
+en kista, en plundrad krypta har varken guld eller varelser, och i ett
+kapell eller förråd ligger ofta en fackla. Grottorna och svampdjupet är av
+olika slag, som en sjögrotta, en kristallgrotta eller en lysande lund, och
+loggen säger det första gången.
+
+Ibland gör djupet något när man är nära: damm rasar från taket, en vagn
+rullar av sig själv, ljusstumparna är varma där den andra gick nyss,
+kristallerna klingar åt det håll där den andra är, sporer gör att facklan
+lyser kortare en stund, eller en bonad faller och visar en gömd dörr, som
+blir öppen för båda. Det kommer en rad i loggen och ett ljud, högst en
+gång i minuten.
 
 Kistorna har ibland ett föremål utöver guldet, och varelserna tappar
 ibland ett. Det ligger kvar i kistan eller på golvet, och ett fönster
@@ -283,9 +321,11 @@ go run . -simulera 500 -fro 1 -mote ibland
 ```
 
 Kartbilden har tre bildpunkter per ruta: golvet har temats färg,
-trapporna är gula, en rasad, låst och gömd port brun, blå och lila, och
-facklorna gula kors. Simuleringen skriver också hur stor del av chunkarna
-som är av varje tema.
+trapporna är gula, en rasad, låst och gömd port brun, blå och lila,
+facklorna gula kors, vägarna upp vita rutor med en ram, och rummen med en
+roll har en ram i rollens färg. Simuleringen skriver också hur stor del
+av chunkarna som är av varje tema, och hur många rum av varje roll och
+chunks av varje variant det blir per frö.
 Simuleringen bygger djupet för fröna i följd, så samma kommando ger samma
 resultat.
 
@@ -304,7 +344,12 @@ följer spår, och dödsfallen, guldet och hur långt de kom per
 personlighet, hur nära två AI-vandrare kom varandra när de inte
 möttes, varför AI:n vände hem (flykt, facklorna eller längst bort), och
 hur många som kom halvvägs till den andras ingång, och de kortaste
-vandringarna där de möttes och där de var nära utan att mötas. `-personlighet forsiktig,girig` väljer personligheterna för
+vandringarna där de möttes och där de var nära utan att mötas, var de
+gick upp och hur långt det var till den närmaste vägen upp när AI:n
+vände, och hur många händelser som skedde och portar som öppnades. Med
+`-natt 8` går vandringarna med en natt på åtta minuter, och den skriver
+hur många som blev kvar, gick upp vid ljusschaktet och gick upp
+tillsammans. `-personlighet forsiktig,girig` väljer personligheterna för
 de två. Ändra siffrorna i `data/ai.json`, `data/djupet.json`,
 `data/varelser.json`, `data/strid.json` och de andra, och kör igen.
 
@@ -500,8 +545,13 @@ svenska texten saknar.
 - `djupet.go` generatorn: chunkarna, portarna, salarna, grottorna, facklorna,
   ingångarna och de stängda portarna, med `kartbild.go` (`-karta`) och
   `djupsimulering.go` (`-simulera`)
-- `teman.go` temana: trakterna, rumsformerna, dekoren och raden i loggen
-  när man kommer in i ett nytt tema
+- `teman.go` temana: trakterna, rumsformerna, dekoren, varianterna och
+  raden i loggen när man kommer in i ett nytt tema eller en ny variant
+- `rummen.go` rumsrollerna: lottningen, inredningen och reglerna
+- `handelser.go` händelserna: punkterna, när de sker och vad de gör
+- `uppgangar.go` vägarna upp: lottningen, att gå upp och pilen hem
+- `natten.go` natten: raderna, dånet, ljusschaktet, gryningen och AI:n på
+  natten
 - `platser.go` landmärkena: lottningen, ritningarna som läggs in i
   chunken, raden i loggen och AI:n som väntar vid dem
 - `terrang.go` terrängen: tjärnarna med grunt och djupt vatten, och

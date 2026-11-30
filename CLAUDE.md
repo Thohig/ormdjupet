@@ -284,8 +284,9 @@ senare steg fylls i när stegen byggs.
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång och syns sedan för båda.
 - **minikartan** (`klient/src/minikartan.ts`): det runda fältet nere till
-  höger med det man har sett runt vandraren, norr uppåt, och **pilen hem**
-  i kanten. M döljer och visar den.
+  höger med det man har sett runt vandraren, norr uppåt, **pilen hem**
+  i kanten mot den närmaste väg upp man har sett, och **bågen** som visar
+  vad som är kvar av natten. M döljer och visar den.
 - **pergamentet** (`klient/src/pergamentet.ts`, `pergamentet.go`): allt
   man har utforskat under vandringen med bläck på papper, öppnat med K
   eller ett tryck på minikartan. Det visar också var man **senast såg**
@@ -303,7 +304,7 @@ senare steg fylls i när stegen byggs.
   `data/spelkort.json`): kortet som vänds upp när något ändrar vandraren,
   med **motivet** (`klient/src/kortbilder.ts`), rubriken och siffrorna.
   Kort nära varandra hamnar i **raden**; de **stora korten** (mötet,
-  döden, uppe) står mitt på kartan, och **minikorten** visar sig stora vid
+  döden, uppe, dånet, tillsammans och gryningen) står mitt på kartan, och **minikorten** visar sig stora vid
   ett tryck. **Klasskorten** i lobbyn är spelkort.
 - **personligheten** (`ai.go`, `data/ai.json`): AI-kamratens sätt, **den
   försiktiga**, **den giriga** eller **den nyfikna**, som spelledaren

@@ -2,6 +2,35 @@
 
 Nyast först.
 
+## 2026-11-30, kvällen
+
+- **Vägarna upp** (`docs/natten.md`). Djupet har gamla trappor i salarna
+  och kryptorna, rep i gruvan och rötter i grottorna och svampdjupet,
+  ungefär en på nio chunks, och man kan gå upp på båda ingångarna. En
+  väg upp syns i mörkret på ljuset ovanifrån, loggen säger det första
+  gången, och pilen hem pekar mot den närmaste man har sett. Krönikan
+  säger var man gick upp.
+- **Natten** (`docs/natten.md`). Spelledaren väljer hur lång vandringen
+  är: 30, 60 eller 90 minuter, eller ingen gräns. En båge runt
+  minikartan visar vad som är kvar, och raderna från djupet kommer i
+  loggen. En stund före slutet dånar djupet och ett ljusschakt öppnas
+  mellan de två; går båda upp där nära varandra gick de upp
+  tillsammans. När det gryr blir den som är nere kvar, utan det hen bär.
+  AI:n vänder hem när natten är sen och går till ljusschaktet.
+- **Rumsrollerna** (`docs/rummen.md`). Rummen i salarna, kryptorna och
+  gruvan har ofta en roll, som matsalen, biblioteket, gravkammaren eller
+  orten, med egen inredning och små regler för kistan, varelserna och
+  facklorna. Grottorna och svampdjupet har varianter, som sjögrottan och
+  den lysande lunden.
+- **Händelserna** (`docs/rummen.md`). Ungefär var tredje chunk har något
+  som händer en gång när man ser det: damm från taket, en vagn som
+  rullar, varma ljusstumpar där den andra gick, kristaller som klingar
+  mot den andra, sporer som gör facklan kortare, eller en gömd dörr som
+  öppnas.
+- **Simuleringen** med två AI-vandrare och 100 vandringar per läge: möten
+  i 21 % i Sällan, 51 % i Ibland och 68 % i Ofta, ungefär som förut, och
+  dödsfallen som förut eller färre.
+
 ## 2026-11-30
 
 - **Provspelet** (`docs/provspelet.md`). Önskemålen mellan två takter

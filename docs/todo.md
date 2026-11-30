@@ -23,3 +23,21 @@ viktigaste först.
    ändrar innehåll efter läget, så det beror på var vandraren står.
 5. **Robotarna kan ge en falsk FEL om nålarna** (2026-11-30). En robot
    tar bort nålen ur sin lista innan servern har hunnit ta bort den.
+6. **Webbläsarprovet provar inte natten** (2026-11-30). Det kör spelet i
+   skalet, där `-natt` inte finns, så dånet, skakningen, bågen och
+   ljusschaktet på telefonen har bara Go-testerna och robotarna med
+   `-natt` sett. Ett sätt vore en dold kort natt i skalet för provet.
+7. **En chunk tar ungefär en tredjedel längre att bygga** (2026-11-30),
+   mest för sjögrottans tjärnar ([rummen.md](rummen.md)). Det är inte
+   mätt i webbläsaren, där WebAssembly är långsammare.
+8. **De gömda portarna öppnas sällan** (2026-11-30): 1–5 gånger på 100
+   vandringar per läge, eftersom gömda portar är få. Fler gömda portar
+   (`stangda` i `data/djupet.json`) eller en port i fler teman skulle ge
+   fler.
+9. **”Came 1 squares”** (2026-11-30): krönikans rad `kronika_langst` har
+   ingen singular, och syns så på engelska när någon bara kom en ruta.
+10. **Webbläsarprovet på engelska** fastnade en gång på ”gick inte uppåt”
+    med piltangenten (2026-11-30), och gick igenom när det kördes igen.
+11. **Inredningen i 3D** är bara sedd i några rum i provläget
+    (2026-11-30), inte varje sort; `kortbilder.html` visar spelkorten men
+    det finns ingen sida som visar inredningen.
