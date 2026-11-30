@@ -1,7 +1,7 @@
 {
   "_om": "AI-kamraten (ai.go, docs/ai.md). vantar_sekunder är hur länge en AI-vandrare står still när den har kommit fram innan den väljer en ny ruta, lottat mellan två värden, och ta_fackla hur lite som ska vara kvar av den egna facklan innan den tar en väggfackla. personligheter är sätten den kan vara på; spelledaren väljer en på värdsidan, eller slumpen.",
   "ai": {
-    "_personligheter": "Varje personlighet: namn står i lobbyn, klasser är klasserna den helst väljer i den ordningen (men inte den människan har valt), langst_bort hur många rutor från ingången den går som längst, marginal hur många gånger vägen hem facklorna ska räcka till när den vänder, fly_vid hur stor del av liven som är kvar när den flyr hem (avrundat, minst ett), guld_omvag hur många rutor ur vägen den går för en kista, tyngd_over hur mycket över tyngdgränsen den bär hellre än att lämna ett föremål (foremal.json), ge hur gärna den ger den andra ett föremål som är bättre för henom (0–1, gavor.go), leta hur mycket den drar sig mot den andra (0–1), folja hur gärna den följer spår och ljud (0–1), vanta_sekunder hur länge den väntar vid tecknet Vänta, folja_med_sekunder hur länge den följer med den andra vid ett möte, lyssna hur gärna den stannar när den hör något (0–1), titta_runt hur gärna den står och ser sig om i ett nytt rum (0–1), och omvag hur ofta den inte går kortaste vägen (0–1).",
+    "_personligheter": "Varje personlighet: namn står i lobbyn, klasser är klasserna den helst väljer i den ordningen (men inte den människan har valt), langst_bort hur många rutor från ingången den går som längst, marginal hur många gånger vägen hem facklorna ska räcka till när den vänder, fly_vid hur stor del av liven som är kvar när den flyr hem (avrundat, minst ett), guld_omvag hur många rutor ur vägen den går för en kista, tyngd_over hur mycket över tyngdgränsen den bär hellre än att lämna ett föremål (foremal.json), ge hur gärna den ger den andra ett föremål som är bättre för henom (0–1, gavor.go), leta hur mycket den drar sig mot den andra (0–1), folja hur gärna den följer spår och ljud (0–1), vanta_sekunder hur länge den väntar vid tecknet Vänta, vanta_plats_sekunder hur länge den väntar vid en plats den har sett innan den har mött den andra (docs/miljoerna-c.md), folja_med_sekunder hur länge den följer med den andra vid ett möte, lyssna hur gärna den stannar när den hör något (0–1), titta_runt hur gärna den står och ser sig om i ett nytt rum (0–1), och omvag hur ofta den inte går kortaste vägen (0–1).",
     "vantar_sekunder": [
       0.2,
       1.2
@@ -27,6 +27,7 @@
         "leta": 0.3,
         "folja": 0.3,
         "vanta_sekunder": 20,
+        "vanta_plats_sekunder": 45,
         "folja_med_sekunder": 60,
         "lyssna": 0.6,
         "titta_runt": 0.5,
@@ -49,6 +50,7 @@
         "leta": 0.3,
         "folja": 0.3,
         "vanta_sekunder": 10,
+        "vanta_plats_sekunder": 20,
         "folja_med_sekunder": 30,
         "lyssna": 0.3,
         "titta_runt": 0.3,
@@ -71,6 +73,7 @@
         "leta": 0.8,
         "folja": 1.0,
         "vanta_sekunder": 40,
+        "vanta_plats_sekunder": 75,
         "folja_med_sekunder": 120,
         "lyssna": 0.8,
         "titta_runt": 0.7,

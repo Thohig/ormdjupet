@@ -215,6 +215,8 @@ Provläget finns bara med den lokala servern.
   mycket som är golv och hur lång tid en chunk tar (se Simulera); med
   `-ai 2` spelar den i stället hela vandringar med två AI-vandrare
 - `-ai 2` provläget: två AI-vandrare och Titta på värdsidan
+- `-provmote mote` eller `nara` ställer den andra vandraren nära den
+  första när ni går ner, för mötesprovet (`provmote.go`)
 
 AI-kamraten och språket gäller bara den här gången när de anges som
 flaggor; annars gäller det som är sparat från värdsidan.
@@ -402,23 +404,24 @@ grunden.
 ### Mötesprovet
 
 Webbläsarprovets vandrare kommer aldrig nära varandra. Mötesprovet
-tittar i stället på två AI-vandrare i provläget, med frön som
-simuleringen har valt: den kortaste vandringen där de möttes och den
-kortaste där de var nära utan att mötas. Samma frö ger samma vandring,
-så det simuleringen såg händer också på servern.
+startar i stället servern med `-provmote`, som ställer den andra
+vandraren nära den första, bakom en mur, när de går ner. En dator och en
+telefon spelar var sin vandrare, och inget hänger på slumpen:
+
+- **mote:** den andra går fram till den första, och den första ger ett
+  föremål och guld,
+- **nara:** de går upp utan att någonsin se varandra.
 
 ```bash
 node verktyg/motesprov.mjs motesprov sv
 ```
 
-Det provar att båda får det stora kortet vid mötet, och att krönikan
-säger att de möttes, var deras vägar korsades, hur nära de var och, när
-AI:n gav något, gåvan, på en
-dator och en telefon. Det letar också efter fel i konsolen och trasiga
-texter, som webbläsarprovet. Bilderna och `rapport.txt` hamnar i mappen.
-Med `en` provas de engelska texterna, och ett tal efter språket säger
-hur många frön simuleringen söker bland (förval 30). Det tar 10–15
-minuter, eftersom vandringarna går i verklig tid.
+Det provar att båda får det stora kortet vid mötet, att föremålet kommer
+fram, och att krönikan säger att de möttes, vad som gavs och, när de
+inte möttes, hur nära de var, på en dator och en telefon. Det letar
+också efter fel i konsolen och trasiga texter, som webbläsarprovet.
+Bilderna och `rapport.txt` hamnar i mappen, och med `en` provas de
+engelska texterna. Det tar ungefär en minut.
 
 ## Ändra innehåll
 
@@ -456,6 +459,10 @@ svenska texten saknar.
 - `foremal.json` föremålen: tyngdgränsen, hur ofta en kista har ett,
   och för vart och ett platsen på kroppen, tyngden, var det hittas och
   värdena; varelsernas chans att tappa ett står i `varelser.json`
+- `platser.json` landmärkena: hur ofta de kommer, och för var och en
+  namnet, temana, avståndet och ritningen
+- `stamningen.json` stämningen: introts stycken, raderna från djupet och
+  hur ofta de kommer i spelledarens loggbok
 - `spelkort.json` spelkorten: ordningen, hur länge de står, motiven som
   finns och korten som inte kommer från en varelse, fälla eller klass
   (rubrikerna står i `spelarsidan.json` som `kort_<id>`)
@@ -479,6 +486,10 @@ svenska texten saknar.
   `djupsimulering.go` (`-simulera`)
 - `teman.go` temana: trakterna, rumsformerna, dekoren och raden i loggen
   när man kommer in i ett nytt tema
+- `platser.go` landmärkena: lottningen, ritningarna som läggs in i
+  chunken, raden i loggen och AI:n som väntar vid dem
+- `terrang.go` terrängen: tjärnarna med grunt och djupt vatten, och
+  klyftorna, sprickorna med broar och schakten
 - `vandring.go` vandringen i djupet: önskemålen, stegen, vägen runt
   väggarna, facklan, att gå upp och AI:n som utforskar
 - `sikt.go` sikten: skuggkastningen, väggfacklornas ljus, det man ser och
@@ -490,6 +501,7 @@ svenska texten saknar.
   motiven
 - `kronika.go` krönikan: vägarna, höjdpunkterna, mötet, korsningen och
   närmast, och det båda har utforskat
+- `stamningen.go` stämningen: raderna från djupet i spelledarens loggbok
 - `ai.go` AI-kamratens personligheter, tecknen den läser, mötet och det
   som gör den till en person
 - `pergamentet.go` det kartorna behöver av kvällen: nålarna, var man
@@ -513,11 +525,12 @@ svenska texten saknar.
     `src/minne.ts` det man ser och har sett, `src/minikartan.ts` och
     `src/pergamentet.ts` minikartan och pergamentet, `src/ljuden.ts` ljuden
     genom väggarna, `src/kronikan.ts` krönikan, `src/ryggsacken.ts`
-    ryggsäcken och kistans fönster, `src/dockan.ts` dockan, `src/spelkort.ts` och `src/kortbilder.ts`
+    ryggsäcken och kistans fönster, `src/dockan.ts` dockan, `src/lobbyscen.ts` lobbyn som trappans topp, `src/spelkort.ts` och `src/kortbilder.ts`
     spelkorten
     och deras motiv (alla syns på `kortbilder.html`), och `src/platt.ts`
     den platta kartan utan WebGL
-  - `vardsida.html` och `src/vardsida.ts` värdsidan
+  - `vardsida.html` och `src/vardsida.ts` värdsidan, med facklan i
+    hörnet, facklorna vid platserna och ljudet i `src/stamning.ts`
 - `wasm.go` Ormdjupet i skalet, byggt till WebAssembly
   - `grund/wasm/` bryggan mellan workern och kvällen
   - `klient/skal.html` och `src/skal.ts` skalet

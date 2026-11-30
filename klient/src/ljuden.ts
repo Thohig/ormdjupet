@@ -19,6 +19,34 @@ export class Ljuden {
   }
 
   // glom glömmer vilka ljud som har spelats, när en ny vandring börjar.
+  // vind spelar ett svagt drag uppifrån, som växer och dör bort.
+  vind() {
+    const lj = this.ljud;
+    if (!lj.igang()) return;
+    const nu = lj.nu() + 0.05;
+    lj.brus("bandpass", 380 + Math.random() * 200, nu, 3.5, 0.18, lj.riktning(Math.random() * 1.2 - 0.6, 0.6));
+  }
+
+  // droppe spelar en droppe som faller i vatten, någonstans i mörkret.
+  droppe() {
+    const lj = this.ljud;
+    if (!lj.igang()) return;
+    const nu = lj.nu() + 0.02;
+    const till = lj.riktning(Math.random() * 1.6 - 0.8, 0.35);
+    const hz = 900 + Math.random() * 700;
+    lj.glidton("sine", hz, hz * 0.55, nu, 0.12, 0.25, 3000, till);
+  }
+
+  // mullra spelar ett lågt mullrande långt nere, som växer och dör bort,
+  // när vandringen börjar (docs/stamningen.md).
+  mullra(sek: number) {
+    const lj = this.ljud;
+    if (!lj.igang()) return;
+    const nu = lj.nu() + 0.05;
+    lj.brus("lowpass", 85, nu, sek, 0.55);
+    lj.glidton("sine", 46, 31, nu + 0.2, sek * 0.9, 0.4, 220);
+  }
+
   glom() {
     this.senast = -1;
   }

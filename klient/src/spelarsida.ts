@@ -14,6 +14,7 @@ import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
 import { Pergamentet } from "./pergamentet";
+import { Lobbyscen } from "./lobbyscen";
 import { Ljuden, type Ljudvy } from "./ljuden";
 import { Spelkort, type Kortvy } from "./spelkort";
 import { bild } from "./kortbilder";
@@ -30,6 +31,10 @@ type Spelvy = {
   allaRedo?: boolean;
   logg: string[];
   takterPerSteg?: number;
+  intro?: string[]; // introts stycken, i lobbyn (docs/stamningen.md)
+  introMsPerRad?: number;
+  nedstigning?: string; // raden från djupet när vandringen börjar (docs/stamningen.md)
+  nedstigningMs?: number;
   vandrare?: Vandrarvy[];
   chunkSida?: number;
   chunks?: Chunkvy[];
@@ -116,6 +121,17 @@ function anfallNarmast() {
 const minne = new Minne();
 let karta3d: Karta3d | null = null;
 let karta: Kartvy;
+// Lobbyn som trappans topp (lobbyscen.ts), när det går att rita i 3D.
+let lobbyscen: Lobbyscen | null = null;
+if (harWebGL()) {
+  try {
+    lobbyscen = new Lobbyscen($<HTMLDivElement>("lobbyscen"));
+  } catch {
+    lobbyscen = null; // lobbyn blir som förut
+  }
+}
+let nerfard = false; // vandrarna går ner för trappan i lobbyns scen
+let efterNerfard: (() => void) | null = null; // nedstigningen, som väntar på den
 if (harWebGL()) {
   $("karta").hidden = true;
   karta3d = new Karta3d($("vandringen"), tryck, (namn) => visaNiva(namn));
@@ -176,6 +192,18 @@ const kanal = oppnaKanal({
         const forut = vy?.fas;
         vy = m.grund as Vy;
         spel = m.spel as Spelvy;
+        // Från lobbyn går vandrarna ner för trappan innan nedstigningen.
+        if (forut === "lobby" && vy.fas === "omgang" && lobbyscen && !$("lobbyscen").hidden && tittar < 0) {
+          nerfard = true;
+          $("lobbyscen").classList.add("nerfard");
+          lobbyscen.gaNer(1800).then(() => {
+            nerfard = false;
+            $("lobbyscen").classList.remove("nerfard");
+            efterNerfard?.();
+            efterNerfard = null;
+            rita();
+          });
+        }
         // En ny vandring har ett nytt djup.
         if (vy.fas === "omgang" && forut !== "omgang" && forut !== undefined) {
           karta.glom();
@@ -186,6 +214,7 @@ const kanal = oppnaKanal({
           spelkort.glom();
           kronikan.glom();
           kronika = null;
+          nedstigen = false;
         }
         if (spel.chunks) {
           for (const c of spel.chunks) minne.chunk(c, spel.chunkSida ?? 32);
@@ -194,9 +223,16 @@ const kanal = oppnaKanal({
         if (spel.ser) minne.nyttSer(spel.ser, spel.chunkSida ?? 32);
         if (spel.avritat) minne.nyttAvritat(spel.avritat, spel.chunkSida ?? 32);
         if (spel.kronika) kronika = { k: spel.kronika, chunkar: spel.kronikaChunkar ?? [] };
+        if (vy.fas === "lobby" && tittar < 0 && spel.intro?.length && !introVisat()) beratta(spel.intro, spel.introMsPerRad ?? 2400);
         if (vy.fas === "omgang") {
           ljuden.nya(spel.ljud ?? []);
           spelkort.nya(spel.kort ?? []);
+          if (spel.nedstigning && !nedstigen) {
+            nedstigen = true;
+            const rad = spel.nedstigning, ms = spel.nedstigningMs ?? 3000;
+            if (nerfard) efterNerfard = () => stigNer(rad, ms);
+            else stigNer(rad, ms);
+          }
         }
         if (vy.du >= 0) besked = "";
         byttSprak("spelarsidan", spel.sprak).then((bytt) => bytt && rita());
@@ -224,6 +260,89 @@ const kanal = oppnaKanal({
     rita();
   },
 });
+
+// Introt (docs/stamningen.md): första gången sidan öppnas i webbläsaren
+// blir skärmen svart, och ett lottat stycke skrivs fram rad för rad med
+// droppar i mörkret, innan lobbyn tonar fram. Ett tryck eller en tangent
+// går vidare, och Berätta igen i lobbyn visar det på nytt.
+const INTRO = "djupet-intro";
+let introSlut = 0;
+let introDroppar = 0;
+function introVisat(): boolean {
+  try {
+    return localStorage.getItem(INTRO) === "1";
+  } catch {
+    return true;
+  }
+}
+function beratta(stycken: string[], msPerRad: number) {
+  try {
+    localStorage.setItem(INTRO, "1");
+  } catch {
+    // inget att minnas i
+  }
+  const rader = stycken[Math.floor(Math.random() * stycken.length)].split("\n");
+  $("introRader").replaceChildren(
+    ...rader.map((r, i) => {
+      const p = el("p", "", r);
+      p.style.animationDelay = i * msPerRad + 600 + "ms";
+      return p;
+    }),
+  );
+  const ruta = $("intro");
+  ruta.classList.remove("slut");
+  ruta.hidden = false;
+  clearTimeout(introSlut);
+  clearInterval(introDroppar);
+  introDroppar = window.setInterval(() => ljuden.droppe(), 2300);
+  introSlut = window.setTimeout(slutaBeratta, rader.length * msPerRad + 3500);
+}
+function slutaBeratta() {
+  const ruta = $("intro");
+  if (ruta.hidden) return;
+  clearTimeout(introSlut);
+  clearInterval(introDroppar);
+  ruta.classList.add("slut");
+  introSlut = window.setTimeout(() => (ruta.hidden = true), 900);
+}
+$("intro").addEventListener("pointerdown", slutaBeratta);
+window.addEventListener("keydown", () => !$("intro").hidden && slutaBeratta(), true);
+// Ljudet i lobbyn: ett svagt drag uppifrån och droppar nerifrån.
+setInterval(() => {
+  if ($("lobbyn").hidden || document.hidden) return;
+  if (Math.random() < 0.35) ljuden.droppe();
+  if (Math.random() < 0.1) ljuden.vind();
+}, 3000);
+$("berattaIgen").onclick = () => spel?.intro?.length && beratta(spel.intro, spel.introMsPerRad ?? 2400);
+
+// Nedstigningen (docs/stamningen.md): när vandringen börjar tonar mörkret
+// bort medan kameran sjunker ner till trappan, en rad från djupet står en
+// stund mitt på skärmen, och något mullrar långt nere. Ett tryck eller en
+// tangent hoppar över.
+let nedstigen = false;
+let nedstigningSlut = 0;
+function stigNer(rad: string, ms: number) {
+  const ruta = $("nedstigning");
+  $("nedstigningRad").textContent = rad;
+  ruta.style.setProperty("--ms", ms + "ms");
+  ruta.classList.remove("igang");
+  void ruta.offsetWidth; // så att animationen börjar om
+  ruta.classList.add("igang");
+  ruta.hidden = false;
+  karta3d?.nedstigning(ms);
+  ljuden.mullra(ms / 1000 + 1);
+  clearTimeout(nedstigningSlut);
+  nedstigningSlut = window.setTimeout(() => (ruta.hidden = true), ms + 2600);
+}
+function hoppaOver() {
+  const ruta = $("nedstigning");
+  if (ruta.hidden) return;
+  ruta.hidden = true;
+  clearTimeout(nedstigningSlut);
+  karta3d?.hoppaOver();
+}
+$("nedstigning").addEventListener("pointerdown", hoppaOver);
+window.addEventListener("keydown", hoppaOver, true);
 
 $("redo").onclick = () => kanal.skicka({ t: "redo" });
 $("gaNer").onclick = () => atgard("/spelledare/ner").catch(() => {});
@@ -393,6 +512,22 @@ function rita() {
   const harPlats = !!vy && (vy.du >= 0 || spel?.tittar !== undefined) && besked !== "annanflik" && besked !== "stangt";
   $("tillVard").hidden = !spel?.spelledare;
   $("lobbyn").hidden = !harPlats || vy!.fas !== "lobby";
+  // Trappans topp syns bakom lobbyn, och medan vandrarna går ner.
+  const lobby3d = !!lobbyscen && !$("lobbyn").hidden;
+  $("lobbyscen").hidden = !lobby3d && !nerfard;
+  document.body.classList.toggle("lobby3d", lobby3d);
+  lobbyscen?.visa(lobby3d || nerfard);
+  if (lobby3d && vy && spel) {
+    const redo = new Set(spel.redo);
+    lobbyscen!.uppdatera(
+      vy.platser.map((p) => ({
+        nr: p.nr,
+        namn: p.namn,
+        klass: spel!.klass?.[String(p.nr)] ?? "",
+        lage: !p.ai && !p.ansluten ? "slocknad" : redo.has(p.nr) ? "tand" : "osar",
+      })),
+    );
+  }
   const iVandring = harPlats && vy!.fas !== "lobby" && !!spel?.chunkSida;
   $("vandringen").hidden = !iVandring;
   document.body.classList.toggle("nere", iVandring);
@@ -540,6 +675,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   pergamentet: () => pergamentet.oppet,
   ryggsacken: () => ryggsacken.oppet,
   dockan: () => dockan.oppet,
+  lobbyscen: () => lobbyscen?.lage() ?? null,
   skarmpunkt: (x: number, y: number) => karta3d?.skarmpunkt(x, y),
   narmasteFackla: (x: number, y: number) => karta3d?.narmasteFackla(x, y) ?? null,
 };

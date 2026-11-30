@@ -13,6 +13,16 @@ viktigaste först.
    ([pergamentet.md](pergamentet.md)). Webbläsarprovet räknar shaderfel och
    three.js varningar om shaderprogrammen som fynd, men har inte sett det.
 3. **Att ge en fackla och viskningen** är provade i Go-testerna men inte
-   i webbläsaren. Mötesprovet ([losa-tradar.md](losa-tradar.md)) provar
-   mötet och krönikan, men AI:n ger sällan, och viskningen kräver att
-   någon dör efter mötet.
+   i webbläsaren. Mötesprovet provar mötet, att ge ett föremål och guld
+   och krönikan, men inte facklan eller viskningen, som kräver att någon
+   dör efter mötet.
+4. **Simuleringen och en vandring i webbläsaren** kan gå olika med samma
+   frö (2026-11-30), eftersom AI:n och varelserna drar ur samma slump som
+   resten av spelet (`k.Fro.Slump`). Mötesprovet bygger inte längre på
+   det (`-provmote`), men samma frö ger inte alltid samma vandring.
+5. **Raden med knapparna kan täcka minikartan på telefonen** (2026-11-30).
+   Webbläsarprovet på engelska fastnade en gång av tre när telefonen
+   skulle trycka på minikartan, eftersom `#kartrad` låg över den. Raden
+   ändrar innehåll efter läget, så det beror på var vandraren står.
+6. **Robotarna kan ge en falsk FEL om nålarna** (2026-11-30). En robot
+   tar bort nålen ur sin lista innan servern har hunnit ta bort den.

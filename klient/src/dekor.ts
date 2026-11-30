@@ -7,7 +7,7 @@
 import * as THREE from "three";
 
 // Dekorvy är en sak som kvällen skickar med chunken (ChunkDekor i teman.go).
-export type Dekorvy = { x: number; y: number; hog?: boolean; h?: number; v?: number; t: string };
+export type Dekorvy = { x: number; y: number; hog?: boolean; h?: number; v?: number; t: string; l?: number };
 
 // Delar är formerna för en sak, efter färgens nummer i kartan.json.
 type Delar = Map<number, THREE.BufferGeometry[]>;
@@ -135,6 +135,73 @@ const typer: Record<string, (d: Delar, s: () => number) => void> = {
       const g = new THREE.ConeGeometry(0.06 + s() * 0.05, h, 6);
       g.translate((s() - 0.5) * 0.4, h / 2, (s() - 0.5) * 0.2);
       lagg(d, i % 2, g);
+    }
+  },
+  eldstad(d, s) {
+    // En ring av stenar kring svart kol, sedan länge kall.
+    for (let i = 0; i < 8; i++) {
+      const v = (i / 8) * Math.PI * 2;
+      const g = new THREE.DodecahedronGeometry(0.06 + s() * 0.03, 0);
+      g.translate(Math.cos(v) * 0.24, 0.05, Math.sin(v) * 0.24);
+      lagg(d, 0, g);
+    }
+    const kol = new THREE.CylinderGeometry(0.17, 0.19, 0.04, 8);
+    kol.translate(0, 0.02, 0);
+    lagg(d, 1, kol);
+  },
+  talt(d) {
+    // Ett lågt tält av duk, med en stång i mitten.
+    const duk = new THREE.ConeGeometry(0.38, 0.5, 4);
+    duk.rotateY(Math.PI / 4);
+    duk.translate(0, 0.25, 0);
+    lagg(d, 0, duk);
+    const stang = new THREE.CylinderGeometry(0.02, 0.02, 0.62, 5);
+    stang.translate(0, 0.31, 0);
+    lagg(d, 1, stang);
+  },
+  tron(d) {
+    // En tron av sten mot muren, med en sliten röd dyna.
+    const fot = new THREE.BoxGeometry(0.5, 0.12, 0.42);
+    fot.translate(0, 0.06, 0);
+    lagg(d, 0, fot);
+    const sits = new THREE.BoxGeometry(0.42, 0.22, 0.34);
+    sits.translate(0, 0.23, 0.02);
+    lagg(d, 0, sits);
+    const rygg = new THREE.BoxGeometry(0.46, 0.75, 0.08);
+    rygg.translate(0, 0.55, -0.16);
+    lagg(d, 0, rygg);
+    for (const x of [-0.2, 0.2]) {
+      const arm = new THREE.BoxGeometry(0.06, 0.12, 0.3);
+      arm.translate(x, 0.4, 0.02);
+      lagg(d, 0, arm);
+    }
+    const dyna = new THREE.BoxGeometry(0.34, 0.04, 0.28);
+    dyna.translate(0, 0.36, 0.03);
+    lagg(d, 1, dyna);
+  },
+  faror(d, s) {
+    // Djupa fåror i stenen, tre i bredd, som om något har dragits fram här.
+    for (let i = -1; i <= 1; i++) {
+      const g = new THREE.BoxGeometry(0.05, 0.012, 0.9);
+      g.rotateY((s() - 0.5) * 0.15);
+      g.translate(i * 0.14, 0.006, 0);
+      lagg(d, 0, g);
+    }
+  },
+  kristall(d, s) {
+    // En sten med kristaller som sticker upp, och lyser (docs/miljoerna-b.md).
+    const sten = new THREE.DodecahedronGeometry(0.16, 0);
+    sten.scale(1.3, 0.6, 1);
+    sten.translate(0, 0.08, 0);
+    lagg(d, 0, sten);
+    for (let i = 0; i < 4; i++) {
+      const h = 0.25 + s() * 0.3;
+      const g = new THREE.OctahedronGeometry(0.06, 0);
+      g.scale(1, h / 0.12, 1);
+      g.rotateZ((s() - 0.5) * 0.7);
+      g.rotateX((s() - 0.5) * 0.5);
+      g.translate((s() - 0.5) * 0.25, 0.1 + h / 2, (s() - 0.5) * 0.15);
+      lagg(d, 1, g);
     }
   },
   jattesvamp(d, s) {

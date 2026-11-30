@@ -24,7 +24,7 @@
       "varv": 5,
       "minsta_grotta": 12
     },
-    "_teman": "Temana (teman.go, docs/miljoerna.md): djupets karaktär i ett område. Djupet delas i trakter om trakt × trakt chunks; varje trakt lottar en mittpunkt och ett tema med vikterna för avståndet från närmaste ingång, och en chunk får temat från den närmaste mittpunkten. Ingångarna har alltid det första temat. chunks är hur ofta salar och grottor lottas inom temat, salar och grottor de siffror som skiljer sig från djupets ovan, former hur ofta varje rumsform lottas (rektangel, rund, kors, pelare, nischer, orter), dekor hur många saker per chunk och vilka, och varelser en faktor på varelsetypernas vikter. Hur temana ser ut står i kartan.json, och namnen i spelarsidan.json (tema_<id>).",
+    "_teman": "Temana (teman.go, docs/miljoerna.md): djupets karaktär i ett område. Djupet delas i trakter om trakt × trakt chunks; varje trakt lottar en mittpunkt och ett tema med vikterna för avståndet från närmaste ingång, och en chunk får temat från den närmaste mittpunkten. Ingångarna har alltid det första temat. chunks är hur ofta salar och grottor lottas inom temat, salar och grottor de siffror som skiljer sig från djupets ovan, former hur ofta varje rumsform lottas (rektangel, rund, kors, pelare, nischer, orter), dekor hur många saker per chunk och vilka, varelser en faktor på varelsetypernas vikter, och terrang det som ändrar hur man rör sig (terrang.go, docs/miljoerna-b.md): vatten är chansen för tjärnar i en chunk, hur många och hur stora i rutor, grunda vid kanten och djupa i mitten; sprickor chansen för en spricka med broar tvärs genom en grotta, och schakt chansen för schakt i en chunk, hur många och hur stora. Hur temana ser ut står i kartan.json, och namnen i spelarsidan.json (tema_<id>).",
     "trakt": 3,
     "teman": [
       {
@@ -50,15 +50,17 @@
         "salar": { "rum": [3, 6], "bredd": [5, 9], "hojd": [3, 6], "korridor": [1, 2], "extra_korridorer": 1, "facklor": [1, 2] },
         "former": { "orter": 4, "rektangel": 2 },
         "dekor": { "antal": [5, 10], "typer": { "stotta": 4, "spillror": 3, "malm": 2, "ben": 1 } },
-        "varelser": { "fjallvakt": 2 }
+        "varelser": { "fjallvakt": 2 },
+        "terrang": { "schakt": { "chans": 0.5, "antal": [1, 2], "storlek": [2, 3] } }
       },
       {
         "id": "grottorna",
         "vikter": [{ "fran": 2, "vikt": 1 }, { "fran": 4, "vikt": 2 }, { "fran": 7, "vikt": 4 }],
         "chunks": { "salar": 0, "grottor": 1 },
         "former": {},
-        "dekor": { "antal": [6, 12], "typer": { "droppsten": 4, "spillror": 2, "ben": 1 } },
-        "varelser": { "krypare": 2 }
+        "dekor": { "antal": [6, 12], "typer": { "droppsten": 4, "kristall": 2, "spillror": 2, "ben": 1 } },
+        "varelser": { "krypare": 2 },
+        "terrang": { "vatten": { "chans": 0.6, "tjarnar": [1, 2], "storlek": [20, 70] }, "sprickor": { "chans": 0.25 } }
       },
       {
         "id": "svampdjupet",
@@ -67,10 +69,11 @@
         "grottor": { "vagg_fran_borjan": 0.42, "minsta_grotta": 20 },
         "former": {},
         "dekor": { "antal": [10, 18], "typer": { "svamp": 5, "jattesvamp": 3, "rotter": 3 } },
-        "varelser": { "yngel": 3, "krypare": 2 }
+        "varelser": { "yngel": 3, "krypare": 2 },
+        "terrang": { "vatten": { "chans": 0.35, "tjarnar": [1, 2], "storlek": [12, 40] }, "sprickor": { "chans": 0.2 } }
       }
     ],
-    "_dekortyper": "Dekoren, som bara syns (teman.go, klient/src/dekor.ts). En låg sak ligger på golvet intill en mur, en hög står mot en mur som vetter mot kameran.",
+    "_dekortyper": "Dekoren, som bara syns (teman.go, klient/src/dekor.ts). En låg sak ligger på golvet intill en mur, en hög står mot en mur som vetter mot kameran. En hög som lyser har ett sken med den radien i rutor (docs/miljoerna-b.md): det lyser upp rutorna för sikten som en väggfackla, tar bort mörkret i striden, slocknar aldrig och går inte att ta.",
     "dekortyper": {
       "ben": { "hog": false },
       "spillror": { "hog": false },
@@ -83,7 +86,12 @@
       "staty": { "hog": true },
       "stotta": { "hog": true },
       "droppsten": { "hog": true },
-      "jattesvamp": { "hog": true }
+      "jattesvamp": { "hog": true, "lyser": 3 },
+      "kristall": { "hog": true, "lyser": 2 },
+      "eldstad": { "hog": false },
+      "talt": { "hog": false },
+      "tron": { "hog": true },
+      "faror": { "hog": false }
     },
     "_motet": "Mötesläget som spelledaren väljer (docs/oppet-djup.md): ingangar_avstand är hur många chunks isär ingångarna ligger öst–väst, och ingangar_rader hur många chunkrader isär norr–söder, båda lottade mellan lägst och högst.",
     "motet": {

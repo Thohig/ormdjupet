@@ -9,6 +9,15 @@
 <!-- Spelarsidan (src/spelarsida.ts): lobbyn med en prick och ett namn för
      var och en av de två och knappen Redo, och vandringen på den platta
      kartan (src/platt.ts). -->
+<!-- Introt (docs/stamningen.md): några rader i mörkret första gången
+     sidan öppnas, innan lobbyn. Ett tryck går vidare. -->
+<div id="intro" class="intro" hidden>
+  <div id="introRader" class="introrader"></div>
+  <p class="introhint" data-t="intro_hoppa"></p>
+</div>
+<!-- Lobbyn som trappans topp (src/lobbyscen.ts, docs/lobbyn.md): de två
+     vandrarna överst i trappan, bakom lobbyn. -->
+<div id="lobbyscen" class="lobbyscen" hidden></div>
 <main>
   <header>
     <div>
@@ -27,6 +36,7 @@
     <div class="rad">
       <button id="redo" data-t="redo"></button>
       <span id="redoText" class="svag"></span>
+      <button id="berattaIgen" class="andra liten" data-t="beratta_igen" style="margin-left:auto"></button>
     </div>
     <!-- Bara för spelledaren, så att hen inte behöver gå till värdsidan. -->
     <button id="gaNer" data-t="ga_ner" style="margin-top:12px" hidden></button>
@@ -36,6 +46,12 @@
        upp och styrningen ligger ovanpå. -->
   <section id="vandringen" class="vandringen" hidden>
     <canvas id="karta"></canvas>
+    <!-- Nedstigningen (docs/stamningen.md): mörkret som tonar bort och en
+         rad från djupet, när vandringen börjar. Ett tryck hoppar över. -->
+    <div id="nedstigning" class="nedstigning" hidden>
+      <div class="morker"></div>
+      <p id="nedstigningRad"></p>
+    </div>
     <div id="zoomknappar" class="zoomknappar">
       <button id="zoomIn" class="andra liten" data-t-title="zoom_in" aria-label="+">+</button>
       <span id="zoomNiva" class="zoomniva"></span>

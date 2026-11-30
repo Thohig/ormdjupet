@@ -129,7 +129,7 @@ func (dj *Djup) lottaFallor(b *bygget, cx, cy int, losa [][2]int) []ChunkFalla {
 			for _, f := range ut {
 				upptagen = upptagen || f.X == fx && f.Y == fy
 			}
-			if b.at(fx, fy) == rutaGolv && !upptagen {
+			if b.at(fx, fy) == rutaGolv && !upptagen && !b.skyddad(fx, fy) {
 				ut = append(ut, ChunkFalla{typ.ID, fx, fy, gomd})
 				break
 			}

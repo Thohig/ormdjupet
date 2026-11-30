@@ -39,7 +39,7 @@ man startar, provar och bygger.
   Kör också robotarna (`verktyg/provspelare.mjs`) och webbläsarprovet
   (`verktyg/webbprov.mjs`, på båda språken) efter en ändring i texterna,
   på sidorna eller i grunden. Mötesprovet (`verktyg/motesprov.mjs`) tar
-  10–15 minuter och körs efter en ändring i mötet, krönikan eller AI:n.
+  en minut och körs efter en ändring i mötet, gåvorna eller krönikan.
   README säger hur.
 - Allt innehåll (texter, namn, siffror, reläerna och senare djupet,
   varelserna, fällorna, klasserna och föremålen) ligger i `data/` och ska
@@ -93,7 +93,18 @@ senare steg fylls i när stegen byggs.
 - **spelledarens dator**: datorn där skalet, eller den lokala servern,
   körs.
 - **värdsidan**: spelledarens sida, med länken, vem som har anslutit och
-  inställningarna. Den andra spelaren ser den aldrig.
+  inställningarna. Den andra spelaren ser den aldrig. Vid trappan har var
+  och en ett kort med klassens motiv och en **fackla** som är tänd, osar
+  eller har slocknat, och under vandringen står **loggboken** där, med
+  det som har hänt men aldrig var någon är.
+- **stämningen** (`stamningen.go`, `klient/src/stamning.ts`,
+  `data/stamningen.json`, `docs/stamningen.md`): det som antyder
+  **djupets hemlighet**, att något stort lever längre ner, utan att säga
+  vad. Hemligheten är inte ormen och bestäms senare. Raderna från djupet
+  kommer i loggboken och i **nedstigningen**, när kameran sjunker ner
+  till trappan genom mörkret och facklan tänds sist. **Introt** är några
+  rader i mörkret första gången spelarsidan öppnas, och **Berätta igen**
+  i lobbyn visar det på nytt.
 - **skalet**: spelledarens flik när spelet kommer som en sida. Det kör
   spelet i en Web Worker med WebAssembly och visar värdsidan eller
   spelarsidan i en ram. Ramen kan byta sida, men skalet ligger kvar.
@@ -105,6 +116,10 @@ senare steg fylls i när stegen byggs.
   själv.
 - **lobbyn**: det som syns innan en vandring börjar. På spelarsidan står
   en **prick** och ett slumpat namn för var och en, och knappen **Redo**.
+  Bakom står **trappans topp** (`klient/src/lobbyscen.ts`,
+  `docs/lobbyn.md`): de två vandrarna i 3D i sin klass, med en fackla som
+  är tänd, osar eller är släckt, och som går ner för trappan när ni går
+  ner.
 - **platsen**: en av kvällens två platser, som en människa eller
   AI-kamraten sitter på.
 - **platsnyckeln**: en slumpad nyckel som bara den spelarens webbläsare
@@ -146,6 +161,25 @@ senare steg fylls i när stegen byggs.
   orter), **dekoren** (`klient/src/dekor.ts`), som bara syns, varelserna
   och hur det ser ut (`data/kartan.json`). Loggen säger när man kommer
   in i ett nytt.
+- **vattnet** (`terrang.go`, `docs/miljoerna-b.md`): tjärnar i grottorna
+  och svampdjupet. I **grunt vatten** (`~`) tar ett steg dubbelt så lång
+  tid och fotspåren syns inte; **djupt vatten** (`w`) går inte att gå i.
+  Inget av det skymmer sikten.
+- **klyftorna** (`terrang.go`, `docs/miljoerna-b.md`): rutor (`_`) som
+  man ser över men inte kommer över: **sprickor** tvärs genom grottorna,
+  med **broar**, och **schakt** i gruvans rum. Den andra på andra sidan
+  syns, och det räknas som ett möte.
+- **skenet** (`sikt.go`, `docs/miljoerna-b.md`): det som lyser utan
+  facklor, **lysande svampar** i svampdjupet och **kristaller** i
+  grottorna (hög dekor med `lyser`). Rutorna i ett sken är upplysta för
+  sikten, och den som står där utan fackla går inte i mörker. Skenet
+  slocknar aldrig och går inte att ta.
+- **platserna** eller **landmärkena** (`platser.go`, `data/platser.json`,
+  `docs/miljoerna-c.md`): färdigritade platser med namn, som **den
+  sjunkna brunnen** eller **den tomma tronen**, ungefär en på tjugo
+  chunks. Loggen säger när man kommer till en, pergamentet skriver namnet,
+  krönikan säger var man möttes, och AI:n väntar en stund vid en plats
+  innan den har mött den andra.
 - **mötesläget** (Möten på värdsidan: Sällan, Ibland, Ofta): hur långt
   isär ingångarna ligger, och hur många chunkrader isär norr–söder. Djupet
   är öppet; **rämnan** som delade det är borttagen
@@ -326,3 +360,11 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   där mötesläget bara styr var ingångarna ligger. Allt är byggt.
 - [docs/miljoerna.md](docs/miljoerna.md): miljöerna, del A: temana,
   rumsformerna och dekoren. Allt är byggt; del B och C väntar.
+- [docs/miljoerna-b.md](docs/miljoerna-b.md): miljöerna, del B: vattnet,
+  klyftorna och skenet, terräng med egna regler. Allt är byggt.
+- [docs/stamningen.md](docs/stamningen.md): stämningen: värdsidan,
+  nedstigningen och introt, som antyder djupets hemlighet. Allt är byggt.
+- [docs/miljoerna-c.md](docs/miljoerna-c.md): miljöerna, del C:
+  landmärkena, färdigritade platser med namn. Allt är byggt.
+- [docs/lobbyn.md](docs/lobbyn.md): lobbyn som trappans topp i 3D, med
+  de två vandrarna och deras facklor. Allt är byggt.

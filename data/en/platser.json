@@ -1,0 +1,14 @@
+{
+  "_om": "The landmarks, with only the names. Each is matched to the Swedish one by id.",
+  "platser": {
+    "typer": [
+      { "id": "brunnen", "namn": "the sunken well" },
+      { "id": "lagret", "namn": "the old camp" },
+      { "id": "tronen", "namn": "the empty throne" },
+      { "id": "sjon", "namn": "the underground lake" },
+      { "id": "bron", "namn": "the long bridge" },
+      { "id": "katedralen", "namn": "the fungal cathedral" },
+      { "id": "boet", "namn": "the empty nest" }
+    ]
+  }
+}

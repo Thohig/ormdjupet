@@ -27,7 +27,9 @@ Det som är fel eller oklart i det som redan finns står i [todo.md](todo.md).
 - **Ett schakt uppåt** ([forslag.md](forslag.md)): ett annat sätt upp än
   den egna ingången.
 - **En hemlighet längst ner** ([forslag.md](forslag.md)), som djupets
-  egen, i stället för tornets orm.
+  egen. Den är inte ormen; det är något stort som lever längst ner,
+  kanske ett monster, och bestäms senare (användaren 2026-11-30).
+  Stämningen antyder den redan ([stamningen.md](stamningen.md)).
 
 ## Innehållet
 

@@ -1,0 +1,29 @@
+{
+  "_om": "The mood: the intro, the lines from the deep, with only the texts. Each is matched to the Swedish one by id. None of them names snakes or says what lies at the bottom.",
+  "stamningen": {
+    "intro": [
+      {
+        "id": "gruvfolket",
+        "text": "The miners stopped digging here long ago.\nThey said the tunnels were never where they had left them,\nand that what kept them awake was not the dark,\nbut what waited in it.\nTonight, two go down. Bring torches."
+      },
+      {
+        "id": "varmen",
+        "text": "The stone down here is warm, though no fire has burned for a hundred years.\nLay a hand against the wall and you feel it:\na slow beat, far away.\nTonight, two go down, each by their own stair."
+      },
+      {
+        "id": "kartorna",
+        "text": "No map of the deep is right twice.\nThose who drew them wrote the same thing in the margin:\ndo not go deeper than your torch will last.\nTonight, two go down. Each has a torch."
+      }
+    ],
+    "djupet": [
+      { "id": "stenen", "text": "Far below, something moves, and the stone answers." },
+      { "id": "andas", "text": "The air is warm, as if something breathes beneath." },
+      { "id": "tystnad", "text": "A sound too deep to hear. Then silence." },
+      { "id": "draget", "text": "The torch flickers in a draught that should not be there." },
+      { "id": "dammet", "text": "Dust trickles from the ceiling, though no one walks above." },
+      { "id": "vattnet", "text": "The water in the pools ripples, though all is still." },
+      { "id": "vantar", "text": "The deep is quiet. It sounds as if it is waiting." },
+      { "id": "slaget", "text": "A slow beat, far below. And another." }
+    ]
+  }
+}

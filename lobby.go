@@ -50,6 +50,9 @@ type lobby struct {
 	// provlage är sant när båda platserna får vara AI-vandrare (-ai 2), och
 	// tittar är vandraren varje åskådare följer.
 	provlage bool
+	// provmote är provet av mötet (-provmote mote eller nara, provmote.go),
+	// tomt annars.
+	provmote string
 	tittar   map[*grund.Klient]int
 }
 
@@ -70,8 +73,10 @@ type loggrad struct {
 	// Tecken ett ristat tecken vandraren hittade (sparen.go).
 	Falla  string `json:"falla,omitempty"`
 	Tecken string `json:"tecken,omitempty"`
-	// Tema är temat vandraren kom in i (teman.go).
-	Tema string `json:"tema,omitempty"`
+	// Tema är temat vandraren kom in i (teman.go), och Plats landmärket hen
+	// kom till (platser.go).
+	Tema  string `json:"tema,omitempty"`
+	Plats string `json:"plats,omitempty"`
 	// Ljud är ett ljud genom väggarna, med hållet och avståndet.
 	Ljud string `json:"ljud,omitempty"`
 	Hall string `json:"hall,omitempty"`
@@ -187,8 +192,18 @@ type spelarvy struct {
 	// namnet (ai.go).
 	Personligheter []personlighetvy `json:"personligheter,omitempty"`
 
+	// Introt (docs/stamningen.md): styckena att lotta bland och hur länge
+	// varje rad står, bara i lobbyn. Sidan visar det första gången.
+	Intro         []string `json:"intro,omitempty"`
+	IntroMsPerRad int      `json:"introMsPerRad,omitempty"`
+
 	// Under vandringen och i slutet.
-	TakterPerSteg int         `json:"takterPerSteg,omitempty"`
+	TakterPerSteg int `json:"takterPerSteg,omitempty"`
+	// Nedstigningen (docs/stamningen.md): raden från djupet och hur länge
+	// den varar, bara de första sekunderna av vandringen, så att den inte
+	// kommer igen efter en omladdning senare.
+	Nedstigning   string      `json:"nedstigning,omitempty"`
+	NedstigningMs int         `json:"nedstigningMs,omitempty"`
 	Vandrare      []vandrarvy `json:"vandrare,omitempty"`
 	ChunkSida     int         `json:"chunkSida,omitempty"` // rutor längs en chunks sida
 	Chunks        []chunkvy   `json:"chunks,omitempty"`    // de nya chunkarna nära den egna vandraren
@@ -252,8 +267,10 @@ type chunkvy struct {
 	Losa    [][2]int `json:"losa"`              // släckta facklor på golvet, x och y i chunken
 	Kistor  [][3]int `json:"kistor"`            // kistorna: x och y i chunken, och guldet; de öppnade står i borta
 	Avritat string   `json:"avritat,omitempty"` // det man har ritat av vid mötena (sparen.go)
-	// Dekor är det som bara syns (teman.go).
+	// Dekor är det som bara syns (teman.go), och Plats landmärket i chunken
+	// med sitt namn (platser.go).
 	Dekor []ChunkDekor `json:"dekor,omitempty"`
+	Plats *platsvy     `json:"plats,omitempty"`
 }
 
 // chunkRadie är hur många chunks åt varje håll från den egna vandraren
@@ -321,6 +338,12 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 		v.Klasser = append(v.Klasser, klassvy{c.ID, motivFor(c.Bild, c.ID), c.Namn, c.Text, c.Styrka, c.Svaghet})
 	}
 	v.Teckenlista = l.data.Sparen.Tecken
+	if k.Fas() == grund.FasLobby {
+		for _, t := range l.data.Stamningen.Intro {
+			v.Intro = append(v.Intro, t.Text)
+		}
+		v.IntroMsPerRad = l.data.Stamningen.IntroMsPerRad
+	}
 	for _, r := range l.logg {
 		if r.Till != 0 && (p == nil || r.Till != p.Nr+1) {
 			continue
@@ -337,6 +360,8 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 			v.Logg = append(v.Logg, l.data.viskText(namn, r))
 		} else if r.Ljud != "" {
 			v.Logg = append(v.Logg, l.data.ljudText(r))
+		} else if r.Plats != "" {
+			v.Logg = append(v.Logg, l.data.Text("logg_plats", "plats", l.data.platsNamn(r.Plats)))
 		} else if r.Tema != "" {
 			v.Logg = append(v.Logg, l.data.Text("logg_tema", "tema", l.data.temaNamn(r.Tema)))
 		} else if r.Tecken != "" {
@@ -358,6 +383,9 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 	if k.Fas() != grund.FasLobby && l.vand != nil {
 		v.TakterPerSteg = l.data.Takt.TakterPerSteg
 		v.ChunkSida = l.vand.djup.n
+		if s := &l.data.Stamningen; k.Fas() == grund.FasOmgang && s.NedstigningMs > 0 && k.Takt() < l.data.takter(float64(s.NedstigningMs)/1000+3) {
+			v.Nedstigning, v.NedstigningMs = s.radFranDjupet(k.Fro.Nu, 0), s.NedstigningMs
+		}
 
 	}
 	return v
@@ -385,6 +413,9 @@ func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 		}
 	}
 	l.vand = nyVandring(k, l.data, l.mote, l.klass)
+	if l.provmote != "" {
+		l.vand.provmote(l.provmote)
+	}
 	for nr, id := range pers {
 		if v := l.vand.V[nr]; v != nil {
 			v.Personlighet = id
@@ -554,6 +585,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 	}
 	l.loggaSedda()
 	l.loggaTeman()
+	l.loggaPlatser()
 	l.kollaMotet(k)
 	if takt%600 == 0 {
 		l.glomStangda()
@@ -765,7 +797,11 @@ func (l *lobby) chunkvy(v *vandrare, x, y int) chunkvy {
 	}
 	// Alla kistor, också de öppnade, som sidan känner igen på borta.
 	kistor := append([][3]int{}, c.Kistor...)
-	return chunkvy{x, y, c.Sort, c.Tema, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, v.avritatBitar(dj.n, x, y), c.Dekor}
+	var plats *platsvy
+	if p := c.Plats; p != nil {
+		plats = &platsvy{*p, l.data.platsNamn(p.ID)}
+	}
+	return chunkvy{x, y, c.Sort, c.Tema, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, v.avritatBitar(dj.n, x, y), c.Dekor, plats}
 }
 
 // tillLobbyn tar kvällen från slutet till lobbyn. Anropas med låset taget.

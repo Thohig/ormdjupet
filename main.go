@@ -31,6 +31,7 @@ func main() {
 	kontrollera := flag.Bool("kontrollera", false, "kontrollera datafilerna och avsluta")
 	oppna := flag.Bool("oppna", false, "öppna värdsidan i webbläsaren när servern har startat")
 	karta := flag.String("karta", "", "rita djupet runt ingångarna för fröet (-fro) som en PNG i filen och avsluta")
+	provmote := flag.String("provmote", "", "provet av mötet (verktyg/motesprov.mjs): ställ den andra vandraren bredvid den första (mote) eller nära bakom en mur (nara) när ni går ner; bara lokalt")
 	sim := flag.Int("simulera", 0, "bygg djupet för så många frön från -fro och skriv hur det blev")
 	mote := flag.String("mote", "ibland", "mötesläget för -karta och -simulera: sallan, ibland eller ofta")
 	rader := flag.Int("rader", 6, "chunkrader åt varje håll från ingångarna för -karta och -simulera")
@@ -94,14 +95,16 @@ func main() {
 				}
 				return
 			}
-			simuleraDjupet(&d.Djupet, *mote, *sim, f, *rader, os.Stdout)
+			simuleraDjupet(&d.Djupet, &d.Platser, *mote, *sim, f, *rader, os.Stdout)
 			return
 		}
 		fil, err := os.Create(*karta)
 		if err != nil {
 			log.Fatal(err)
 		}
-		if err := ritaKarta(nyttDjup(f, &d.Djupet, *mote), fil, *rader, 3, golvfarger(&d.Kartan)); err != nil {
+		dj := nyttDjup(f, &d.Djupet, *mote)
+		dj.platser = &d.Platser
+		if err := ritaKarta(dj, fil, *rader, 3, golvfarger(&d.Kartan)); err != nil {
 			log.Fatal(err)
 		}
 		fil.Close()
@@ -111,6 +114,7 @@ func main() {
 
 	l := nyLobby(d, *minst)
 	l.mote, l.personlighet = inst.Mote, inst.Personlighet
+	l.provmote = *provmote
 	regler := l.regler(inst.Franvaro)
 	// Provläget: med -ai 2 är båda platserna AI-vandrare, och värdsidan
 	// kan titta på dem (docs/sikten.md). Bara med den lokala servern.

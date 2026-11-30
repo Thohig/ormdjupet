@@ -36,6 +36,7 @@ type Personlighet struct {
 	Leta        float64  `json:"leta"`
 	Folja       float64  `json:"folja"`
 	VantaSek    float64  `json:"vanta_sekunder"`
+	PlatsSek    float64  `json:"vanta_plats_sekunder"`
 	FoljaMedSek float64  `json:"folja_med_sekunder"`
 	Lyssna      float64  `json:"lyssna"`
 	TittaRunt   float64  `json:"titta_runt"`
@@ -74,8 +75,8 @@ func (d *AIdata) kontrollera(k *grund.Kontroll, klasser []Klass) {
 				break
 			}
 		}
-		if p.VantaSek < 0 || p.VantaSek > 600 || p.FoljaMedSek < 0 || p.FoljaMedSek > 600 {
-			k.Fel(fil, "%s: vanta_sekunder och folja_med_sekunder ska vara 0–600", p.ID)
+		if p.VantaSek < 0 || p.VantaSek > 600 || p.FoljaMedSek < 0 || p.FoljaMedSek > 600 || p.PlatsSek < 0 || p.PlatsSek > 600 {
+			k.Fel(fil, "%s: vanta_sekunder, folja_med_sekunder och vanta_plats_sekunder ska vara 0–600", p.ID)
 		}
 		if len(p.Klasser) == 0 {
 			k.Fel(fil, "%s saknar klasser", p.ID)
@@ -339,4 +340,55 @@ func aiPoang(t *Foremalstyp, v *vandrare, d *Data) float64 {
 		}
 	}
 	return p
+}
+
+// aiPlats låter AI:n, innan den har mött den andra, gå till en plats den
+// har sett och vänta där en stund (vanta_plats_sekunder), en gång vid
+// varje, som en människa som tänker att den andra kanske kommer förbi
+// (docs/miljoerna-c.md).
+func (w *vandring) aiPlats(k *grund.Kvall, v *vandrare, d *Data) string {
+	sek := v.pers(d).PlatsSek
+	if sek <= 0 || v.AIHem || w.Motet > 0 {
+		return ""
+	}
+	dj := w.djup
+	n := dj.n
+	cx, cy := golvdiv(v.X, n), golvdiv(v.Y, n)
+	har := [2]int{v.X, v.Y}
+	for by := cy - 1; by <= cy+1; by++ {
+		for bx := cx - 1; bx <= cx+1; bx++ {
+			p := dj.Chunk(bx, by).Plats
+			nyckel := chunkNyckel(bx, by)
+			if p == nil || v.aiPlatser[nyckel] || !slices.Contains(v.Platser, nyckel) {
+				continue
+			}
+			// Rutan man kan stå på närmast platsens mitt.
+			mitt := [2]int{bx*n + p.X + p.W/2, by*n + p.Y + p.H/2}
+			mal, bast := [2]int{}, 1<<30
+			for y := by*n + p.Y; y < by*n+p.Y+p.H; y++ {
+				for x := bx*n + p.X; x < bx*n+p.X+p.W; x++ {
+					if a := avstand([2]int{x, y}, mitt); a < bast && dj.Gangbar(x, y) {
+						mal, bast = [2]int{x, y}, a
+					}
+				}
+			}
+			if bast == 1<<30 {
+				continue
+			}
+			if avstand(har, mal) <= 1 {
+				if v.aiPlatser == nil {
+					v.aiPlatser = map[string]bool{}
+				}
+				v.aiPlatser[nyckel] = true
+				v.aiVantaTill = k.Takt() + d.takter(sek)
+				v.Mal, v.vag = nil, nil
+				return "sta"
+			}
+			if v.Mal == nil || *v.Mal != mal {
+				return fmt.Sprintf("m:%d,%d", mal[0], mal[1])
+			}
+			return ""
+		}
+	}
+	return ""
 }

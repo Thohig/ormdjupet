@@ -29,10 +29,21 @@ type Kartdata struct {
 		Bakgrund string                       `json:"bakgrund"`
 		Teman    map[string]map[string]string `json:"teman"`
 		Dekor    map[string][]string          `json:"dekor"`
+		Vatten   map[string]string            `json:"vatten"`
+		Sken     map[string]string            `json:"sken"`
+		Klyfta   map[string]string            `json:"klyfta"`
 		Ras      string                       `json:"ras"`
 		Galler   string                       `json:"galler"`
 		Flamma   string                       `json:"flamma"`
 	} `json:"farger"`
+	// Lobbyn är trappans topp i lobbyn (klient/src/lobbyscen.ts).
+	Lobbyn struct {
+		Dager        string     `json:"dager"`
+		DagerStyrka  float64    `json:"dager_styrka"`
+		Mork         string     `json:"mork"`
+		Dimma        [2]float64 `json:"dimma"`
+		FacklaStyrka float64    `json:"fackla_styrka"`
+	} `json:"lobbyn"`
 	Ljuskallor       int     `json:"ljuskallor"`
 	FacklaRadie      float64 `json:"fackla_radie"`
 	FacklaStyrka     float64 `json:"fackla_styrka"`
@@ -60,10 +71,10 @@ type Kartdata struct {
 }
 
 // pergamentetsFarger är färgerna pergamentet behöver.
-var pergamentetsFarger = []string{"papper", "flack", "kant", "black", "golv", "ras", "galler", "kista", "falla"}
+var pergamentetsFarger = []string{"papper", "flack", "kant", "black", "golv", "vatten", "klyfta", "ras", "galler", "kista", "falla"}
 
 // minikartansFarger är färgerna minikartan behöver.
-var minikartansFarger = []string{"bakgrund", "golv", "minne", "mur", "ras", "galler", "kista", "oppnad", "falla", "kant"}
+var minikartansFarger = []string{"bakgrund", "golv", "minne", "vatten", "djupt", "klyfta", "mur", "ras", "galler", "kista", "oppnad", "falla", "kant"}
 
 var fargform = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
@@ -100,7 +111,7 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 	if d.Murhojd < 0.1 || d.Murhojd > 2 {
 		k.Fel(fil, "murhojd ska vara 0,1–2 (%g)", d.Murhojd)
 	}
-	farger := map[string]string{"bakgrund": d.Farger.Bakgrund, "ras": d.Farger.Ras, "galler": d.Farger.Galler, "flamma": d.Farger.Flamma}
+	farger := map[string]string{"bakgrund": d.Farger.Bakgrund, "ras": d.Farger.Ras, "galler": d.Farger.Galler, "flamma": d.Farger.Flamma, "vatten.grunt": d.Farger.Vatten["grunt"], "vatten.djupt": d.Farger.Vatten["djupt"], "klyfta.kant": d.Farger.Klyfta["kant"], "klyfta.botten": d.Farger.Klyfta["botten"]}
 	for namn, t := range d.Farger.Teman {
 		for _, del := range []string{"golv", "mur", "murtopp", "berg"} {
 			farger["teman."+namn+"."+del] = t[del]
@@ -111,6 +122,9 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 		if m := t["mur_monster"]; m != "murverk" && m != "berg" {
 			k.Fel(fil, "teman.%s.mur_monster ska vara murverk eller berg (%q)", namn, m)
 		}
+	}
+	for namn, f := range d.Farger.Sken {
+		farger["sken."+namn] = f
 	}
 	for namn, f := range d.Farger.Dekor {
 		if len(f) == 0 {
@@ -124,6 +138,10 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 		if !fargform.MatchString(f) {
 			k.Fel(fil, "färgen %s ska vara #rrggbb (%q)", namn, f)
 		}
+	}
+	if lb := d.Lobbyn; !fargform.MatchString(lb.Dager) || !fargform.MatchString(lb.Mork) || lb.DagerStyrka < 0 || lb.DagerStyrka > 5 ||
+		lb.FacklaStyrka < 0 || lb.FacklaStyrka > 30 || lb.Dimma[0] < 0 || lb.Dimma[1] <= lb.Dimma[0] {
+		k.Fel(fil, "lobbyn: dager och mork ska vara #rrggbb, styrkorna 0–5 och 0–30, och dimman börja före den slutar")
 	}
 	if d.Ljuskallor < 0 || d.Ljuskallor > 12 {
 		k.Fel(fil, "ljuskallor ska vara 0–12 (%d)", d.Ljuskallor)

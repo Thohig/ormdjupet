@@ -42,6 +42,8 @@ type Temadata struct {
 	// Varelser är en faktor på varelsetypernas vikter; saknas en typ är
 	// faktorn 1.
 	Varelser map[string]float64 `json:"varelser,omitempty"`
+	// Terrang är det som ändrar hur man rör sig (terrang.go).
+	Terrang Terrangdata `json:"terrang"`
 }
 
 // Temavikt är hur ofta ett tema lottas från Fran chunks från ingången.
@@ -51,9 +53,11 @@ type Temavikt struct {
 }
 
 // Dekortyp är en sorts dekor: låg ligger på golvet intill en mur, hög står
-// mot en mur som vetter mot kameran.
+// mot en mur som vetter mot kameran. En hög som Lyser har ett sken med den
+// radien i rutor (sikt.go, docs/miljoerna-b.md).
 type Dekortyp struct {
-	Hog bool `json:"hog"`
+	Hog   bool `json:"hog"`
+	Lyser int  `json:"lyser,omitempty"`
 }
 
 // rumsformer är formerna ett rum kan ha.
@@ -298,6 +302,9 @@ type ChunkDekor struct {
 	Hall int    `json:"h,omitempty"`
 	Vrid int    `json:"v,omitempty"`
 	Typ  string `json:"t"`
+	// Lyser är skenets radie i rutor för en lysande sak, 0 för en som inte
+	// lyser (sikt.go).
+	Lyser int `json:"l,omitempty"`
 }
 
 // lottaDekor lägger ut temats dekor i chunken. Låg dekor ligger på golvet
@@ -323,6 +330,9 @@ func (dj *Djup) lottaDekor(b *bygget, t *tema, losa [][2]int, fallor []ChunkFall
 	for y := 2; y < n-2; y++ {
 		for x := 2; x < n-2; x++ {
 			p := [2]int{x, y}
+			if b.skyddad(x, y) {
+				continue // en plats har sin egen dekor (platser.go)
+			}
 			switch b.at(x, y) {
 			case rutaGolv:
 				if upptagen[p] {
@@ -341,9 +351,9 @@ func (dj *Djup) lottaDekor(b *bygget, t *tema, losa [][2]int, fallor []ChunkFall
 				if upptagen[p] {
 					continue
 				}
-				if b.at(x, y+1) == rutaGolv && !upptagen[[2]int{x, y + 1}] {
+				if b.at(x, y+1) == rutaGolv && !upptagen[[2]int{x, y + 1}] && !b.skyddad(x, y+1) {
 					hoga = append(hoga, [3]int{x, y, facklaSoder})
-				} else if b.at(x+1, y) == rutaGolv && !upptagen[[2]int{x + 1, y}] {
+				} else if b.at(x+1, y) == rutaGolv && !upptagen[[2]int{x + 1, y}] && !b.skyddad(x+1, y) {
 					hoga = append(hoga, [3]int{x, y, facklaOster})
 				}
 			}
@@ -367,7 +377,7 @@ func (dj *Djup) lottaDekor(b *bygget, t *tema, losa [][2]int, fallor []ChunkFall
 		i := b.r.IntN(len(*lista))
 		p := (*lista)[i]
 		*lista = slices.Delete(*lista, i, i+1)
-		ut = append(ut, ChunkDekor{X: p[0], Y: p[1], Hog: hog, Hall: p[2], Vrid: b.r.IntN(4), Typ: typ})
+		ut = append(ut, ChunkDekor{X: p[0], Y: p[1], Hog: hog, Hall: p[2], Vrid: b.r.IntN(4), Typ: typ, Lyser: dj.d.Dekortyper[typ].Lyser})
 	}
 	return ut
 }
@@ -430,6 +440,7 @@ func (d *Djupdata) kontrolleraTeman(k *grund.Kontroll, par func(string, [2]int, 
 				k.Fel(fil, "%s.varelser.%s ska vara 0 eller mer", namn, typ)
 			}
 		}
+		t.Terrang.kontrollera(k, namn, par)
 	}
 	for a := range 30 {
 		summa := 0.0
@@ -465,9 +476,15 @@ func (d *Data) kontrolleraMiljoerna(k *grund.Kontroll) {
 			k.Fel("kartan.json", "farger.teman.%s finns inte i djupet.json", id)
 		}
 	}
-	for typ := range d.Djupet.Dekortyper {
+	for typ, dt := range d.Djupet.Dekortyper {
 		if len(d.Kartan.Farger.Dekor[typ]) == 0 {
 			k.Fel("kartan.json", "farger.dekor saknar %s", typ)
+		}
+		if dt.Lyser < 0 || dt.Lyser > 6 || dt.Lyser > 0 && !dt.Hog {
+			k.Fel("djupet.json", "dekortyper.%s: lyser ska vara 0–6, och bara för hög dekor", typ)
+		}
+		if dt.Lyser > 0 && d.Kartan.Farger.Sken[typ] == "" {
+			k.Fel("kartan.json", "farger.sken saknar %s, som lyser", typ)
 		}
 	}
 }

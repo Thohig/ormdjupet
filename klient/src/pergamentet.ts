@@ -20,7 +20,9 @@ const F = P.farger;
 // bildpunkter per ruta i chunkarnas bläckbilder.
 const PPR = 8;
 
-const golv = (t: string) => t === "." || t === "<";
+// golv är det öppna, där murarnas streck slutar: golvet, vattnet och
+// klyftorna.
+const golv = (t: string) => t === "." || t === "<" || t === "~" || t === "w" || t === "_";
 
 // hash ger ett tal 0–1 från läget, så att samma mur darrar likadant varje
 // gång.
@@ -452,7 +454,36 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
       if (golv(t)) g.fillRect(x * PPR, y * PPR, PPR, PPR);
     }
   }
+  // Vattnet som en blå lavering ovanpå, tätare där det är djupt.
+  g.fillStyle = F.vatten;
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const t = c.rutor[y * n + x];
+      if (t !== "~" && t !== "w") continue;
+      const sett = m.harSett(ox + x, oy + y);
+      if (!sett && !m.harAvritat(ox + x, oy + y)) continue;
+      g.globalAlpha = (t === "w" ? 0.9 : 0.55) * (sett ? 1 : 0.55);
+      g.fillRect(x * PPR, y * PPR, PPR, PPR);
+    }
+  }
   g.globalAlpha = 1;
+  // Klyftorna som tät svart skraffering.
+  g.strokeStyle = F.klyfta;
+  g.lineWidth = 1;
+  g.beginPath();
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      if (c.rutor[y * n + x] !== "_" || (!m.harSett(ox + x, oy + y) && !m.harAvritat(ox + x, oy + y))) continue;
+      const px = x * PPR, py = y * PPR;
+      for (let i = 0; i <= PPR; i += 2) {
+        g.moveTo(px + i, py);
+        g.lineTo(px, py + i);
+        g.moveTo(px + PPR, py + i);
+        g.lineTo(px + i, py + PPR);
+      }
+    }
+  }
+  g.stroke();
   // Murarna som darriga streck där golv möter något annat, i bläck där
   // man har sett och i den andras färg där man har ritat av.
   g.lineWidth = 1.3;
@@ -514,6 +545,29 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
         }
         g.stroke();
       }
+    }
+  }
+  // Platsens namn i bläck, när man har sett någon del av den eller ritat
+  // av den från den andra (docs/miljoerna-c.md).
+  const p = c.plats;
+  if (p) {
+    let sedd = false;
+    for (let y = p.y; y < p.y + p.h && !sedd; y++) {
+      for (let x = p.x; x < p.x + p.w && !sedd; x++) {
+        sedd = m.harSett(ox + x, oy + y) || m.harAvritat(ox + x, oy + y);
+      }
+    }
+    if (sedd) {
+      g.font = `italic ${Math.round(PPR * 1.6)}px Georgia, "Times New Roman", serif`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const tx = (p.x + p.w / 2) * PPR, ty = (p.y + p.h / 2) * PPR;
+      g.strokeStyle = F.papper;
+      g.lineWidth = 4;
+      g.lineJoin = "round";
+      g.strokeText(p.namn, tx, ty, n * PPR - 8);
+      g.fillStyle = F.black;
+      g.fillText(p.namn, tx, ty, n * PPR - 8);
     }
   }
 }

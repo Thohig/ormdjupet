@@ -45,11 +45,21 @@ func (dj *Djup) lagKista(b *bygget, x0, y0, w, h int) {
 		x, y := x0+b.r.IntN(w), y0+b.r.IntN(h)
 		mur := b.at(x, y-1) == rutaVagg || b.at(x-1, y) == rutaVagg || b.at(x+1, y) == rutaVagg || b.at(x, y+1) == rutaVagg
 		if b.at(x, y) == rutaGolv && mur && !b.harKista(x, y) {
-			guld := (s.GuldBas + s.GuldPerChunkBort*a) * (1 + s.GuldSlump*(2*b.r.Float64()-1))
-			b.kistor = append(b.kistor, [3]int{x, y, max(1, int(guld))})
+			dj.kistaPa(b, x, y)
 			return
 		}
 	}
+}
+
+// kistaPa ställer en kista på rutan, med guld efter avståndet.
+func (dj *Djup) kistaPa(b *bygget, x, y int) {
+	s := dj.skatter
+	if s == nil {
+		return
+	}
+	a := float64(dj.Avstand(b.cx, b.cy))
+	guld := (s.GuldBas + s.GuldPerChunkBort*a) * (1 + s.GuldSlump*(2*b.r.Float64()-1))
+	b.kistor = append(b.kistor, [3]int{x, y, max(1, int(guld))})
 }
 
 func (b *bygget) harKista(x, y int) bool {

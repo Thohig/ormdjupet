@@ -18,6 +18,7 @@ export type Chunkvy = {
   sort: string;
   tema: string; // temat (teman.go), som avgör hur chunken ser ut
   dekor?: Dekorvy[]; // det som bara syns (klient/src/dekor.ts)
+  plats?: { id: string; namn: string; x: number; y: number; w: number; h: number }; // landmärket (platser.go)
   rutor: string;
   facklor: [number, number, number][];
   sett: string; // det man har sett i chunken, en bit per ruta i base64
@@ -119,6 +120,9 @@ const farger: Record<string, string> = {
   "<": "#3a3446",
   "%": "#6b4a2e",
   "=": "#3e6f9e",
+  "~": "#2f6e86",
+  w: "#173a52",
+  _: "#050407",
 };
 const vaggFarg = "#0d0b11";
 const vaggKant = "#1f1a27";
@@ -269,7 +273,7 @@ export class PlattKarta implements Kartvy {
     const x1 = Math.ceil(k.x + w / 2 / r) + 1;
     const y0 = Math.floor(k.y - h / 2 / r) - 1;
     const y1 = Math.ceil(k.y + h / 2 / r) + 1;
-    const golv = (t: string) => t === "." || t === "<";
+    const golv = (t: string) => t === "." || t === "<" || t === "~" || t === "w" || t === "_";
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
         const t = this.ruta(x, y);

@@ -128,7 +128,7 @@ func (dj *Djup) lottaVarelser(b *bygget, cx, cy int, faktor map[string]float64) 
 		}
 		for range 20 {
 			x, y := 1+b.r.IntN(b.n-2), 1+b.r.IntN(b.n-2)
-			if b.at(x, y) == rutaGolv {
+			if b.at(x, y) == rutaGolv && !b.skyddad(x, y) {
 				ut = append(ut, ChunkVarelse{typ, x, y})
 				break
 			}
@@ -278,8 +278,8 @@ func (dj *Djup) fritt(a, b [2]int) bool {
 }
 
 // serVandrare ger den närmaste vandraren varelsen ser, eller -1. En
-// vandrare utan tänd fackla syns bara på nära håll, och den som smyger
-// (klassens syn_mot) på kortare håll.
+// vandrare utan tänd fackla syns bara på nära håll, utom i ett sken, och
+// den som smyger (klassens syn_mot) på kortare håll.
 func (w *vandring) serVandrare(e *varelse, t *Varelsetyp, d *Data) int {
 	bast, bastAvst := -1, 1<<30
 	for nr, v := range w.vandrare() {
@@ -287,7 +287,7 @@ func (w *vandring) serVandrare(e *varelse, t *Varelsetyp, d *Data) int {
 			continue
 		}
 		syn := max(1, t.Syn+int(d.varde(v, "syn_mot", 0)))
-		if v.Fackla <= 0 {
+		if v.Fackla <= 0 && !w.djup.iSken(v.X, v.Y) {
 			syn = min(syn, 2)
 		}
 		a := avstand([2]int{e.X, e.Y}, [2]int{v.X, v.Y})
@@ -342,7 +342,7 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 // stegaVarelse tar ett steg mot målet, om det är dags och rutan är fri.
 // Bredvid den den jagar stannar den.
 func (w *vandring) stegaVarelse(e *varelse, t *Varelsetyp, takt int, d *Data) {
-	if e.Mal == nil || takt-e.Steg < d.takter(t.StegSek) {
+	if e.Mal == nil || takt-e.Steg < w.varelsensSteg(e, t, d) {
 		return
 	}
 	har := [2]int{e.X, e.Y}
@@ -396,7 +396,7 @@ func (l *lobby) syndaVarelser(jag *vandrare, takt int) []varelsevy {
 			continue
 		}
 		if t := l.data.varelsetyp(e.Typ); t != nil {
-			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.data.takter(t.StegSek), e.Liv, t.Liv, e.Slag, e.Traffad, e.Dog})
+			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.vand.varelsensSteg(e, t, l.data), e.Liv, t.Liv, e.Slag, e.Traffad, e.Dog})
 		}
 	}
 	return ut
@@ -437,4 +437,14 @@ func (d *Data) varelseText(typ, slag string, nr int) string {
 		return ""
 	}
 	return rader[nr%len(rader)]
+}
+
+// varelsensSteg är hur många takter varelsens senaste steg tar: dubbelt
+// så många när den står i grunt vatten (terrang.go).
+func (w *vandring) varelsensSteg(e *varelse, t *Varelsetyp, d *Data) int {
+	s := d.takter(t.StegSek)
+	if w.djup.IVatten(e.X, e.Y) {
+		s *= 2
+	}
+	return s
 }

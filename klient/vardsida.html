@@ -7,10 +7,15 @@
 </head>
 <body>
 <!-- Värdsidan (src/vardsida.ts): det spelledaren ser och gör. Avsnitten
-     står alltid i samma ordning. -->
-<main class="bred">
+     står alltid i samma ordning. Facklan i hörnet och ljudet är stämningen
+     (src/stamning.ts, docs/stamningen.md). -->
+<canvas id="facklan" class="vardfackla" aria-hidden="true"></canvas>
+<main class="bred vard">
   <header>
-    <h1 data-t="rubrik">DJUPET · VÄRD</h1>
+    <div>
+      <h1 data-t="rubrik">Ormdjupet</h1>
+      <div class="underrubrik" data-t="underrubrik"></div>
+    </div>
     <span class="svag" data-t="bara_din_dator"></span>
   </header>
 
@@ -41,8 +46,14 @@
 
       <section>
         <h2 data-t="vid_dorren"></h2>
-        <ul class="platslista" id="platser"></ul>
+        <ul class="vardkort" id="platser"></ul>
         <p id="ingen" class="svag" data-t="ingen_an" hidden></p>
+      </section>
+
+      <section id="loggboken" hidden>
+        <h2 data-t="loggbok"></h2>
+        <p class="svag" data-t="loggbok_text"></p>
+        <ol class="loggbok" id="loggbok"></ol>
       </section>
     </div>
 

@@ -382,6 +382,105 @@ body.nere .logg li:nth-last-child(n+6) { display: none; }
 .platslista .punkt { width: 14px; height: 14px; border-radius: 50%; background: var(--farg); flex: none; }
 .platslista .status { margin-left: auto; font-size: 14px; color: var(--svag); }
 .adresser { font-family: ui-monospace, Menlo, monospace; font-size: 14px; word-break: break-all; }
+
+/* Värdsidans stämning (src/stamning.ts, docs/stamningen.md): en vinjett
+   mot kanterna, facklan i hörnet som lyser lite på sidan, korten vid
+   trappan och loggboken. */
+body:has(main.vard) {
+  background:
+    radial-gradient(ellipse at 92% 0%, rgba(255, 150, 60, 0.10), transparent 45%),
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55) 100%),
+    var(--bg);
+  background-attachment: fixed;
+}
+.vardfackla {
+  position: fixed; top: 0; right: 8px; width: 120px; height: 150px;
+  pointer-events: none; z-index: 6;
+}
+main.vard header { padding-right: 110px; }
+.underrubrik { font-family: Georgia, "Times New Roman", serif; font-style: italic; color: var(--svag); margin-top: 2px; }
+.vardkort { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vardkort li {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px;
+  background: var(--yta); border: 1px solid var(--linje); border-left: 4px solid var(--farg); border-radius: var(--radie);
+}
+.vardkort .motiv { width: 46px; height: 46px; flex: none; border-radius: 6px; background: #e6d3a3; overflow: hidden; }
+.vardkort .motiv svg { width: 100%; height: 100%; display: block; }
+.vardkort .punkt { width: 10px; height: 10px; border-radius: 50%; background: var(--farg); flex: none; }
+.vardkort .namn { font-family: Georgia, "Times New Roman", serif; font-size: 17px; }
+.vardkort .fackla { width: 18px; height: 24px; flex: none; }
+.vardkort .fackla svg { width: 100%; height: 100%; display: block; }
+.vardkort .fackla.tand svg { filter: drop-shadow(0 0 4px rgba(255, 176, 74, 0.7)); }
+.vardkort .vardstatus { margin-left: auto; font-size: 14px; color: var(--svag); }
+.loggbok { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.loggbok li { display: flex; gap: 10px; font-size: 15px; }
+.loggbok .tid { flex: none; width: 3.2em; color: var(--svag); }
+.loggbok li.djupet { font-family: Georgia, "Times New Roman", serif; font-style: italic; color: #c9b48a; }
+@media (max-width: 600px) {
+  .vardfackla { width: 80px; height: 100px; }
+  main.vard header { padding-right: 70px; }
+}
 .falt { display: grid; gap: 4px; margin-bottom: 10px; }
 .falt label { font-size: 14px; color: var(--svag); }
 .fel { color: var(--varn); }
+
+/* Nedstigningen (docs/stamningen.md): mörkret tonar bort på --ms, och
+   raden kommer fram när det har ljusnat lite och står kvar en stund. */
+.nedstigning { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.nedstigning .morker { position: absolute; inset: 0; background: #000; opacity: 0; }
+.nedstigning p {
+  position: relative; max-width: 30em; padding: 0 24px; text-align: center; opacity: 0;
+  font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 22px; color: #e3d3ae;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.9);
+}
+.nedstigning.igang .morker { animation: nedMorker var(--ms) ease-in forwards; }
+.nedstigning.igang p { animation: nedRad calc(var(--ms) + 2600ms) ease-in-out forwards; }
+@keyframes nedMorker { 0% { opacity: 1; } 55% { opacity: 0.9; } 100% { opacity: 0; } }
+@keyframes nedRad { 0% { opacity: 0; } 25% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .nedstigning.igang .morker { animation-timing-function: linear; }
+}
+
+/* Introt (docs/stamningen.md): raderna tonar fram en i taget ur mörkret,
+   och allt tonar bort när man går vidare. */
+.intro {
+  position: fixed; inset: 0; z-index: 100; background: #000; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px;
+  transition: opacity 0.9s ease;
+}
+.intro.slut { opacity: 0; }
+.introrader { max-width: 34em; padding: 0 24px; text-align: center; }
+.introrader p {
+  margin: 0 0 14px; opacity: 0; animation: introRad 1.6s ease forwards;
+  font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 21px; color: #e3d3ae;
+}
+.introhint { position: absolute; bottom: 24px; color: var(--svag); font-size: 13px; opacity: 0.6; }
+@keyframes introRad { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .introrader p { animation-duration: 0.01s; }
+}
+
+/* Lobbyn som trappans topp (src/lobbyscen.ts, docs/lobbyn.md). På datorn
+   fyller scenen fönstret bakom lobbyn, som står i nedre delen; på
+   telefonen står den överst. När vandrarna går ner ligger den över allt. */
+.lobbyscen { position: relative; overflow: hidden; background: #050407; }
+.lobbyscen canvas { display: block; width: 100%; height: 100%; }
+.lobbyskyltar { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.lobbyskyltar .skylt { transform: translate(-50%, 0); font-family: Georgia, "Times New Roman", serif; font-size: 15px; }
+.lobbyscen.nerfard { position: fixed !important; inset: 0 !important; height: auto !important; z-index: 50; animation: lobbyTona 1.8s ease-in forwards; }
+@keyframes lobbyTona { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@media (min-width: 800px) {
+  .lobbyscen { position: fixed; inset: 0; z-index: 0; }
+  body.lobby3d main { position: relative; z-index: 1; padding-top: 50vh; }
+  body.lobby3d main > header { position: fixed; top: 14px; left: 24px; right: 24px; max-width: none; }
+  body.lobby3d main > section { background: rgba(20, 17, 26, 0.86); backdrop-filter: blur(3px); }
+}
+/* På en bred skärm står lobbyn som en spalt till höger, och vandrarna
+   bredvid den (lobbyscen.ts skjuter scenen åt vänster). */
+@media (min-width: 1100px) {
+  body.lobby3d main { max-width: none; margin: 0; padding: 84px 28px 40px; display: flex; flex-direction: column; align-items: flex-end; }
+  body.lobby3d main > section { width: min(580px, 46vw); }
+}
+@media (max-width: 799px) {
+  .lobbyscen { height: 42vh; }
+}

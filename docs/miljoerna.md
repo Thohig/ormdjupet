@@ -13,7 +13,8 @@ delen ger djupet **teman** som sträcker sig över flera chunks, fler
 sikt och inget nytt för AI:n att förstå. Det som kräver nya regler
 (vatten, svamp som lyser, spillror, och rämnan som en avgrund man ser
 över, om rämnan blir kvar; se [oppet-djup.md](oppet-djup.md))
-är del B, och färdigritade **landmärken** del C. De får egna planer.
+är del B ([miljoerna-b.md](miljoerna-b.md)), och färdigritade
+**landmärken** del C. De får egna planer.
 
 ## 1. Temana
 
