@@ -456,6 +456,8 @@ svenska texten saknar.
 - `foremal.json` föremålen: tyngdgränsen, hur ofta en kista har ett,
   och för vart och ett platsen på kroppen, tyngden, var det hittas och
   värdena; varelsernas chans att tappa ett står i `varelser.json`
+- `platser.json` landmärkena: hur ofta de kommer, och för var och en
+  namnet, temana, avståndet och ritningen
 - `stamningen.json` stämningen: introts stycken, raderna från djupet och
   hur ofta de kommer i spelledarens loggbok
 - `spelkort.json` spelkorten: ordningen, hur länge de står, motiven som
@@ -481,6 +483,8 @@ svenska texten saknar.
   `djupsimulering.go` (`-simulera`)
 - `teman.go` temana: trakterna, rumsformerna, dekoren och raden i loggen
   när man kommer in i ett nytt tema
+- `platser.go` landmärkena: lottningen, ritningarna som läggs in i
+  chunken, raden i loggen och AI:n som väntar vid dem
 - `terrang.go` terrängen: tjärnarna med grunt och djupt vatten, och
   klyftorna, sprickorna med broar och schakten
 - `vandring.go` vandringen i djupet: önskemålen, stegen, vägen runt

@@ -34,7 +34,7 @@ type KronVandrare = {
   takter: number;
   foremal?: { namn: string; bild: string; kort: string; rader?: { text: string; ton?: string }[] }[]; // det hen bar upp
 };
-type Kronhandelse = { takt: number; typ: string; x: number; y: number; tal?: number; fran?: number; sak?: string };
+type Kronhandelse = { takt: number; typ: string; x: number; y: number; tal?: number; fran?: number; sak?: string; plats?: string };
 
 // Kronika är krönikan från kvällen (kronika i kronika.go).
 export type Kronika = { takter: number; vandrare: KronVandrare[]; mitt: Kronhandelse[] | null; tecken?: Teckenvy[] };
@@ -98,7 +98,7 @@ export class Kronikan {
       const fran = k.vandrare.find((v) => v.nr === (h.fran ?? 0) - 1);
       const till = k.vandrare.find((v) => v !== fran);
       const text =
-        h.typ === "mote" ? t("kronika_mote")
+        h.typ === "mote" ? (h.plats ? t("kronika_mote_vid", { plats: h.plats }) : t("kronika_mote"))
         : h.typ === "korsning" ? t("kronika_korsning", { tid: tid(h.tal ?? 0) })
         : h.typ === "gava" && h.sak ? t("kronika_gava", { fran: fran?.namn ?? "", till: till?.namn ?? "", sak: h.sak })
         : h.typ === "gava" ? t("kronika_gava_guld", { fran: fran?.namn ?? "", till: till?.namn ?? "", guld: h.tal ?? 0 })

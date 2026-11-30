@@ -74,6 +74,8 @@ type kronhandelse struct {
 	// En gåva (gavor.go): platsen plus ett för den som gav, och föremålet.
 	Fran int    `json:"fran,omitempty"`
 	Sak  string `json:"sak,omitempty"`
+	// Plats är landmärket mötet var vid, med sitt namn (platser.go).
+	Plats string `json:"plats,omitempty"`
 }
 
 // kronika är krönikan som den byggdes när vandringen tog slut.
@@ -132,7 +134,11 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 		a, b := w.V[nr[0]], w.V[nr[1]]
 		if w.Motet > 0 {
 			x, y := a.platsVid(w.Motet)
-			c.Mitt = append(c.Mitt, kronhandelse{Takt: w.Motet, Typ: "mote", X: x, Y: y})
+			h := kronhandelse{Takt: w.Motet, Typ: "mote", X: x, Y: y}
+			if p := w.djup.platsVid(x, y); p != nil {
+				h.Plats = l.data.platsNamn(p.ID)
+			}
+			c.Mitt = append(c.Mitt, h)
 		} else if h, ok := narmast(a, b, l.data.Kronikan.NaraRutor); ok {
 			c.Mitt = append(c.Mitt, h)
 		}

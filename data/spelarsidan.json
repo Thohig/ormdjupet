@@ -107,6 +107,8 @@
     "avstand_langt": "långt bort",
     "logg_tecken": "Någon har ristat ett tecken här: ”{text}”",
     "logg_tema": "Du kommer in i {tema}.",
+    "logg_plats": "Du har kommit till {plats}.",
+    "kronika_mote_vid": "Ni möttes vid {plats}.",
     "tema_salarna": "de gamla salarna",
     "tema_kryptorna": "kryptorna",
     "tema_gruvan": "gruvan",

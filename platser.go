@@ -419,3 +419,72 @@ func (d *Platsdata) kontrollera(k *grund.Kontroll, dj *Djupdata) {
 		}
 	}
 }
+
+// platsvy är platsen som sidan får den, med namnet.
+type platsvy struct {
+	ChunkPlats
+	Namn string `json:"namn"`
+}
+
+// platsNamn är platsens namn på kvällens språk.
+func (d *Data) platsNamn(id string) string {
+	for _, t := range d.Platser.Typer {
+		if t.ID == id {
+			return t.Namn
+		}
+	}
+	return id
+}
+
+// platsVid ger platsen rutan (x, y) ligger i, eller nil, och dess hörn i
+// hela djupet.
+func (dj *Djup) platsVid(x, y int) *ChunkPlats {
+	n := dj.n
+	cx, cy := golvdiv(x, n), golvdiv(y, n)
+	p := dj.Chunk(cx, cy).Plats
+	if p == nil {
+		return nil
+	}
+	lx, ly := x-cx*n, y-cy*n
+	if lx >= p.X && ly >= p.Y && lx < p.X+p.W && ly < p.Y+p.H {
+		return p
+	}
+	return nil
+}
+
+// loggaPlatser säger till var och en, i loggen, första gången hen ser en
+// plats under vandringen.
+func (l *lobby) loggaPlatser() {
+	dj := l.vand.djup
+	n := dj.n
+	for nr, v := range l.vand.vandrare() {
+		if v.Uppe || v.Dod || v.sikt == nil {
+			continue
+		}
+		cx, cy := golvdiv(v.X, n), golvdiv(v.Y, n)
+		for by := cy - 1; by <= cy+1; by++ {
+			for bx := cx - 1; bx <= cx+1; bx++ {
+				p := dj.Chunk(bx, by).Plats
+				if p == nil || slices.Contains(v.Platser, chunkNyckel(bx, by)) {
+					continue
+				}
+				if v.serNagot(bx*n+p.X, by*n+p.Y, p.W, p.H) {
+					v.Platser = append(v.Platser, chunkNyckel(bx, by))
+					l.loggaTill(nr, loggrad{Plats: p.ID})
+				}
+			}
+		}
+	}
+}
+
+// serNagot är sant när vandraren ser någon ruta i rektangeln.
+func (v *vandrare) serNagot(x0, y0, w, h int) bool {
+	for y := y0; y < y0+h; y++ {
+		for x := x0; x < x0+w; x++ {
+			if v.ser(x, y) {
+				return true
+			}
+		}
+	}
+	return false
+}

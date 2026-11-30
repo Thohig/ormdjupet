@@ -170,6 +170,12 @@ senare steg fylls i när stegen byggs.
   grottorna (hög dekor med `lyser`). Rutorna i ett sken är upplysta för
   sikten, och den som står där utan fackla går inte i mörker. Skenet
   slocknar aldrig och går inte att ta.
+- **platserna** eller **landmärkena** (`platser.go`, `data/platser.json`,
+  `docs/miljoerna-c.md`): färdigritade platser med namn, som **den
+  sjunkna brunnen** eller **den tomma tronen**, ungefär en på tjugo
+  chunks. Loggen säger när man kommer till en, pergamentet skriver namnet,
+  krönikan säger var man möttes, och AI:n väntar en stund vid en plats
+  innan den har mött den andra.
 - **mötesläget** (Möten på värdsidan: Sällan, Ibland, Ofta): hur långt
   isär ingångarna ligger, och hur många chunkrader isär norr–söder. Djupet
   är öppet; **rämnan** som delade det är borttagen
@@ -355,6 +361,6 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/stamningen.md](docs/stamningen.md): stämningen: värdsidan,
   nedstigningen och introt, som antyder djupets hemlighet. Allt är byggt.
 - [docs/miljoerna-c.md](docs/miljoerna-c.md): miljöerna, del C:
-  landmärkena, färdigritade platser med namn. Väntar på svar på frågorna.
+  landmärkena, färdigritade platser med namn. Allt är byggt.
 - [docs/lobbyn.md](docs/lobbyn.md): lobbyn som trappans topp i 3D, med
   de två vandrarna och deras facklor. Väntar på svar på frågorna.

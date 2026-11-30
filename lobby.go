@@ -70,8 +70,10 @@ type loggrad struct {
 	// Tecken ett ristat tecken vandraren hittade (sparen.go).
 	Falla  string `json:"falla,omitempty"`
 	Tecken string `json:"tecken,omitempty"`
-	// Tema är temat vandraren kom in i (teman.go).
-	Tema string `json:"tema,omitempty"`
+	// Tema är temat vandraren kom in i (teman.go), och Plats landmärket hen
+	// kom till (platser.go).
+	Tema  string `json:"tema,omitempty"`
+	Plats string `json:"plats,omitempty"`
 	// Ljud är ett ljud genom väggarna, med hållet och avståndet.
 	Ljud string `json:"ljud,omitempty"`
 	Hall string `json:"hall,omitempty"`
@@ -262,8 +264,10 @@ type chunkvy struct {
 	Losa    [][2]int `json:"losa"`              // släckta facklor på golvet, x och y i chunken
 	Kistor  [][3]int `json:"kistor"`            // kistorna: x och y i chunken, och guldet; de öppnade står i borta
 	Avritat string   `json:"avritat,omitempty"` // det man har ritat av vid mötena (sparen.go)
-	// Dekor är det som bara syns (teman.go).
+	// Dekor är det som bara syns (teman.go), och Plats landmärket i chunken
+	// med sitt namn (platser.go).
 	Dekor []ChunkDekor `json:"dekor,omitempty"`
+	Plats *platsvy     `json:"plats,omitempty"`
 }
 
 // chunkRadie är hur många chunks åt varje håll från den egna vandraren
@@ -353,6 +357,8 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 			v.Logg = append(v.Logg, l.data.viskText(namn, r))
 		} else if r.Ljud != "" {
 			v.Logg = append(v.Logg, l.data.ljudText(r))
+		} else if r.Plats != "" {
+			v.Logg = append(v.Logg, l.data.Text("logg_plats", "plats", l.data.platsNamn(r.Plats)))
 		} else if r.Tema != "" {
 			v.Logg = append(v.Logg, l.data.Text("logg_tema", "tema", l.data.temaNamn(r.Tema)))
 		} else if r.Tecken != "" {
@@ -573,6 +579,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int]string) bool {
 	}
 	l.loggaSedda()
 	l.loggaTeman()
+	l.loggaPlatser()
 	l.kollaMotet(k)
 	if takt%600 == 0 {
 		l.glomStangda()
@@ -784,7 +791,11 @@ func (l *lobby) chunkvy(v *vandrare, x, y int) chunkvy {
 	}
 	// Alla kistor, också de öppnade, som sidan känner igen på borta.
 	kistor := append([][3]int{}, c.Kistor...)
-	return chunkvy{x, y, c.Sort, c.Tema, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, v.avritatBitar(dj.n, x, y), c.Dekor}
+	var plats *platsvy
+	if p := c.Plats; p != nil {
+		plats = &platsvy{*p, l.data.platsNamn(p.ID)}
+	}
+	return chunkvy{x, y, c.Sort, c.Tema, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, v.avritatBitar(dj.n, x, y), c.Dekor, plats}
 }
 
 // tillLobbyn tar kvällen från slutet till lobbyn. Anropas med låset taget.

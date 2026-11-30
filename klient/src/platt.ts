@@ -18,6 +18,7 @@ export type Chunkvy = {
   sort: string;
   tema: string; // temat (teman.go), som avgör hur chunken ser ut
   dekor?: Dekorvy[]; // det som bara syns (klient/src/dekor.ts)
+  plats?: { id: string; namn: string; x: number; y: number; w: number; h: number }; // landmärket (platser.go)
   rutor: string;
   facklor: [number, number, number][];
   sett: string; // det man har sett i chunken, en bit per ruta i base64

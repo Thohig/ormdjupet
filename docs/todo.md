@@ -23,3 +23,9 @@ viktigaste först.
    kommer krönikan inte i tid och provet säger fynd fast inget är
    trasigt. Det hände två gånger av fyra 2026-11-30, utan något i
    ändringarna som rörde spelet på servern.
+5. **Raden med knapparna kan täcka minikartan på telefonen** (2026-11-30).
+   Webbläsarprovet på engelska fastnade en gång av tre när telefonen
+   skulle trycka på minikartan, eftersom `#kartrad` låg över den. Raden
+   ändrar innehåll efter läget, så det beror på var vandraren står.
+6. **Robotarna kan ge en falsk FEL om nålarna** (2026-11-30). En robot
+   tar bort nålen ur sin lista innan servern har hunnit ta bort den.

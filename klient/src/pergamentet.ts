@@ -547,4 +547,27 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
       }
     }
   }
+  // Platsens namn i bläck, när man har sett någon del av den eller ritat
+  // av den från den andra (docs/miljoerna-c.md).
+  const p = c.plats;
+  if (p) {
+    let sedd = false;
+    for (let y = p.y; y < p.y + p.h && !sedd; y++) {
+      for (let x = p.x; x < p.x + p.w && !sedd; x++) {
+        sedd = m.harSett(ox + x, oy + y) || m.harAvritat(ox + x, oy + y);
+      }
+    }
+    if (sedd) {
+      g.font = `italic ${Math.round(PPR * 1.6)}px Georgia, "Times New Roman", serif`;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      const tx = (p.x + p.w / 2) * PPR, ty = (p.y + p.h / 2) * PPR;
+      g.strokeStyle = F.papper;
+      g.lineWidth = 4;
+      g.lineJoin = "round";
+      g.strokeText(p.namn, tx, ty, n * PPR - 8);
+      g.fillStyle = F.black;
+      g.fillText(p.namn, tx, ty, n * PPR - 8);
+    }
+  }
 }

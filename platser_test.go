@@ -110,3 +110,65 @@ func TestVridningen(t *testing.T) {
 		t.Fatalf("speglad: %q", g)
 	}
 }
+
+// platsRunt lägger en plats på 5 × 5 rutor runt vandrarens ruta, i hens
+// chunk.
+func platsRunt(l *lobby, v *vandrare) (*ChunkPlats, string) {
+	dj := l.vand.djup
+	n := dj.n
+	cx, cy := golvdiv(v.X, n), golvdiv(v.Y, n)
+	p := &ChunkPlats{ID: "brunnen", X: v.X - cx*n - 2, Y: v.Y - cy*n - 2, W: 5, H: 5}
+	dj.Chunk(cx, cy).Plats = p
+	return p, chunkNyckel(cx, cy)
+}
+
+func TestLoggenSagerPlatsen(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	takter(k, 1)
+	k.Gor(func() {
+		v := l.vand.V[0]
+		_, nyckel := platsRunt(l, v)
+		rader := len(l.logg)
+		l.loggaPlatser()
+		l.loggaPlatser()
+		if len(l.logg) != rader+1 || l.logg[len(l.logg)-1].Plats != "brunnen" || !slices.Contains(v.Platser, nyckel) {
+			t.Fatalf("loggen: %+v, platserna %v", l.logg[rader:], v.Platser)
+		}
+		if p := l.vand.djup.platsVid(v.X, v.Y); p == nil || p.ID != "brunnen" {
+			t.Fatal("platsVid hittar inte platsen")
+		}
+		if l.vand.djup.platsVid(v.X+3, v.Y) != nil {
+			t.Fatal("platsVid hittar platsen utanför den")
+		}
+		if namn := l.data.platsNamn("brunnen"); namn != "den sjunkna brunnen" {
+			t.Fatalf("namnet: %q", namn)
+		}
+	})
+}
+
+func TestAIVantarVidPlatsen(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	takter(k, 1)
+	k.Gor(func() {
+		w := l.vand
+		v := w.V[0]
+		v.Personlighet = "nyfiken"
+		_, nyckel := platsRunt(l, v)
+		// Har den inte sett platsen bryr den sig inte om den.
+		if o := w.aiPlats(k, v, l.data); o != "" {
+			t.Fatalf("AI:n gick till en plats den inte har sett: %q", o)
+		}
+		v.Platser = []string{nyckel}
+		if o := w.aiPlats(k, v, l.data); o != "sta" || v.aiVantaTill <= k.Takt() {
+			t.Fatalf("AI:n mitt på platsen: %q", o)
+		}
+		if o := w.aiPlats(k, v, l.data); o != "" {
+			t.Fatalf("AI:n väntade två gånger vid samma plats: %q", o)
+		}
+		// Efter mötet väntar den inte vid platser.
+		v.aiPlatser, w.Motet = nil, 5
+		if o := w.aiPlats(k, v, l.data); o != "" {
+			t.Fatalf("AI:n väntade efter mötet: %q", o)
+		}
+	})
+}

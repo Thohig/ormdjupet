@@ -2,7 +2,8 @@
 
 Användaren bad om del C 2026-11-30, efter att del A
 ([miljoerna.md](miljoerna.md)) och del B ([miljoerna-b.md](miljoerna-b.md))
-var byggda. Inget är byggt än.
+var byggda, och sa ja till alla förslagen samma dag. Allt är byggt
+(Byggt, sist).
 
 Temana och terrängen gör att djupet skiftar, men inget ställe är *ett
 ställe*. Ett **landmärke** är en färdigritad plats med ett namn, som
@@ -90,6 +91,8 @@ krönikan och AI:n.
 
 ## Frågor
 
+Besvarade av användaren 2026-11-30: ja till alla förslagen.
+
 1. **Är platserna rätt?** *Förslag:* de sju i tabellen. Fler kan läggas
    till i datan utan att röra koden.
 2. **Hur sällsynta?** *Förslag:* ungefär en på tjugo chunks, så att man
@@ -102,3 +105,30 @@ krönikan och AI:n.
    inget säger vad. Inga ormar.
 5. **Ska platsen ge ett spelkort?** *Förslag:* nej, bara loggraden, som
    för temana; korten är för det som ändrar vandraren.
+
+## Byggt
+
+Allt är byggt 2026-11-30 (`platser.go`, `data/platser.json`), med de här
+ändringarna:
+
+- **Ritningens bokstäver:** en stor bokstav står i en mur (hög dekor),
+  en liten på golvet. En hög sak som efter vridningen inte har en mur mot
+  kameran ställs på golvet bredvid; en väggfackla utan en sådan mur
+  försvinner.
+- **Öppningarna** binds till närmaste golv utanför platsen, och sedan
+  gräver generatorn gångar tills allt i chunken hänger ihop igen, utanför
+  platsen. Testet att allt hänger ihop gäller också med platserna.
+- **Dekoren:** fyra nya typer, **eldstaden**, **tältet**, **tronen** och
+  **fårorna**. Jättesvampen kan stå på golvet, och lyser då från sin egen
+  ruta.
+- **Pergamentet** skriver namnet i bläck med en kant i papperets färg,
+  så att det går att läsa över murarna.
+- **AI:n** väntar `vanta_plats_sekunder` (20–75 efter personligheten)
+  vid en plats den har sett, en gång vid varje, så länge den inte har
+  mött den andra.
+
+**Mätt** med `-simulera 60 -ai 2`, fröna 1001 och 2001: Sällan 18–20 %,
+Ibland 27–50 %, Ofta 72–75 %, och 22–29, 21–25 och 17–19 döda av 120.
+Det är ungefär som med skenet; fröna spretar. `-simulera 200 -mote
+ibland` ger 5,6 platser per frö inom sex rader, ungefär en på tjugo
+chunks.
