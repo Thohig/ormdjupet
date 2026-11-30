@@ -1,5 +1,5 @@
 {
-  "_om": "Djupet (djupet.go, docs/generatorn.md): chunks som byggs från fröet och chunkens läge. Varje kant mellan två chunks har portar som båda chunkarna är överens om, och allt inuti en chunk hänger ihop. Ingångarna ligger på chunkrad 0 på var sin sida om rämnan, som bara går att korsa vid korsningarna.",
+  "_om": "Djupet (djupet.go, docs/generatorn.md): chunks som byggs från fröet och chunkens läge. Varje kant mellan två chunks har portar som båda chunkarna är överens om, och allt inuti en chunk hänger ihop. Mötesläget avgör hur långt isär ingångarna ligger.",
   "djupet": {
     "chunk": 32,
     "_portar": "Portarna på varje kant mellan två chunks: hur många och hur breda, lottat mellan lägst och högst.",
@@ -30,12 +30,14 @@
       { "fran": 4, "salar": 1, "grottor": 1 },
       { "fran": 7, "salar": 1, "grottor": 3 }
     ],
-    "_motet": "Mötesläget som spelledaren väljer. per_rader är hur många chunkrader det går på en korsning över rämnan, oppen hur ofta en korsning är öppen, saker_inom att en öppen korsning alltid finns inom så många rader från ingångarna (0 för ingen), och ingangar_avstand hur många chunks isär ingångarna ligger, lottat mellan lägst och högst. De som inte är öppna är rasade, låsta från andra sidan eller gömda, lottat med stangda.",
+    "_motet": "Mötesläget som spelledaren väljer (docs/oppet-djup.md): ingangar_avstand är hur många chunks isär ingångarna ligger öst–väst, och ingangar_rader hur många chunkrader isär norr–söder, båda lottade mellan lägst och högst.",
     "motet": {
-      "sallan": { "per_rader": 10, "oppen": 0.3, "saker_inom": 2, "ingangar_avstand": [4, 7] },
-      "ibland": { "per_rader": 6, "oppen": 0.5, "saker_inom": 1, "ingangar_avstand": [4, 6] },
-      "ofta": { "per_rader": 3, "oppen": 0.8, "saker_inom": 1, "ingangar_avstand": [3, 4] }
+      "sallan": { "ingangar_avstand": [6, 9], "ingangar_rader": [0, 2] },
+      "ibland": { "ingangar_avstand": [4, 6], "ingangar_rader": [0, 1] },
+      "ofta": { "ingangar_avstand": [2, 3], "ingangar_rader": [0, 0] }
     },
+    "_stangda": "stangd_port är chansen att en port är stängd, men bara där kanten har minst två och alltid så att en är öppen. stangda är hur ofta varje sort lottas: rasad, låst från andra sidan eller gömd (ser ut som vägg).",
+    "stangd_port": 0.1,
     "stangda": { "rasad": 1, "last": 1, "gomd": 1 }
   }
 }

@@ -120,15 +120,21 @@ func TestAIUtforskarMotDenAndra(t *testing.T) {
 	d := provdata(t, "sv")
 	for _, p := range d.AI.Personligheter {
 		v := &vandrare{Personlighet: p.ID, Ingang: [2]int{16, 16}}
-		fram := v.kantPoang([2]int{36, 16}, 20, 1, d)
-		bak := v.kantPoang([2]int{-4, 16}, 20, 1, d)
-		sidan := v.kantPoang([2]int{16, 36}, 20, 1, d)
+		mal := [2]int{116, 16}
+		fram := v.kantPoang([2]int{36, 16}, 20, mal, d)
+		bak := v.kantPoang([2]int{-4, 16}, 20, mal, d)
+		sidan := v.kantPoang([2]int{16, 36}, 20, mal, d)
 		if fram >= sidan || sidan >= bak {
 			t.Errorf("%s: framåt %d, åt sidan %d, bakåt %d", p.ID, fram, sidan, bak)
 		}
 		// Åt sidan kostar, så att den inte går ifrån ingångarnas rad.
-		if nara := v.kantPoang([2]int{16, 18}, 20, 1, d); nara >= sidan {
+		if nara := v.kantPoang([2]int{16, 18}, 20, mal, d); nara >= sidan {
 			t.Errorf("%s: nära raden %d, långt åt sidan %d", p.ID, nara, sidan)
+		}
+		// Ligger den andras ingång längre söderut drar den sig dit.
+		snett := [2]int{116, 116}
+		if mot, ifran := v.kantPoang([2]int{66, 66}, 20, snett, d), v.kantPoang([2]int{66, -34}, 20, snett, d); mot >= ifran {
+			t.Errorf("%s: mot den andras ingång %d, ifrån %d", p.ID, mot, ifran)
 		}
 	}
 }

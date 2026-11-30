@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"iter"
 	"maps"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -157,8 +158,6 @@ type vandrare struct {
 	aiUndvik    [][2]int
 	aiVantaTill int
 	aiFoljaTill int
-	// aiKorsningar är de öppna korsningarna AI:n har väntat vid.
-	aiKorsningar map[[2]int]bool
 	// aiProvatGe är föremålen AI:n har prövat att ge (gavor.go).
 	aiProvatGe []int
 	aiHorde    int // det senaste ljudet AI:n har hört
@@ -660,9 +659,6 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 			return "ta"
 		}
 	}
-	if o := w.aiKorsning(k, v, d); o != "" {
-		return o
-	}
 	if v.Mal != nil {
 		return "" // på väg
 	}
@@ -753,13 +749,11 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag, omvag bool) ([2]int, bool
 			}
 		}
 	}
-	// Den andras håll: AI:n vet, som en människa, att den andra gick ner
-	// på andra sidan, och drar sig dit.
-	at := 1
-	if annan := dj.Ingang(0); annan == v.Ingang {
-		at = sign(dj.Ingang(1)[0] - v.Ingang[0])
-	} else {
-		at = sign(annan[0] - v.Ingang[0])
+	// Den andras ingång: AI:n vet, som en människa, ungefär var den andra
+	// gick ner, och drar sig dit.
+	mal := dj.Ingang(0)
+	if mal == v.Ingang {
+		mal = dj.Ingang(1)
 	}
 	// En bredd-först-sökning genom det den har sett.
 	start := [2]int{v.X, v.Y}
@@ -785,7 +779,7 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag, omvag bool) ([2]int, bool
 		for _, h := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 			q := [2]int{p[0] + h[0], p[1] + h[1]}
 			if !v.harSett(n, q[0], q[1]) {
-				if poang := v.kantPoang(p, s, at, d); p != start && !v.undviker(p) {
+				if poang := v.kantPoang(p, s, mal, d); p != start && !v.undviker(p) {
 					if poang < bastKant {
 						andra, andraKant = kant, bastKant
 						kant, bastKant, harKant = p, poang, true
@@ -818,14 +812,24 @@ func (w *vandring) utforska(v *vandrare, d *Data, lag, omvag bool) ([2]int, bool
 }
 
 // kantPoang är hur gärna AI:n går till kanten p av det den har sett, s
-// steg bort, när den andra gick ner åt hållet at; lägst först. Den drar sig
-// åt den andras håll och håller sig nära ingångarnas rad, så mycket som
-// personligheten letar efter den andra. Båda gick ner på samma rad, så där
-// letar den längs rämnan först, och där kommer den andra troligast.
-func (v *vandrare) kantPoang(p [2]int, s, at int, d *Data) int {
+// steg bort, när den andra gick ner vid mal; lägst först. Den drar sig åt
+// den andras håll och håller sig nära linjen mellan ingångarna, så mycket
+// som personligheten letar efter den andra.
+func (v *vandrare) kantPoang(p [2]int, s int, mal [2]int, d *Data) int {
 	leta := v.pers(d).Leta
+	dx := mal[0] - v.Ingang[0]
+	at := sign(dx)
+	if at == 0 {
+		at = 1
+	}
 	fram := float64((p[0] - v.Ingang[0]) * at)
-	sidan := float64(abs(p[1] - v.Ingang[1]))
+	// Raden på linjen mellan ingångarna, så långt fram som p ligger.
+	del := 0.0
+	if dx != 0 {
+		del = min(1, max(0, fram/float64(abs(dx))))
+	}
+	rad := float64(v.Ingang[1]) + del*float64(mal[1]-v.Ingang[1])
+	sidan := math.Abs(float64(p[1]) - rad)
 	return s*2 - int(fram*(1+2*leta)-sidan*(0.5+leta))
 }
 

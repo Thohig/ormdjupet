@@ -63,7 +63,7 @@
     "forkl_rubrik": "What the settings do",
     "forkl_ai": "The AI companion takes the other place when you play alone and is always ready. If a human arrives when both places are taken, the AI companion steps aside.",
     "forkl_franvaro": "If a wanderer loses the connection in the middle of the descent, the AI takes over after that many seconds and keeps the wanderer standing still. When they come back, they get the place back at once.",
-    "forkl_mote": "Between your entrances runs a rift that can only be crossed at the crossings. Meetings says how often there is a crossing and how often it is open. With Sometimes and Often there is always an open crossing near the entrances. It applies from the next descent.",
+    "forkl_mote": "Meetings says how far apart your entrances are. With Rarely they are far apart and maybe not level with each other, with Often close together. It applies from the next descent.",
     "forkl_sprak": "The language applies to the whole evening, for the players and here. Open pages switch language by themselves.",
     "frot": "The seed",
     "frot_text": "The same seed and the same wishes give the same descent. The seed applies to the next descent; the one after gets a new one.",

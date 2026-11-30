@@ -13,10 +13,9 @@ import (
 
 // djupresultat är hur ett frö blev.
 type djupresultat struct {
-	vag      int     // kortaste vägen mellan ingångarna i rutor, -1 utan väg inom området
-	korsning int     // rader till närmaste öppna korsning, -1 utan inom området
-	golv     float64 // andel golv
-	grottor  float64 // andel chunks som är grottor
+	vag     int     // kortaste vägen mellan ingångarna i rutor, -1 utan väg inom området
+	golv    float64 // andel golv
+	grottor float64 // andel chunks som är grottor
 }
 
 // simuleraDjupet bygger djupet för antal frön från fro och skriver
@@ -33,8 +32,8 @@ func simuleraDjupet(d *Djupdata, mote string, antal int, fro uint64, rader int, 
 	tid := time.Since(borjan)
 
 	fmt.Fprintf(ut, "%d frön från %d, mötesläget %s, %d rader åt varje håll.\n", antal, fro, mote, rader)
-	var vagar, kors []int
-	utanVag, utanKors := 0, 0
+	var vagar []int
+	utanVag := 0
 	golv, grottor := 0.0, 0.0
 	for _, r := range res {
 		if r.vag < 0 {
@@ -42,16 +41,10 @@ func simuleraDjupet(d *Djupdata, mote string, antal int, fro uint64, rader int, 
 		} else {
 			vagar = append(vagar, r.vag)
 		}
-		if r.korsning < 0 {
-			utanKors++
-		} else {
-			kors = append(kors, r.korsning)
-		}
 		golv += r.golv
 		grottor += r.grottor
 	}
 	fmt.Fprintf(ut, "Väg mellan ingångarna: %d av %d. %s rutor.\n", len(vagar), antal, spann(vagar))
-	fmt.Fprintf(ut, "Närmaste öppna korsning: finns i %d av %d. %s rader från ingångarna.\n", len(kors), antal, spann(kors))
 	fmt.Fprintf(ut, "Golv: %.0f %% av rutorna. Grottor: %.0f %% av chunkarna.\n", 100*golv/float64(antal), 100*grottor/float64(antal))
 	fmt.Fprintf(ut, "En chunk tar %.0f µs att bygga, sökningen inräknad.\n", float64(tid.Microseconds())/float64(max(1, chunks)))
 }
@@ -87,14 +80,6 @@ func (dj *Djup) matt(rader int) djupresultat {
 	}
 	r.golv = float64(golv) / float64(alla)
 	r.grottor = float64(grottor) / float64(chunks)
-	r.korsning = -1
-	for d := 0; d <= rader; d++ {
-		for _, cy := range []int{-d, d} {
-			if k := dj.korsning(cy); k.finns && k.ruta == rutaGolv && r.korsning < 0 {
-				r.korsning = d
-			}
-		}
-	}
 	a, b := dj.Ingang(0), dj.Ingang(1)
 	r.vag = dj.vaglangd(a, b, cx0*dj.n, cy0*dj.n, (cx1+1)*dj.n-1, (cy1+1)*dj.n-1)
 	return r

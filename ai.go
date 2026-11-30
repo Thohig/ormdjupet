@@ -36,7 +36,6 @@ type Personlighet struct {
 	Leta        float64  `json:"leta"`
 	Folja       float64  `json:"folja"`
 	VantaSek    float64  `json:"vanta_sekunder"`
-	KorsningSek float64  `json:"vanta_korsning_sekunder"`
 	FoljaMedSek float64  `json:"folja_med_sekunder"`
 	Lyssna      float64  `json:"lyssna"`
 	TittaRunt   float64  `json:"titta_runt"`
@@ -75,8 +74,8 @@ func (d *AIdata) kontrollera(k *grund.Kontroll, klasser []Klass) {
 				break
 			}
 		}
-		if p.VantaSek < 0 || p.VantaSek > 600 || p.FoljaMedSek < 0 || p.FoljaMedSek > 600 || p.KorsningSek < 0 || p.KorsningSek > 600 {
-			k.Fel(fil, "%s: vanta_sekunder, folja_med_sekunder och vanta_korsning_sekunder ska vara 0–600", p.ID)
+		if p.VantaSek < 0 || p.VantaSek > 600 || p.FoljaMedSek < 0 || p.FoljaMedSek > 600 {
+			k.Fel(fil, "%s: vanta_sekunder och folja_med_sekunder ska vara 0–600", p.ID)
 		}
 		if len(p.Klasser) == 0 {
 			k.Fel(fil, "%s saknar klasser", p.ID)
@@ -273,50 +272,6 @@ func (v *vandrare) undviker(p [2]int) bool {
 		}
 	}
 	return false
-}
-
-// aiKorsning låter AI:n gå till en öppen korsning över rämnan som den har
-// sett och vänta där en stund (vanta_korsning_sekunder), en gång vid varje.
-// Korsningen är den enda vägen över, så där kommer den andra troligast
-// förbi.
-func (w *vandring) aiKorsning(k *grund.Kvall, v *vandrare, d *Data) string {
-	sek := v.pers(d).KorsningSek
-	if sek <= 0 || v.AIHem {
-		return ""
-	}
-	dj := w.djup
-	n := dj.n
-	cy := golvdiv(v.Y, n)
-	bast, bastAvst := [2]int{}, 1<<30
-	for y := cy - 2; y <= cy+2; y++ {
-		kr := dj.korsning(y)
-		if !kr.finns || kr.ruta != rutaGolv {
-			continue
-		}
-		p := [2]int{dj.ramna * n, y*n + kr.y}
-		if v.aiKorsningar[p] || !v.harSett(n, p[0], p[1]) {
-			continue
-		}
-		if a := avstand([2]int{v.X, v.Y}, p); a < bastAvst && a <= 2*n {
-			bast, bastAvst = p, a
-		}
-	}
-	if bastAvst == 1<<30 {
-		return ""
-	}
-	if bastAvst <= 1 {
-		if v.aiKorsningar == nil {
-			v.aiKorsningar = map[[2]int]bool{}
-		}
-		v.aiKorsningar[bast] = true
-		v.aiVantaTill = k.Takt() + d.takter(sek)
-		v.Mal, v.vag = nil, nil
-		return "sta"
-	}
-	if v.Mal == nil || *v.Mal != bast {
-		return fmt.Sprintf("m:%d,%d", bast[0], bast[1])
-	}
-	return ""
 }
 
 // aiTaForemal tar ett föremål ur en hög eller kista bredvid, om det inte

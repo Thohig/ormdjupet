@@ -238,7 +238,7 @@ type spelarvy struct {
 }
 
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
-// (rutorna i djupet.go). En gömd korsning skickas som vägg.
+// (rutorna i djupet.go). En gömd port skickas som vägg.
 type chunkvy struct {
 	CX      int      `json:"cx"`
 	CY      int      `json:"cy"`

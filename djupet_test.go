@@ -53,10 +53,8 @@ func TestGrannarnaArOverensOmPortarna(t *testing.T) {
 		dj := provdjup(t, fro, "ibland")
 		for cy := -3; cy <= 3; cy++ {
 			for cx := dj.ingangX[0] - 2; cx <= dj.ingangX[1]+2; cx++ {
-				// Varje kant utom rämnan har minst en väg över, och varje
-				// golvruta på en kant har golv på andra sidan eller vägg i
-				// sin egen chunk bakom sig.
-				if cx != dj.ramna-1 && overgangar(dj, cx, cy, true) == 0 {
+				// Varje kant har minst en väg över.
+				if overgangar(dj, cx, cy, true) == 0 {
 					t.Fatalf("frö %d: ingen väg österut från %d,%d", fro, cx, cy)
 				}
 				if overgangar(dj, cx, cy, false) == 0 {
@@ -110,16 +108,32 @@ func TestAllaPortarNarVarandra(t *testing.T) {
 	}
 }
 
-func TestRamnanKorsasBaraVidOppnaKorsningar(t *testing.T) {
+// TestStangdaPortar: en stängd port står bara på en kant som också har en
+// öppen, och det finns stängda portar av alla sorter.
+func TestStangdaPortar(t *testing.T) {
+	sorter := map[byte]int{}
 	for fro := uint64(1); fro <= 30; fro++ {
-		dj := provdjup(t, fro, "ofta")
-		for cy := -12; cy <= 12; cy++ {
-			k := dj.korsning(cy)
-			n := overgangar(dj, dj.ramna-1, cy, true)
-			oppen := k.finns && k.ruta == rutaGolv
-			if oppen && n != 1 || !oppen && n != 0 {
-				t.Fatalf("frö %d rad %d: %d vägar över rämnan, korsningen %+v", fro, cy, n, k)
+		dj := provdjup(t, fro, "ibland")
+		for cy := -6; cy <= 6; cy++ {
+			for cx := -6; cx <= 6; cx++ {
+				for _, ost := range []bool{true, false} {
+					stangda := 0
+					for _, p := range dj.kantportar(cx, cy, ost) {
+						if p.ruta != rutaGolv {
+							stangda++
+							sorter[p.ruta]++
+						}
+					}
+					if stangda > 0 && overgangar(dj, cx, cy, ost) == 0 {
+						t.Fatalf("frö %d, %d,%d: en stängd port utan en öppen bredvid", fro, cx, cy)
+					}
+				}
 			}
+		}
+	}
+	for _, r := range []byte{rutaRas, rutaGaller, rutaDold} {
+		if sorter[r] == 0 {
+			t.Fatalf("ingen stängd port av sorten %q: %v", r, sorter)
 		}
 	}
 }
@@ -133,8 +147,9 @@ func TestIngangarna(t *testing.T) {
 		if a := d.Motet[mote].IngangarAvstand; avst < a[0] || avst > a[1] {
 			t.Fatalf("frö %d (%s): ingångarna ligger %d chunks isär", fro, mote, avst)
 		}
-		if !(dj.ingangX[0] < dj.ramna && dj.ramna <= dj.ingangX[1]) {
-			t.Fatalf("frö %d: rämnan ligger inte mellan ingångarna", fro)
+		rader := abs(dj.ingangY[1] - dj.ingangY[0])
+		if r := d.Motet[mote].IngangarRader; dj.ingangY[0] != 0 || rader < r[0] || rader > r[1] {
+			t.Fatalf("frö %d (%s): ingångarna ligger på raderna %v", fro, mote, dj.ingangY)
 		}
 		for nr := range 2 {
 			g := dj.Ingang(nr)
@@ -145,40 +160,36 @@ func TestIngangarna(t *testing.T) {
 	}
 }
 
-func TestSakerKorsningNara(t *testing.T) {
+// TestVagMellanIngangarna: i alla mötesläget går det att gå från den ena
+// ingången till den andra.
+func TestVagMellanIngangarna(t *testing.T) {
 	d := provdata(t, "sv").Djupet
-	for _, mote := range []string{"ibland", "ofta"} {
-		s := d.Motet[mote].SakerInom
-		for fro := uint64(1); fro <= 200; fro++ {
+	for _, mote := range moteslagen {
+		for fro := uint64(1); fro <= 15; fro++ {
 			dj := nyttDjup(fro, &d, mote)
-			finns := false
-			for cy := -s; cy <= s; cy++ {
-				if k := dj.korsning(cy); k.finns && k.ruta == rutaGolv {
-					finns = true
-				}
-			}
-			if !finns {
-				t.Fatalf("%s, frö %d: ingen öppen korsning inom %d rader", mote, fro, s)
+			cx0, cy0, cx1, cy1 := dj.kartomrade(3)
+			n := dj.n
+			if dj.vaglangd(dj.Ingang(0), dj.Ingang(1), cx0*n, cy0*n, (cx1+1)*n-1, (cy1+1)*n-1) < 0 {
+				t.Fatalf("%s, frö %d: ingen väg mellan ingångarna", mote, fro)
 			}
 		}
 	}
 }
 
-func TestMotesletStyrKorsningarna(t *testing.T) {
+// TestMotesletStyrAvstandet: ingångarna ligger längre isär ju sällsyntare
+// mötena ska vara.
+func TestMotesletStyrAvstandet(t *testing.T) {
 	d := provdata(t, "sv").Djupet
-	oppna := map[string]int{}
+	summa := map[string]int{}
 	for _, mote := range moteslagen {
-		for fro := uint64(1); fro <= 20; fro++ {
+		for fro := uint64(1); fro <= 50; fro++ {
 			dj := nyttDjup(fro, &d, mote)
-			for cy := -50; cy <= 50; cy++ {
-				if k := dj.korsning(cy); k.finns && k.ruta == rutaGolv {
-					oppna[mote]++
-				}
-			}
+			a, b := dj.Ingang(0), dj.Ingang(1)
+			summa[mote] += avstand(a, b)
 		}
 	}
-	if !(oppna["sallan"] < oppna["ibland"] && oppna["ibland"] < oppna["ofta"]) {
-		t.Fatalf("öppna korsningar: %v", oppna)
+	if !(summa["sallan"] > summa["ibland"] && summa["ibland"] > summa["ofta"]) {
+		t.Fatalf("avstånden: %v", summa)
 	}
 }
 

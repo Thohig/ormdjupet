@@ -83,15 +83,17 @@ func TestVarelsenSkickasBaraNarDenSyns(t *testing.T) {
 func TestVarelsernaVaknarNara(t *testing.T) {
 	k, l, _, _ := provvandring(t)
 	takter(k, 1)
-	var n, avst int
+	var n, avst, rader int
 	k.Gor(func() {
 		n = len(l.vand.Vakna)
-		avst = l.vand.djup.ingangX[1] - l.vand.djup.ingangX[0]
+		dj := l.vand.djup
+		avst = dj.ingangX[1] - dj.ingangX[0]
+		rader = abs(dj.ingangY[1] - dj.ingangY[0])
 	})
-	// Båda står på chunkrad 0, så områdena delar kolumner när ingångarna
-	// ligger närmare än ett områdes bredd.
+	// Områdena runt ingångarna delar chunks när ingångarna ligger närmare
+	// än ett områdes bredd.
 	bredd := 2*chunkRadie + 1
-	if want := bredd * (bredd + min(avst, bredd)); n != want {
-		t.Fatalf("%d chunkar har vaknat, inte %d (ingångarna %d chunks isär)", n, want, avst)
+	if want := 2*bredd*bredd - max(0, bredd-avst)*max(0, bredd-rader); n != want {
+		t.Fatalf("%d chunkar har vaknat, inte %d (ingångarna %d chunks och %d rader isär)", n, want, avst, rader)
 	}
 }

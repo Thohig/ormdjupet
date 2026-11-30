@@ -131,16 +131,16 @@ senare steg fylls i när stegen byggs.
 - **djupet** (`djupet.go`): världen, i **chunks** på 32 × 32 **rutor**,
   byggd från fröet och chunkens läge (`grund.Delslump`). Varje kant mellan
   två chunks har **portar** som båda är överens om. En chunk är **salar**
-  (rum och korridorer) eller **grottor**. Varje vandrare har en **ingång**,
-  en trappa mitt i sitt **ingångsrum**, 3–7 chunks från den andra.
+  (rum och korridorer) eller **grottor**. Några portar är **stängda**:
+  **rasade**, **låsta** från andra sidan eller **gömda**, men bara där
+  kanten har en öppen till. Varje vandrare har en **ingång**, en trappa
+  mitt i sitt **ingångsrum**, några chunks från den andra.
   **Gå ner** tar båda dit från lobbyn; **gå upp** gör man på sin egen
   ingång, och vandringen är slut när båda är uppe.
-- **rämnan** och **korsningarna**: rämnan går mellan ingångarna, oändligt
-  långt norrut och söderut, och går bara att korsa vid en korsning. En
-  korsning är **öppen**, **rasad**, **låst** från andra sidan eller
-  **gömd**; bara de öppna går att gå igenom än. **Mötesläget** (Möten på
-  värdsidan: Sällan, Ibland, Ofta) styr hur ofta de finns och är öppna,
-  och hur långt isär ingångarna ligger.
+- **mötesläget** (Möten på värdsidan: Sällan, Ibland, Ofta): hur långt
+  isär ingångarna ligger, och hur många chunkrader isär norr–söder. Djupet
+  är öppet; **rämnan** som delade det är borttagen
+  ([docs/oppet-djup.md](docs/oppet-djup.md)).
 - **kartan** (`klient/src/karta3d.ts`, `data/kartan.json`): djupet snett
   ovanifrån i three.js i hela fönstret, med **murar**, **berget** bakom
   dem, **facklorna** (lagda av generatorn) och **figurerna**
@@ -164,8 +164,8 @@ senare steg fylls i när stegen byggs.
 - **provläget** (`-ai 2`, bara lokalt): båda platserna är AI-vandrare
   (`Regler.BaraAI`), och värdsidans **Titta** öppnar spelarsidan som
   **åskådare** (`?titta=0`) med den vandrarens sikt. **AI:n utforskar**
-  kanten av det den har sett, åt den andras håll och nära ingångarnas
-  rad (`kantPoang`), väntar vid öppna korsningar, och vänder hem när
+  kanten av det den har sett, åt den andras ingång och nära linjen
+  mellan ingångarna (`kantPoang`), och vänder hem när
   facklorna inte räcker eller efter personlighetens `langst_bort` rutor.
   Den som **flyr** går ut igen efter vilan, högst `ut_igen` gånger.
   `-simulera 200 -ai 2` mäter hur ofta två AI-vandrare möts.
@@ -263,7 +263,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   till senare, som det som kräver två, fler nivåer, föremål och TURN.
   Varje idé får en egen plan innan den byggs.
 - [docs/todo.md](docs/todo.md): lösa trådar i det som redan finns, det
-  viktigaste först (mötena är för sällsynta).
+  viktigaste först.
 
 ## Planerat
 
@@ -313,3 +313,8 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   ryggsäcken med föremålen och dockan. Allt är byggt.
 - [docs/gavorna.md](docs/gavorna.md): steg 3 i förslaget, att ge
   föremål och guld, den dödas packning och krönikan. Allt är byggt.
+- [docs/miljoerna.md](docs/miljoerna.md): miljöerna, del A: teman i
+  fläckar över flera chunks, fler rumsformer och dekor, utan nya regler.
+  Väntar på svar på frågorna.
+- [docs/oppet-djup.md](docs/oppet-djup.md): ett öppet djup utan rämnan,
+  där mötesläget bara styr var ingångarna ligger. Allt är byggt.

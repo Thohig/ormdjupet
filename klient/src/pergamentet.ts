@@ -1,7 +1,7 @@
 // Pergamentet (docs/pergamentet.md): allt man har utforskat under vandringen,
 // ritat med bläck på gulnat papper över hela fönstret. Murarna är lite
 // darriga streck, och det okända är tomt papper. Det visar ingången, var man
-// står, rämnans rasade och låsta korsningar, kistorna och fällorna man
+// står, de rasade och låsta portarna, kistorna och fällorna man
 // känner till. Man drar för att flytta det och nyper, rullar eller trycker
 // + och − för att zooma. Spelet går vidare medan det är öppet, och det
 // blir halvt genomskinligt när en varelse syns eller man blir träffad. Ett
@@ -432,7 +432,7 @@ export type Blackminne = {
 
 // ritaBlack ritar chunkens bläck i canvasen: golvet som en svag lavering,
 // murarna som darriga streck (i bläck där man har sett, i andra-färgen där
-// man har ritat av), rämnans korsningar och trapporna. Pergamentet och
+// man har ritat av), de stängda portarna och trapporna. Pergamentet och
 // krönikan ritar med den.
 export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: Blackminne, andra: string) {
   canvas.width = canvas.height = n * PPR;
@@ -480,7 +480,7 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
     }
     g.stroke();
   }
-  // Rämnans rasade och låsta korsningar, och trapporna.
+  // De rasade och låsta portarna, och trapporna.
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {
       if (!m.harSett(ox + x, oy + y)) continue;

@@ -110,7 +110,7 @@ export type Kartlage = {
   andra?: number; // den andras plats, för färgen på det avritade
 };
 
-// Rutornas färger (rutorna i djupet.go). En gömd korsning kommer som vägg.
+// Rutornas färger (rutorna i djupet.go). En gömd port kommer som vägg.
 const farger: Record<string, string> = {
   ".": "#3a3446",
   "<": "#3a3446",
