@@ -220,6 +220,9 @@ Provläget finns bara med den lokala servern.
 - `-ai 2` provläget: två AI-vandrare och Titta på värdsidan
 - `-provmote mote` eller `nara` ställer den andra vandraren nära den
   första när ni går ner, för mötesprovet (`provmote.go`)
+- `-natt 2` nattens längd i minuter, för att prova dånet, ljusschaktet
+  och gryningen (`0` för ingen gräns); med `-simulera` och `-ai 2` går
+  vandringarna med en natt (`docs/natten.md`)
 
 AI-kamraten och språket gäller bara den här gången när de anges som
 flaggor; annars gäller det som är sparat från värdsidan.

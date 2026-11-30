@@ -1,0 +1,14 @@
+{
+  "_om": "Natten (natten.go, docs/natten.md): vandringens längd, som spelledaren väljer på värdsidan. langder är valen i minuter, 0 för ingen gräns, och forval valet en ny spelledare får. danet_minuter före slutet dånar djupet (högst en tredjedel av natten): varelserna går danet_fart gånger fortare och vandrar danet_oro gånger oftare, kameran skakar skaka_sekunder, och ljusschaktet öppnas mitt på vägen mellan de två, eller schakt_ensam rutor från den som är kvar ensam. Dagsljuset ner genom schaktet lyser upp schakt_sken rutor. Går båda upp vid schaktet inom tillsammans_sekunder från varandra gick de upp tillsammans. Raderna under natten står i stamningen.json (natten).",
+  "natten": {
+    "langder": [30, 60, 90, 0],
+    "forval": 60,
+    "danet_minuter": 10,
+    "danet_fart": 1.25,
+    "danet_oro": 4,
+    "skaka_sekunder": 3,
+    "schakt_ensam": 48,
+    "schakt_sken": 3,
+    "tillsammans_sekunder": 60
+  }
+}

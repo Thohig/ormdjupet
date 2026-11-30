@@ -25,6 +25,12 @@ type lobby struct {
 	// klass är klassen varje plats har valt i lobbyn (klasser.go).
 	klass map[int]string
 	mote  string // mötesläget nästa vandring får
+	// natt är längden i minuter på nästa vandrings natt, 0 för ingen
+	// gräns (natten.go).
+	natt float64
+	// nattLast är sant när -natt har bestämt längden, så att värdsidan inte
+	// ändrar den.
+	nattLast bool
 	// personlighet är AI-kamratens personlighet nästa vandring, eller
 	// slump (ai.go).
 	personlighet string
@@ -77,6 +83,8 @@ type loggrad struct {
 	// kom till (platser.go).
 	Tema  string `json:"tema,omitempty"`
 	Plats string `json:"plats,omitempty"`
+	// Natt är en rad under natten (natten.go).
+	Natt string `json:"natt,omitempty"`
 	// Ljud är ett ljud genom väggarna, med hållet och avståndet.
 	Ljud string `json:"ljud,omitempty"`
 	Hall string `json:"hall,omitempty"`
@@ -230,6 +238,7 @@ type spelarvy struct {
 	KanOppna      bool        `json:"kanOppna,omitempty"`  // den egna vandraren står vid en kista
 	PaUppgang     bool        `json:"paUppgang,omitempty"` // den egna vandraren står på en väg upp (uppgangar.go)
 	Hem           *[2]int     `json:"hem,omitempty"`       // den närmaste väg upp den egna vandraren känner till
+	Natt          *nattvy     `json:"natt,omitempty"`      // natten, nil utan gräns (natten.go)
 	Oppnar        float64     `json:"oppnar,omitempty"`    // hur långt den har kommit med kistan, 0–1
 	Tittar        *int        `json:"tittar,omitempty"`    // vandraren en åskådare följer
 	Provlage      bool        `json:"provlage,omitempty"`  // båda platserna får vara AI-vandrare
@@ -377,6 +386,8 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 			v.Logg = append(v.Logg, l.data.viskText(namn, r))
 		} else if r.Ljud != "" {
 			v.Logg = append(v.Logg, l.data.ljudText(r))
+		} else if r.Natt != "" {
+			v.Logg = append(v.Logg, l.data.nattRad(r.Natt))
 		} else if r.Plats != "" {
 			v.Logg = append(v.Logg, l.data.Text("logg_plats", "plats", l.data.platsNamn(r.Plats)))
 		} else if r.Tema != "" {
@@ -439,6 +450,7 @@ func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 		}
 	}
 	l.vand.utanSpar = l.utanSpar
+	l.vand.Natt = l.data.nyNatt(l.natt)
 	l.skickat = nil
 	l.serSkickad = nil
 	l.kronikaSkickad = nil
@@ -562,6 +574,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 					}
 					if v.onska(o, kanUpp) {
 						v.UppeTakt = takt
+						l.uppVidSchaktet(p.Nr, v, takt)
 						l.logga("logg_upp", "namn", p.Namn, "guld", strconv.Itoa(v.Guld))
 						l.kortUr(v, "uppe", kortrad{l.data.Text("rad_uppe", "guld", strconv.Itoa(v.Guld)), "gold"})
 					}
@@ -616,6 +629,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	l.loggaPlatser()
 	l.loggaUppgangar()
 	l.kollaMotet(k)
+	l.nattensTakt(k)
+	slut = slut || l.vand.Natt != nil && l.vand.Natt.Grytt
 	if takt%600 == 0 {
 		l.glomStangda()
 	}
@@ -743,9 +758,14 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 	_, v.KanTa = l.vand.vaggfackla(jag)
 	v.PaUppgang = !jag.Uppe && !jag.Dod && l.vand.paUppgang(jag)
 	if !jag.Uppe && !jag.Dod {
+		// Efter dånet pekar pilen mot ljusschaktet (natten.go).
 		hem := jag.hem()
+		if n := l.vand.Natt; n != nil && n.Schakt != nil {
+			hem = *n.Schakt
+		}
 		v.Hem = &hem
 	}
+	v.Natt = l.nattvy(takt)
 	_, _, v.KanOppna = l.vand.kistaNara(jag)
 	if o := jag.Oppnar; o != nil && o.Klar > o.Start {
 		v.Oppnar = float64(takt-o.Start) / float64(o.Klar-o.Start)

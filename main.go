@@ -24,6 +24,7 @@ func main() {
 	mapp := flag.String("data", "data", "mapp med datafilerna (de inbyggda används när en fil saknas)")
 	klient := flag.String("klient", "klient/dist", "mapp med den byggda klienten")
 	fro := flag.Uint64("fro", 0, "frö för första vandringen; samma frö och samma önskemål ger samma vandring (0 = slumpat)")
+	nattFlagga := flag.Float64("natt", -1, "nattens längd i minuter, som 2 för att prova dånet och gryningen (0 för ingen gräns); gäller också -simulera")
 	minst := flag.Int("min", 2, "så många som behövs för att båda ska vara redo, AI-kamraten inräknad (1 för att prova ensam)")
 	ai := flag.Int("ai", standard.AI, "AI-kamraten: 0 eller 1, eller 2 för provläget med två AI-vandrare (och med -simulera, vandringar)")
 	sprak := flag.String("sprak", standard.Sprak, "språket: sv eller en")
@@ -90,7 +91,7 @@ func main() {
 				if *personlighet != "" {
 					pers = strings.Split(*personlighet, ",")
 				}
-				if err := simuleraVandringar(d, *sim, f, pers, os.Stdout); err != nil {
+				if err := simuleraVandringar(d, *sim, f, pers, max(0, *nattFlagga), os.Stdout); err != nil {
 					log.Fatalf("simuleringen: %v", err)
 				}
 				return
@@ -114,6 +115,10 @@ func main() {
 
 	l := nyLobby(d, *minst)
 	l.mote, l.personlighet = inst.Mote, inst.Personlighet
+	l.natt = d.nattMinuter(inst.Natt)
+	if *nattFlagga >= 0 {
+		l.natt, l.nattLast = *nattFlagga, true
+	}
 	l.provmote = *provmote
 	regler := l.regler(inst.Franvaro)
 	// Provläget: med -ai 2 är båda platserna AI-vandrare, och värdsidan

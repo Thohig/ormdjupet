@@ -198,6 +198,10 @@ type Djup struct {
 	fallor *Falldata
 	// foremal är föremålen, nil för ett djup utan föremål i kistorna.
 	foremal *Foremaldata
+	// schakt är ljusschaktet efter dånet, och schaktSken hur långt det
+	// lyser (natten.go).
+	schakt     *[2]int
+	schaktSken int
 }
 
 // nyttDjup lägger ut ingångarna och rämnan för fröet. Chunkarna byggs när

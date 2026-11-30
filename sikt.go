@@ -166,6 +166,10 @@ func (dj *Djup) iSken(x, y int) bool {
 		return false
 	}
 	n := dj.n
+	// Ljusschaktet efter dånet (natten.go).
+	if s, r := dj.schakt, dj.schaktSken; s != nil && r > 0 && abs(s[0]-x) <= r && abs(s[1]-y) <= r && dj.skenFran(s[0], s[1], 0, r, false)[[2]int{x, y}] {
+		return true
+	}
 	cx, cy := golvdiv(x, n), golvdiv(y, n)
 	for by := cy - 1; by <= cy+1; by++ {
 		for bx := cx - 1; bx <= cx+1; bx++ {

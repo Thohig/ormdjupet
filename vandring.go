@@ -50,6 +50,8 @@ type vandrare struct {
 	Mal   *[2]int `json:"mal,omitempty"` // går mot den här rutan
 	Uppe  bool    `json:"uppe,omitempty"`
 	Dod   bool    `json:"dod,omitempty"`
+	// Kvar är sant för den som var nere när natten tog slut (natten.go).
+	Kvar bool `json:"kvar,omitempty"`
 
 	// Striden (strid.go): takten för det senaste slaget, den senaste
 	// striden, när vandraren senast träffades och när hen dog; varelsen
@@ -180,6 +182,9 @@ type vandrare struct {
 	// aiProvatGe är föremålen AI:n har prövat att ge (gavor.go).
 	aiProvatGe []int
 	aiHorde    int // det senaste ljudet AI:n har hört
+	// aiVidSchaktet är takten då AI:n kom fram till ljusschaktet och
+	// började vänta på den andra (natten.go).
+	aiVidSchaktet int
 	// kort är de senaste spelkorten (spelkort.go), och sparKort när
 	// vandraren senast fick ett kort för den andras fotspår.
 	kort     []spelkort
@@ -215,7 +220,9 @@ type vandring struct {
 	// Kronika är krönikan, byggd när vandringen tog slut (kronika.go).
 	Kronika *kronika `json:"kronika,omitempty"`
 	// Tecken är tecknen vandrarna har ristat.
-	Tecken  []*tecken `json:"tecken,omitempty"`
+	Tecken []*tecken `json:"tecken,omitempty"`
+	// Natt är natten, nil för en vandring utan gräns (natten.go).
+	Natt    *natt `json:"natt,omitempty"`
 	nastaID int
 	djup    *Djup
 	// utanSpar stänger av att AI:n följer spår, för simuleringen.
@@ -265,6 +272,10 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	}
 	for _, p := range w.Borta {
 		w.djup.borta[p] = true
+	}
+	w.djup.schaktSken = d.Natten.SchaktSken
+	if w.Natt != nil {
+		w.djup.schakt = w.Natt.Schakt
 	}
 	w.djup.uppsatta, w.djup.uppsattHall = map[[2]int]bool{}, map[[2]int]int{}
 	for _, u := range w.Uppsatta {
@@ -619,7 +630,7 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	vanda := w.dagsAttVanda(v, d)
 	// Den som flydde går ut igen när vilan har gett tillbaka liven, om
 	// facklorna räcker.
-	utIgen := v.AIFlydde && !vanda && v.AIVande["flykt"] <= d.AI.UtIgen
+	utIgen := v.AIFlydde && !vanda && v.AIVande["flykt"] <= d.AI.UtIgen && !w.nattenSen(v, d, k.Takt())
 	if v.AIHem && utIgen && v.Liv >= v.MaxLiv {
 		v.AIHem, v.AIFlydde = false, false
 		v.Mal = nil
@@ -646,6 +657,8 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 			v.aiRista = "fara"
 		}
 	}
+	// När natten är sen, och efter dånet, går den hem (natten.go).
+	w.aiNatten(v, d, k.Takt())
 	if o := w.aiSpar(k, p.Nr, v, d, lag); o != "" {
 		return o
 	}
@@ -675,6 +688,10 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 		return o
 	}
 	if v.AIHem {
+		// Vid ljusschaktet väntar den en stund på den andra (natten.go).
+		if w.aiVantaVidSchaktet(p.Nr, v, d, k.Takt()) {
+			return ""
+		}
 		if w.paUppgang(v) {
 			// Den som flydde vilar vid ingången tills liven är tillbaka,
 			// och går sedan ut igen, högst ut_igen gånger.
@@ -684,7 +701,7 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 			return "upp"
 		}
 		// Hem är den närmaste väg upp den har sett (uppgangar.go).
-		if hem := v.hem(); v.Mal == nil || *v.Mal != hem {
+		if hem := w.aiHemMal(v, d); v.Mal == nil || *v.Mal != hem {
 			return fmt.Sprintf("m:%d,%d", hem[0], hem[1])
 		}
 		return ""

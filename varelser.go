@@ -326,7 +326,12 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 			e.Jagar = -1 // tappade bort den och kom fram dit den sågs sist
 		}
 		// Annars vandrar den ibland runt där den vaknade.
-		if e.Jagar < 0 && e.Mal == nil && k.Fro.Slump.Float64() < t.Vandrar/float64(5*d.Takt.TakterISekunden) {
+		// Efter dånet är de oroliga och vandrar oftare (natten.go).
+		oro := 1.0
+		if w.danat() {
+			oro = d.Natten.DanetOro
+		}
+		if e.Jagar < 0 && e.Mal == nil && k.Fro.Slump.Float64() < oro*t.Vandrar/float64(5*d.Takt.TakterISekunden) {
 			for range 10 {
 				x, y := e.Hem[0]-4+k.Fro.Slump.IntN(9), e.Hem[1]-4+k.Fro.Slump.IntN(9)
 				if w.djup.Gangbar(x, y) {
@@ -445,6 +450,10 @@ func (w *vandring) varelsensSteg(e *varelse, t *Varelsetyp, d *Data) int {
 	s := d.takter(t.StegSek)
 	if w.djup.IVatten(e.X, e.Y) {
 		s *= 2
+	}
+	// Efter dånet går de fortare (natten.go).
+	if w.danat() {
+		s = max(1, int(float64(s)/d.Natten.DanetFart+0.5))
 	}
 	return s
 }

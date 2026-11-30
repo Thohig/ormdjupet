@@ -24,9 +24,11 @@ type Installningar struct {
 	Mote     string `json:"mote"`     // mötesläget: sallan, ibland eller ofta
 	// Personlighet är AI-kamratens personlighet, eller slump (ai.go).
 	Personlighet string `json:"personlighet"`
+	// Natt är nattens längd i minuter, 0 för ingen gräns (natten.go).
+	Natt int `json:"natt"`
 }
 
-var standard = Installningar{AI: 0, Franvaro: 30, Sprak: grund.Grundsprak, Mote: "ibland", Personlighet: slumpPersonlighet}
+var standard = Installningar{AI: 0, Franvaro: 30, Sprak: grund.Grundsprak, Mote: "ibland", Personlighet: slumpPersonlighet, Natt: 60}
 
 // normalisera håller värdena inom det spelet klarar av. En plats måste
 // alltid finnas kvar åt en människa.
@@ -45,6 +47,9 @@ func (s Installningar) normalisera() Installningar {
 	}
 	if s.Personlighet == "" {
 		s.Personlighet = standard.Personlighet
+	}
+	if s.Natt < 0 || s.Natt > 600 {
+		s.Natt = standard.Natt
 	}
 	return s
 }

@@ -9,7 +9,7 @@ import { atgard, oppnaKanal, tillSkalet, type Lage, type Meddelande } from "./gr
 import { byttSprak, forval, laddade, laddaTexter, t } from "./grund/texter";
 import { el, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
-import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Senast, type Sparvy, type Uppsattvy, type Teckenvy, type Teckentyp, type Vandrarvy, type Varelsevy } from "./platt";
+import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Nattvy, type Senast, type Sparvy, type Uppsattvy, type Teckenvy, type Teckentyp, type Vandrarvy, type Varelsevy } from "./platt";
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
@@ -44,6 +44,7 @@ type Spelvy = {
   kanTa?: boolean;
   kanOppna?: boolean;
   paUppgang?: boolean; // den egna vandraren står på en väg upp
+  natt?: Nattvy; // natten, utan gräns ingen (natten.go)
   hem?: [number, number]; // den närmaste väg upp man känner till
   kanSatta?: boolean;
   tecken?: Teckenvy[];
@@ -247,6 +248,7 @@ const kanal = oppnaKanal({
           kronikan.glom();
           kronika = null;
           nedstigen = false;
+          sistaDanat = 0;
         }
         if (spel.chunks) {
           for (const c of spel.chunks) minne.chunk(c, spel.chunkSida ?? 32);
@@ -257,6 +259,7 @@ const kanal = oppnaKanal({
         if (spel.kronika) kronika = { k: spel.kronika, chunkar: spel.kronikaChunkar ?? [] };
         if (vy.fas === "lobby" && tittar < 0 && spel.intro?.length && !introVisat()) beratta(spel.intro, spel.introMsPerRad ?? 2400);
         if (vy.fas === "omgang") {
+          danar(spel.natt, vy.takt ?? 0);
           ljuden.nya(spel.ljud ?? []);
           spelkort.nya(spel.kort ?? []);
           if (spel.nedstigning && !nedstigen) {
@@ -352,6 +355,23 @@ $("berattaIgen").onclick = () => spel?.intro?.length && beratta(spel.intro, spel
 // stund mitt på skärmen, och något mullrar långt nere. Ett tryck eller en
 // tangent hoppar över.
 let nedstigen = false;
+// danar låter kameran skaka och djupet mullra när djupet dånar
+// (docs/natten.md), men inte när sidan kommer in långt efteråt.
+let sistaDanat = 0;
+function danar(n: Nattvy | undefined, takt: number) {
+  if (!n?.danat || n.danat === sistaDanat) return;
+  const forsta = sistaDanat === 0;
+  sistaDanat = n.danat;
+  if (forsta && takt - n.danat > 50) return;
+  const ms = n.skakaMs ?? 3000;
+  const ruta = $("vandringen");
+  ruta.style.setProperty("--skaka-ms", ms + "ms");
+  ruta.classList.remove("skakar");
+  void ruta.offsetWidth; // så att animationen börjar om
+  ruta.classList.add("skakar");
+  ljuden.mullra(ms / 1000 + 2);
+}
+
 let nedstigningSlut = 0;
 function stigNer(rad: string, ms: number) {
   const ruta = $("nedstigning");
@@ -595,6 +615,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     nalar: s.nalar ?? [], senast: s.senast, spar: s.spar ?? [], uppsatta: s.uppsatta ?? [], tecken: s.tecken ?? [], teckenlista: s.teckenlista ?? [],
     andra: v.platser.find((p) => p.nr !== v.du)?.nr,
     hem: s.hem,
+    natt: s.natt,
   };
   karta.uppdatera(lage);
   minikartan.uppdatera(lage);

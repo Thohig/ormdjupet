@@ -386,7 +386,39 @@ export class Karta3d implements Kartvy {
     this.ljusNyckel = "";
   }
 
+  // visaSchaktet ställer ljusschaktet efter dånet (docs/natten.md): en
+  // bred pelare av dagsljus som syns på långt håll, också genom det okända.
+  private schaktet: THREE.Group | null = null;
+  private schaktVid = "";
+  private visaSchaktet(p: [number, number] | undefined) {
+    const k = p ? p.join(",") : "";
+    if (k === this.schaktVid) return;
+    this.schaktVid = k;
+    if (this.schaktet) this.scene.remove(this.schaktet);
+    this.schaktet = null;
+    if (!p) return;
+    const g = new THREE.Group();
+    g.position.set(p[0] + 0.5, 0, p[1] + 0.5);
+    for (const [r0, r1, ljus] of [[0.5, 0.8, 0.22], [0.9, 1.4, 0.1]]) {
+      const pelare = new THREE.Mesh(
+        new THREE.CylinderGeometry(r0, r1, 12, 20, 1, true),
+        new THREE.MeshBasicMaterial({ color: UPPGANG.ljus, transparent: true, opacity: ljus, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
+      );
+      pelare.position.y = 6;
+      g.add(pelare);
+    }
+    const flack = new THREE.Mesh(
+      new THREE.CircleGeometry(0.9, 20).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: UPPGANG.ljus, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending }),
+    );
+    flack.position.y = 0.02;
+    g.add(flack);
+    this.scene.add(g);
+    this.schaktet = g;
+  }
+
   glom() {
+    this.visaSchaktet(undefined);
     for (const k of [...this.byggda.keys()]) this.slapp(k);
     this.data.clear();
     this.ljusNyckel = "";
@@ -395,6 +427,7 @@ export class Karta3d implements Kartvy {
   uppdatera(lage: Kartlage) {
     this.lage = lage;
     this.mottagen = performance.now();
+    this.visaSchaktet(lage.natt?.schakt);
     if (!this.igang) {
       this.igang = true;
       this.forraBild = 0;

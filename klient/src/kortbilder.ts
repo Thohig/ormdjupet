@@ -258,6 +258,29 @@ B.motet = () => `${golv(84)}
 <circle cx="50" cy="40" r="30" fill="#e8a83a" opacity="0.18"/>
 ${[[30, -1], [70, 1]].map(([x, s]: number[]) => `<path d="M${x} 90l${s * -2} -40" stroke="${BRUN}" stroke-width="5" stroke-linecap="round"/>${laga(x - s * 2, 50, 20)}`).join("")}`;
 
+// Dånet (docs/natten.md): en mur som spricker, damm och sten som faller,
+// och mörker nedanför. Inget visar vad som dånar.
+B.danet = () => `<rect x="4" y="60" width="92" height="36" rx="4" fill="#140e09" opacity="0.8"/>
+${vagg(6, 60)}
+<path d="M50 6l-6 14 8 8 -10 12 6 10 -4 10" fill="none" stroke="${BLAECK}" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M44 20l-14 4M52 28l16 -2M42 40l-16 8M48 50l14 6" fill="none" stroke="${BLAECK}" stroke-width="1.4"/>
+${[[30, 66, 4], [58, 72, 3], [70, 64, 5], [40, 80, 3], [64, 86, 2.5]].map(([x, y, r]: number[]) => `<rect x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 1.6}" rx="1" fill="${MORK_STEN}" transform="rotate(${x % 40} ${x} ${y})"/>`).join("")}
+${[[36, 58], [52, 62], [60, 56], [46, 70]].map(([x, y]: number[]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="${STEN}" opacity="0.8"/>`).join("")}`;
+
+// Ljusschaktet: dagsljus som faller ner, och två facklor i det.
+B.schaktet = () => `<rect x="4" y="4" width="92" height="92" rx="6" fill="#1a130c" opacity="0.6"/>
+<path d="M38 4h24l14 84H24z" fill="#fff6d8" opacity="0.55"/>
+<path d="M44 4h12l6 84H38z" fill="#fffbe8" opacity="0.6"/>
+${golv(86)}
+${[[40, -1], [60, 1]].map(([x, s]: number[]) => `<path d="M${x} 92l${s * -2} -30" stroke="${BRUN}" stroke-width="4" stroke-linecap="round"/>${laga(x - s * 2, 62, 14)}`).join("")}`;
+
+// Gryningen: en trappa upp mot ett ljust hål långt ovanför, utom räckhåll.
+B.gryningen = () => `<rect x="4" y="4" width="92" height="92" rx="6" fill="#120d09" opacity="0.85"/>
+<circle cx="50" cy="16" r="10" fill="#f2c4a0" opacity="0.8"/>
+<circle cx="50" cy="16" r="20" fill="#f2c4a0" opacity="0.18"/>
+${[0, 1, 2, 3, 4].map((i: number) => `<rect x="${30 + i * 4}" y="${84 - i * 10}" width="${40 - i * 8}" height="6" fill="${MORK_STEN}" opacity="${0.9 - i * 0.15}"/>`).join("")}
+<path d="M47 94v-8h6v8" fill="#2a2018"/>`;
+
 // Att få en fackla: en hand som räcker fram en fackla.
 B.fick_fackla = () => `${ljus}
 <path d="M22 70l40 -30" stroke="${BRUN}" stroke-width="5" stroke-linecap="round"/>

@@ -136,7 +136,7 @@ senare steg fylls i när stegen byggs.
 - **kvällen**: allt som händer så länge skalet är öppet, en eller flera
   vandringar. Stäng kvällen på värdsidan avslutar den.
 - **vandringen**: från lobbyn tills båda vandrarna har gått upp eller
-  dött. Grundens "omgången".
+  dött, eller det gryr. Grundens "omgången".
 - **takten** (`grund/takt.go`): spelledarens flik avgör världen tio
   gånger i sekunden. En **takt** är ett sådant avgörande, och allt i
   spelet räknas i takter. Det man vill göra är ett **önskemål** som tas
@@ -150,8 +150,8 @@ senare steg fylls i när stegen byggs.
   **rasade**, **låsta** från andra sidan eller **gömda**, men bara där
   kanten har en öppen till. Varje vandrare har en **ingång**, en trappa
   mitt i sitt **ingångsrum**, några chunks från den andra.
-  **Gå ner** tar båda dit från lobbyn; **gå upp** gör man på sin egen
-  ingång, och vandringen är slut när båda är uppe.
+  **Gå ner** tar båda dit från lobbyn; **gå upp** gör man på en väg upp,
+  och vandringen är slut när båda är uppe.
 - **temana** (`teman.go`, `data/djupet.json`, `docs/miljoerna.md`):
   djupets karaktär i ett område, **de gamla salarna**, **kryptorna**,
   **gruvan**, **de våta grottorna** eller **svampdjupet**. Djupet delas i
@@ -165,6 +165,18 @@ senare steg fylls i när stegen byggs.
   och svampdjupet. I **grunt vatten** (`~`) tar ett steg dubbelt så lång
   tid och fotspåren syns inte; **djupt vatten** (`w`) går inte att gå i.
   Inget av det skymmer sikten.
+- **vägarna upp** eller **uppgångarna** (`uppgangar.go`,
+  `docs/natten.md`): rutor där man kan gå upp: **den gamla trappan** i
+  salarna och kryptorna, **repet** i gruvan, **rötterna** i grottorna och
+  svampdjupet, båda **ingångarna** och **ljusschaktet**. Man måste ha sett
+  en för att **pilen hem** ska peka dit.
+- **natten** (`natten.go`, `data/natten.json`, `docs/natten.md`):
+  vandringens längd, vald på värdsidan, räknad i takter så att den står
+  still i pausen. **Bågen** runt minikartan visar vad som är kvar. En
+  stund före slutet **dånar** djupet, och **ljusschaktet**, **den sista
+  vägen upp**, öppnas mitt emellan de två. Går båda upp där nära varandra
+  gick de upp **tillsammans**. **Gryningen** är när natten är slut: den som
+  är nere **blir kvar**, och det hen bär räknas inte.
 - **klyftorna** (`terrang.go`, `docs/miljoerna-b.md`): rutor (`_`) som
   man ser över men inte kommer över: **sprickor** tvärs genom grottorna,
   med **broar**, och **schakt** i gruvans rum. Den andra på andra sidan
@@ -378,5 +390,4 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/tjuven.md](docs/tjuven.md): Tjuvens undanflykt och hugg i
   ryggen, så att hen inte dör oftare än de andra. Allt är byggt.
 - [docs/natten.md](docs/natten.md): vägarna upp i djupet och natten
-  som tar slut, med dånet, ljusschaktet och gryningen. Väntar på
-  användarens ja.
+  som tar slut, med dånet, ljusschaktet och gryningen. Allt är byggt.

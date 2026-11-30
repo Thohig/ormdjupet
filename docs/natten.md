@@ -1,8 +1,8 @@
 # Plan: vägarna upp och natten
 
 Användaren valde den här riktningen 2026-11-30, bland förslagen om ett
-annat mål än att gå hem med guld. Del 1, vägarna upp, är byggd
-(`uppgangar.go`); natten väntar.
+annat mål än att gå hem med guld. Allt är byggt: vägarna upp i
+`uppgangar.go` och natten i `natten.go`.
 
 Två saker gör slutet på en vandring tråkigt i dag:
 
@@ -121,6 +121,28 @@ När natten är slut **gryr det**, och vandringen är slut:
 Nattens längd, takten då natten började, om djupet har dånat, var
 ljusschaktet ligger och vem som har gått upp där sparas i bilden, så att
 en omladdning inte flyttar ljusschaktet eller ger natten tillbaka.
+
+### Hur det byggdes
+
+- **Raderna under natten** står i `data/stamningen.json` (`natten`), med
+  hur stor del av natten som har gått när de kommer. Det blev tre: vid en
+  tredjedel, halva och tre fjärdedelar.
+- **Dånet** kommer `danet_minuter` före slutet, men högst en tredjedel
+  av natten in från slutet, så att en kort natt (`-natt 2`) också dånar.
+- **Varelserna** blir oroliga: de går fortare och vandrar `danet_oro`
+  gånger oftare. De vaknar redan inom två chunks, så dånet väcker inga
+  fler.
+- **Ljusschaktet** syns för båda på minikartan och pergamentet, och som
+  en pelare av dagsljus på kartan också genom det okända. Det lyser upp
+  `schakt_sken` rutor för sikten. Pilen hem pekar dit efter dånet.
+- **AI:n** vänder hem när `natt_hem` av natten har gått, och alltid vid
+  dånet; den som har flytt går inte ut igen då. Den går till
+  ljusschaktet om det inte ligger mer än `schakt_omvag` gånger längre bort
+  än den närmaste väg upp den har sett.
+- **Kameran skakar** med CSS på kartan, inte i three.js, så att den
+  platta kartan skakar på samma sätt.
+- **Webbläsarprovet** provar inte natten än: det kör spelet i skalet, där
+  `-natt` inte finns. Go-testerna och robotarna med `-natt 2` provar den.
 
 ## Ord
 

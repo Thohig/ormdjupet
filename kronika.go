@@ -64,8 +64,11 @@ type kronvandrare struct {
 	// UppVid säger var hen gick upp, och UppX och UppY rutan, för kartan
 	// (uppgangar.go).
 	UppVid string `json:"uppVid,omitempty"`
-	UppX   int    `json:"uppX,omitempty"`
-	UppY   int    `json:"uppY,omitempty"`
+	// Kvar är sant för den som blev kvar i djupet när natten tog slut
+	// (natten.go).
+	Kvar bool `json:"kvar,omitempty"`
+	UppX int  `json:"uppX,omitempty"`
+	UppY int  `json:"uppY,omitempty"`
 }
 
 // kronhandelse är det som står mitt emellan spalterna: mötet, en
@@ -114,7 +117,7 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 	sort.Ints(nr)
 	for _, n := range nr {
 		v := w.V[n]
-		kv := kronvandrare{Nr: n, Klass: l.data.klass(v.Klass).Namn, Ingang: v.Ingang, Uppe: v.Uppe, Dod: v.Dod, Guld: v.Guld, LangstBort: v.LangstBort, Takter: takt}
+		kv := kronvandrare{Nr: n, Klass: l.data.klass(v.Klass).Namn, Ingang: v.Ingang, Uppe: v.Uppe, Dod: v.Dod, Kvar: v.Kvar, Guld: v.Guld, LangstBort: v.LangstBort, Takter: takt}
 		if p := k.Plats(n); p != nil {
 			kv.Namn = p.Namn
 			if p.AI && v.Personlighet != "" {
@@ -157,6 +160,10 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 				h.Sak = t.Namn
 			}
 			c.Mitt = append(c.Mitt, h)
+		}
+		// Gick de upp tillsammans vid ljusschaktet (natten.go).
+		if n := w.Natt; n != nil && n.Tillsammans > 0 && n.Schakt != nil {
+			c.Mitt = append(c.Mitt, kronhandelse{Takt: n.Tillsammans, Typ: "tillsammans", X: n.Schakt[0], Y: n.Schakt[1]})
 		}
 		sort.SliceStable(c.Mitt, func(i, j int) bool { return c.Mitt[i].Takt < c.Mitt[j].Takt })
 	}
@@ -216,6 +223,8 @@ func (l *lobby) uppVid(v *vandrare) string {
 		return l.data.Text("kronika_upp_egen")
 	case sort == uppgangIngang:
 		return l.data.Text("kronika_upp_andras")
+	case sort == uppgangSchakt:
+		return l.data.Text("kronika_upp_schaktet")
 	case sort != "":
 		tema := dj.Chunk(golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)).Tema
 		key := "kronika_upp_" + sort

@@ -2,7 +2,7 @@
   "_om": "Krönikan när vandringen är slut (kronika.go, klient/src/kronikan.ts, docs/slutet.md). Höjdpunkterna väljs bland spelkorten var och en fick: högst hojdpunkter_max per vandrare, alltid korten av sorterna i alltid, aldrig de i utan, och annars de viktigaste efter ordningen i spelkort.json. nara_rutor är hur nära två som aldrig såg varandra ska ha varit för att krönikan ska säga att de nästan möttes.",
   "kronikan": {
     "hojdpunkter_max": 8,
-    "alltid": ["motet", "gavan", "doden", "uppe"],
+    "alltid": ["motet", "gavan", "doden", "uppe", "natten"],
     "utan": ["facklan"],
     "nara_rutor": 12
   }

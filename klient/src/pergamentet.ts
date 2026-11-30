@@ -294,6 +294,23 @@ export class Pergamentet {
       }
     }
 
+    // Ljusschaktet efter dånet: en sol av bläckstreck (natten.go).
+    const schakt = l.natt?.schakt;
+    if (schakt) {
+      const [sx, sy] = skarm(schakt[0] + 0.5, schakt[1] + 0.5);
+      const b = Math.max(5, r * 0.7);
+      c.strokeStyle = F.schakt;
+      c.lineWidth = 1.8;
+      c.beginPath();
+      c.arc(sx, sy, b * 0.5, 0, Math.PI * 2);
+      for (let i = 0; i < 8; i++) {
+        const v = (i / 8) * Math.PI * 2;
+        c.moveTo(sx + Math.cos(v) * b * 0.75, sy + Math.sin(v) * b * 0.75);
+        c.lineTo(sx + Math.cos(v) * b * 1.2, sy + Math.sin(v) * b * 1.2);
+      }
+      c.stroke();
+    }
+
     // Vägarna upp man har sett: tre trappsteg som smalnar uppåt.
     c.strokeStyle = F.uppgang;
     c.lineWidth = 1.6;

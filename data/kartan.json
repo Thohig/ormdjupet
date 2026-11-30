@@ -64,7 +64,7 @@
     "manljus": 0.15,
     "_trogt": "Tar en bildruta längre än så många millisekunder (median) slås konturerna och skuggorna av och upplösningen sänks.",
     "trogt_ms": 40,
-    "_minikartan": "Minikartan nere till höger (klient/src/minikartan.ts, docs/pergamentet.md). storlek är sidan i punkter, storlek_smal på en smal skärm, och radie hur många rutor från vandraren den visar. Den ritas från det man har sett: golvet, murarna som gränsar till golv, kistorna (oppnad när den har öppnats), fällorna, den egna ingången, vägarna upp man har sett (uppgang), och en pil hem i kanten när den närmaste vägen upp ligger utanför.",
+    "_minikartan": "Minikartan nere till höger (klient/src/minikartan.ts, docs/pergamentet.md). storlek är sidan i punkter, storlek_smal på en smal skärm, och radie hur många rutor från vandraren den visar. Den ritas från det man har sett: golvet, murarna som gränsar till golv, kistorna (oppnad när den har öppnats), fällorna, den egna ingången, vägarna upp man har sett (uppgang), ljusschaktet efter dånet (schakt), det som återstår av natten som en båge i kanten (natt, och natt_sen efter dånet), och en pil hem i kanten när den närmaste vägen upp ligger utanför.",
     "minikartan": {
       "storlek": 150,
       "storlek_smal": 104,
@@ -83,6 +83,9 @@
         "oppnad": "#7a6a48",
         "falla": "#d0503f",
         "uppgang": "#f2eed2",
+        "schakt": "#fff6d8",
+        "natt": "#8796b8",
+        "natt_sen": "#d0503f",
         "kant": "#c9b48a"
       }
     },
@@ -115,7 +118,8 @@
         "galler": "#2f5f8a",
         "kista": "#a8741c",
         "falla": "#a8321f",
-        "uppgang": "#2f6a8a"
+        "uppgang": "#2f6a8a",
+        "schakt": "#c0841c"
       }
     }
   }

@@ -13,7 +13,7 @@ import { platsfarg } from "./farger";
 import { bild } from "./kortbilder";
 import { Djupljud, type Facklelage, facklaIkon, fladdra } from "./stamning";
 
-type Installningar = { ai: number; franvaro: number; sprak: string; mote: string; personlighet: string };
+type Installningar = { ai: number; franvaro: number; sprak: string; mote: string; personlighet: string; natt: number };
 
 type Vardvy = {
   fas: Fas;
@@ -33,6 +33,13 @@ type Vardvy = {
   motet?: number; // sekunder in i vandringen då de först möttes
   radNr?: number; // numret på den senaste raden från djupet
   raden?: string; // den raden
+  // Natten (natten.go): längderna att välja mellan i minuter, 0 för ingen
+  // gräns, raderna under natten som har kommit, när djupet dånade och om
+  // det har grytt.
+  nattval?: number[];
+  nattrader?: { tid: number; text: string }[];
+  danat?: number;
+  grytt?: boolean;
 };
 
 // Loggboken: det som har hänt under vandringen, med tiden. En post är en
@@ -48,6 +55,9 @@ type Loggbok = {
   doda: number[];
   borta: number[];
   slut: boolean;
+  natt?: number; // hur många rader under natten som står
+  danat?: boolean;
+  grytt?: boolean;
 };
 const LOGGBOK = "vardsida-loggbok";
 
@@ -161,13 +171,14 @@ async function sparaInstallningar() {
     sprak: $<HTMLSelectElement>("sprak").value,
     mote: $<HTMLSelectElement>("mote").value,
     personlighet: $<HTMLSelectElement>("personlighet").value,
+    natt: Number($<HTMLSelectElement>("natt").value),
   };
   if (await gor("/spelledare/installningar", ny)) {
     $("sparat").textContent = t("sparat");
     setTimeout(() => ($("sparat").textContent = ""), 2000);
   }
 }
-for (const id of ["ai", "franvaro", "sprak", "mote", "personlighet"]) $(id).onchange = sparaInstallningar;
+for (const id of ["ai", "franvaro", "sprak", "mote", "personlighet", "natt"]) $(id).onchange = sparaInstallningar;
 
 const froFalt = $<HTMLInputElement>("frotNasta");
 froFalt.onfocus = () => (rorFro = true);
@@ -212,6 +223,20 @@ function fyllLoggbok(v: Vardvy) {
         lagg({ tid: v.tid, nyckel: "loggbok_tillbaka", varden: { namn: p.namn } });
       }
     }
+  }
+  // Natten: raderna, dånet och gryningen (natten.go).
+  b.natt ??= 0;
+  for (const r of (v.nattrader ?? []).slice(b.natt)) {
+    b.natt++;
+    lagg({ tid: r.tid, rad: r.text });
+  }
+  if (v.danat && !b.danat) {
+    b.danat = true;
+    lagg({ tid: v.danat, nyckel: "loggbok_danet", varden: { tid: klocka(v.danat) } });
+  }
+  if (v.grytt && !b.grytt) {
+    b.grytt = true;
+    lagg({ tid: v.tid, nyckel: "loggbok_gryningen" });
   }
   if (v.radNr && v.raden && v.radNr > b.radNr) {
     b.radNr = v.radNr;
@@ -342,6 +367,13 @@ function rita() {
     $<HTMLSelectElement>("franvaro").value = String(inst.franvaro);
     $<HTMLSelectElement>("sprak").value = inst.sprak;
     $<HTMLSelectElement>("mote").value = inst.mote;
+    // Nattens längder (data/natten.json).
+    const natt = $<HTMLSelectElement>("natt");
+    const nattval = v.nattval ?? [];
+    if (natt.options.length !== nattval.length || [...natt.options].some((o, i) => o.value !== String(nattval[i]))) {
+      natt.replaceChildren(...nattval.map((n) => new Option(n === 0 ? t("natt_0") : t("natt_n", { n }), String(n))));
+    }
+    natt.value = String(inst.natt);
     // AI-kamratens personlighet, eller slumpen.
     const val = [{ id: "slump", namn: t("personlighet_slump") }, ...(v.personligheter ?? [])];
     const sel = $<HTMLSelectElement>("personlighet");

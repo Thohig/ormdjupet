@@ -24,6 +24,11 @@
       { "id": "vattnet", "text": "The water in the pools ripples, though all is still." },
       { "id": "vantar", "text": "The deep is quiet. It sounds as if it is waiting." },
       { "id": "slaget", "text": "A slow beat, far below. And another." }
+    ],
+    "natten": [
+      { "id": "tredjedel", "text": "A sound far below, like a heart beating slower than yours." },
+      { "id": "halva", "text": "Something far below has turned over." },
+      { "id": "tre_fjardedelar", "text": "The stone is warm under your hand." }
     ]
   }
 }

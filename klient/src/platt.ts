@@ -32,6 +32,10 @@ export type Chunkvy = {
 // y i chunken, och sorten (trappan, repet eller rotterna).
 export type Uppgangvy = { x: number; y: number; sort: string };
 
+// Nattvy är natten (nattvy i natten.go): hur mycket som är kvar, när
+// djupet dånade, hur länge kameran skakar och ljusschaktet.
+export type Nattvy = { kvar: number; danat?: number; skakaMs?: number; schakt?: [number, number] };
+
 // Varelsevy är en varelse man ser (varelsevy i varelser.go).
 export type Varelsevy = {
   id: number;
@@ -118,6 +122,7 @@ export type Kartlage = {
   teckenlista?: Teckentyp[];
   andra?: number; // den andras plats, för färgen på det avritade
   hem?: [number, number]; // den närmaste väg upp man känner till, dit pilen hem pekar
+  natt?: Nattvy; // natten, med bågen runt minikartan och ljusschaktet
 };
 
 // Rutornas färger (rutorna i djupet.go). En gömd port kommer som vägg.
@@ -324,6 +329,16 @@ export class PlattKarta implements Kartvy {
           c.strokeRect(sx + r / 2 - b, sy + r / 2 - b, b * 2, b * 2);
         }
       }
+    }
+
+    // Ljusschaktet efter dånet (natten.go).
+    const schakt = l.natt?.schakt;
+    if (schakt) {
+      const [sx, sy] = skarm(schakt[0], schakt[1]);
+      c.beginPath();
+      c.arc(sx, sy, r * 0.42, 0, Math.PI * 2);
+      c.fillStyle = "#fff6d8";
+      c.fill();
     }
 
     // Fällorna man känner till, som ett kryss.

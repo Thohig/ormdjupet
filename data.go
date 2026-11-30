@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -60,6 +60,7 @@ type Data struct {
 	Foremal     Foremaldata       `json:"foremal"`
 	Stamningen  Stamningdata      `json:"stamningen"`
 	Platser     Platsdata         `json:"platser"`
+	Natten      Nattdata          `json:"natten"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -113,7 +114,7 @@ var oversattning = grund.Oversattningsregler{
 			strings.HasPrefix(s, ".ai.personligheter[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].klasser")) || strings.HasSuffix(s, "].bild") ||
 			strings.HasPrefix(s, ".sparen.tecken[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].glyf")) ||
 			strings.HasPrefix(s, ".platser.typer[") && !strings.HasSuffix(s, "].namn") ||
-			(strings.HasPrefix(s, ".stamningen.intro[") || strings.HasPrefix(s, ".stamningen.djupet[")) && strings.HasSuffix(s, "].id") ||
+			(strings.HasPrefix(s, ".stamningen.intro[") || strings.HasPrefix(s, ".stamningen.djupet[") || strings.HasPrefix(s, ".stamningen.natten[")) && strings.HasSuffix(s, "].id") ||
 			strings.HasPrefix(s, ".foremal.typer[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].plats") || strings.Contains(s, "].varden") || strings.Contains(s, "].vikter") || strings.Contains(s, "].straff"))
 	},
 	Utan: func(s string) bool { return s == ".namn.fornamn" },
@@ -207,6 +208,9 @@ func laggTill(d, del *Data) {
 	if len(del.Platser.Typer) > 0 {
 		d.Platser = del.Platser
 	}
+	if len(del.Natten.Langder) > 0 {
+		d.Natten = del.Natten
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -254,6 +258,7 @@ func (d *Data) kontrollera() error {
 	d.Djupet.kontrollera(&k)
 	d.kontrolleraMiljoerna(&k)
 	d.Stamningen.kontrollera(&k)
+	d.Natten.kontrollera(&k)
 	d.Platser.kontrollera(&k, &d.Djupet)
 	d.Kartan.kontrollera(&k, d.Spelarsidan)
 	d.Sikten.kontrollera(&k)

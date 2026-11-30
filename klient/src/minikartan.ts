@@ -250,6 +250,19 @@ export class Minikartan {
     c.strokeStyle = F.kant;
     c.lineWidth = 1.5;
     c.stroke();
+    // Ljusschaktet efter dånet, som en ljus fläck (natten.go).
+    const schakt = l.natt?.schakt;
+    if (schakt) {
+      const [sx, sy] = skarm(schakt[0], schakt[1]);
+      if (Math.hypot(sx - mitt, sy - mitt) <= mitt - 8) {
+        const g = c.createRadialGradient(sx, sy, 0, sx, sy, Math.max(6, r * 3));
+        g.addColorStop(0, F.schakt);
+        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+        c.fillStyle = g;
+        c.fillRect(sx - 30, sy - 30, 60, 60);
+      }
+    }
+
     // Pilen pekar mot den närmaste väg upp man har sett (uppgangar.go).
     const [hemx, hemy] = l.hem ?? jag.ingang;
     const hx = hemx - jag.x, hy = hemy - jag.y;
@@ -269,6 +282,16 @@ export class Minikartan {
       c.lineWidth = 1;
       c.stroke();
       c.restore();
+    }
+
+    // Det som återstår av natten, som en tunn båge i kanten som krymper
+    // medsols mot toppen, utan siffror (docs/natten.md).
+    if (l.natt && !jag.uppe) {
+      c.beginPath();
+      c.arc(mitt, mitt, mitt - 4, -Math.PI / 2, -Math.PI / 2 + Math.max(0, l.natt.kvar) * Math.PI * 2);
+      c.strokeStyle = l.natt.danat ? F.natt_sen : F.natt;
+      c.lineWidth = 2;
+      c.stroke();
     }
   }
 }

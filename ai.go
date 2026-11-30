@@ -41,6 +41,10 @@ type Personlighet struct {
 	Lyssna      float64  `json:"lyssna"`
 	TittaRunt   float64  `json:"titta_runt"`
 	Omvag       float64  `json:"omvag"`
+	// NattHem och SchaktOmvag är hur AI:n gör när natten är sen
+	// (natten.go).
+	NattHem     float64 `json:"natt_hem"`
+	SchaktOmvag float64 `json:"schakt_omvag"`
 }
 
 // slumpPersonlighet är valet på värdsidan som låter slumpen välja.
@@ -77,6 +81,9 @@ func (d *AIdata) kontrollera(k *grund.Kontroll, klasser []Klass) {
 		}
 		if p.VantaSek < 0 || p.VantaSek > 600 || p.FoljaMedSek < 0 || p.FoljaMedSek > 600 || p.PlatsSek < 0 || p.PlatsSek > 600 {
 			k.Fel(fil, "%s: vanta_sekunder, folja_med_sekunder och vanta_plats_sekunder ska vara 0–600", p.ID)
+		}
+		if p.NattHem < 0.3 || p.NattHem > 1 || p.SchaktOmvag < 1 || p.SchaktOmvag > 1000 {
+			k.Fel(fil, "%s: natt_hem ska vara 0,3–1 och schakt_omvag 1–1000", p.ID)
 		}
 		if len(p.Klasser) == 0 {
 			k.Fel(fil, "%s saknar klasser", p.ID)

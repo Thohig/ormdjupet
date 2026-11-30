@@ -140,6 +140,9 @@ func (dj *Djup) uppgangVid(x, y int) string {
 	if p == dj.Ingang(0) || p == dj.Ingang(1) {
 		return uppgangIngang
 	}
+	if dj.schakt != nil && p == *dj.schakt {
+		return uppgangSchakt
+	}
 	n := dj.n
 	cx, cy := golvdiv(x, n), golvdiv(y, n)
 	if u := dj.Chunk(cx, cy).Uppgang; u != nil && u.X == x-cx*n && u.Y == y-cy*n {

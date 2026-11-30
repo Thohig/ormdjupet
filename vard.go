@@ -145,6 +145,19 @@ type Vardvy struct {
 	Motet float64 `json:"motet,omitempty"`
 	RadNr int     `json:"radNr,omitempty"`
 	Raden string  `json:"raden,omitempty"`
+	// Natten (natten.go): längderna att välja mellan, raderna under natten
+	// som har kommit, med sekunderna, när djupet dånade och om det har
+	// grytt.
+	Nattval   []int      `json:"nattval"`
+	Nattrader []nattpost `json:"nattrader,omitempty"`
+	Danat     float64    `json:"danat,omitempty"`
+	Grytt     bool       `json:"grytt,omitempty"`
+}
+
+// nattpost är en rad under natten i loggboken, med sekunderna in i natten.
+type nattpost struct {
+	Tid  float64 `json:"tid"`
+	Text string  `json:"text"`
 }
 
 func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
@@ -173,11 +186,22 @@ func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
 			if t := v.l.vand.Motet; t > 0 {
 				vy.Motet = (time.Duration(t) * k.Regler().Takt).Seconds()
 			}
+			if n := v.l.vand.Natt; n != nil {
+				sek := func(t int) float64 { return (time.Duration(t) * k.Regler().Takt).Seconds() }
+				for _, r := range v.l.data.Stamningen.Natten[:min(n.Rader, len(v.l.data.Stamningen.Natten))] {
+					vy.Nattrader = append(vy.Nattrader, nattpost{sek(int(r.Del * float64(n.Langd))), r.Text})
+				}
+				if n.Danat > 0 {
+					vy.Danat = sek(n.Danat)
+				}
+				vy.Grytt = n.Grytt
+			}
 			s := &v.l.data.Stamningen
 			if nr := int(vy.Tid / (s.LoggbokMinuter * 60)); k.Fas() == grund.FasOmgang && nr >= 1 {
 				vy.RadNr, vy.Raden = nr, s.radFranDjupet(k.Fro.Nu, nr)
 			}
 		}
+		vy.Nattval = v.l.data.Natten.Langder
 		for _, p := range v.l.data.AI.Personligheter {
 			vy.Personligheter = append(vy.Personligheter, personlighetvy{p.ID, p.Namn})
 		}
@@ -240,6 +264,9 @@ func (v *vard) installningar(w http.ResponseWriter, r *http.Request) {
 		}
 		v.k.SattAI(ny.AI)
 		v.l.mote, v.l.personlighet = ny.Mote, ny.Personlighet
+		if !v.l.nattLast {
+			v.l.natt = v.l.data.nattMinuter(ny.Natt)
+		}
 		v.k.Sand()
 	})
 	if inteNu {

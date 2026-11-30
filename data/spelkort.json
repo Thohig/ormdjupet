@@ -3,6 +3,7 @@
   "spelkort": {
     "ordning": [
       "doden",
+      "natten",
       "motet",
       "gavan",
       "uppe",
@@ -63,7 +64,10 @@
       "jarnskodda_kangor",
       "kopparring",
       "guldpung",
-      "ljuskupa"
+      "ljuskupa",
+      "danet",
+      "schaktet",
+      "gryningen"
     ],
     "kort": {
       "fackla_tagen": {
@@ -132,6 +136,21 @@
       "viskning": {
         "slag": "sparen",
         "bild": "viskning"
+      },
+      "danet": {
+        "slag": "natten",
+        "bild": "danet",
+        "stor": true
+      },
+      "tillsammans": {
+        "slag": "motet",
+        "bild": "schaktet",
+        "stor": true
+      },
+      "gryningen": {
+        "slag": "natten",
+        "bild": "gryningen",
+        "stor": true
       }
     }
   }

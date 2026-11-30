@@ -28,6 +28,7 @@ type KronVandrare = {
   hojd: { takt: number; kort: Kortvy }[] | null;
   uppe?: boolean;
   uppVid?: string; // var hen gick upp (uppgangar.go)
+  kvar?: boolean; // blev kvar i djupet när det grydde (natten.go)
   uppX?: number;
   uppY?: number;
   dod?: boolean;
@@ -102,6 +103,7 @@ export class Kronikan {
       const till = k.vandrare.find((v) => v !== fran);
       const text =
         h.typ === "mote" ? (h.plats ? t("kronika_mote_vid", { plats: h.plats }) : t("kronika_mote"))
+        : h.typ === "tillsammans" ? t("kronika_tillsammans")
         : h.typ === "korsning" ? t("kronika_korsning", { tid: tid(h.tal ?? 0) })
         : h.typ === "gava" && h.sak ? t("kronika_gava", { fran: fran?.namn ?? "", till: till?.namn ?? "", sak: h.sak })
         : h.typ === "gava" ? t("kronika_gava_guld", { fran: fran?.namn ?? "", till: till?.namn ?? "", guld: h.tal ?? 0 })
@@ -122,7 +124,7 @@ export class Kronikan {
       const d = el("div", "kronika-slut");
       if (!v) return d;
       d.style.borderColor = platsfarg(v.nr);
-      const hur = v.uppe ? t("kronika_uppe", { guld: v.guld }) : v.dod ? (v.orsak ? t("kronika_dog", { orsak: v.orsak }) : t("kronika_dog_tyst")) : t("kronika_kvar");
+      const hur = v.uppe ? t("kronika_uppe", { guld: v.guld }) : v.dod ? (v.orsak ? t("kronika_dog", { orsak: v.orsak }) : t("kronika_dog_tyst")) : v.kvar ? t("kronika_kvar_djupet") : t("kronika_kvar");
       d.append(el("div", "", hur));
       if (v.uppVid) d.append(el("div", "svag", v.uppVid));
       d.append(el("div", "svag", t("kronika_langst", { n: v.langstBort, tid: tid(v.takter) })));

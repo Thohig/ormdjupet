@@ -16,12 +16,22 @@ type Stamningdata struct {
 	// Djupet raderna från djupet.
 	Intro  []Stamningstext `json:"intro"`
 	Djupet []Stamningstext `json:"djupet"`
+	// Natten är raderna under natten, när så stor del har gått
+	// (natten.go).
+	Natten []Nattrad `json:"natten"`
 	// IntroMsPerRad är hur länge varje rad i introt står innan nästa,
 	// NedstigningMs hur lång nedstigningen är, och LoggbokMinuter hur ofta
 	// en rad från djupet kommer i spelledarens loggbok.
 	IntroMsPerRad  int     `json:"intro_ms_per_rad"`
 	NedstigningMs  int     `json:"nedstigning_ms"`
 	LoggbokMinuter float64 `json:"loggbok_minuter"`
+}
+
+// Nattrad är en rad under natten: när den kommer, som en del av natten.
+type Nattrad struct {
+	ID   string  `json:"id"`
+	Del  float64 `json:"del"`
+	Text string  `json:"text"`
 }
 
 // Stamningstext är ett stycke eller en rad med sitt id.
@@ -41,6 +51,14 @@ func (d *Stamningdata) kontrollera(k *grund.Kontroll) {
 			k.Fel(fil, "varje text behöver ett eget id och en text (%q)", t.ID)
 		}
 		sett[t.ID] = true
+	}
+	forra := 0.0
+	for _, r := range d.Natten {
+		if r.ID == "" || sett[r.ID] || r.Text == "" || r.Del <= forra || r.Del >= 1 {
+			k.Fel(fil, "natten: varje rad behöver ett eget id, en text och en del som ökar, under 1 (%q)", r.ID)
+		}
+		sett[r.ID] = true
+		forra = r.Del
 	}
 	if d.IntroMsPerRad < 500 || d.IntroMsPerRad > 10000 {
 		k.Fel(fil, "intro_ms_per_rad ska vara 500–10000 (%d)", d.IntroMsPerRad)

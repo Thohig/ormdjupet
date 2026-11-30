@@ -17,12 +17,16 @@ import (
 )
 
 // simuleraVandringar spelar antal vandringar i varje mötesläge.
-func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Writer) error {
+// natt är nattens längd i minuter, 0 för ingen gräns (natten.go).
+func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, natt float64, ut io.Writer) error {
 	provPers := map[int]string{}
 	for i, p := range pers {
 		provPers[i] = p
 	}
 	fmt.Fprintf(ut, "%d vandringar per mötesläge från fröet %d, två AI-vandrare.\n", antal, fro)
+	if natt > 0 {
+		fmt.Fprintf(ut, "Natten är %g minuter.\n", natt)
+	}
 	for _, mote := range moteslagen {
 		var motTider, langst, facklor, takter, guld, narmaste []int
 		morker, doda, borjan := 0, 0, time.Now()
@@ -55,9 +59,12 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		// (uppgangar.go).
 		uppVid := map[string]int{}
 		var hemAvst []int
+		// Natten: hur många som blev kvar, gick upp vid schaktet och gick
+		// upp tillsammans.
+		kvar, vidSchaktet, tillsammans := 0, 0, 0
 		nytt := func() grund.Spel {
 			l := nyLobby(d, 1)
-			l.mote, l.provlage, l.provPers = mote, true, provPers
+			l.mote, l.provlage, l.provPers, l.natt = mote, true, provPers, natt
 			return l
 		}
 		r := nyLobby(d, 1).regler(0)
@@ -78,6 +85,12 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 				}
 			}
 			takter = append(takter, k.Takt())
+			if n := l.vand.Natt; n != nil {
+				vidSchaktet += len(n.Upp)
+				if n.Tillsammans > 0 {
+					tillsammans++
+				}
+			}
 			overHar := 0
 			for _, v := range l.vand.vandrare() {
 				for s, t := range v.AIVande {
@@ -112,6 +125,9 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 				facklor = append(facklor, v.TogFacklor)
 				if v.Morker {
 					morker++
+				}
+				if v.Kvar {
+					kvar++
 				}
 				if v.AIVande != nil {
 					hemAvst = append(hemAvst, v.AIHemAvst)
@@ -175,6 +191,9 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, ut io.Wri
 		fmt.Fprintf(ut, "  AI:n ristade %d tecken, satte upp %d facklor, gav %d och följde spår eller ljud %d gånger.\n", ristade, satteUpp, gav, foljde)
 		fmt.Fprintf(ut, "  Vände hem: för flykt %d gånger, för facklorna %d och längst bort %d.\n", vande["flykt"], vande["facklor"], vande["langst"])
 		fmt.Fprintf(ut, "  Gick upp vid den egna ingången %d gånger, den andras %d, trappan %d, repet %d och rötterna %d.\n", uppVid["egen"], uppVid["andras"], uppVid["trappan"], uppVid["repet"], uppVid["rotterna"])
+		if natt > 0 {
+			fmt.Fprintf(ut, "  Natten: %d av %d vandrare blev kvar, %d gick upp vid ljusschaktet, och båda gick upp tillsammans i %d vandringar. Vände hem för natten %d gånger.\n", kvar, 2*antal, vidSchaktet, tillsammans, vande["natten"])
+		}
 		fmt.Fprintf(ut, "  Rutor till den närmaste vägen upp när AI:n vände: %s.\n", spann(hemAvst))
 		fmt.Fprintf(ut, "  Kom halvvägs till den andras ingång: %d av %d vandrare, båda i %d vandringar.\n", over, 2*antal, bada)
 		fmt.Fprintf(ut, "  Stegen i varje tema: %s.\n", andelar(temaSteg, d.Djupet.Teman))

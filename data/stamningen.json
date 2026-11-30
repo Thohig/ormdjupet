@@ -1,5 +1,5 @@
 {
-  "_om": "Stämningen (stamningen.go, docs/stamningen.md): det som antyder djupets hemlighet, att något stort lever längre ner, utan att säga vad. Inga texter här nämner ormar eller säger vad som finns längst ner. intro är introts stycken innan lobbyn, med raderna åtskilda av \\n, och ett lottas varje gång. djupet är raderna från djupet, när man går ner och i spelledarens loggbok. intro_ms_per_rad är hur länge en rad i introt står innan nästa, nedstigning_ms hur lång nedstigningen är, och loggbok_minuter hur ofta en rad från djupet kommer i loggboken.",
+  "_om": "Stämningen (stamningen.go, docs/stamningen.md): det som antyder djupets hemlighet, att något stort lever längre ner, utan att säga vad. Inga texter här nämner ormar eller säger vad som finns längst ner. intro är introts stycken innan lobbyn, med raderna åtskilda av \\n, och ett lottas varje gång. djupet är raderna från djupet, när man går ner och i spelledarens loggbok. natten är raderna som kommer i loggen och loggboken när så stor del av natten har gått (del, docs/natten.md). intro_ms_per_rad är hur länge en rad i introt står innan nästa, nedstigning_ms hur lång nedstigningen är, och loggbok_minuter hur ofta en rad från djupet kommer i loggboken.",
   "stamningen": {
     "intro": [
       {
@@ -24,6 +24,11 @@
       { "id": "vattnet", "text": "Vattnet i tjärnarna krusar sig, fast allt är stilla." },
       { "id": "vantar", "text": "Djupet är tyst. Det låter som om det väntar." },
       { "id": "slaget", "text": "Ett långsamt slag, långt nere. Och ett till." }
+    ],
+    "natten": [
+      { "id": "tredjedel", "del": 0.33, "text": "Ett ljud långt nere, som ett hjärta som slår långsammare än ditt." },
+      { "id": "halva", "del": 0.5, "text": "Något långt nere har vänt sig." },
+      { "id": "tre_fjardedelar", "del": 0.75, "text": "Stenen är varm under handen." }
     ],
     "intro_ms_per_rad": 2400,
     "nedstigning_ms": 3200,

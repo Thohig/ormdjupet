@@ -30,6 +30,7 @@ func main() {
 	}
 	l := nyLobby(d, 2)
 	l.mote, l.personlighet = inst.Mote, inst.Personlighet
+	l.natt = d.nattMinuter(inst.Natt)
 	k := grund.NyKvall(l, l.regler(inst.Franvaro), 0)
 	k.Gor(func() { k.SattAI(inst.AI) })
 
