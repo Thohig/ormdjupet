@@ -217,7 +217,10 @@ senare steg fylls i när stegen byggs.
   `-simulera` mäter det.
 - **klassen** (`data/klasser.json`): **Legoknekten**, **Tjuven** eller
   **Magikern**, vald på kortet i lobbyn. AI:n väljer själv. Tjuven
-  **smyger** (`syn_mot`): varelserna ser hen på kortare håll.
+  **smyger** (`syn_mot`): varelserna ser hen på kortare håll. Hen gör ett
+  **hugg i ryggen** (`ryggstot`) mot en varelse som inte jagar hen, och
+  har **undanflykt** (`undanflykt`): en stund efter en träff går hen
+  fortare (`docs/tjuven.md`).
 - **varelserna** (`varelser.go`, `data/varelser.json`): läggs ut per
   chunk, fler och farligare längre bort, **vaknar** när en vandrare kommer
   inom två chunks, **jagar** den de ser och ger upp `koppel` rutor
@@ -371,4 +374,6 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/provspelet.md](docs/provspelet.md): det provspelet hittade:
   önskemålen som försvinner mellan takterna, skärmen på telefonen,
   svar när inget händer, reläet, och Tjuven och AI:n som ger upp.
-  Allt är byggt utom Tjuvens extra liv i del 5, som väntar på användaren.
+  Allt är byggt; Tjuven fick i stället det i tjuven.md.
+- [docs/tjuven.md](docs/tjuven.md): Tjuvens undanflykt och hugg i
+  ryggen, så att hen inte dör oftare än de andra. Allt är byggt.

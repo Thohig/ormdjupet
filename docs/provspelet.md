@@ -214,8 +214,8 @@ väljer Tjuven, så den står kvar på 0,55. Variant A är byggd: AI:n går ut
 igen upp till tre gånger efter en flykt, och mötena blir fler i Sällan och
 Ibland. Tjuven dör ändå inte mindre. Bara B når målet, men med ett liv
 till har Tjuven lika många liv som Legoknekten, vars styrka är ”Ett liv
-extra”. Det ändrar klassernas roller och byggs inte utan att användaren
-säger till.
+extra”. Det ändrar klassernas roller och byggdes inte. Användaren valde i stället
+undanflykten och hugget i ryggen ([tjuven.md](tjuven.md)).
 
 ## Frågor
 
