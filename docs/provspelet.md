@@ -121,7 +121,7 @@ den flyttar sig.
 
 `wss://relay.snort.social` svarade inte i något av proven. Det tas bort
 ur `data/natet.json`, och ett annat relä som svarar läggs till efter
-webbläsarprovet. Vilket står när det är provat.
+webbläsarprovet.
 
 ## 5. Tjuven och AI:n som ger upp
 
@@ -192,6 +192,10 @@ egna loggen, högst en gång var `svar_sekunder` (5, `data/takt.json`), och
 U utanför ingången får minikartans kant att lysa upp en gång.
 `TestSvarNarIngetHander` provar raderna, och webbläsarprovet trycker på en
 mur nära telefonens vandrare och ser att den går till golvet framför.
+
+**Del 4.** `wss://relay.snort.social` är utbytt mot `wss://relay.primal.net`,
+som svarade på en förfrågan på under en sekund. Webbläsarprovet har inga
+anmärkningar om reläerna på något av språken.
 
 ## Frågor
 
