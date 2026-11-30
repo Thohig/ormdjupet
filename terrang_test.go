@@ -151,3 +151,91 @@ func TestIngaFotsparIVattnet(t *testing.T) {
 		t.Fatal("ett fotspår i vattnet")
 	}
 }
+
+// TestKlyftorna: sprickorna och schakten finns, ligger aldrig vid kanten,
+// och inget läggs på dem. Att allt ändå hänger ihop provar
+// TestAllaRutorHangerIhop.
+func TestKlyftorna(t *testing.T) {
+	per := map[string]int{}
+	for fro := uint64(1); fro <= 8; fro++ {
+		dj := provdjup(t, fro, "ibland")
+		n := dj.n
+		for cy := -10; cy <= 10; cy++ {
+			for cx := -10; cx <= 10; cx++ {
+				c := dj.Chunk(cx, cy)
+				klyfta := func(x, y int) bool { return c.Rutor[y*n+x] == rutaKlyfta }
+				for i, r := range c.Rutor {
+					if r != rutaKlyfta {
+						continue
+					}
+					per[c.Tema]++
+					if x, y := i%n, i/n; x < 2 || y < 2 || x >= n-2 || y >= n-2 {
+						t.Fatalf("frö %d, chunk %d,%d: klyfta vid kanten (%d,%d)", fro, cx, cy, x, y)
+					}
+				}
+				for _, k := range c.Kistor {
+					if klyfta(k[0], k[1]) {
+						t.Fatal("en kista står i en klyfta")
+					}
+				}
+				for _, l := range c.Losa {
+					if klyfta(l[0], l[1]) {
+						t.Fatal("en lös fackla ligger i en klyfta")
+					}
+				}
+				for _, f := range c.Fallor {
+					if klyfta(f.X, f.Y) {
+						t.Fatal("en fälla ligger i en klyfta")
+					}
+				}
+				for _, e := range c.Varelser {
+					if klyfta(e.X, e.Y) {
+						t.Fatal("en varelse börjar i en klyfta")
+					}
+				}
+				for _, d := range c.Dekor {
+					if klyfta(d.X, d.Y) {
+						t.Fatalf("dekoren %s ligger i en klyfta", d.Typ)
+					}
+				}
+			}
+		}
+	}
+	for _, tema := range []string{"grottorna", "svampdjupet", "gruvan"} {
+		if per[tema] == 0 {
+			t.Fatalf("inga klyftor i %s: %v", tema, per)
+		}
+	}
+	if per["salarna"] > 0 || per["kryptorna"] > 0 {
+		t.Fatalf("klyftor där temat inte har några: %v", per)
+	}
+}
+
+func TestManSerOverKlyftan(t *testing.T) {
+	if skymmer(rutaKlyfta) || gangbar(rutaKlyfta) {
+		t.Fatal("klyftan ska inte gå att gå över men inte skymma")
+	}
+	dj := provdjup(t, 4, "ibland")
+	c := dj.Chunk(40, 40)
+	n := dj.n
+	for i := range c.Rutor {
+		c.Rutor[i] = rutaVagg
+	}
+	for x := 2; x <= 12; x++ {
+		c.Rutor[10*n+x] = rutaGolv
+	}
+	c.Rutor[10*n+7] = rutaKlyfta
+	ox, oy := 40*n, 40*n
+	sag := false
+	dj.synfalt(ox+3, oy+10, 10, func(x, y int) {
+		if x == ox+11 && y == oy+10 {
+			sag = true
+		}
+	})
+	if !sag {
+		t.Fatal("man ser inte över klyftan")
+	}
+	if _, ok := dj.vagen([2]int{ox + 3, oy + 10}, [2]int{ox + 11, oy + 10}); ok {
+		t.Fatal("vägen gick över klyftan")
+	}
+}

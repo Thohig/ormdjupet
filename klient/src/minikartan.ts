@@ -14,8 +14,8 @@ const F = M.farger;
 
 // golv är sant för en ruta man kan stå på.
 const golv = (t: string) => t === "." || t === "<" || t === "~";
-// oppen är golv och djupt vatten, som murarna inte går mot.
-const oppen = (t: string) => golv(t) || t === "w";
+// oppen är golv, djupt vatten och klyftor, som murarna inte går mot.
+const oppen = (t: string) => golv(t) || t === "w" || t === "_";
 
 export class Minikartan {
   private ctx: CanvasRenderingContext2D;
@@ -121,7 +121,8 @@ export class Minikartan {
           continue;
         }
         let f = "";
-        if (t === "~" || t === "w") f = m.serNu(x, y) ? (t === "w" ? F.djupt : F.vatten) : F.minne;
+        if (t === "_") f = F.klyfta;
+        else if (t === "~" || t === "w") f = m.serNu(x, y) ? (t === "w" ? F.djupt : F.vatten) : F.minne;
         else if (golv(t)) f = m.serNu(x, y) ? F.golv : F.minne;
         else if (t === "%") f = F.ras;
         else if (t === "=") f = F.galler;

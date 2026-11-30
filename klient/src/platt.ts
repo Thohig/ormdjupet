@@ -121,6 +121,7 @@ const farger: Record<string, string> = {
   "=": "#3e6f9e",
   "~": "#2f6e86",
   w: "#173a52",
+  _: "#050407",
 };
 const vaggFarg = "#0d0b11";
 const vaggKant = "#1f1a27";
@@ -271,7 +272,7 @@ export class PlattKarta implements Kartvy {
     const x1 = Math.ceil(k.x + w / 2 / r) + 1;
     const y0 = Math.floor(k.y - h / 2 / r) - 1;
     const y1 = Math.ceil(k.y + h / 2 / r) + 1;
-    const golv = (t: string) => t === "." || t === "<" || t === "~" || t === "w";
+    const golv = (t: string) => t === "." || t === "<" || t === "~" || t === "w" || t === "_";
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
         const t = this.ruta(x, y);

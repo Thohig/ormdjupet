@@ -38,9 +38,11 @@ const H = K.murhojd;
 
 // golv är sant för en ruta man kan stå på, också grunt vatten.
 const golv = (t: string) => t === "." || t === "<" || t === "~";
-// oppen är sant för en ruta som inte är mur eller berg: golv, djupt vatten
-// och de stängda portarna, som står på golvet.
-const oppen = (t: string) => golv(t) || t === "w" || t === "%" || t === "=";
+// oppen är sant för en ruta som inte är mur eller berg: golv, djupt vatten,
+// klyftor och de stängda portarna, som står på golvet.
+const oppen = (t: string) => golv(t) || t === "w" || t === "_" || t === "%" || t === "=";
+// KLYFTA är hur djupt klyftornas kanter går ner.
+const KLYFTA = 1.6;
 
 // Hållen en fackla vetter åt (djupet.go).
 const SODER = 0;
@@ -445,6 +447,8 @@ export class Karta3d implements Kartvy {
     const b: Record<Del, Byggare> = { golv: new Byggare(), mur: new Byggare(), murtopp: new Byggare(), berg: new Byggare() };
     // Vattnet ligger som en yta strax över golvet (docs/miljoerna-b.md).
     const vatten = { "~": new Byggare(), w: new Byggare() };
+    // Klyftorna: kanterna ner i mörkret och en svart botten.
+    const klyfta = { kant: new Byggare(), botten: new Byggare() };
     const extra: THREE.BufferGeometry[] = []; // ras
     const galler: THREE.BufferGeometry[] = [];
     const grupp = new THREE.Group();
@@ -454,6 +458,16 @@ export class Karta3d implements Kartvy {
       for (let lx = 0; lx < n; lx++) {
         const t = c.rutor[ly * n + lx];
         const x = ox + lx, z = oz + ly;
+        if (t === "_") {
+          const D = -KLYFTA;
+          klyfta.botten.fyr([[x, D, z], [x + 1, D, z], [x + 1, D, z + 1], [x, D, z + 1]], 0, 1, 0);
+          // En kant där grannen inte är klyfta, vänd in mot hålet.
+          if (this.ruta(x - 1, z) !== "_") klyfta.kant.fyr([[x, 0, z], [x, 0, z + 1], [x, D, z + 1], [x, D, z]], 1, 0, 0);
+          if (this.ruta(x + 1, z) !== "_") klyfta.kant.fyr([[x + 1, 0, z], [x + 1, 0, z + 1], [x + 1, D, z + 1], [x + 1, D, z]], -1, 0, 0);
+          if (this.ruta(x, z - 1) !== "_") klyfta.kant.fyr([[x, 0, z], [x + 1, 0, z], [x + 1, D, z], [x, D, z]], 0, 0, 1);
+          if (this.ruta(x, z + 1) !== "_") klyfta.kant.fyr([[x, 0, z + 1], [x + 1, 0, z + 1], [x + 1, D, z + 1], [x, D, z + 1]], 0, 0, -1);
+          continue;
+        }
         if (oppen(t)) {
           b.golv.fyr([[x, 0, z], [x + 1, 0, z], [x + 1, 0, z + 1], [x, 0, z + 1]], 0, 1, 0);
           if (t === "~" || t === "w") vatten[t].fyr([[x, 0.04, z], [x + 1, 0.04, z], [x + 1, 0.04, z + 1], [x, 0.04, z + 1]], 0, 1, 0);
@@ -490,6 +504,14 @@ export class Karta3d implements Kartvy {
       m.userData.egen = true;
       m.receiveShadow = del !== "berg";
       m.castShadow = del === "mur";
+      grupp.add(m);
+    }
+    for (const [del, byg] of Object.entries(klyfta)) {
+      const g = byg.geometri();
+      if (!g) continue;
+      const m = new THREE.Mesh(g, this.enkel("klyfta-" + del, K.farger.klyfta[del as "kant" | "botten"]));
+      m.userData.egen = true;
+      m.receiveShadow = true;
       grupp.add(m);
     }
     for (const [t, byg] of Object.entries(vatten)) {

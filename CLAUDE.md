@@ -150,6 +150,10 @@ senare steg fylls i när stegen byggs.
   och svampdjupet. I **grunt vatten** (`~`) tar ett steg dubbelt så lång
   tid och fotspåren syns inte; **djupt vatten** (`w`) går inte att gå i.
   Inget av det skymmer sikten.
+- **klyftorna** (`terrang.go`, `docs/miljoerna-b.md`): rutor (`_`) som
+  man ser över men inte kommer över: **sprickor** tvärs genom grottorna,
+  med **broar**, och **schakt** i gruvans rum. Den andra på andra sidan
+  syns, och det räknas som ett möte.
 - **mötesläget** (Möten på värdsidan: Sällan, Ibland, Ofta): hur långt
   isär ingångarna ligger, och hur många chunkrader isär norr–söder. Djupet
   är öppet; **rämnan** som delade det är borttagen
@@ -331,5 +335,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/miljoerna.md](docs/miljoerna.md): miljöerna, del A: temana,
   rumsformerna och dekoren. Allt är byggt; del B och C väntar.
 - [docs/miljoerna-b.md](docs/miljoerna-b.md): miljöerna, del B: vattnet,
-  klyftorna och skenet, terräng med egna regler. Vattnet är byggt;
-  klyftorna och skenet väntar.
+  klyftorna och skenet, terräng med egna regler. Vattnet och klyftorna är
+  byggda; skenet väntar.

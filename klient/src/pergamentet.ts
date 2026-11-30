@@ -20,8 +20,9 @@ const F = P.farger;
 // bildpunkter per ruta i chunkarnas bläckbilder.
 const PPR = 8;
 
-// golv är det öppna, där murarnas streck slutar: golvet och vattnet.
-const golv = (t: string) => t === "." || t === "<" || t === "~" || t === "w";
+// golv är det öppna, där murarnas streck slutar: golvet, vattnet och
+// klyftorna.
+const golv = (t: string) => t === "." || t === "<" || t === "~" || t === "w" || t === "_";
 
 // hash ger ett tal 0–1 från läget, så att samma mur darrar likadant varje
 // gång.
@@ -466,6 +467,23 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
     }
   }
   g.globalAlpha = 1;
+  // Klyftorna som tät svart skraffering.
+  g.strokeStyle = F.klyfta;
+  g.lineWidth = 1;
+  g.beginPath();
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      if (c.rutor[y * n + x] !== "_" || (!m.harSett(ox + x, oy + y) && !m.harAvritat(ox + x, oy + y))) continue;
+      const px = x * PPR, py = y * PPR;
+      for (let i = 0; i <= PPR; i += 2) {
+        g.moveTo(px + i, py);
+        g.lineTo(px, py + i);
+        g.moveTo(px + PPR, py + i);
+        g.lineTo(px + i, py + PPR);
+      }
+    }
+  }
+  g.stroke();
   // Murarna som darriga streck där golv möter något annat, i bläck där
   // man har sett och i den andras färg där man har ritat av.
   g.lineWidth = 1.3;

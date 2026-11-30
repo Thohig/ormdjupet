@@ -173,3 +173,34 @@ här ändringarna och detaljerna:
 
 Mötena och dödsfallen är som i del A; Ofta ligger nu inom målet.
 
+
+### Klyftorna
+
+Klyftorna (del 2) är byggda 2026-11-30 (`terrang.go`), som planen, med de
+här detaljerna:
+
+- **Sprickorna** i grottorna (chansen 0,25) och svampdjupet (0,2) slingrar
+  tvärs genom chunken, en ruta bred och bara genom golvet. Broarna läggs
+  en i taget där sprickan har golv på båda sidor, tills allt hänger ihop
+  och det finns minst två, så att vägen över inte blir för lång. Med bara
+  en bro möttes AI-vandrarna i Ibland i 35 % i stället för 43–45 %.
+- **Schakten** i gruvan (chansen 0,5, 1–2 schakt på 2 × 2 eller 3 × 3)
+  läggs bara där det är golv runt omkring, aldrig på en kista.
+- Inom sex rader är 0,4 % av golvet klyftor.
+- **Sidan:** klyftan är ett hål med kanter som går ner i mörkret och en
+  svart botten (`farger.klyfta` i `data/kartan.json`), svart på minikartan
+  och den platta kartan, och tät skraffering på pergamentet.
+- **Mötet** över en klyfta kom av sig självt, eftersom klyftan inte
+  skymmer sikten.
+
+**Mätt** med `-simulera 60 -ai 2`, fröna 1001 och 2001:
+
+| Mötesläge | Möttes | Med vattnet | Målet | Dog (med vattnet) |
+| --- | --- | --- | --- | --- |
+| Sällan | 20–25 % | 13–15 % | 10–20 % | 23–24 (22–23) av 120 |
+| Ibland | 28–45 % | 43–45 % | 35–50 % | 18–21 (15–18) av 120 |
+| Ofta | 67–80 % | 72–73 % | 60–75 % | 17–20 (13–19) av 120 |
+
+Fröna spretar mer än förut; i snitt ligger Ibland på 37 % och Sällan en
+aning över målet. En bildruta på telefonen tar 42 ms, som förut.
+Mötesprovet kördes inte, eftersom mötet, krönikan och AI:n inte ändrades.

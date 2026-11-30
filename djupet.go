@@ -26,6 +26,7 @@ const (
 	rutaDold   byte = '?' // en gömd port, som ser ut som vägg
 	rutaGrunt  byte = '~' // grunt vatten, där ett steg tar dubbelt så lång tid
 	rutaDjupt  byte = 'w' // djupt vatten, som man inte kan gå i men ser över
+	rutaKlyfta byte = '_' // en klyfta, som man inte kan gå över men ser över
 )
 
 // gangbar är sant för en ruta man kan stå på.
@@ -478,6 +479,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	if ingang {
 		b.satt(n/2, n/2, rutaTrappa)
 	} else {
+		dj.lagKlyftor(b, t, punkter)
 		dj.lagVatten(b, t, punkter)
 	}
 	losa := dj.losaFacklor(b, cx, cy)

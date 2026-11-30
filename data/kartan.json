@@ -17,7 +17,7 @@
     "slapp_radie": 3,
     "_murar": "Murarnas höjd i rutor.",
     "murhojd": 0.55,
-    "_farger": "Färgerna. teman är hur varje tema i djupet.json ser ut (docs/miljoerna.md): golvet, murarnas sidor och toppar, berget bakom murarna, och mönstren: golv_monster är plattor, kullersten eller jord, och mur_monster murverk eller berg. dekor är dekorens färger (klient/src/dekor.ts), en eller flera per typ, och vatten det grunda och djupa vattnet (docs/miljoerna-b.md).",
+    "_farger": "Färgerna. teman är hur varje tema i djupet.json ser ut (docs/miljoerna.md): golvet, murarnas sidor och toppar, berget bakom murarna, och mönstren: golv_monster är plattor, kullersten eller jord, och mur_monster murverk eller berg. dekor är dekorens färger (klient/src/dekor.ts), en eller flera per typ, vatten det grunda och djupa vattnet, och klyfta klyftornas kanter och botten (docs/miljoerna-b.md).",
     "farger": {
       "bakgrund": "#0b0a0e",
       "teman": {
@@ -42,6 +42,7 @@
         "jattesvamp": ["#d8ccb0", "#5ac4aa"]
       },
       "vatten": { "grunt": "#3f7f8c", "djupt": "#173a52" },
+      "klyfta": { "kant": "#3a332d", "botten": "#050407" },
       "ras": "#6e5e4c",
       "galler": "#2e2a27",
       "flamma": "#ffb04a"
@@ -65,6 +66,7 @@
         "minne": "#4a443d",
         "vatten": "#2f6e86",
         "djupt": "#173a52",
+        "klyfta": "#050407",
         "mur": "#2b2631",
         "ras": "#6e5e4c",
         "galler": "#3e6f9e",
@@ -98,6 +100,7 @@
         "black": "#3a2614",
         "golv": "#d4bd88",
         "vatten": "#7fa7a8",
+        "klyfta": "#2a1c10",
         "ras": "#7a5230",
         "galler": "#2f5f8a",
         "kista": "#a8741c",

@@ -479,7 +479,8 @@ svenska texten saknar.
   `djupsimulering.go` (`-simulera`)
 - `teman.go` temana: trakterna, rumsformerna, dekoren och raden i loggen
   när man kommer in i ett nytt tema
-- `terrang.go` terrängen: tjärnarna med grunt och djupt vatten
+- `terrang.go` terrängen: tjärnarna med grunt och djupt vatten, och
+  klyftorna, sprickorna med broar och schakten
 - `vandring.go` vandringen i djupet: önskemålen, stegen, vägen runt
   väggarna, facklan, att gå upp och AI:n som utforskar
 - `sikt.go` sikten: skuggkastningen, väggfacklornas ljus, det man ser och

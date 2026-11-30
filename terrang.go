@@ -3,11 +3,16 @@ package main
 // Terrängen (docs/miljoerna-b.md): det i några teman som ändrar hur man
 // rör sig och vad man ser. Vattnet är tjärnar i grottorna, grunt vid
 // kanten, där ett steg tar dubbelt så lång tid, och djupt i mitten, där
-// man inte kan gå men ser över. Inget av det skymmer sikten. Generatorn
-// lägger bara ut det som låter alla rutor man kan gå på i chunken hänga
-// ihop.
+// man inte kan gå men ser över. Klyftorna är sprickor tvärs genom grottor,
+// med broar, och schakt i gruvans rum; man ser över dem men kommer inte
+// över. Inget av det skymmer sikten. Generatorn lägger bara ut det som
+// låter alla rutor man kan gå på i chunken hänga ihop.
 
-import "djupet/grund"
+import (
+	"math/rand/v2"
+
+	"djupet/grund"
+)
 
 // Terrangdata är ett temas terräng ur data/djupet.json.
 type Terrangdata struct {
@@ -18,6 +23,17 @@ type Terrangdata struct {
 		Tjarnar [2]int  `json:"tjarnar"`
 		Storlek [2]int  `json:"storlek"`
 	} `json:"vatten"`
+	// Sprickor är chansen för en spricka tvärs genom en grotta.
+	Sprickor struct {
+		Chans float64 `json:"chans"`
+	} `json:"sprickor"`
+	// Schakt är chansen för schakt i en chunk, hur många och hur stora,
+	// som sidan i rutor.
+	Schakt struct {
+		Chans   float64 `json:"chans"`
+		Antal   [2]int  `json:"antal"`
+		Storlek [2]int  `json:"storlek"`
+	} `json:"schakt"`
 }
 
 func (t *Terrangdata) kontrollera(k *grund.Kontroll, namn string, par func(string, [2]int, int, int)) {
@@ -28,6 +44,130 @@ func (t *Terrangdata) kontrollera(k *grund.Kontroll, namn string, par func(strin
 	if v.Chans > 0 {
 		par(namn+".terrang.vatten.tjarnar", v.Tjarnar, 1, 6)
 		par(namn+".terrang.vatten.storlek", v.Storlek, 4, 200)
+	}
+	if c := t.Sprickor.Chans; c < 0 || c > 1 {
+		k.Fel("djupet.json", "%s.terrang.sprickor.chans ska vara 0–1 (%g)", namn, c)
+	}
+	s := t.Schakt
+	if s.Chans < 0 || s.Chans > 1 {
+		k.Fel("djupet.json", "%s.terrang.schakt.chans ska vara 0–1 (%g)", namn, s.Chans)
+	}
+	if s.Chans > 0 {
+		par(namn+".terrang.schakt.antal", s.Antal, 1, 4)
+		par(namn+".terrang.schakt.storlek", s.Storlek, 1, 4)
+	}
+}
+
+// lagKlyftor lägger temats sprickor och schakt i chunken.
+func (dj *Djup) lagKlyftor(b *bygget, t *tema, punkter [][2]int) {
+	if c := t.Terrang.Sprickor.Chans; c > 0 && b.r.Float64() < c {
+		b.spricka()
+	}
+	s := t.Terrang.Schakt
+	if s.Chans > 0 && b.r.Float64() < s.Chans {
+		for range mellan(b.r, s.Antal) {
+			b.schakt(mellan(b.r, s.Storlek))
+		}
+	}
+}
+
+// spricka drar en slingrande klyfta tvärs genom chunken, en ruta bred, men
+// bara genom golvet. Sedan läggs broar, en golvruta i taget där sprickan
+// har golv på båda sidor, tills allt hänger ihop igen och det finns minst
+// två, så att vägen över inte blir för lång. Går det inte tas sprickan
+// bort.
+func (b *bygget) spricka() {
+	n := b.n
+	ligger := b.r.IntN(2) == 0 // längs x, annars längs y
+	at := func(i, j int) [2]int {
+		if ligger {
+			return [2]int{i, j}
+		}
+		return [2]int{j, i}
+	}
+	j := 6 + b.r.IntN(n-12)
+	var sprickan [][2]int
+	for i := 2; i < n-2; i++ {
+		if i > 2 {
+			j = min(n-4, max(3, j+b.r.IntN(3)-1))
+		}
+		p := at(i, j)
+		if b.at(p[0], p[1]) == rutaGolv && !b.harKista(p[0], p[1]) {
+			sprickan = append(sprickan, p)
+		}
+	}
+	if len(sprickan) < 4 {
+		return
+	}
+	for _, p := range sprickan {
+		b.satt(p[0], p[1], rutaKlyfta)
+	}
+	// Broarna: där sprickan har golv på båda sidor, i en lottad ordning.
+	var broar [][2]int
+	for _, p := range sprickan {
+		d := at(0, 1)
+		if gangbar(b.at(p[0]+d[0], p[1]+d[1])) && gangbar(b.at(p[0]-d[0], p[1]-d[1])) {
+			broar = append(broar, p)
+		}
+	}
+	blanda(b.r, broar)
+	lagda := 0
+	for lagda < 2 || !b.hangerIhop() {
+		if len(broar) == 0 && b.hangerIhop() {
+			return
+		}
+		if len(broar) == 0 {
+			for _, p := range sprickan {
+				b.satt(p[0], p[1], rutaGolv)
+			}
+			return
+		}
+		p := broar[0]
+		broar = broar[1:]
+		b.satt(p[0], p[1], rutaGolv)
+		lagda++
+	}
+}
+
+// schakt lägger ett hål på storlek × storlek rutor mitt på golvet, där det
+// är golv runt omkring, så att man kan gå runt det.
+func (b *bygget) schakt(storlek int) {
+	n := b.n
+	for range 30 {
+		x, y := 3+b.r.IntN(n-6-storlek), 3+b.r.IntN(n-6-storlek)
+		fritt := true
+		for dy := -1; dy <= storlek && fritt; dy++ {
+			for dx := -1; dx <= storlek; dx++ {
+				if b.at(x+dx, y+dy) != rutaGolv || b.harKista(x+dx, y+dy) {
+					fritt = false
+					break
+				}
+			}
+		}
+		if !fritt {
+			continue
+		}
+		for dy := range storlek {
+			for dx := range storlek {
+				b.satt(x+dx, y+dy, rutaKlyfta)
+			}
+		}
+		if b.hangerIhop() {
+			return
+		}
+		for dy := range storlek {
+			for dx := range storlek {
+				b.satt(x+dx, y+dy, rutaGolv)
+			}
+		}
+	}
+}
+
+// blanda blandar listan med slumpen.
+func blanda(r *rand.Rand, l [][2]int) {
+	for i := len(l) - 1; i > 0; i-- {
+		j := r.IntN(i + 1)
+		l[i], l[j] = l[j], l[i]
 	}
 }
 

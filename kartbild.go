@@ -22,6 +22,7 @@ var kartfarger = map[byte]color.RGBA{
 	rutaDold:   {120, 70, 140, 255},
 	rutaGrunt:  {72, 112, 132, 255},
 	rutaDjupt:  {36, 62, 92, 255},
+	rutaKlyfta: {200, 70, 60, 255},
 }
 
 var (
