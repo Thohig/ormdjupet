@@ -83,7 +83,10 @@ type fotspar struct {
 
 // laggSpar lägger ett fotspår på rutan vandraren lämnade. Ett nytt spår på
 // samma ruta ersätter det gamla.
-func (v *vandrare) laggSpar(takt int) {
+func (v *vandrare) laggSpar(takt int, dj *Djup) {
+	if dj.IVatten(v.FranX, v.FranY) {
+		return // vattnet tar fotspåren
+	}
 	if v.Spar == nil {
 		v.Spar = map[string]fotspar{}
 	}
@@ -273,6 +276,9 @@ func (w *vandring) rista(nr int, v *vandrare, typ string, d *Data) bool {
 			t.X, t.Y, t.Hall = m.X, m.Y, m.Hall
 			break
 		}
+	}
+	if t.Hall == -1 && w.djup.IVatten(t.X, t.Y) {
+		return false // i vattnet går det inte att rista
 	}
 	egna := 0
 	for i := 0; i < len(w.Tecken); i++ {

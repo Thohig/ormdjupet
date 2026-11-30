@@ -146,6 +146,10 @@ senare steg fylls i när stegen byggs.
   orter), **dekoren** (`klient/src/dekor.ts`), som bara syns, varelserna
   och hur det ser ut (`data/kartan.json`). Loggen säger när man kommer
   in i ett nytt.
+- **vattnet** (`terrang.go`, `docs/miljoerna-b.md`): tjärnar i grottorna
+  och svampdjupet. I **grunt vatten** (`~`) tar ett steg dubbelt så lång
+  tid och fotspåren syns inte; **djupt vatten** (`w`) går inte att gå i.
+  Inget av det skymmer sikten.
 - **mötesläget** (Möten på värdsidan: Sällan, Ibland, Ofta): hur långt
   isär ingångarna ligger, och hur många chunkrader isär norr–söder. Djupet
   är öppet; **rämnan** som delade det är borttagen
@@ -326,3 +330,6 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   där mötesläget bara styr var ingångarna ligger. Allt är byggt.
 - [docs/miljoerna.md](docs/miljoerna.md): miljöerna, del A: temana,
   rumsformerna och dekoren. Allt är byggt; del B och C väntar.
+- [docs/miljoerna-b.md](docs/miljoerna-b.md): miljöerna, del B: vattnet,
+  klyftorna och skenet, terräng med egna regler. Vattnet är byggt;
+  klyftorna och skenet väntar.

@@ -24,10 +24,16 @@ const (
 	rutaRas    byte = '%' // en rasad port
 	rutaGaller byte = '=' // en port låst från andra sidan
 	rutaDold   byte = '?' // en gömd port, som ser ut som vägg
+	rutaGrunt  byte = '~' // grunt vatten, där ett steg tar dubbelt så lång tid
+	rutaDjupt  byte = 'w' // djupt vatten, som man inte kan gå i men ser över
 )
 
 // gangbar är sant för en ruta man kan stå på.
-func gangbar(r byte) bool { return r == rutaGolv || r == rutaTrappa }
+func gangbar(r byte) bool { return r == rutaGolv || r == rutaTrappa || r == rutaGrunt }
+
+// IVatten är sant när rutan är grunt vatten, där ett steg tar dubbelt så
+// lång tid (docs/miljoerna-b.md).
+func (dj *Djup) IVatten(x, y int) bool { return dj.Ruta(x, y) == rutaGrunt }
 
 // Sorterna av chunks.
 const (
@@ -471,6 +477,8 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	}
 	if ingang {
 		b.satt(n/2, n/2, rutaTrappa)
+	} else {
+		dj.lagVatten(b, t, punkter)
 	}
 	losa := dj.losaFacklor(b, cx, cy)
 	c := &Chunk{

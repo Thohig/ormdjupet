@@ -342,7 +342,7 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 // stegaVarelse tar ett steg mot målet, om det är dags och rutan är fri.
 // Bredvid den den jagar stannar den.
 func (w *vandring) stegaVarelse(e *varelse, t *Varelsetyp, takt int, d *Data) {
-	if e.Mal == nil || takt-e.Steg < d.takter(t.StegSek) {
+	if e.Mal == nil || takt-e.Steg < w.varelsensSteg(e, t, d) {
 		return
 	}
 	har := [2]int{e.X, e.Y}
@@ -396,7 +396,7 @@ func (l *lobby) syndaVarelser(jag *vandrare, takt int) []varelsevy {
 			continue
 		}
 		if t := l.data.varelsetyp(e.Typ); t != nil {
-			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.data.takter(t.StegSek), e.Liv, t.Liv, e.Slag, e.Traffad, e.Dog})
+			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.vand.varelsensSteg(e, t, l.data), e.Liv, t.Liv, e.Slag, e.Traffad, e.Dog})
 		}
 	}
 	return ut
@@ -437,4 +437,14 @@ func (d *Data) varelseText(typ, slag string, nr int) string {
 		return ""
 	}
 	return rader[nr%len(rader)]
+}
+
+// varelsensSteg är hur många takter varelsens senaste steg tar: dubbelt
+// så många när den står i grunt vatten (terrang.go).
+func (w *vandring) varelsensSteg(e *varelse, t *Varelsetyp, d *Data) int {
+	s := d.takter(t.StegSek)
+	if w.djup.IVatten(e.X, e.Y) {
+		s *= 2
+	}
+	return s
 }

@@ -20,7 +20,8 @@ const F = P.farger;
 // bildpunkter per ruta i chunkarnas bläckbilder.
 const PPR = 8;
 
-const golv = (t: string) => t === "." || t === "<";
+// golv är det öppna, där murarnas streck slutar: golvet och vattnet.
+const golv = (t: string) => t === "." || t === "<" || t === "~" || t === "w";
 
 // hash ger ett tal 0–1 från läget, så att samma mur darrar likadant varje
 // gång.
@@ -450,6 +451,18 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
       const t = c.rutor[y * n + x];
       g.globalAlpha = sett ? 1 : 0.55;
       if (golv(t)) g.fillRect(x * PPR, y * PPR, PPR, PPR);
+    }
+  }
+  // Vattnet som en blå lavering ovanpå, tätare där det är djupt.
+  g.fillStyle = F.vatten;
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const t = c.rutor[y * n + x];
+      if (t !== "~" && t !== "w") continue;
+      const sett = m.harSett(ox + x, oy + y);
+      if (!sett && !m.harAvritat(ox + x, oy + y)) continue;
+      g.globalAlpha = (t === "w" ? 0.9 : 0.55) * (sett ? 1 : 0.55);
+      g.fillRect(x * PPR, y * PPR, PPR, PPR);
     }
   }
   g.globalAlpha = 1;

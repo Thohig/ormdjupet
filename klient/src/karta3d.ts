@@ -36,11 +36,11 @@ const K = kartan.kartan;
 const SPAR_OPACITET = [0.85, 0.62, 0.4, 0.2];
 const H = K.murhojd;
 
-// golv är sant för en ruta man kan stå på.
-const golv = (t: string) => t === "." || t === "<";
-// oppen är sant för en ruta som inte är mur eller berg: golv och de
-// stängda portarna, som står på golvet.
-const oppen = (t: string) => golv(t) || t === "%" || t === "=";
+// golv är sant för en ruta man kan stå på, också grunt vatten.
+const golv = (t: string) => t === "." || t === "<" || t === "~";
+// oppen är sant för en ruta som inte är mur eller berg: golv, djupt vatten
+// och de stängda portarna, som står på golvet.
+const oppen = (t: string) => golv(t) || t === "w" || t === "%" || t === "=";
 
 // Hållen en fackla vetter åt (djupet.go).
 const SODER = 0;
@@ -443,6 +443,8 @@ export class Karta3d implements Kartvy {
     const tema = c.tema in TEMAN ? c.tema : FORSTA_TEMAT;
     const ox = c.cx * n, oz = c.cy * n;
     const b: Record<Del, Byggare> = { golv: new Byggare(), mur: new Byggare(), murtopp: new Byggare(), berg: new Byggare() };
+    // Vattnet ligger som en yta strax över golvet (docs/miljoerna-b.md).
+    const vatten = { "~": new Byggare(), w: new Byggare() };
     const extra: THREE.BufferGeometry[] = []; // ras
     const galler: THREE.BufferGeometry[] = [];
     const grupp = new THREE.Group();
@@ -454,6 +456,7 @@ export class Karta3d implements Kartvy {
         const x = ox + lx, z = oz + ly;
         if (oppen(t)) {
           b.golv.fyr([[x, 0, z], [x + 1, 0, z], [x + 1, 0, z + 1], [x, 0, z + 1]], 0, 1, 0);
+          if (t === "~" || t === "w") vatten[t].fyr([[x, 0.04, z], [x + 1, 0.04, z], [x + 1, 0.04, z + 1], [x, 0.04, z + 1]], 0, 1, 0);
           if (t === "%") extra.push(...ras(x, z));
           if (t === "=") galler.push(...gallret(x, z, lx === 0 || lx === n - 1));
           if (t === "<") {
@@ -487,6 +490,14 @@ export class Karta3d implements Kartvy {
       m.userData.egen = true;
       m.receiveShadow = del !== "berg";
       m.castShadow = del === "mur";
+      grupp.add(m);
+    }
+    for (const [t, byg] of Object.entries(vatten)) {
+      const g = byg.geometri();
+      if (!g) continue;
+      const m = new THREE.Mesh(g, this.vatten(t === "w"));
+      m.userData.egen = true;
+      m.receiveShadow = true;
       grupp.add(m);
     }
     if (extra.length) {
@@ -557,6 +568,25 @@ export class Karta3d implements Kartvy {
   // facklansPlats är var en fackla på muren (x, z) sitter, åt hållet.
   private facklansPlats(x: number, z: number, hall: number): THREE.Vector3 {
     return hall === SODER ? new THREE.Vector3(x + 0.5, H * 0.82, z + 1.06) : new THREE.Vector3(x + 1.06, H * 0.82, z + 0.5);
+  }
+
+  // vatten är vattnets yta: grunt och genomskinligt, eller djupt och
+  // mörkt, med sikten som murarna.
+  private vatten(djupt: boolean): THREE.Material {
+    const namn = djupt ? "vatten-djupt" : "vatten-grunt";
+    let m = this.material.get(namn);
+    if (!m) {
+      const lm = new THREE.MeshLambertMaterial({
+        color: djupt ? K.farger.vatten.djupt : K.farger.vatten.grunt,
+        transparent: true,
+        opacity: djupt ? 0.92 : 0.6,
+        depthWrite: false,
+      });
+      skugga(lm, { uniforms: this.ljusbild, fragmentHuvud: SIKT_HUVUD, sist: siktKod(true), nyckel: "vatten" });
+      m = lm;
+      this.material.set(namn, m);
+    }
+    return m;
   }
 
   private enkel(namn: string, farg: string): THREE.Material {

@@ -24,7 +24,7 @@
       "varv": 5,
       "minsta_grotta": 12
     },
-    "_teman": "Temana (teman.go, docs/miljoerna.md): djupets karaktär i ett område. Djupet delas i trakter om trakt × trakt chunks; varje trakt lottar en mittpunkt och ett tema med vikterna för avståndet från närmaste ingång, och en chunk får temat från den närmaste mittpunkten. Ingångarna har alltid det första temat. chunks är hur ofta salar och grottor lottas inom temat, salar och grottor de siffror som skiljer sig från djupets ovan, former hur ofta varje rumsform lottas (rektangel, rund, kors, pelare, nischer, orter), dekor hur många saker per chunk och vilka, och varelser en faktor på varelsetypernas vikter. Hur temana ser ut står i kartan.json, och namnen i spelarsidan.json (tema_<id>).",
+    "_teman": "Temana (teman.go, docs/miljoerna.md): djupets karaktär i ett område. Djupet delas i trakter om trakt × trakt chunks; varje trakt lottar en mittpunkt och ett tema med vikterna för avståndet från närmaste ingång, och en chunk får temat från den närmaste mittpunkten. Ingångarna har alltid det första temat. chunks är hur ofta salar och grottor lottas inom temat, salar och grottor de siffror som skiljer sig från djupets ovan, former hur ofta varje rumsform lottas (rektangel, rund, kors, pelare, nischer, orter), dekor hur många saker per chunk och vilka, varelser en faktor på varelsetypernas vikter, och terrang det som ändrar hur man rör sig (terrang.go, docs/miljoerna-b.md): vatten är chansen för tjärnar i en chunk, hur många och hur stora i rutor, grunda vid kanten och djupa i mitten. Hur temana ser ut står i kartan.json, och namnen i spelarsidan.json (tema_<id>).",
     "trakt": 3,
     "teman": [
       {
@@ -58,7 +58,8 @@
         "chunks": { "salar": 0, "grottor": 1 },
         "former": {},
         "dekor": { "antal": [6, 12], "typer": { "droppsten": 4, "spillror": 2, "ben": 1 } },
-        "varelser": { "krypare": 2 }
+        "varelser": { "krypare": 2 },
+        "terrang": { "vatten": { "chans": 0.6, "tjarnar": [1, 2], "storlek": [20, 70] } }
       },
       {
         "id": "svampdjupet",
@@ -67,7 +68,8 @@
         "grottor": { "vagg_fran_borjan": 0.42, "minsta_grotta": 20 },
         "former": {},
         "dekor": { "antal": [10, 18], "typer": { "svamp": 5, "jattesvamp": 3, "rotter": 3 } },
-        "varelser": { "yngel": 3, "krypare": 2 }
+        "varelser": { "yngel": 3, "krypare": 2 },
+        "terrang": { "vatten": { "chans": 0.35, "tjarnar": [1, 2], "storlek": [12, 40] } }
       }
     ],
     "_dekortyper": "Dekoren, som bara syns (teman.go, klient/src/dekor.ts). En låg sak ligger på golvet intill en mur, en hög står mot en mur som vetter mot kameran.",

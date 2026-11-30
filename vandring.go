@@ -501,7 +501,13 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 		tps *= 2
 	}
 	tps += v.extraTakter(d) // den som bär för mycket
-	if v.Uppe || v.Dod || takt < v.FastTill || takt-v.Steg < tps {
+	// I grunt vatten tar steget dubbelt så lång tid: steget dit glider
+	// långsamt, och nästa får vänta lika länge (terrang.go).
+	vantar := tps
+	if w.djup.IVatten(v.X, v.Y) {
+		vantar *= 2
+	}
+	if v.Uppe || v.Dod || takt < v.FastTill || takt-v.Steg < vantar {
 		return nil
 	}
 	x, y, ska := w.nastaRuta(v)
@@ -519,6 +525,9 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 	}
 	w.flytta(v, x, y, takt)
 	v.StegTakter = tps
+	if w.djup.IVatten(x, y) {
+		v.StegTakter *= 2
+	}
 	return nil
 }
 
@@ -546,7 +555,7 @@ func (w *vandring) flytta(v *vandrare, x, y, takt int) {
 	v.FranX, v.FranY = v.X, v.Y
 	v.X, v.Y = x, y
 	v.Steg = takt
-	v.laggSpar(takt)
+	v.laggSpar(takt, w.djup)
 	v.laggVag(takt)
 	v.LangstBort = max(v.LangstBort, avstand([2]int{x, y}, v.Ingang))
 	if len(v.vag) > 0 && v.vag[0] == [2]int{x, y} {
@@ -867,6 +876,9 @@ func (dj *Djup) vagenUndvik(a, b [2]int, undvik func([2]int) bool) ([][2]int, bo
 				continue
 			}
 			ny := kostnad[p] + 1
+			if dj.IVatten(q[0], q[1]) {
+				ny++ // grunt vatten tar dubbelt så lång tid
+			}
 			if g, sett := kostnad[q]; sett && g <= ny {
 				continue
 			}

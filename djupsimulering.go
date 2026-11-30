@@ -16,7 +16,9 @@ type djupresultat struct {
 	vag     int            // kortaste vägen mellan ingångarna i rutor, -1 utan väg inom området
 	golv    float64        // andel golv
 	teman   map[string]int // chunks i varje tema
-	grottor float64        // andel chunks som är grottor
+	vatten  float64        // andel av rutorna man kan gå på som är grunt vatten, och djupt räknat på samma sätt
+	djupt   float64
+	grottor float64 // andel chunks som är grottor
 }
 
 // simuleraDjupet bygger djupet för antal frön från fro och skriver
@@ -35,7 +37,7 @@ func simuleraDjupet(d *Djupdata, mote string, antal int, fro uint64, rader int, 
 	fmt.Fprintf(ut, "%d frön från %d, mötesläget %s, %d rader åt varje håll.\n", antal, fro, mote, rader)
 	var vagar []int
 	utanVag := 0
-	golv, grottor := 0.0, 0.0
+	golv, grottor, vatten, djupt := 0.0, 0.0, 0.0, 0.0
 	teman := map[string]int{}
 	for _, r := range res {
 		for t, a := range r.teman {
@@ -48,9 +50,12 @@ func simuleraDjupet(d *Djupdata, mote string, antal int, fro uint64, rader int, 
 		}
 		golv += r.golv
 		grottor += r.grottor
+		vatten += r.vatten
+		djupt += r.djupt
 	}
 	fmt.Fprintf(ut, "Väg mellan ingångarna: %d av %d. %s rutor.\n", len(vagar), antal, spann(vagar))
 	fmt.Fprintf(ut, "Golv: %.0f %% av rutorna. Grottor: %.0f %% av chunkarna.\n", 100*golv/float64(antal), 100*grottor/float64(antal))
+	fmt.Fprintf(ut, "Grunt vatten: %.1f %% av golvet, djupt %.1f %%.\n", 100*vatten/float64(antal), 100*djupt/float64(antal))
 	fmt.Fprintf(ut, "Chunkarna i varje tema: %s.\n", andelar(teman, d.Teman))
 	fmt.Fprintf(ut, "En chunk tar %.0f µs att bygga, sökningen inräknad.\n", float64(tid.Microseconds())/float64(max(1, chunks)))
 }
@@ -68,7 +73,7 @@ func spann(v []int) string {
 func (dj *Djup) matt(rader int) djupresultat {
 	cx0, cy0, cx1, cy1 := dj.kartomrade(rader)
 	r := djupresultat{teman: map[string]int{}}
-	golv, alla, grottor, chunks := 0, 0, 0, 0
+	golv, alla, grottor, chunks, vatten, djupt := 0, 0, 0, 0, 0, 0
 	for cy := cy0; cy <= cy1; cy++ {
 		for cx := cx0; cx <= cx1; cx++ {
 			c := dj.Chunk(cx, cy)
@@ -82,10 +87,18 @@ func (dj *Djup) matt(rader int) djupresultat {
 				if gangbar(v) {
 					golv++
 				}
+				switch v {
+				case rutaGrunt:
+					vatten++
+				case rutaDjupt:
+					djupt++
+				}
 			}
 		}
 	}
 	r.golv = float64(golv) / float64(alla)
+	r.vatten = float64(vatten) / float64(max(1, golv))
+	r.djupt = float64(djupt) / float64(max(1, golv))
 	r.grottor = float64(grottor) / float64(chunks)
 	a, b := dj.Ingang(0), dj.Ingang(1)
 	r.vag = dj.vaglangd(a, b, cx0*dj.n, cy0*dj.n, (cx1+1)*dj.n-1, (cy1+1)*dj.n-1)

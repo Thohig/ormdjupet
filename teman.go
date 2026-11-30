@@ -42,6 +42,8 @@ type Temadata struct {
 	// Varelser är en faktor på varelsetypernas vikter; saknas en typ är
 	// faktorn 1.
 	Varelser map[string]float64 `json:"varelser,omitempty"`
+	// Terrang är det som ändrar hur man rör sig (terrang.go).
+	Terrang Terrangdata `json:"terrang"`
 }
 
 // Temavikt är hur ofta ett tema lottas från Fran chunks från ingången.
@@ -430,6 +432,7 @@ func (d *Djupdata) kontrolleraTeman(k *grund.Kontroll, par func(string, [2]int, 
 				k.Fel(fil, "%s.varelser.%s ska vara 0 eller mer", namn, typ)
 			}
 		}
+		t.Terrang.kontrollera(k, namn, par)
 	}
 	for a := range 30 {
 		summa := 0.0
