@@ -198,8 +198,10 @@ type vandrare struct {
 	aiUndvik    [][2]int
 	aiVantaTill int
 	aiFoljaTill int
-	// aiProvatGe är föremålen AI:n har prövat att ge (gavor.go).
+	// aiProvatGe är föremålen AI:n har prövat att ge (gavor.go), och
+	// aiDelad de delade punkterna den har tryckt på (delade.go).
 	aiProvatGe []int
+	aiDelad    [][2]int
 	aiHorde    int // det senaste ljudet AI:n har hört
 	// aiVidSchaktet är takten då AI:n kom fram till ljusschaktet och
 	// började vänta på den andra (natten.go).
@@ -248,9 +250,11 @@ type vandring struct {
 	Oppnade   [][2]int        `json:"oppnade,omitempty"`
 	// Mitt är det som krönikan säger mitt emellan och som inte räknas ut i
 	// slutet: skålen, medaljongen, de delade händelserna och väckelsen.
-	Mitt    []kronhandelse `json:"mitt,omitempty"`
-	nastaID int
-	djup    *Djup
+	Mitt []kronhandelse `json:"mitt,omitempty"`
+	// Torrlagda är chunkarna där en sluss har sänkt vattnet (delade.go).
+	Torrlagda [][2]int `json:"torrlagda,omitempty"`
+	nastaID   int
+	djup      *Djup
 	// utanSpar stänger av att AI:n följer spår, för simuleringen.
 	utanSpar bool
 }
@@ -295,6 +299,9 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup.handelser = &d.Handelser
 	for _, q := range w.Oppnade {
 		w.djup.oppna(q)
+	}
+	for _, c := range w.Torrlagda {
+		w.djup.torrlagg(c)
 	}
 	w.djup.fallor = &d.Fallor
 	w.djup.foremal = &d.Foremal
@@ -754,6 +761,10 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	}
 	// Ett föremål bredvid tar den, om det inte gör den för tung.
 	if o := w.aiTaForemal(v, d); o != "" {
+		return o
+	}
+	// En delad punkt nära trycker den på (delade.go).
+	if o := w.aiDelad(v, d); o != "" {
 		return o
 	}
 	if v.AIHem {

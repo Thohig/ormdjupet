@@ -89,6 +89,9 @@ type loggrad struct {
 	Natt     string `json:"natt,omitempty"`
 	Handelse string `json:"handelse,omitempty"`
 	Sen      bool   `json:"sen,omitempty"`
+	// Andra är sant för raden den andra får av en delad händelse
+	// (delade.go).
+	Andra bool `json:"andra,omitempty"`
 	// Ljud är ett ljud genom väggarna, med hållet och avståndet.
 	Ljud string `json:"ljud,omitempty"`
 	Hall string `json:"hall,omitempty"`
@@ -552,6 +555,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 				if l.vand.borjaOppna(v, takt, l.data) {
 				} else if _, vagg := l.vand.vaggfackla(v); vagg && l.taVaggfackla(v) {
 					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
+				} else if l.delad(k, p, v) {
 				} else if l.borjaDyrka(p.Nr, v, takt) {
 				} else if !l.taTillbaka(p.Nr, v) {
 					if l.vand.sattUpp(p.Nr, v, takt, l.data) {

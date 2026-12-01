@@ -119,7 +119,13 @@
       "verktyg": { "hog": false },
       "mogel": { "hog": true },
       "puffboll": { "hog": false },
-      "jatterot": { "hog": true }
+      "jatterot": { "hog": true },
+      "spak": { "hog": false },
+      "klocka": { "hog": false },
+      "sluss": { "hog": false },
+      "eldskal": { "hog": false },
+      "brunn": { "hog": false },
+      "spegel": { "hog": false }
     },
     "_motet": "Mötesläget som spelledaren väljer (docs/oppet-djup.md): ingangar_avstand är hur många chunks isär ingångarna ligger öst–väst, och ingangar_rader hur många chunkrader isär norr–söder, båda lottade mellan lägst och högst.",
     "motet": {

@@ -50,15 +50,21 @@ type Handelsetyp struct {
 	TextSen  string   `json:"text_sen,omitempty"`
 	Minus    int      `json:"minus,omitempty"`
 	Sekunder float64  `json:"sekunder,omitempty"`
+	// En delad händelse (delade.go): verkan hos den andra, dekoren som
+	// står på punkten, spelkortets motiv och raden den andra får.
+	Verkan    string `json:"verkan,omitempty"`
+	Dekor     string `json:"dekor,omitempty"`
+	Bild      string `json:"bild,omitempty"`
+	TextAndra string `json:"text_andra,omitempty"`
 }
 
 // handelsesorter är sorterna koden kan.
-var handelsesorter = []string{"rad", "spar", "riktning", "sikt", "port"}
+var handelsesorter = []string{"rad", "spar", "riktning", "sikt", "port", "delad"}
 
 // handelseljud är ljuden sidan kan spela för en händelse (ljuden.ts).
 var handelseljud = []string{"damm", "eko", "knak", "vagn", "droppe", "klang", "puff", "vag", "ras"}
 
-func (d *Handelsedata) kontrollera(k *grund.Kontroll, dj *Djupdata) {
+func (d *Handelsedata) kontrollera(k *grund.Kontroll, dj *Djupdata, motiv []string) {
 	const fil = "handelser.json"
 	if d.Chans < 0 || d.Chans > 1 || d.MinSek < 0 || d.MinSek > 600 || d.NattRadie < 0 || d.NattRadie > 10 {
 		k.Fel(fil, "chans ska vara 0–1, min_sekunder 0–600 och natt_radie 0–10")
@@ -83,6 +89,12 @@ func (d *Handelsedata) kontrollera(k *grund.Kontroll, dj *Djupdata) {
 		}
 		if t.Sort == "sikt" && (t.Minus < 1 || t.Minus > 8 || t.Sekunder <= 0 || t.Sekunder > 120) {
 			k.Fel(fil, "%s: minus ska vara 1–8 och sekunder över 0 och högst 120", t.ID)
+		}
+		if t.Sort == "delad" {
+			_, dekor := dj.Dekortyper[t.Dekor]
+			if !slices.Contains(deladeVerkningar, t.Verkan) || !dekor || dj.Dekortyper[t.Dekor].Hog || t.TextAndra == "" || !slices.Contains(motiv, t.Bild) {
+				k.Fel(fil, "%s: en delad händelse behöver en verkan av %v, en låg dekor, ett motiv och text_andra", t.ID, deladeVerkningar)
+			}
 		}
 		if t.Sort == "riktning" && !strings.Contains(t.Text, "{hall}") {
 			k.Fel(fil, "%s: en riktning behöver {hall} i texten", t.ID)
@@ -189,7 +201,7 @@ func (l *lobby) handelserna(k *grund.Kvall) {
 					p := [2]int{bx*n + h.X, by*n + h.Y}
 					nyckel := chunkNyckel(p[0], p[1])
 					t := d.typ(h.Typ)
-					if t == nil || w.Handelser[nyckel] {
+					if t == nil || w.Handelser[nyckel] || t.Sort == "delad" {
 						continue
 					}
 					radie := t.Radie
@@ -328,6 +340,9 @@ func (d *Data) handelseText(r loggrad) string {
 	text := t.Text
 	if r.Sen && t.TextSen != "" {
 		text = t.TextSen
+	}
+	if r.Andra {
+		text = t.TextAndra
 	}
 	if r.Hall != "" {
 		key := "hall_" + r.Hall

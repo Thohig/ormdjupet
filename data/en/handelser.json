@@ -15,7 +15,13 @@
       {"id": "mycelet", "text": "The mycelium glows faintly where someone has walked."},
       {"id": "vagen", "text": "The fungi go dark and light again, in a wave through the cave, like a breath.", "text_sen": "The fungi go dark in a wave and slowly light again, like a deep breath."},
       {"id": "gravstenen", "text": "A gravestone in the wall slides aside with a scrape. Behind it runs a passage."},
-      {"id": "rotterna_drar", "text": "The roots in the wall draw back, slowly, and leave an opening behind."}
+      {"id": "rotterna_drar", "text": "The roots in the wall draw back, slowly, and leave an opening behind."},
+      {"id": "spaken", "text": "You pull the lever. Far away a chain rattles, and then it is quiet.", "text_andra": "Somewhere a chain rattles, and near you a way that was closed opens."},
+      {"id": "klockan", "text": "You ring the bell. It carries far, and something in the dark moves towards you.", "text_andra": "A bell rings far away. Now you know where someone is."},
+      {"id": "slussen", "text": "You open the sluice. The water rushes away through a passage you cannot see.", "text_andra": "The water around you sinks, as if someone had pulled a plug."},
+      {"id": "eldskalen", "text": "You light the brazier. It flares up high, and the warmth reaches far.", "text_andra": "Your torch flares up, as if someone far away had lit a fire for you."},
+      {"id": "brunnen", "text": "You drop what you took last into the well. It splashes far, far down.", "text_andra": "Something drips, and something that was not yours lies in your backpack."},
+      {"id": "spegeln", "text": "In the mirror you see passages you have never walked, and someone walking there.", "text_andra": "It feels as if someone is watching you. Your parchment fills with passages you have not walked."}
     ]
   }
 }

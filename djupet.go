@@ -551,6 +551,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	c.Plats = plats
 	c.Uppgang = uppgang
 	c.Handelser = dj.lottaHandelse(b, t.ID)
+	c.Dekor = append(c.Dekor, dj.handelsensDekor(c.Handelser)...)
 	return c
 }
 

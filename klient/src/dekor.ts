@@ -424,6 +424,85 @@ const typer: Record<string, (d: Delar, s: () => number) => void> = {
       lagg(d, 0, g);
     }
   },
+  // De delade händelsernas saker (docs/delade.md): de står mitt på rutan
+  // så att man ser att man kan gå fram till dem.
+  spak(d) {
+    const fot = new THREE.BoxGeometry(0.34, 0.12, 0.24);
+    fot.translate(0, 0.06, 0);
+    lagg(d, 0, fot);
+    const arm = new THREE.CylinderGeometry(0.025, 0.03, 0.6, 6);
+    arm.rotateZ(-0.5);
+    arm.translate(0.14, 0.38, 0);
+    lagg(d, 1, arm);
+    const knopp = new THREE.SphereGeometry(0.05, 6, 5);
+    knopp.translate(0.28, 0.64, 0);
+    lagg(d, 0, knopp);
+  },
+  klocka(d) {
+    for (const x of [-0.25, 0.25]) {
+      const stolpe = new THREE.BoxGeometry(0.06, 0.8, 0.06);
+      stolpe.translate(x, 0.4, 0);
+      lagg(d, 1, stolpe);
+    }
+    const bjalke = new THREE.BoxGeometry(0.6, 0.06, 0.08);
+    bjalke.translate(0, 0.8, 0);
+    lagg(d, 1, bjalke);
+    const klocka = new THREE.CylinderGeometry(0.08, 0.16, 0.24, 9, 1, true);
+    klocka.translate(0, 0.62, 0);
+    lagg(d, 0, klocka);
+  },
+  sluss(d) {
+    const ram = new THREE.BoxGeometry(0.5, 0.5, 0.1);
+    ram.translate(0, 0.25, 0);
+    lagg(d, 0, ram);
+    const ratt = new THREE.TorusGeometry(0.12, 0.02, 5, 12);
+    ratt.translate(0, 0.62, 0.02);
+    lagg(d, 1, ratt);
+    const axel = new THREE.CylinderGeometry(0.02, 0.02, 0.14, 5);
+    axel.translate(0, 0.55, 0);
+    lagg(d, 1, axel);
+  },
+  eldskal(d) {
+    const skal = new THREE.CylinderGeometry(0.24, 0.12, 0.14, 10);
+    skal.translate(0, 0.42, 0);
+    lagg(d, 0, skal);
+    const fot = new THREE.CylinderGeometry(0.04, 0.1, 0.36, 6);
+    fot.translate(0, 0.18, 0);
+    lagg(d, 0, fot);
+    const glod = new THREE.CylinderGeometry(0.2, 0.2, 0.02, 10);
+    glod.translate(0, 0.49, 0);
+    lagg(d, 1, glod);
+  },
+  brunn(d) {
+    const rand = new THREE.TorusGeometry(0.28, 0.07, 6, 14);
+    rand.rotateX(Math.PI / 2);
+    rand.translate(0, 0.22, 0);
+    lagg(d, 0, rand);
+    const mur = new THREE.CylinderGeometry(0.3, 0.32, 0.22, 14, 1, true);
+    mur.translate(0, 0.11, 0);
+    lagg(d, 0, mur);
+    for (const x of [-0.3, 0.3]) {
+      const stolpe = new THREE.BoxGeometry(0.05, 0.6, 0.05);
+      stolpe.translate(x, 0.5, 0);
+      lagg(d, 1, stolpe);
+    }
+    const tak = new THREE.BoxGeometry(0.7, 0.05, 0.1);
+    tak.translate(0, 0.8, 0);
+    lagg(d, 1, tak);
+  },
+  spegel(d) {
+    const ram = new THREE.TorusGeometry(0.2, 0.04, 6, 16);
+    ram.scale(1, 1.4, 1);
+    ram.translate(0, 0.5, 0);
+    lagg(d, 0, ram);
+    const glas = new THREE.CircleGeometry(0.19, 16);
+    glas.scale(1, 1.4, 1);
+    glas.translate(0, 0.5, 0.01);
+    lagg(d, 1, glas);
+    const fot = new THREE.BoxGeometry(0.3, 0.1, 0.16);
+    fot.translate(0, 0.05, 0);
+    lagg(d, 0, fot);
+  },
 };
 
 // dekorDelar bygger saken d i chunken med origo (ox, oz) och lägger formerna

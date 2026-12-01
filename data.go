@@ -110,7 +110,7 @@ type Namndata struct {
 var oversattning = grund.Oversattningsregler{
 	Kod: func(s string) bool {
 		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") || strings.HasPrefix(s, ".djupet.uppgangar.") ||
-			strings.HasPrefix(s, ".handelser.typer[") && !strings.HasSuffix(s, "].text") && !strings.HasSuffix(s, "].text_sen") ||
+			strings.HasPrefix(s, ".handelser.typer[") && !strings.HasSuffix(s, "].text") && !strings.HasSuffix(s, "].text_sen") && !strings.HasSuffix(s, "].text_andra") ||
 			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden")) ||
 			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id") ||
 			strings.HasPrefix(s, ".spelkort.") || strings.HasPrefix(s, ".kronikan.") ||
@@ -270,7 +270,7 @@ func (d *Data) kontrollera() error {
 	d.Stamningen.kontrollera(&k)
 	d.Natten.kontrollera(&k)
 	d.Rummen.kontrollera(&k, &d.Djupet)
-	d.Handelser.kontrollera(&k, &d.Djupet)
+	d.Handelser.kontrollera(&k, &d.Djupet, d.Spelkort.Motiv)
 	d.Platser.kontrollera(&k, &d.Djupet)
 	d.Kartan.kontrollera(&k, d.Spelarsidan)
 	d.Sikten.kontrollera(&k)
