@@ -245,6 +245,8 @@ senare steg fylls i när stegen byggs.
   mellan ingångarna (`kantPoang`), och vänder hem när
   facklorna inte räcker eller efter personlighetens `langst_bort` rutor.
   Den som **flyr** går ut igen efter vilan, högst `ut_igen` gånger.
+  Den följer inte den andras spår strax efter att ha sett henom, och när
+  två AI-vandrare möts går den med lägst plats först och den andra följer.
   `-simulera 200 -ai 2` mäter hur ofta två AI-vandrare möts.
 - **den platta kartan** (`klient/src/platt.ts`): djupet platt ovanifrån,
   bara när WebGL saknas. `go run . -karta` ritar djupet som en bild och

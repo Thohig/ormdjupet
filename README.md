@@ -46,7 +46,17 @@ egen plan i `docs/`. Det här är byggt:
   det gryr blir kvar,
 - och rumsrollerna, varianterna och händelserna
   ([rummen.md](docs/rummen.md)): rum med ett syfte och sin inredning,
-  grottor av olika slag, och små saker djupet gör när man är nära.
+  grottor av olika slag, och små saker djupet gör när man är nära,
+- fler föremål och drycker ([fler-foremal.md](docs/fler-foremal.md)):
+  föremål som vänder efter dånet, djupet eller tiden, förbannelser som
+  den andra lyfter av, gåvor som ger mer, dyrkar, en klätterkrok och sju
+  drycker,
+- delade händelser ([delade.md](docs/delade.md)): en spak, en klocka, en
+  sluss, en eldskål, en brunn och en spegel som hjälper den andra långt
+  bort,
+- och väckelsen ([vackelsen.md](docs/vackelsen.md)): den dödas låga bärs
+  bort av en lågbärare, den döda är ett irrbloss så länge den brinner, och
+  den som bär lågan tillbaka väcker henom.
 
 Alla nio stegen i förslaget är byggda, och spelet ligger på GitHub
 Pages. Idéerna för senare står i [docs/ideer.md](docs/ideer.md), och det
@@ -199,14 +209,51 @@ och knappen Ge guld; på telefonen har listan en knapp Ge. Gåvan hamnar
 direkt hos den andra, som kan släppa den om hen inte vill ha den.
 AI-kamraten ger dig det du blir bättre av. Dör någon ligger hens
 packning kvar, och fönstret säger vems den är. Krönikan berättar om
-gåvorna och vad var och en bar upp.
+gåvorna och vad var och en bar upp. Ett föremål man har fått ger ett mer
+på sitt största värde.
+
+Några föremål har egna regler, som kortet säger. Vadarstövlarna går
+fortare i vattnet, dyrkarna öppnar ett galler med F, och klätterkroken tar
+dig över en smal klyfta och blir kvar som en bro. Kristallsplittret
+klingar mot den andra. Månstenen, djupjärnet, den sovande ringen och
+tvillinglyktan **vänder**: de blir annorlunda efter dånet, längre ner,
+efter en stund på dig eller medan du ser den andra. Halva medaljongen
+blir hel vid ett möte, och den andra får den andra halvan. Den viskande
+kronan och blyhandsken är **förbannade**: de går inte att ta av själv,
+men den andra lyfter av dem om ni står bredvid varandra en stund.
+
+Drycker dricks som man tar på något: dubbelklicka, dra till dockan eller
+tryck Drick på telefonen. Läkedrycken ger ett liv, fackeloljan låter
+facklan brinna längre, ugglebrygden låter dig se i mörkret, tystnadens
+dryck gör dig svårare att se och höra, roten skyddar mot sporerna och
+svampbrygden gör något man inte vet förrän man har druckit. Vandrarnas
+skål dricker ni två ur, bredvid varandra.
+
+Här och där står en spak, en klocka, en sluss, en eldskål, en brunn
+eller en spegel. F vid den hjälper den andra långt bort, utan att hen vet
+vem: ett galler nära hen går upp, hen hör klockan och vet var du är,
+vattnet runt hen sjunker, hens fackla flammar upp, det du tog senast kommer
+upp i hens ryggsäck, eller ni ritar av varandras kartor. Det sker en gång
+vid varje, och krönikan berättar det i slutet.
+
+När någon dör och den andra är nere lämnar lågan kroppen, och en
+lågbärare bär bort den en bit. Så länge lågan brinner, fyra minuter, är
+den döda ett irrbloss som går nära den levande, syns för henom och kan
+visa vägen eller locka bort varelser. Den som fäller lågbäraren och bär
+lågan tillbaka till kroppen väcker den döda med ett liv och en tänd
+fackla; packningen ligger kvar där hen föll. Det går en gång per vandrare
+och natt, och inte efter dånet.
 
 AI-kamraten har en personlighet: den försiktiga vänder tidigt, den giriga
 går långt efter guld, och den nyfikna letar efter dig och följer dina
 spår. Spelledaren väljer den under AI-kamratens sätt på värdsidan, eller
 låter slumpen välja, och den står bredvid AI:ns namn och klass i lobbyn.
 AI:n läser dina tecken (Fara, Vänta, pilen och Hem), följer med en stund
-när ni möts, och stannar ibland och lyssnar.
+när ni möts, och stannar ibland och lyssnar. Den dricker när den behöver,
+trycker på spakarna och de andra delade sakerna den ser, och jagar
+lågbäraren och bär lågan hem till dig om du dör. Två AI-vandrare som möts
+går efter varandra, den ena först, och följer inte varandras spår medan
+de nyss har setts.
 
 När vandringen är slut står krönikan över spelarsidan: en karta med det
 ni har utforskat och var sin väg i sin färg, med där ni möttes, där vägarna
@@ -357,7 +404,9 @@ gick upp och hur långt det var till den närmaste vägen upp när AI:n
 vände, och hur många händelser som skedde och portar som öppnades. Med
 `-natt 8` går vandringarna med en natt på åtta minuter, och den skriver
 hur många som blev kvar, gick upp vid ljusschaktet och gick upp
-tillsammans. `-personlighet forsiktig,girig` väljer personligheterna för
+tillsammans. Den skriver också hur många lågor som lämnade en död, hur
+många som väcktes, och hur många delade händelser, skålar och hela
+medaljonger det blev. `-personlighet forsiktig,girig` väljer personligheterna för
 de två. Ändra siffrorna i `data/ai.json`, `data/djupet.json`,
 `data/varelser.json`, `data/strid.json` och de andra, och kör igen.
 
@@ -533,14 +582,21 @@ en sådan saknas.
   att öppna
 - `fallor.json` fällorna: hur många, vad de gör och hur gömda de är
 - `foremal.json` föremålen: tyngdgränsen, hur ofta en kista har ett,
-  och för vart och ett platsen på kroppen, tyngden, var det hittas och
-  värdena; varelsernas chans att tappa ett står i `varelser.json`
+  hur länge den andra ska stå bredvid för att lyfta en förbannelse, och
+  för vart och ett platsen på kroppen, tyngden, var det hittas, temana
+  där det är vanligare och värdena, och det som vänder, är förbannat
+  eller är en dryck; varelsernas chans att tappa ett står i
+  `varelser.json`
 - `platser.json` landmärkena: hur ofta de kommer, och för var och en
   namnet, temana, avståndet och ritningen
 - `rummen.json` rumsrollerna: hur ofta de kommer i varje tema, hur stort
   rummet ska vara, inredningen och reglerna
 - `handelser.json` händelserna: hur ofta, sorten, temana, radien, ljudet
-  och texten för var och en
+  och texten för var och en, och för de delade verkan, saken som står i
+  djupet, motivet och raden den andra får
+- `vackelsen.json` väckelsen: hur länge lågan brinner, hur långt bort
+  lågbäraren dyker upp, hur långt irrblosset får gå och ser, och hur ofta
+  det lockar en varelse
 - `natten.json` natten: längderna att välja mellan, dånet, ljusschaktet
   och hur nära i tid man går upp tillsammans
 - `stamningen.json` stämningen: introts stycken, raderna från djupet och
@@ -599,6 +655,11 @@ en sådan saknas.
   klasserna, varelserna, striden och döden, kistorna och guldet,
   fällorna, och föremålen, ryggsäcken och tyngden, `dockan.go` det man
   har på sig och `gavor.go` gåvorna
+- `drycker.go` dryckerna och det de verkar, och `verkan.go` föremålens
+  egna regler: det som vänder, förbannelserna, splittret, kroken och
+  dyrkarna
+- `delade.go` de delade händelserna, och `vackelsen.go` lågan,
+  lågbäraren, irrblosset och väckelsen
 - `vandringssimulering.go` simuleringen av vandringar (`-simulera -ai 2`)
 - `vard.go` värdsidans adresser
 - `data.go`, `namn.go`, `installningar.go` datafilerna, namnen och

@@ -2,6 +2,27 @@
 
 Nyast först.
 
+## 2026-12-01, eftermiddagen
+
+- **Fler föremål och drycker** (`docs/fler-foremal.md`). Tretton nya
+  föremål: vadarstövlar, dyrkar som öppnar galler, en fackelsköld som
+  låter facklan sitta kvar, en ugglemask, en klätterkrok som blir en bro,
+  ett kristallsplitter som klingar mot den andra, och föremål som vänder
+  efter dånet, längre ner, efter en stund på dig eller vid ett möte. Den
+  viskande kronan och blyhandsken är förbannade, och bara den andra kan
+  lyfta av dem. Ett föremål man har fått ger ett mer. Sju drycker, bland
+  dem vandrarnas skål som två dricker ur.
+- **Delade händelser** (`docs/delade.md`). En spak, en klocka, en sluss,
+  en eldskål, en brunn och en spegel står i djupet. F vid en av dem
+  hjälper den andra långt bort, och krönikan berättar det.
+- **Väckelsen** (`docs/vackelsen.md`). Den som dör lämnar sin låga, som
+  en lågbärare bär bort. Så länge den brinner är den döda ett irrbloss,
+  och den som bär lågan tillbaka till kroppen väcker henom, en gång per
+  natt.
+- **Två AI-vandrare** jagar inte längre varandras fotspår i ring när de
+  nyss har setts, och går inte fram och tillbaka mot varandra vid mötet:
+  den ena går först och den andra följer.
+
 ## 2026-12-01
 
 - **Sällskap** (`docs/sallskapet.md`). Värdsidan väljer vilka som går

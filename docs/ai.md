@@ -116,6 +116,14 @@ Varje delsteg blir en commit, och jag stannar när allt är byggt.
   stannar, lyssnar och ser sig om.
 - **Hem** får AI:n att vända om den har gått mer än halva sin väg.
 - **AI:n som tar över** en frånvarande människa står kvar, som förut.
+- **Senare (2026-12-01).** Två AI-vandrare nära varandra jagade varandras
+  färska fotspår i ring, så AI:n följer nu inte spåren eller
+  kristallernas klang de första tjugo sekunderna efter att den såg den
+  andra (`aiSparEfterMote` i `sparen.go`). Vid mötet följde båda med
+  varandra och bytte ruta om och om igen; nu går den med lägst plats
+  först, den som följer står kvar när den är inom två rutor och går
+  annars till rutan bredvid den andra. Med 30 nätter per mötesläge
+  möttes de i 54 av 90 nätter, mot 46 före.
 
 ## Frågor och förslag
 
