@@ -115,6 +115,10 @@
         "slag": "facklan",
         "bild": "slocknad"
       },
+      "laga": { "slag": "doden", "bild": "lagbararen" },
+      "laga_dod": { "slag": "doden", "bild": "irrbloss" },
+      "laga_slocknar": { "slag": "doden", "bild": "laga" },
+      "vackt": { "slag": "doden", "bild": "vackt", "stor": true },
       "doden": {
         "slag": "doden",
         "bild": "dod",

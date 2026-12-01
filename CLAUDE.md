@@ -286,6 +286,21 @@ senare steg fylls i när stegen byggs.
   eller guld (`gg:n`). AI:n ger det den andra blir bättre av. Den dödas
   hög visas som hens **packning** i kistans fönster, och krönikan säger
   vad var och en gav och **bar upp**.
+- **dryckerna** och föremålens egna regler (`drycker.go`, `verkan.go`,
+  `docs/fler-foremal.md`): en **dryck** dricks med `pa:id` och kan
+  **verka** en stund; **skålen** delas med den som står bredvid. Ett
+  föremål kan **vända** (efter dånet, djupt nere, efter en stund på sig,
+  medan man ser den andra, eller **hel** vid ett möte), vara
+  **förbannat** så att bara den andra kan **lyfta** av det, och ger +1
+  när det var en **gåva**. **Dyrkarna** öppnar ett galler och **kroken**
+  blir en bro över en klyfta.
+- **de delade händelserna** (`delade.go`, `docs/delade.md`): en
+  **spak**, **klocka**, **sluss**, **eldskål**, **brunn** eller **spegel**
+  som man trycker F vid, och som hjälper den andra långt bort.
+- **väckelsen** (`vackelsen.go`, `data/vackelsen.json`,
+  `docs/vackelsen.md`): den dödas **låga** bärs bort av en
+  **lågbärare**; den döda är ett **irrbloss** medan den brinner, och den
+  som bär lågan till **kroppen** väcker henom, en gång per natt.
 - **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång och syns sedan för båda.
@@ -431,3 +446,9 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/sallskapet.md](docs/sallskapet.md): Sällskap på värdsidan, med
   två människor, AI-kamraten, ensam eller två AI-vandrare att titta på.
   Allt är byggt.
+- [docs/fler-foremal.md](docs/fler-foremal.md): fler föremål och
+  drycker, med vändningar, förbannelser och gåvans värde. Allt är byggt.
+- [docs/delade.md](docs/delade.md): delade händelser som hjälper den
+  andra långt bort. Allt är byggt.
+- [docs/vackelsen.md](docs/vackelsen.md): väckelsen, lågan och
+  irrblosset. Allt är byggt.

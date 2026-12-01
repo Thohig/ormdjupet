@@ -611,7 +611,7 @@ func (l *lobby) viskningar(k *grund.Kvall) {
 			continue
 		}
 		for n, b := range l.vand.vandrare() {
-			if n == nr || !b.Dod || a.Viskat[n] || avstand([2]int{a.X, a.Y}, [2]int{b.X, b.Y}) > 1 {
+			if n == nr || !b.Dod || a.Viskat[n] || avstand([2]int{a.X, a.Y}, b.kropp()) > 1 {
 				continue
 			}
 			if a.Viskat == nil {

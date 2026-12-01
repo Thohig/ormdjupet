@@ -60,6 +60,17 @@
         "dor": [
           "The creature falls apart into a heap of ribs. Between them lies gold."
         ]
+      },
+      {
+        "id": "lagbararen",
+        "namn": "The Flame Bearer",
+        "kort": "something crooked carrying a flame",
+        "dyker_upp": [
+          "Something crooked slinks away into the dark, and in its hands it carries a flame that is not its own."
+        ],
+        "dor": [
+          "The flame bearer collapses, and the flame it carried stays behind, flickering on the floor."
+        ]
       }
     ]
   }

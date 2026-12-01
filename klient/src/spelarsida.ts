@@ -710,6 +710,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   let text = "";
   if (slut) text = "";
   else if (v.pausad) text = t("pausad");
+  else if (jag?.dod && jag.irr) text = t("du_ar_irrbloss");
   else if (jag?.dod) text = t("du_ar_dod");
   else if (s.oppnar) text = t("oppnar") + " " + Math.round(s.oppnar * 100) + " %";
   else if (jag?.uppe) text = t("du_ar_uppe");

@@ -82,8 +82,15 @@ func TestVandrarenDorOchPackningenLigger(t *testing.T) {
 	if h == nil || h.Guld != 30 || h.Facklor != 2 {
 		t.Fatalf("packningen: %+v", h)
 	}
+	// Medan lågan brinner är den döda ett irrbloss och kvar; sedan inte
+	// (vackelsen.go).
+	if !gor(k, func() bool { return l.ArKvar(k, k.Plats(0)) && l.vand.V[0].irrbloss() }) {
+		t.Fatal("den döda blev inget irrbloss")
+	}
+	k.Gor(func() { l.vand.V[0].LagaTill = k.Takt() })
+	takter(k, 1)
 	if gor(k, func() bool { return l.ArKvar(k, k.Plats(0)) }) {
-		t.Fatal("den döda är kvar i vandringen")
+		t.Fatal("den döda är kvar i vandringen när lågan har slocknat")
 	}
 }
 

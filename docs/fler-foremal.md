@@ -25,8 +25,7 @@ Koden kan några nya värden och tre nya egenskaper: att ett föremål
 ### Nya föremål
 
 - **Vadarstövlar** (fötterna): vatten ×0,5.
-- **Dyrkar** (bältet): dyrka 4 sekunder, Tjuven 2 (straff blir bonus,
-  `straff` för klassen).
+- **Dyrkar** (bältet): dyrka 4 sekunder.
 - **Fackelsköld** (vänster hand): försvar +1, och facklan sitter kvar
   (`lagan: true`, som lyktan).
 - **Ugglemask** (huvudet): radie −1, mörker +2.

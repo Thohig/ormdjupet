@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json", "handelser.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json", "handelser.json", "vackelsen.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -63,6 +63,7 @@ type Data struct {
 	Natten      Nattdata          `json:"natten"`
 	Rummen      Rumdata           `json:"rummen"`
 	Handelser   Handelsedata      `json:"handelser"`
+	Vackelsen   Vackelsedata      `json:"vackelsen"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -113,7 +114,7 @@ var oversattning = grund.Oversattningsregler{
 			strings.HasPrefix(s, ".handelser.typer[") && !strings.HasSuffix(s, "].text") && !strings.HasSuffix(s, "].text_sen") && !strings.HasSuffix(s, "].text_andra") ||
 			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden")) ||
 			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id") ||
-			strings.HasPrefix(s, ".spelkort.") || strings.HasPrefix(s, ".kronikan.") ||
+			strings.HasPrefix(s, ".spelkort.") || strings.HasPrefix(s, ".kronikan.") || strings.HasPrefix(s, ".vackelsen.") ||
 			strings.HasPrefix(s, ".ai.personligheter[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].klasser")) || strings.HasSuffix(s, "].bild") ||
 			strings.HasPrefix(s, ".sparen.tecken[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].glyf")) ||
 			strings.HasPrefix(s, ".platser.typer[") && !strings.HasSuffix(s, "].namn") ||
@@ -221,6 +222,9 @@ func laggTill(d, del *Data) {
 	if len(del.Handelser.Typer) > 0 {
 		d.Handelser = del.Handelser
 	}
+	if del.Vackelsen.LagaSek != 0 {
+		d.Vackelsen = del.Vackelsen
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -283,6 +287,7 @@ func (d *Data) kontrollera() error {
 	d.kontrolleraKronikan(&k)
 	d.Fallor.kontrollera(&k)
 	d.kontrolleraForemal(&k)
+	d.kontrolleraVackelsen(&k)
 	if d.Strid.Liv < 1 || d.Strid.Liv > 20 {
 		k.Fel("strid.json", "liv ska vara 1–20 (%d)", d.Strid.Liv)
 	}

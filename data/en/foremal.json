@@ -188,6 +188,11 @@
         "namn": "the walkers' toast",
         "kort": "A bottle of dark wine and two cups. It is meant for two.",
         "dryck": {"text": "Only with the other beside you: two lives each, and resting goes twice as fast for a minute."}
+      },
+      {
+        "id": "lagan",
+        "namn": "the flame",
+        "kort": "A flame that is not yours. It burns in your hand without burning, and it wants to go back."
       }
     ]
   }

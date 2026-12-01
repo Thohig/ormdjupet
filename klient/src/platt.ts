@@ -81,6 +81,9 @@ export type Vandrarvy = {
   slocknad?: boolean; // facklan brinner inte
   uppe?: boolean;
   ingang: [number, number];
+  // Irrblosset för en död vars låga brinner (vackelsen.go); x och y är då
+  // kroppen.
+  irr?: { x: number; y: number; franX: number; franY: number; steg: number; slocknar: number };
 };
 
 // Nal är en nål man har satt på pergamentet, och Senast var och när man

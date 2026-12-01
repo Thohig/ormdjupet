@@ -183,7 +183,8 @@
         "dor": [
           "Väsendet rasar ihop till en hög med revben. Mellan dem ligger guld."
         ]
-      }
+      },
+      {"id": "lagbararen", "namn": "Lågbäraren", "kort": "något krumt som bär en låga", "liv": 3, "skada": 1, "kraft": 1, "forsvar": 1, "guld": 0, "steg_sekunder": 0.6, "slag_sekunder": 1.4, "syn": 5, "jagar": 0, "vandrar": 0.6, "vikter": [{"fran": 0, "vikt": 0}], "dyker_upp": ["Något krumt smyger bort i mörkret, och i händerna bär det en låga som inte är dess egen."], "dor": ["Lågbäraren faller ihop, och lågan den bar ligger kvar och fladdrar på golvet."]}
     ]
   }
 }

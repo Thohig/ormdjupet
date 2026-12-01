@@ -92,6 +92,7 @@ func (w *vandring) dor(e *varelse, takt int, t *Varelsetyp, d *Data) {
 	if typ := w.tappar(e, t, d); typ != "" {
 		h.Foremal = []foremal{w.nyttForemal(typ)}
 	}
+	w.tappaLagan(e, h, d)
 	if h.Guld > 0 || len(h.Foremal) > 0 {
 		w.Hogar = append(w.Hogar, h)
 	}
@@ -181,6 +182,7 @@ func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare, orsak string) 
 	}
 	v.DogHall = vaderstreck(dx, dy)
 	v.Liv, v.Dod = 0, true
+	v.Kropp = &[2]int{v.X, v.Y}
 	v.Hall, v.Mal, v.vag = "", nil, nil
 	v.FranX, v.FranY = v.X, v.Y
 	v.DogTakt = k.Takt()
@@ -206,6 +208,7 @@ func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare, orsak string) 
 		l.logga("logg_dog", "namn", p.Namn)
 	}
 	l.kortUr(v, "doden", kortrad{l.data.Text("rad_doden"), "dim"})
+	l.lagan(k, nr, v)
 }
 
 // vila ger tillbaka ett liv till den som inte har stridit på en stund,

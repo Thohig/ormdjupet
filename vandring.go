@@ -142,6 +142,13 @@ type vandrare struct {
 	Avritat    map[string][]uint64 `json:"avritat,omitempty"`
 	AvritadVid int                 `json:"avritadVid,omitempty"`
 	Viskat     map[int]bool        `json:"viskat,omitempty"`
+	// Väckelsen (vackelsen.go): Kropp är där vandraren föll, Laga sant
+	// medan hens låga brinner och hen är ett irrbloss, LagaTill takten då
+	// lågan slocknar, och Vackt sant för den som redan har väckts.
+	Kropp    *[2]int `json:"kropp,omitempty"`
+	Laga     bool    `json:"laga,omitempty"`
+	LagaTill int     `json:"lagaTill,omitempty"`
+	Vackt    bool    `json:"vackt,omitempty"`
 	// DogAv är vad som dödade vandraren (v:varelse eller f:fälla), och
 	// DogHall åt vilket håll hen var på väg.
 	DogAv   string `json:"dogAv,omitempty"`
@@ -438,6 +445,9 @@ func (v *vandrare) radie(d *Data) int {
 // radieUtanSporer är hur långt facklan lyser, utan sporerna.
 func (v *vandrare) radieUtanSporer(d *Data) int {
 	s := d.Sikten
+	if v.irrbloss() {
+		return d.Vackelsen.IrrblossSikt
+	}
 	if v.Fackla <= 0 {
 		// Ugglemasken och ugglebrygden ser i mörkret (docs/fler-foremal.md).
 		return min(s.SiktMax, s.RadieSlocknad+int(d.varde(v, "morker", 0)))
@@ -685,6 +695,9 @@ func (w *vandring) flytta(v *vandrare, x, y, takt int) {
 // Den som AI:n har tagit över åt en människa stannar och väntar.
 func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	v := w.V[p.Nr]
+	if v != nil && v.irrbloss() && p.AI {
+		return w.aiIrrbloss(p.Nr, v, d)
+	}
 	if v == nil || v.Uppe || v.Dod {
 		return ""
 	}
@@ -733,6 +746,10 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	// När natten är sen, och efter dånet, går den hem (natten.go).
 	w.aiNatten(v, d, k.Takt())
 	if o := w.aiDryck(p.Nr, v, d, lag); o != "" {
+		return o
+	}
+	// Lågan till den döda, och lågbäraren (vackelsen.go).
+	if o := w.aiVackelse(p.Nr, v, d); o != "" {
 		return o
 	}
 	if o := w.aiSpar(k, p.Nr, v, d, lag); o != "" {

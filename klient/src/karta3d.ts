@@ -25,7 +25,7 @@ import { jord, konturer, kullersten, murverk, sken, skugga, stengolv } from "./g
 import { dekorDelar, uppgangFigur } from "./dekor";
 import { platsfarg } from "./farger";
 import * as M from "./modeller";
-import type { Chunkvy, Kartlage, Kartvy } from "./platt";
+import type { Chunkvy, Kartlage, Kartvy, Vandrarvy } from "./platt";
 
 // TONA är hur länge den förra och den nya siktbilden blandas, i ms.
 const TONA = 220;
@@ -166,6 +166,8 @@ export class Karta3d implements Kartvy {
   private data = new Map<string, Chunkvy>(); // "cx,cy" → chunken
   private byggda = new Map<string, Byggd>();
   private aktorer = new Map<number, Aktor>();
+  // Irrblossen, ett för varje död vars låga brinner (vackelsen.go).
+  private irrbloss = new Map<number, THREE.Group>();
   private igang = false;
   private forraBild = 0;
   private niva: number; // index i nivaer
@@ -977,6 +979,15 @@ export class Karta3d implements Kartvy {
       const modell = a.figur.grupp.userData.modell as THREE.Group | undefined;
       if (modell) modell.rotation.x = v.dod ? (Math.PI / 2.2) * Math.min(1, (takt - (v.dogTakt ?? takt)) / 6) : 0;
       a.skylt.style.opacity = v.dod ? "0.5" : "1";
+      if (v.irr) {
+        const q = this.ritaIrrbloss(v.nr, v.irr, takt, l.takterPerSteg, t);
+        if (v.nr === l.du) jag = q; // kameran följer det egna irrblosset
+      }
+    }
+    for (const [nr, g] of this.irrbloss) {
+      if (l.vandrare.some((v) => v.nr === nr && v.irr)) continue;
+      this.scene.remove(g);
+      this.irrbloss.delete(nr);
     }
     this.ritaVarelser(l, takt, t);
     this.ritaHogar(l);
@@ -1405,6 +1416,29 @@ export class Karta3d implements Kartvy {
     a.figur.grupp.rotation.y = a.vinkel;
     a.figur.steg(t, gar);
     if (a.skylt.textContent !== namn) a.skylt.textContent = namn;
+  }
+
+  // ritaIrrbloss ritar irrblosset: ett blåvitt ljus som svävar och glider
+  // mellan rutorna. Svarar med var det är.
+  private ritaIrrbloss(nr: number, irr: NonNullable<Vandrarvy["irr"]>, takt: number, tps: number, t: number): THREE.Vector3 {
+    let g = this.irrbloss.get(nr);
+    if (!g) {
+      g = new THREE.Group();
+      const karna = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), this.lysande("#dff4ff"));
+      const holje = new THREE.Mesh(
+        new THREE.SphereGeometry(0.26, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.25, depthWrite: false }),
+      );
+      const sken = new THREE.PointLight(0x9fd8ff, 1.4, 3.5, 1.6);
+      g.add(karna, holje, sken);
+      this.scene.add(g);
+      this.irrbloss.set(nr, g);
+    }
+    const f = Math.max(0, Math.min(1, (takt - irr.steg) / tps));
+    const p = new THREE.Vector3(irr.franX + (irr.x - irr.franX) * f + 0.5, 0, irr.franY + (irr.y - irr.franY) * f + 0.5);
+    g.position.set(p.x, 0.7 + Math.sin(t / 400 + nr) * 0.08, p.z);
+    g.rotation.y = t / 900;
+    return p;
   }
 
   private flyttaSkyltar() {

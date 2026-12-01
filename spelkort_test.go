@@ -70,6 +70,7 @@ func TestKortForStridOchDod(t *testing.T) {
 		e := &varelse{ID: 7, Typ: "krypare", X: v.X + 1, Y: v.Y, Liv: 1, Jagar: -1}
 		l.vand.Varelser = append(l.vand.Varelser, e)
 		l.kortVarelse(v, e, "striden", false, "", l.radLiv(v, 1))
+		v.Vackt = true // ingen väckelse, så att döden är det sista kortet
 		l.vandrarenDor(k, 0, v, "v:krypare")
 	})
 	kort := kortAv(k, l, 0)

@@ -340,6 +340,15 @@
         "tyngd": 1,
         "vikter": [{ "fran": 1, "vikt": 0.8 }],
         "dryck": {"tillsammans": true, "liv": 2, "sekunder": 60, "varden": {"vila": 0.5}, "text": "Bara med den andra bredvid: två liv var, och vilan går dubbelt så fort en minut."}
+      },
+      {
+        "id": "lagan",
+        "namn": "lågan",
+        "bild": "laga",
+        "kort": "En låga som inte är din. Den brinner i handen utan att bränna, och den vill tillbaka.",
+        "tyngd": 0,
+        "vikter": [{ "fran": 0, "vikt": 0 }],
+        "laga": true
       }
     ]
   }

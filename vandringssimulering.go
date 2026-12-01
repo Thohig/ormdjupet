@@ -48,6 +48,10 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, natt floa
 		// Föremålen de bar upp, det de hade på sig, och hur många som gick
 		// långsammare.
 		uppburna, pa, tunga, gavor := 0, 0, 0, 0
+		// Väckelserna, de delade händelserna och resten av det krönikan
+		// säger mitt emellan (docs/vackelsen.md, docs/delade.md).
+		mitt := map[string]int{}
+		laganTandes := 0
 		// Per personlighet: hur många, döda, guldet och hur långt de kom.
 		type perPers struct {
 			alla, doda   int
@@ -97,7 +101,15 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, natt floa
 				}
 			}
 			overHar := 0
+			for _, h := range l.vand.Mitt {
+				mitt[h.Typ]++
+			}
 			for _, v := range l.vand.vandrare() {
+				if v.Kropp != nil || v.Vackt {
+					if v.Vackt || v.LagaTill > 0 {
+						laganTandes++
+					}
+				}
 				for s, t := range v.AIVande {
 					vande[s] += t
 				}
@@ -212,6 +224,7 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, natt floa
 		}
 		fmt.Fprintf(ut, "\n  Guld upp per vandrare som gick upp: %s.\n", spann(guld))
 		fmt.Fprintf(ut, "  Föremål upp: %d, av dem på sig %d. Gav varandra: %d. Bar för mycket i slutet: %d av %d vandrare.\n", uppburna, pa, gavor, tunga, 2*antal)
+		fmt.Fprintf(ut, "  Lågor: %d, väckta %d. Delade händelser: %d. Skålar: %d. Hela medaljonger: %d.\n", laganTandes, mitt["vackelse"], mitt["delad"], mitt["skal"], mitt["medaljong"])
 		for _, p := range d.AI.Personligheter {
 			if pp := perP[p.ID]; pp != nil {
 				fmt.Fprintf(ut, "  %s: dog %d av %d, guld upp %s, längst bort %s.\n", storForsta(p.Namn), pp.doda, pp.alla, spann(pp.guld), spann(pp.langst))

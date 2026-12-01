@@ -341,10 +341,24 @@ type vandrarvy struct {
 	Traffad int  `json:"traffad,omitempty"`
 	// Tid är hur många takter det senaste steget tog, 0 för som vanligt.
 	Tid int `json:"tid,omitempty"`
+	// Irr är irrblosset för en död vars låga brinner (vackelsen.go); X och
+	// Y är då kroppen.
+	Irr *irrvy `json:"irr,omitempty"`
 	// Bar är det vandraren har på sig, som figuren visar, och Slocknad
 	// sant när facklan inte brinner (dockan.go).
 	Bar      []string `json:"bar,omitempty"`
 	Slocknad bool     `json:"slocknad,omitempty"`
+}
+
+// irrvy är irrblosset som sidan ritar: där det är, rutan före steget,
+// takten för steget och när lågan slocknar.
+type irrvy struct {
+	X        int `json:"x"`
+	Y        int `json:"y"`
+	FranX    int `json:"franX"`
+	FranY    int `json:"franY"`
+	Steg     int `json:"steg"`
+	Slocknar int `json:"slocknar"`
 }
 
 func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
@@ -493,7 +507,8 @@ func (l *lobby) vandrare(p *grund.Plats) *vandrare {
 
 func (l *lobby) ArKvar(_ *grund.Kvall, p *grund.Plats) bool {
 	v := l.vandrare(p)
-	return v != nil && !v.Uppe && !v.Dod
+	// Ett irrbloss är kvar och går (vackelsen.go).
+	return v != nil && !v.Uppe && (!v.Dod || v.irrbloss())
 }
 
 // forfolj håller fast vid varelsen vandraren anfaller: Magikern slår på
@@ -543,6 +558,13 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		for _, o := range onskan[p.Nr] {
 			if n, ar := tolkaNal(o); ar {
 				v.sattNal(n, l.data)
+				continue
+			}
+			if v.irrbloss() {
+				// Irrblosset går, men gör inget annat (vackelsen.go).
+				if typ, _, _, _ := tolkaOnskan(o); typ == "g" || typ == "m" || typ == "sta" {
+					v.onska(o, false)
+				}
 				continue
 			}
 			if v.Uppe || v.Dod {
@@ -616,6 +638,9 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 			}
 		}
 		if borta {
+			if v.irrbloss() {
+				l.irrblossTakt(p.Nr, v, takt)
+			}
 			continue
 		}
 		l.forfolj(k, p.Nr, v)
@@ -645,6 +670,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		l.utlos(k, p.Nr, v)
 	}
 	l.lyftForbannelser(k)
+	l.vackelsensTakt(k)
 	l.vand.minnasAndra(takt)
 	l.vand.glomSpar(takt, l.data)
 	l.vand.slocknaUppsatta(takt)
@@ -823,18 +849,27 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 		v.Ser = s.vy()
 	}
 	for n, w := range l.vand.vandrare() {
-		syns := n == nr || w.Uppe || jag.Uppe || jag.Dod || jag.ser(w.X, w.Y)
+		kropp := w.kropp()
+		syns := n == nr || w.Uppe || jag.Uppe || jag.Dod || jag.ser(kropp[0], kropp[1]) || w.irrbloss()
 		if !syns {
 			if jag.friSikt(w.X, w.Y) && w.radie(l.data) > 1 {
 				v.Sken = append(v.Sken, [2]int{w.X, w.Y})
 			}
 			continue
 		}
-		v.Vandrare = append(v.Vandrare, vandrarvy{
+		vy := vandrarvy{
 			Nr: n, Klass: w.Klass, X: w.X, Y: w.Y, FranX: w.FranX, FranY: w.FranY, Steg: w.Steg, Uppe: w.Uppe, Ingang: w.Ingang,
 			Liv: w.Liv, MaxLiv: w.MaxLiv, Dod: w.Dod, DogTakt: w.DogTakt, Slag: w.Slag, Traffad: w.Traffad, Tid: w.StegTakter,
 			Bar: w.bar(), Slocknad: w.Fackla <= 0,
-		})
+		}
+		if w.Dod {
+			// Kroppen ligger där hen föll, och irrblosset går för sig.
+			vy.X, vy.Y, vy.FranX, vy.FranY = kropp[0], kropp[1], kropp[0], kropp[1]
+			if w.irrbloss() {
+				vy.Irr = &irrvy{w.X, w.Y, w.FranX, w.FranY, w.Steg, w.LagaTill}
+			}
+		}
+		v.Vandrare = append(v.Vandrare, vy)
 	}
 	sort.Slice(v.Vandrare, func(i, j int) bool { return v.Vandrare[i].Nr < v.Vandrare[j].Nr })
 }

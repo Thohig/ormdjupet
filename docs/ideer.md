@@ -33,11 +33,12 @@ Det som är fel eller oklart i det som redan finns står i [todo.md](todo.md).
   och vatten som stiger i grottorna. De ändrar djupet under vandringen
   och stänger vägar, och skjuts upp från [rummen.md](rummen.md).
 - **Delade händelser** (2026-11-30): något den ena gör som syns hos den
-  andra, som en spak som öppnar ett galler långt bort. Skjuts upp från
-  [rummen.md](rummen.md).
+  andra, som en spak som öppnar ett galler långt bort. Byggt
+  2026-12-01 ([delade.md](delade.md)).
 - **Väckelsen** (2026-11-30): den levande kan väcka den döda, till
   exempel genom att jaga varelsen som bär den dödas låga, medan den döda
-  hjälper till som irrbloss. Får en egen plan efter [natten.md](natten.md).
+  hjälper till som irrbloss. Byggt 2026-12-01
+  ([vackelsen.md](vackelsen.md)).
 - **En hemlighet längst ner** ([forslag.md](forslag.md)), som djupets
   egen. Den är inte ormen; det är något stort som lever längst ner,
   kanske ett monster, och bestäms senare (användaren 2026-11-30).
@@ -47,13 +48,14 @@ Det som är fel eller oklart i det som redan finns står i [todo.md](todo.md).
 
 - **Föremål** ([forslag.md](forslag.md)): passiva föremål, förbannelser och
   föremål med två sidor, som vänder efter djup eller tid. Förslaget om
-  ryggsäcken och dockan står i [ryggsacken.md](ryggsacken.md).
+  ryggsäcken och dockan står i [ryggsacken.md](ryggsacken.md). Byggt
+  2026-12-01 ([fler-foremal.md](fler-foremal.md)).
 - **Ekot och golvet som vrider sig** ([varelserna.md](varelserna.md),
   fråga 5): de två fällorna som passade sämre i realtid.
 - **Fler klasser** ur Ormtornet, men bara när användaren ber om det
   (CLAUDE.md: tre genomtänkta klasser hellre än många oklara).
-- **Drycker** ([varelserna.md](varelserna.md), fråga 3): i dag läker man
-  bara genom att vila.
+- **Drycker** ([varelserna.md](varelserna.md), fråga 3): byggt
+  2026-12-01 ([fler-foremal.md](fler-foremal.md)).
 
 ## Nätet och spelarna
 

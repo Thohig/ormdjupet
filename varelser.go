@@ -191,6 +191,8 @@ type varelse struct {
 	// Sedd är de vandrare som har sett den, så att loggen bara säger till
 	// första gången.
 	Sedd map[int]bool `json:"sedd,omitempty"`
+	// Laga är den dödas plats plus ett för en lågbärare (vackelsen.go).
+	Laga int `json:"laga,omitempty"`
 }
 
 // vakna väcker varelserna i chunkarna nära vandrarna som inte har vaknat.
@@ -342,6 +344,7 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 				}
 			}
 		}
+		w.lockas(k, e, t, d)
 		w.stegaVarelse(e, t, takt, d)
 	}
 }
