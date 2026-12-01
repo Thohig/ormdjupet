@@ -100,6 +100,22 @@ Nu räknar spelet sikten för alla när vandringen börjar och i slutet av
 varje takt, så att sidan aldrig räknar om något. Simuleringens siffror
 blir lite andra en gång.
 
+Testet med klockan skilde sig först i takt 6, men det var testet: det
+gjorde takten en millisekund lång, och AI:n räknar om sekunder till
+takter med taktens längd. Med den vanliga längden är de lika.
+
+## Provat
+
+- Fröna 7, 23 och 101 med mötesläget Ofta och provnatten på två
+  minuter: simuleringen, servern och skalet ger samma avtryck i alla
+  takter (843, 805 och 812 takter).
+- `verktyg/kontroll.sh`, Go-testerna, robotarna och webbläsarprovet på
+  svenska och engelska, utan fynd.
+
+Vandringarna i provet var korta, eftersom båda AI-vandrarna gick upp
+innan natten tog slut. Dånet, ljusschaktet och gryningen är inte
+jämförda med avtrycken (todo.md).
+
 ## Frågorna
 
 1. Ska provet gå mot både den lokala servern och skalet med WebAssembly,

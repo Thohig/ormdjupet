@@ -348,6 +348,14 @@ senare steg fylls i när stegen byggs.
   samma vandring. Under vandringen drar AI:n, varelserna, striden och
   natten ur **taktslumpen** (`taktslump` i `vandring.go`), en egen per
   takt och per plats eller varelse, inte ur kvällens gemensamma slump.
+  Det en sida får räknar aldrig om något i spelet: sikten räknas när
+  vandringen börjar och efter varje takt.
+- **avtrycket** (`avtryck.go`, `docs/samma-fro.md`): ett tal för varje
+  takt i vandringen, av vandrarna och varelserna, med hela läget var
+  tionde takt. Simuleringen skriver dem (`-avtryck`), och spelledarens
+  webbläsare hämtar dem (`/spelledare/avtryck`, `window.djupetVard`).
+  **Provet av samma frö** (`verktyg/froprov.mjs`) jämför dem från
+  simuleringen, servern och skalet.
 - **tillståndet i fliken** eller **bilden**: en ögonblicksbild av
   kvällen som skalet sparar i `sessionStorage`, så att en omladdning inte
   stänger den (`grund/bild.go`). Det spelet självt vill spara lägger det i

@@ -678,7 +678,9 @@ en sådan saknas.
   dyrkarna
 - `delade.go` de delade händelserna, och `vackelsen.go` lågan,
   lågbäraren, irrblosset och väckelsen
-- `vandringssimulering.go` simuleringen av vandringar (`-simulera -ai 2`)
+- `vandringssimulering.go` simuleringen av vandringar (`-simulera -ai 2`),
+  och `avtryck.go` avtrycken av varje takt (`-avtryck`,
+  `/spelledare/avtryck`) för provet av samma frö
 - `vard.go` värdsidans adresser
 - `data.go`, `namn.go`, `installningar.go` datafilerna, namnen och
   spelledarens inställningar

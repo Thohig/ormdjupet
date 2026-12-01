@@ -2,6 +2,17 @@
 
 Nyast först.
 
+## 2026-12-01, kvällen
+
+- **Samma frö ger samma vandring** i simuleringen, med servern och i
+  skalet (`docs/samma-fro.md`). En sida som tittade ändrade vandringen,
+  eftersom vyn räknade om sikten och AI:n då såg något annat. Nu räknar
+  spelet sikten när vandringen börjar och efter varje takt, och
+  simuleringens siffror blir lite andra en gång.
+- **Provet av samma frö** (`verktyg/froprov.mjs`) jämför ett avtryck av
+  varje takt från simuleringen (`-avtryck`) med servern och skalet i
+  Chromium, och säger var de skiljer.
+
 ## 2026-12-01, eftermiddagen
 
 - **Fler föremål och drycker** (`docs/fler-foremal.md`). Tretton nya
