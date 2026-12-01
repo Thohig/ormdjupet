@@ -401,3 +401,10 @@ laddaTexter("vardsidan").then(() => {
   hamta();
   setInterval(hamta, 1000);
 });
+
+// Provet av samma frö hämtar avtrycken härifrån, så att det går genom
+// skalet när kvällen körs där (verktyg/froprov.mjs, avtryck.go).
+(window as unknown as { djupetVard: unknown }).djupetVard = {
+  status: async () => (await fraga("/spelledare/status")).json(),
+  avtryck: async () => (await fraga("/spelledare/avtryck")).json(),
+};

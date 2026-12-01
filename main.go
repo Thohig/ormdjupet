@@ -9,6 +9,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net"
 	"os"
@@ -24,6 +25,7 @@ func main() {
 	mapp := flag.String("data", "data", "mapp med datafilerna (de inbyggda används när en fil saknas)")
 	klient := flag.String("klient", "klient/dist", "mapp med den byggda klienten")
 	fro := flag.Uint64("fro", 0, "frö för första vandringen; samma frö och samma önskemål ger samma vandring (0 = slumpat)")
+	avtryckFil := flag.String("avtryck", "", "med -simulera och -ai 2: spela bara mötesläget -mote och skriv avtrycket av varje takt i filen, för verktyg/froprov.mjs")
 	nattFlagga := flag.Float64("natt", -1, "nattens längd i minuter, som 2 för att prova dånet och gryningen (0 för ingen gräns); gäller också -simulera")
 	minst := flag.Int("min", 2, "så många som behövs för att båda ska vara redo, AI-kamraten inräknad (1 för att prova ensam)")
 	ai := flag.Int("ai", 0, "så många AI-vandrare den här gången: 0, 1, eller 2 för två AI-vandrare (och med -simulera, vandringar); annars gäller Sällskap på värdsidan")
@@ -91,7 +93,16 @@ func main() {
 				if *personlighet != "" {
 					pers = strings.Split(*personlighet, ",")
 				}
-				if err := simuleraVandringar(d, *sim, f, pers, max(0, *nattFlagga), os.Stdout); err != nil {
+				var avtr io.Writer
+				if *avtryckFil != "" {
+					fil, err := os.Create(*avtryckFil)
+					if err != nil {
+						log.Fatal(err)
+					}
+					defer fil.Close()
+					avtr = fil
+				}
+				if err := simuleraVandringar(d, *sim, f, pers, max(0, *nattFlagga), avtr, *mote, os.Stdout); err != nil {
 					log.Fatalf("simuleringen: %v", err)
 				}
 				return

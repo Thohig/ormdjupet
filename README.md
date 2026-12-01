@@ -310,6 +310,8 @@ servern och med länken ([docs/sallskapet.md](docs/sallskapet.md)).
   hur långt det är mellan ingångarna, hur
   mycket som är golv och hur lång tid en chunk tar (se Simulera); med
   `-ai 2` spelar den i stället hela vandringar med två AI-vandrare
+- `-avtryck fil` med `-simulera 1 -ai 2`: spelar bara mötesläget `-mote`
+  och skriver ett avtryck av varje takt, för provet av samma frö
 - `-provmote mote` eller `nara` ställer den andra vandraren nära den
   första när ni går ner, för mötesprovet (`provmote.go`)
 - `-natt 2` nattens längd i minuter, för att prova dånet, ljusschaktet
@@ -543,6 +545,22 @@ också efter fel i konsolen och trasiga texter, som webbläsarprovet.
 Bilderna och `rapport.txt` hamnar i mappen, och med `en` provas de
 engelska texterna. Det tar ungefär en minut.
 
+### Provet av samma frö
+
+Samma frö ska ge samma vandring i simuleringen, med den lokala servern och
+i skalet. Provet spelar några frön med två AI-vandrare i simuleringen och
+sedan i Chromium, med servern och i skalet med WebAssembly, och jämför ett
+avtryck av varje takt (`avtryck.go`, `docs/samma-fro.md`):
+
+```bash
+node verktyg/froprov.mjs froprov 7 23 101
+```
+
+Vid den första takt som skiljer skriver det läget i båda. Natten är kort
+och mötesläget Ofta, så det tar några minuter per frö. Kör det efter en
+ändring i AI:n, varelserna, striden eller slumpen. `-avtryck fil` med
+`-simulera 1 -ai 2` skriver simuleringens avtryck.
+
 ## Ändra innehåll
 
 Allt innehåll ligger i `data/`, och översättningen i `data/en/` med samma
@@ -687,7 +705,8 @@ en sådan saknas.
   - `klient/skal.html` och `src/skal.ts` skalet
 - `.github/workflows/` kontrollerna och sidan på GitHub Pages
 - `verktyg/` kontrollerna, robotarna, textkontrollen, webbläsarprovet
-  (`webbprov.mjs`), mötesprovet (`motesprov.mjs`), `bygg-sida.sh` och
+  (`webbprov.mjs`), mötesprovet (`motesprov.mjs`), provet av samma frö (`froprov.mjs`),
+  `bygg-sida.sh` och
   `servera.sh`
 - `docs/` förslaget, planerna och ändringarna
 - `LICENSE` och `LICENSES/` licenserna

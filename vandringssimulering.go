@@ -17,8 +17,10 @@ import (
 )
 
 // simuleraVandringar spelar antal vandringar i varje mötesläge.
-// natt är nattens längd i minuter, 0 för ingen gräns (natten.go).
-func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, natt float64, ut io.Writer) error {
+// natt är nattens längd i minuter, 0 för ingen gräns (natten.go). Med
+// avtr spelar den bara mötesläget mote och skriver varje vandrings
+// avtryck dit (avtryck.go).
+func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, natt float64, avtr io.Writer, motet string, ut io.Writer) error {
 	provPers := map[int]string{}
 	for i, p := range pers {
 		provPers[i] = p
@@ -28,6 +30,9 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, natt floa
 		fmt.Fprintf(ut, "Natten är %g minuter.\n", natt)
 	}
 	for _, mote := range moteslagen {
+		if avtr != nil && mote != motet {
+			continue
+		}
 		var motTider, langst, facklor, takter, guld, narmaste []int
 		morker, doda, borjan := 0, 0, time.Now()
 		ristade, satteUpp, gav, foljde, motesUtan := 0, 0, 0, 0, 0
@@ -78,6 +83,9 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, natt floa
 		r.BaraAI = true
 		err := grund.Simulera(nytt, r, antal, 2, fro, func(_ int, k *grund.Kvall) {
 			l := k.Spel().(*lobby)
+			if avtr != nil && l.avtryck != nil {
+				l.avtryck.skriv(avtr)
+			}
 			if l.vand.Motet > 0 {
 				motTider = append(motTider, l.vand.Motet/d.Takt.TakterISekunden)
 				if medMote == nil || k.Takt() < medMote.takter {

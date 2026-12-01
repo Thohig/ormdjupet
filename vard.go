@@ -39,6 +39,7 @@ func (v *vard) rutter(mux *http.ServeMux) {
 	mux.HandleFunc("GET /spelledare/status", grund.BaraLokal(v.status))
 	mux.HandleFunc("/spelledare/installningar", grund.Atgard(v.installningar))
 	mux.HandleFunc("/spelledare/fro", grund.Atgard(v.fro))
+	mux.HandleFunc("GET /spelledare/avtryck", grund.BaraLokal(v.visaAvtryck))
 	mux.HandleFunc("/spelledare/ner", grund.Atgard(v.gor(func() error { return v.l.gaNer(v.k) })))
 	mux.HandleFunc("/spelledare/avsluta", grund.Atgard(v.gor(func() error { return v.l.avsluta(v.k) })))
 	mux.HandleFunc("/spelledare/lobby", grund.Atgard(v.gor(func() error { return v.l.tillLobbyn(v.k) })))

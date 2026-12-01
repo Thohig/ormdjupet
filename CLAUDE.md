@@ -40,6 +40,8 @@ man startar, provar och bygger.
   (`verktyg/webbprov.mjs`, på båda språken) efter en ändring i texterna,
   på sidorna eller i grunden. Mötesprovet (`verktyg/motesprov.mjs`) tar
   en minut och körs efter en ändring i mötet, gåvorna eller krönikan.
+  Provet av samma frö (`verktyg/froprov.mjs`) tar en kvart och körs
+  efter en ändring i AI:n, varelserna, striden eller slumpen.
   README säger hur.
 - Allt innehåll (texter, namn, siffror, reläerna och senare djupet,
   varelserna, fällorna, klasserna och föremålen) ligger i `data/` och ska
@@ -454,3 +456,6 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   andra långt bort. Allt är byggt.
 - [docs/vackelsen.md](docs/vackelsen.md): väckelsen, lågan och
   irrblosset. Allt är byggt.
+- [docs/samma-fro.md](docs/samma-fro.md): samma frö i simuleringen,
+  med servern och i skalet, jämfört takt för takt med avtrycken och
+  `verktyg/froprov.mjs`. Allt är byggt.

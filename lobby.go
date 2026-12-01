@@ -60,7 +60,9 @@ type lobby struct {
 	// provmote är provet av mötet (-provmote mote eller nara, provmote.go),
 	// tomt annars.
 	provmote string
-	tittar   map[*grund.Klient]int
+	// avtryck är den senaste vandringens avtryck (avtryck.go).
+	avtryck *avtryck
+	tittar  map[*grund.Klient]int
 }
 
 // loggrad är en rad i loggen: nyckeln och värdena, så att raden skrivs
@@ -487,6 +489,12 @@ func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 	}
 	l.vand.utanSpar = l.utanSpar
 	l.vand.Natt = l.data.nyNatt(l.natt)
+	l.borjaAvtryck(k)
+	// Sikten från början, så att den första takten inte beror på om en
+	// sida redan har räknat den (docs/samma-fro.md).
+	for _, v := range l.vand.vandrare() {
+		l.vand.sikten(v, l.data)
+	}
 	l.skickat = nil
 	l.serSkickad = nil
 	l.kronikaSkickad = nil
@@ -700,6 +708,13 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	if takt%600 == 0 {
 		l.glomStangda()
 	}
+	// Sikten räknas om efter hela takten, med varelserna och ljuset som de
+	// blev. Annars gjorde sidan det när den byggde vyn, och AI:n såg olika
+	// beroende på om någon tittade (docs/samma-fro.md).
+	for _, v := range l.vand.vandrare() {
+		l.vand.sikten(v, l.data)
+	}
+	l.taAvtryck(k, takt)
 	if slut {
 		l.logga("logg_slut")
 		l.byggKronika(k)
