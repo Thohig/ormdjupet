@@ -238,6 +238,17 @@ let tittar = tittaParam === null ? -1 : (sparadTittar() ?? (Number(tittaParam) |
 // sjalvTittar är sant när sidan tittar för att spelledaren har låtit två
 // AI-vandrare gå ner, och slutar när sidan får en plats igen.
 let sjalvTittar = false;
+// foljd är vandraren som kvällen senast sa att åskådaren följer. Kartan
+// glöms först när den byter, eftersom den nya vandrarens chunkar kommer
+// i samma tillstånd. Säger kvällen en annan än tittar frågar sidan igen,
+// högst en gång i sekunden, så att ett byte som försvann inte lämnar
+// sidan och kvällen oense om vem man följer.
+let foljd: number | undefined;
+let fragadeTitta = 0;
+const fragaTitta = () => {
+  fragadeTitta = performance.now();
+  kanal.skicka({ t: "titta", nr: tittar });
+};
 
 const kanal = oppnaKanal({
   titta: tittar >= 0,
@@ -272,6 +283,15 @@ const kanal = oppnaKanal({
           nedstigen = false;
           sistaDanat = 0;
         }
+        // Åskådaren har bytt vandrare: det den förra såg glöms, och korten
+        // den nya redan har fått vänds inte upp.
+        const bytt = spel.tittar !== undefined && foljd !== undefined && spel.tittar !== foljd;
+        if (bytt) {
+          karta.glom();
+          minne.glom();
+        }
+        foljd = spel.tittar;
+        if (tittar >= 0 && spel.tittar !== undefined && spel.tittar !== tittar && performance.now() - fragadeTitta > 1000) fragaTitta();
         if (spel.chunks) {
           for (const c of spel.chunks) minne.chunk(c, spel.chunkSida ?? 32);
           karta.nyaChunks(spel.chunks);
@@ -287,7 +307,7 @@ const kanal = oppnaKanal({
         if (vy.fas === "omgang") {
           danar(spel.natt, vy.takt ?? 0);
           ljuden.nya(spel.ljud ?? []);
-          spelkort.nya(spel.kort ?? []);
+          if (!bytt) spelkort.nya(spel.kort ?? []);
           if (spel.nedstigning && !nedstigen) {
             nedstigen = true;
             const rad = spel.nedstigning, ms = spel.nedstigningMs ?? 3000;
@@ -440,12 +460,15 @@ const onska = (onskan: string) => {
   if (!askadare()) kanal.skicka({ t: "onskan", onskan });
 };
 $("gaUpp").onclick = () => onska("upp");
+// Följ ber om den vandrare knappen visar namnet på, den andra än den
+// kvällen säger att man följer, i stället för att växla sitt eget tal.
 $("folj").onclick = () => {
-  tittar = tittar === 0 ? 1 : 0;
+  const nu = spel?.tittar ?? tittar;
+  const andra = vy?.platser.find((p) => p.nr !== nu);
+  if (!andra) return;
+  tittar = andra.nr;
   sparaTittar();
-  karta.glom();
-  minne.glom();
-  kanal.skicka({ t: "titta", nr: tittar });
+  fragaTitta();
 };
 $("taFacklan").onclick = () => onska("ta");
 $("rista").onclick = () => valjTecken();

@@ -15,3 +15,9 @@ takt för takt och ger samma vandring ([samma-fro.md](samma-fro.md),
    innan natten tog slut, så dånet, ljusschaktet och gryningen är inte
    jämförda takt för takt. Provet behöver frön där någon är kvar när det
    gryr, som simuleringen kan leta upp.
+
+2. **Webbläsarprovet vid ljusschaktet.** Ibland stannar
+   `verktyg/webbprov.mjs` när spelledaren ska gå upp vid ljusschaktet:
+   Gå upp syntes, men var dold igen när provet tryckte (2026-12-01,
+   en gång av tre). Provet borde önska `upp` direkt, eller vänta på att
+   knappen syns precis innan det trycker.
