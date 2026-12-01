@@ -10,10 +10,43 @@ Det som är fel eller oklart i det som redan finns står i [todo.md](todo.md).
 - **Det som kräver två** ([sparen.md](sparen.md), fråga 6): tunga galler
   som den ena håller medan den andra går igenom, dubbla spakar, och
   skattkammare med två lås. Behöver nya delar i generatorn och en plan
-  för hur de låses.
+  för hur de låses. Dit hör också **tvillingkistan**, som bara öppnas när
+  båda står vid den och ger var och en sitt eget innehåll, och **lyftet**,
+  där den ena hjälper den andra upp på en avsats eller över en smal
+  klyfta utan klätterkrok (2026-12-01).
 - **Spår som hänger ihop** ([forslag.md](forslag.md)): en spak på din sida
   som öppnar ett galler på hens sida, eller en bro du sänker utan att veta
-  vem som behöver den.
+  vem som behöver den. Spaken och de andra delade händelserna är byggda
+  2026-12-01 ([delade.md](delade.md)); bron och spakar som båda måste dra
+  i är kvar.
+
+## Att gå tillsammans
+
+Förslag från 2026-12-01 på fler fördelar med att vara nära varandra. De
+flesta bör göra det lönt att mötas en stund och sedan gå isär, inte att
+följas åt hela natten, så att var och en har sitt eget djup.
+
+- **En fackla för två**: inom tre rutor brinner bara den främres fackla
+  ner, så att facklorna räcker längre tillsammans.
+- **Inget mörker bredvid den andra**: den som har släckt fackla bredvid
+  någon med tänd slipper mörkrets övertag i striden (`morker_kraft`).
+- **Två ljus skrämmer**: vissa varelser börjar mer sällan jaga två som
+  går tillsammans.
+- **Flanken**: en varelse som står bredvid båda får lägre försvar.
+- **Ta smällen**: Legoknekten bredvid den andra tar ibland slaget i hens
+  ställe.
+- **Lägerelden**: två som lägger var sin fackla i en eldstad får alla liv
+  tillbaka och en stunds vila där inga varelser vaknar.
+- **Kartan ritas av hela tiden** medan de är inom några rutor, inte bara
+  vid mötet.
+- **Mötets värme**: några minuter efter ett möte vilar man fortare och
+  facklan brinner längre, och det bleknar när man har gått isär.
+- **Stämningen för två**: raderna från djupet blir mindre hotfulla för
+  två tillsammans, och några syns bara då.
+- **Tillsammans i gryningen**: den som står nära den andra när det gryr
+  dras upp med henom i stället för att bli kvar.
+- **Ljusschaktet ger något**: den som går upp tillsammans med den andra
+  får något mer, som en del av guldet eller ett föremål.
 
 ## Djupet
 
@@ -52,6 +85,9 @@ Det som är fel eller oklart i det som redan finns står i [todo.md](todo.md).
   2026-12-01 ([fler-foremal.md](fler-foremal.md)).
 - **Ekot och golvet som vrider sig** ([varelserna.md](varelserna.md),
   fråga 5): de två fällorna som passade sämre i realtid.
+- **Tjuven dyrkar fortare** (2026-12-01, [fler-foremal.md](fler-foremal.md)):
+  dyrkarna skulle gå fortare för Tjuven, men ett straff för klassen syns
+  i rött på kortet. Behöver ett sätt att visa en klassbonus.
 - **Fler klasser** ur Ormtornet, men bara när användaren ber om det
   (CLAUDE.md: tre genomtänkta klasser hellre än många oklara).
 - **Drycker** ([varelserna.md](varelserna.md), fråga 3): byggt
@@ -67,3 +103,28 @@ Det som är fel eller oklart i det som redan finns står i [todo.md](todo.md).
 - **Minikort framför loggens rader** under vandringen
   ([spelkorten.md](spelkorten.md), fråga 5); i dag står de bara i
   krönikan.
+
+## En server (Hetzner)
+
+Förslag från 2026-12-01 för användarens molnserver hos Hetzner. Spelet
+ska fortfarande gå utan den.
+
+- **TURN på servern** (coturn): se TURN ovan. Inloggningen behöver ha en
+  kort giltighetstid, utdelad av ett litet program på servern med en
+  hemlighet som bara finns där, eftersom inget i `data/` får vara
+  hemligt.
+- **Ett eget Nostr-relä** (strfry eller nostr-rs-relay) först i
+  `data/natet.json`, med två eller tre publika kvar som reserv. Det ser
+  bara krypterade adressuppgifter, som de andra.
+- **En provmiljö**, som `prov.<domän>`, där Actions bygger varje gren, så
+  att en ändring går att prova med en telefon på mobilnätet innan den
+  hamnar på `main`.
+- **En server som håller kvällen**: Go-programmet med `-addr` på
+  servern, så att ingen flik behöver vara öppen. Det bryter mot förslagets
+  idé om ingen server och kräver flera rum, nycklar och att en kväll som
+  dör med processen hanteras.
+- **Körningar över natten**: simuleringen, robotarna och mötesprovet
+  regelbundet, med resultaten sparade.
+- **Krönikor att dela** med en länk, och **spår från andra nätter** i
+  samma frö, som ett tecken eller en viskning från någon som gick där
+  förra veckan. Båda behöver lagring.
