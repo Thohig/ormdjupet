@@ -367,6 +367,10 @@ body.nere #loggen {
 body.nere .logg li:nth-last-child(n+6) { display: none; }
 /* Loggen står ovanför botten, så att den aldrig hamnar under knapparna. */
 body.nere #loggen { bottom: calc(var(--botten, 0px) + 26px); }
+/* Loggen ligger utanför vandringen och därför över allt i den. Medan
+   pergamentet eller dockan är öppen döljs den, men behåller sin höjd
+   (docs/provspelet-2.md). */
+body.nere.pergamentet-oppen #loggen, body.nere.dockan-oppen #loggen { visibility: hidden; }
 @media (max-width: 700px) {
   /* På telefonen står loggen under toppen, och botten med hjälptexten
      och knapparna till vänster om minikartan, så att de aldrig ligger på

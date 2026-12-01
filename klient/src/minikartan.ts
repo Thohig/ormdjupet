@@ -89,8 +89,11 @@ export class Minikartan {
     const smal = matchMedia("(max-width: 700px)").matches;
     const sida = smal ? M.storlek_smal : M.storlek;
     const dpr = window.devicePixelRatio || 1;
-    if (this.canvas.width !== Math.round(sida * dpr)) {
-      this.canvas.width = this.canvas.height = Math.round(sida * dpr);
+    // Både bredden och höjden: 150 punkter gånger 2 är 300, som är den
+    // bredd en canvas har från början (docs/provspelet-2.md).
+    const bild = Math.round(sida * dpr);
+    if (this.canvas.width !== bild || this.canvas.height !== bild || this.canvas.style.width !== sida + "px") {
+      this.canvas.width = this.canvas.height = bild;
       this.canvas.style.width = this.canvas.style.height = sida + "px";
     }
     const c = this.ctx;

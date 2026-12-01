@@ -472,3 +472,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/samma-fro.md](docs/samma-fro.md): samma frö i simuleringen,
   med servern och i skalet, jämfört takt för takt med avtrycken och
   `verktyg/froprov.mjs`. Allt är byggt.
+- [docs/provspelet-2.md](docs/provspelet-2.md): det andra provspelet:
+  minikartan på en Retina-skärm, fällan man just har upptäckt och loggen
+  ovanpå pergamentet och dockan, och förslag till senare. Allt är
+  byggt.

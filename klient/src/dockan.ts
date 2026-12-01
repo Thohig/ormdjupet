@@ -117,7 +117,8 @@ export class Dockan {
     requestAnimationFrame((t2) => this.rita(t2));
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
-    if (this.canvas.width !== Math.round(w * this.renderer.getPixelRatio())) {
+    const pr = this.renderer.getPixelRatio();
+    if (this.canvas.width !== Math.round(w * pr) || this.canvas.height !== Math.round(h * pr)) {
       this.renderer.setSize(w, h, false);
       this.kamera.aspect = w / h;
       this.kamera.updateProjectionMatrix();

@@ -79,6 +79,29 @@ func TestVagenGarRuntKandaFallor(t *testing.T) {
 	}
 }
 
+// TestVagenGarRuntFallanManUpptacker: vägen till målet är uträknad när
+// den gömda fällan syns, ett steg innan vandraren skulle kliva på den, och
+// vandraren går ändå runt den (docs/provspelet-2.md).
+func TestVagenGarRuntFallanManUpptacker(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	var p [2]int
+	k.Gor(func() { p = ritadFalla(t, l, "pilar", 2, true) })
+	liv := vandrareNr(k, l, 0).Liv
+	v := vandrareNr(k, l, 0)
+	onska(t, a, k, "m:"+itoa(v.X+3)+","+itoa(v.Y))
+	takter(k, 30)
+	w := vandrareNr(k, l, 0)
+	if !gor(k, func() bool { return l.vand.V[0].Kanda[chunkNyckel(p[0], p[1])] }) {
+		t.Fatal("vandraren upptäckte aldrig fällan")
+	}
+	if w.Liv != liv || gor(k, func() bool { return l.vand.Utlosta[chunkNyckel(p[0], p[1])] }) {
+		t.Fatal("vandraren gick på en fälla hen just hade upptäckt")
+	}
+	if w.X != p[0]+1 || w.Y != p[1] {
+		t.Fatalf("vandraren står på %d,%d och kom inte fram till %d,%d", w.X, w.Y, p[0]+1, p[1])
+	}
+}
+
 func TestFallanHallerKvar(t *testing.T) {
 	k, l, a, _ := provvandring(t)
 	k.Gor(func() { ritadFalla(t, l, "fallgaller", 1, false) })

@@ -19,7 +19,9 @@
 // - att det okända är svart och att man ser runt sig,
 // - att ett tryck på en mur går till golvet framför den,
 // - att ta en fackla från väggen,
+// - att minikartan är rund, också med dubbla bildpunkter,
 // - att öppna och stänga ryggsäcken och dockan på datorn och telefonen,
+//   och att loggen inte ligger över dockan och pergamentet,
 // - hur lång tid en bildruta tar på telefonen,
 // - att skalet kan laddas om mitt i vandringen utan att kvällen stänger,
 //   och att takten fortsätter med båda där de stod,
@@ -147,7 +149,10 @@ async function webblasare(namn, opt) {
   return { namn, page, mobil: !!opt.isMobile };
 }
 
-const dator = await webblasare("spelledaren", { viewport: { width: 1440, height: 900 } });
+// Spelledarens dator har en skärm med dubbla bildpunkter, som en Mac, och
+// telefonen sin egen; minikartan blev en gång fel bara med 2 och 150
+// punkter (docs/provspelet-2.md).
+const dator = await webblasare("spelledaren", { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 const telefon = await webblasare("telefonen", { ...devices["iPhone 13"], defaultBrowserType: undefined });
 
 // ramen är sidan i skalets ram.
@@ -533,6 +538,15 @@ logga(`nivåerna: ${nivaFore}, ${nivaZ}, ${nivaIn}`);
 logga("spelledaren och telefonen öppnar pergamentet");
 const mini = await ramen(dator).evaluate(() => window.djupet.minikartan() && !document.getElementById("minikartan").hidden);
 if (!mini) fynna("spelledaren", "minikartan syns inte");
+// Minikartan är rund: lika hög som bred, i canvasen och på skärmen.
+for (const w of [dator, telefon]) {
+  const f = w === dator ? ramen(dator) : telefon.page.mainFrame();
+  const m = await f.evaluate(() => {
+    const c = document.getElementById("minikartan"), r = c.getBoundingClientRect();
+    return { b: c.width, h: c.height, rb: Math.round(r.width), rh: Math.round(r.height) };
+  });
+  if (m.b !== m.h || m.rb !== m.rh) fynna(w.namn, `minikartan är ${m.b} × ${m.h} i canvasen och ${m.rb} × ${m.rh} på skärmen`);
+}
 await dator.page.keyboard.press("k");
 await vantaPa("pergamentet hos spelledaren", () => ramen(dator), () => window.djupet.pergamentet(), null, 5);
 await telefon.page.click("#minikartan");
@@ -541,6 +555,14 @@ await ramen(dator).click("#pergamentCanvas", { button: "right", position: { x: 7
 await ramen(dator).click("#nalval button");
 const nal = await vantaPa("nålen på pergamentet", () => ramen(dator), () => (window.djupet.spel().nalar || []).length > 0, null, 5);
 if (nal) logga("spelledaren satte en nål");
+// Loggen ligger inte över pergamentet (docs/provspelet-2.md).
+for (const [w, f] of [[dator, ramen(dator)], [telefon, telefon.page.mainFrame()]]) {
+  const syns = await f.evaluate(() => {
+    const l = document.getElementById("loggen");
+    return !l.hidden && getComputedStyle(l).display !== "none" && getComputedStyle(l).visibility !== "hidden";
+  });
+  if (syns) fynna(w.namn, "loggen syns ovanpå pergamentet");
+}
 await granska(dator, ramen(dator), "pergamentet");
 await granska(telefon, telefon.page.mainFrame(), "pergamentet");
 await bild("pergamentet");
@@ -572,6 +594,14 @@ await dator.page.keyboard.press("p");
 await vantaPa("dockan hos spelledaren", () => ramen(dator), () => window.djupet.dockan() && !document.getElementById("dockan").hidden, null, 5);
 await telefon.page.click("#oppnaDockan");
 await vantaPa("dockan hos telefonen", () => telefon.page.mainFrame(), () => window.djupet.dockan() && !document.getElementById("dockan").hidden, null, 5);
+// Loggen ligger inte över dockan (docs/provspelet-2.md).
+for (const [w, f] of [[dator, ramen(dator)], [telefon, telefon.page.mainFrame()]]) {
+  const syns = await f.evaluate(() => {
+    const l = document.getElementById("loggen");
+    return !l.hidden && getComputedStyle(l).display !== "none" && getComputedStyle(l).visibility !== "hidden";
+  });
+  if (syns) fynna(w.namn, "loggen syns ovanpå dockan");
+}
 await granska(dator, ramen(dator), "dockan");
 await granska(telefon, telefon.page.mainFrame(), "dockan");
 await bild("dockan");

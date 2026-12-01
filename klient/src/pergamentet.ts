@@ -174,11 +174,13 @@ export class Pergamentet {
     if (jag) this.mitt = { x: jag.x + 0.5, y: jag.y + 0.5 };
     this.rutor = P.rutor;
     this.rot.hidden = false;
+    document.body.classList.add("pergamentet-oppen");
     this.begar();
   }
 
   stang() {
     this.rot.hidden = true;
+    document.body.classList.remove("pergamentet-oppen");
     this.nalval.hidden = true;
     this.pekare.clear();
   }

@@ -2,6 +2,23 @@
 
 Nyast först.
 
+## 2026-12-02
+
+Det andra provspelet (`docs/provspelet-2.md`):
+
+- **Minikartan på en Retina-skärm.** Den var en halv cirkel med
+  vandraren i nederkanten, eftersom 150 punkter gånger 2 är just den
+  bredd en canvas har från början. Nu är den rund. Dockans figur och
+  facklans sken kontrollerar också höjden.
+- **Fällan man just har upptäckt.** Den som var på väg till en ruta, och
+  AI:n, gick rakt på en gömd fälla som dök upp på vägen. Nu söker nästa
+  steg en ny väg runt den.
+- **Loggen** döljs medan pergamentet eller dockan är öppen, så att den
+  inte står över dem.
+- Webbläsarprovet kör spelledarens dator med dubbla bildpunkter och ser
+  att minikartan är rund och att loggen inte ligger över pergamentet och
+  dockan.
+
 ## 2026-12-01, sent
 
 - **Följ … i provläget** (`docs/sallskapet.md`). Åskådaren ber nu om

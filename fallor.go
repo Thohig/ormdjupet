@@ -170,6 +170,9 @@ func (w *vandring) upptacka(v *vandrare, d *Data, l *lobby) {
 						v.Kanda = map[string]bool{}
 					}
 					v.Kanda[chunkNyckel(x, y)] = true
+					// Vägen kan gå genom fällan; nästa steg söker en ny
+					// runt den, mot samma mål (docs/provspelet-2.md).
+					v.vag = nil
 					// En gömd fälla man upptäcker blir ett nedtonat kort.
 					if t := d.fallatyp(f.Typ); f.Gomd && t != nil && l != nil {
 						l.kortFalla(v, t, true, d.Text("kort_falla_upptackt"))

@@ -18,7 +18,7 @@ export function fladdra(canvas: HTMLCanvasElement): void {
     const t = lugn ? 0 : ms / 1000;
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const dpr = Math.min(2, devicePixelRatio || 1);
-    if (canvas.width !== Math.round(w * dpr)) {
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
     }

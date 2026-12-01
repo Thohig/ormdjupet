@@ -464,7 +464,7 @@ node verktyg/webbprov.mjs webbprov sv
 ```
 
 Det bygger sidan, lämnar ut den och spelar i Chromium med spelledaren på
-en dator (1440 × 900) och den andra på en telefon (iPhone 13) som kommer
+en dator (1440 × 900, med dubbla bildpunkter) och den andra på en telefon (iPhone 13) som kommer
 med länken över WebRTC. Under vägen provar det att spelledaren kommer
 till skalet och värdsidan, att telefonen får en plats, Gå in själv, Redo
 och "Båda är redo", Gå ner, att kartan ritas snett ovanifrån i hela
