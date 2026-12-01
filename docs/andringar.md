@@ -2,6 +2,14 @@
 
 Nyast först.
 
+## 2026-12-01, sent
+
+- **Följ … i provläget** (`docs/sallskapet.md`). Åskådaren ber nu om
+  den vandrare knappen visar namnet på, och frågar igen om kvällen
+  följer fel, så att ett byte som försvann (sett i Safari) inte gör
+  knappen verkningslös. Kartan glöms först när kvällen har bytt, och den
+  nya vandrarens gamla kort vänds inte upp vid bytet.
+
 ## 2026-12-01, kvällen
 
 - **Samma frö ger samma vandring** i simuleringen, med servern och i

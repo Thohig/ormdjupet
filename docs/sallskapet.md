@@ -119,3 +119,25 @@ det som provet hittade hos åskådaren:
 - Lobbyn var en rad text. Åskådaren ser nu trappan med de två
   AI-vandrarna och deras klasser, utan klassval och Redo, och följer dem
   ner för trappan.
+
+## Följ i Safari
+
+Användaren såg 2026-12-01 i Safari, på den utlagda sidan med Titta i en
+ny flik, att ett tryck på Följ … inte bytte till den andra vandraren.
+Det gick inte att få fram i Chromium, där bytet tar en tiondels sekund,
+men knappen hade en svaghet som stämmer med det:
+
+- Knappen växlade ett eget tal mellan 0 och 1 och glömde kartan direkt.
+  Försvann ett byte på vägen, till exempel när skalets flik ligger i
+  bakgrunden, blev sidan och kvällen oense om vem man följer, och varje
+  tryck bad om den vandrare man redan följde.
+- Nu ber knappen om den vandrare den visar namnet på, den andra än den
+  kvällen säger att man följer (`spel.tittar`).
+- Säger kvällen en annan vandrare än sidan vill följa frågar sidan igen,
+  högst en gång i sekunden.
+- Kartan och minnet glöms först när kvällen har bytt, i samma tillstånd
+  som den nya vandrarens chunkar kommer, och korten som följer med
+  bytet vänds inte upp.
+
+Om Safari stoppar skalets flik helt i bakgrunden räcker det inte; då
+behöver Titta öppnas i skalets egen ram i stället för i en ny flik.
