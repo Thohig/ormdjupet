@@ -12,7 +12,7 @@ Nyast först.
 - **Knapparna i Safari.** Sidorna satte om knapparnas texter varje takt,
   och Safari släppte då klick som föll mellan två takter. Nu sätts en
   text bara när den ändras, och klasskorten och värdsidans lista med
-  Titta och Ta över byggs bara om när de ändras.
+  Titta och Ta över byggs bara om när de ändras. Provat i Safari.
 
 ## 2026-12-01, kvällen
 

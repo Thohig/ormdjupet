@@ -122,6 +122,8 @@ det som provet hittade hos åskådaren:
 
 ## Följ i Safari
 
+Allt är byggt och provat i Safari (2026-12-01).
+
 Användaren såg 2026-12-01 i Safari, på den utlagda sidan med Titta i en
 ny flik, att ett tryck på Följ … inte bytte till den andra vandraren.
 Det gick inte att få fram i Chromium, där bytet tar en tiondels sekund,
@@ -150,3 +152,8 @@ klicket, så bara de tryck som hann mellan två takter gick fram.
   ritar om, som Följ, Ta facklan, Rista, Ryggsäcken och Redo.
 - Klasskorten i lobbyn och listan på värdsidan med Titta och Ta över
   (som ritas om varje sekund) byggs bara om när det de visar ändras.
+
+Användaren provade den utlagda sidan i Safari samma kväll: Följ byter
+nu på första trycket. Felet hittades inte i Chromium, där klicket går
+fram även om texten byts; det som ritas om ofta behöver provas i
+Safari.

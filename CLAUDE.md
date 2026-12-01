@@ -52,6 +52,11 @@ man startar, provar och bygger.
   inte `node_modules/`.
 - Klienten är TypeScript i moduler, byggd med Vite. Inget vanligt
   JavaScript och ingen stor fil med allt.
+- Det som ritas om varje takt får inte byta ut knappar eller deras
+  text i onödan: Safari släpper ett klick om textnoden byts mitt i det.
+  Sätt texter med `skriv` (`klient/src/grund/vy.ts`), och bygg om en
+  lista med knappar bara när det den visar ändras (`docs/sallskapet.md`,
+  Följ i Safari). Webbläsarprovet kör Chromium och märker det inte.
 - Undvik långa rader med upprepade tecken i kod och utdata. Bygg ramar och
   mätare med fast bredd i kod.
 - Repot är publikt på <https://github.com/Thohig/ormdjupet>, och spelet
