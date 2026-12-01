@@ -53,9 +53,10 @@ type lobby struct {
 	avritatSkickad map[*grund.Klient]int
 	serSkickad     map[*grund.Klient][4]int
 
-	// provlage är sant när båda platserna får vara AI-vandrare (-ai 2), och
-	// tittar är vandraren varje åskådare följer.
-	provlage bool
+	// ensam är sant när en redo människa räcker för att gå ner
+	// (docs/sallskapet.md), och tittar är vandraren varje åskådare följer
+	// när båda platserna är AI-vandrare.
+	ensam bool
 	// provmote är provet av mötet (-provmote mote eller nara, provmote.go),
 	// tomt annars.
 	provmote string
@@ -144,7 +145,7 @@ func (l *lobby) loggaRad(r loggrad) {
 }
 
 func (l *lobby) Meddelande(k *grund.Kvall, kl *grund.Klient, typ string, raw []byte) {
-	if typ == "titta" && l.provlage && kl.Plats() == nil {
+	if typ == "titta" && k.BaraAI() && kl.Plats() == nil {
 		var m struct {
 			Nr int `json:"nr"`
 		}
@@ -199,7 +200,16 @@ func (l *lobby) allaRedo(k *grund.Kvall) bool {
 			manniskor++
 		}
 	}
-	return (manniskor > 0 || l.provlage) && antal >= l.min
+	return (manniskor > 0 || k.BaraAI()) && antal >= l.minst()
+}
+
+// minst är så många som behövs för att gå ner: en när spelledaren har
+// valt Ensam.
+func (l *lobby) minst() int {
+	if l.ensam {
+		return 1
+	}
+	return l.min
 }
 
 // spelarvy är Ormdjupets del av det spelarsidan får.
@@ -335,7 +345,7 @@ type vandrarvy struct {
 }
 
 func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
-	v := spelarvy{Sprak: l.data.Sprak, Redo: []int{}, Minst: l.min, AllaRedo: l.allaRedo(k), Logg: []string{}, Provlage: l.provlage, Klass: l.klass}
+	v := spelarvy{Sprak: l.data.Sprak, Redo: []int{}, Minst: l.minst(), AllaRedo: l.allaRedo(k), Logg: []string{}, Provlage: k.BaraAI(), Klass: l.klass}
 	// AI-kamratens personlighet och klass: i lobbyn den den kommer att få,
 	// sedan den den har.
 	if k.Fas() == grund.FasLobby {
@@ -463,7 +473,11 @@ func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 	l.skickat = nil
 	l.serSkickad = nil
 	l.kronikaSkickad = nil
-	l.logga("logg_gar_ner")
+	if len(k.Platser()) == 1 {
+		l.logga("logg_gar_ner_ensam")
+	} else {
+		l.logga("logg_gar_ner")
+	}
 }
 
 // vandrare ger platsens vandrare, eller nil.
@@ -684,7 +698,7 @@ func (l *lobby) TillstandFor(k *grund.Kvall, kl *grund.Klient) any {
 	}
 	if p != nil {
 		l.sikt(k, &v, kl, p.Nr, k.Takt())
-	} else if nr, ok := l.tittar[kl]; ok && l.provlage {
+	} else if nr, ok := l.tittar[kl]; ok && k.BaraAI() {
 		// Åskådaren ser loggen för vandraren den följer.
 		v = l.Tillstand(k, k.Plats(nr)).(spelarvy)
 		v.Spelledare = false

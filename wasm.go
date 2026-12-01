@@ -32,7 +32,7 @@ func main() {
 	l.mote, l.personlighet = inst.Mote, inst.Personlighet
 	l.natt = d.nattMinuter(inst.Natt)
 	k := grund.NyKvall(l, l.regler(inst.Franvaro), 0)
-	k.Gor(func() { k.SattAI(inst.AI) })
+	k.Gor(func() { l.sattSallskap(k, inst) })
 
 	mux := http.NewServeMux()
 	v := &vard{

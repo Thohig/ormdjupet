@@ -25,6 +25,7 @@ type Klient struct {
 	Lokal bool
 	plats *Plats
 	borta bool // anslutningen är stängd; inget mer skickas
+	titta bool // sidan tittar bara på och vill ingen plats
 }
 
 // Plats är platsen klienten sitter på, eller nil.
@@ -108,6 +109,7 @@ func (k *Kvall) taEmot(kl *Klient, m meddelande, raw []byte) {
 	switch m.T {
 	case "anslut":
 		if m.Titta {
+			kl.titta = true
 			k.skickaTill(kl) // en åskådare får tillståndet utan plats
 			return
 		}

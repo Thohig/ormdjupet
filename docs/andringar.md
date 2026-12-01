@@ -2,6 +2,15 @@
 
 Nyast först.
 
+## 2026-12-01
+
+- **Sällskap** (`docs/sallskapet.md`). Värdsidan väljer vilka som går
+  ner: två människor, en med AI-kamraten, en **ensam** utan AI, eller
+  **två AI-vandrare** att titta på. Två AI-vandrare behöver inte längre
+  `-ai 2` och går också med länken; den som öppnar spelarsidan medan de
+  går följer dem av sig själv. Den som går ensam får en krönika med bara
+  sin spalt.
+
 ## 2026-11-30, kvällen
 
 - **De lösa trådarna** (`docs/losa-tradar-2.md`). Korten från

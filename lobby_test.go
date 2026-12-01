@@ -224,7 +224,7 @@ func TestVardsidan(t *testing.T) {
 	}
 	var vy Vardvy
 	json.Unmarshal(w.Body.Bytes(), &vy)
-	if len(vy.Platser) != 1 || vy.Installningar.AI != 1 || vy.Installningar.Sprak != "en" || vy.Installningar.Franvaro != 15 {
+	if len(vy.Platser) != 1 || vy.Installningar.Sallskap != "ai" || vy.Installningar.Sprak != "en" || vy.Installningar.Franvaro != 15 {
 		t.Fatalf("inställningarna gällde inte: %+v", vy)
 	}
 	if w := fraga(mux, "GET", "/texter/spelarsidan.json", "", "192.0.2.1:1"); !strings.Contains(w.Body.String(), `"sprak":"en"`) {
@@ -309,6 +309,73 @@ func TestKlassForeRedo(t *testing.T) {
 	v := vandrareNr(k, l, 0)
 	if v.Klass != "magiker" || v.MaxLiv != l.data.Strid.Liv-1 || v.Liv != v.MaxLiv {
 		t.Fatalf("vandraren: %s med %d av %d liv", v.Klass, v.Liv, v.MaxLiv)
+	}
+	a.Stang()
+}
+
+// Sällskapet (docs/sallskapet.md): ett gammalt val blir rätt sällskap.
+func TestSallskapFranGamlaAI(t *testing.T) {
+	for _, f := range []struct {
+		in   Installningar
+		vill string
+	}{
+		{Installningar{AI: 1}, "ai"},
+		{Installningar{AI: 0}, "tva"},
+		{Installningar{Sallskap: "ensam", AI: 1}, "ensam"},
+		{Installningar{Sallskap: "okant"}, "tva"},
+	} {
+		if s := f.in.normalisera(); s.Sallskap != f.vill || s.AI != 0 {
+			t.Errorf("%+v blev %+v, ville ha %s", f.in, s, f.vill)
+		}
+	}
+}
+
+// Ensam: en redo människa räcker, och ingen AI-kamrat kommer.
+func TestEnsam(t *testing.T) {
+	l := nyLobby(provdata(t, "sv"), 2)
+	k := grund.NyKvall(l, l.regler(30), 1)
+	k.Gor(func() { l.sattSallskap(k, Installningar{Sallskap: "ensam"}) })
+	a := nyAnslutning()
+	go k.Betjana(a, false)
+	a.skicka(`{"t":"anslut"}`)
+	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
+	a.skicka(`{"t":"klass","klass":"tjuv"}`)
+	a.skicka(`{"t":"redo"}`)
+	g, s := a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.AllaRedo })
+	if len(g.Platser) != 1 || s.Minst != 1 {
+		t.Fatalf("ensam: %d platser, minst %d", len(g.Platser), s.Minst)
+	}
+	var err error
+	k.Gor(func() { err = l.gaNer(k) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.Stang()
+}
+
+// Två AI-vandrare: lobbyn är redo utan människor, och den som var där
+// tittar.
+func TestTvaAIVandrare(t *testing.T) {
+	l := nyLobby(provdata(t, "sv"), 2)
+	k := grund.NyKvall(l, l.regler(30), 1)
+	a := nyAnslutning()
+	go k.Betjana(a, false)
+	a.skicka(`{"t":"anslut"}`)
+	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
+	k.Gor(func() { l.sattSallskap(k, Installningar{Sallskap: "tvaai"}) })
+	g, s := a.vanta(t, func(g grund.Vy, s spelarvy) bool { return s.Provlage && len(g.Platser) == 2 })
+	if g.Du >= 0 || !s.AllaRedo {
+		t.Fatalf("två AI-vandrare: du %d, alla redo %v", g.Du, s.AllaRedo)
+	}
+	var err error
+	k.Gor(func() { err = l.gaNer(k) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	a.skicka(`{"t":"titta","nr":1}`)
+	_, s = a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.Tittar != nil })
+	if *s.Tittar != 1 {
+		t.Fatalf("åskådaren tittar på %d", *s.Tittar)
 	}
 	a.Stang()
 }

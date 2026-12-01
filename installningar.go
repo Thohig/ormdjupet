@@ -16,9 +16,17 @@ const maxPlatser = 2
 // AI:n aldrig tar över.
 var franvaroval = []int{15, 30, 60, 0}
 
+// sallskapen är valen för Sällskap (docs/sallskapet.md): två människor,
+// en människa med AI-kamraten, en människa ensam, eller två AI-vandrare.
+var sallskapen = []string{"tva", "ai", "ensam", "tvaai"}
+
 // Installningar är det spelledaren väljer under Inför nästa vandring.
 type Installningar struct {
-	AI       int    `json:"ai"`       // AI-kamraten, 0 eller 1
+	// Sallskap är vilka som går ner, ett av sallskapen.
+	Sallskap string `json:"sallskap"`
+	// AI är det gamla valet för AI-kamraten, 0 eller 1, som bara läses
+	// från en sparad fil och blir Sallskap.
+	AI       int    `json:"ai,omitempty"`
 	Franvaro int    `json:"franvaro"` // sekunder borta innan AI tar över, 0 = aldrig
 	Sprak    string `json:"sprak"`    // "sv" eller "en"
 	Mote     string `json:"mote"`     // mötesläget: sallan, ibland eller ofta
@@ -28,12 +36,17 @@ type Installningar struct {
 	Natt int `json:"natt"`
 }
 
-var standard = Installningar{AI: 0, Franvaro: 30, Sprak: grund.Grundsprak, Mote: "ibland", Personlighet: slumpPersonlighet, Natt: 60}
+var standard = Installningar{Sallskap: "tva", Franvaro: 30, Sprak: grund.Grundsprak, Mote: "ibland", Personlighet: slumpPersonlighet, Natt: 60}
 
-// normalisera håller värdena inom det spelet klarar av. En plats måste
-// alltid finnas kvar åt en människa.
+// normalisera håller värdena inom det spelet klarar av.
 func (s Installningar) normalisera() Installningar {
-	s.AI = max(0, min(maxPlatser-1, s.AI))
+	if !slices.Contains(sallskapen, s.Sallskap) {
+		s.Sallskap = standard.Sallskap
+		if s.AI > 0 {
+			s.Sallskap = "ai"
+		}
+	}
+	s.AI = 0
 	ok := false
 	for _, v := range franvaroval {
 		ok = ok || v == s.Franvaro
@@ -52,4 +65,34 @@ func (s Installningar) normalisera() Installningar {
 		s.Natt = standard.Natt
 	}
 	return s
+}
+
+// sallskapMedAI ger sällskapet för -ai: 0, 1 eller 2 AI-vandrare.
+func sallskapMedAI(n int) string {
+	switch {
+	case n >= 2:
+		return "tvaai"
+	case n == 1:
+		return "ai"
+	}
+	return "tva"
+}
+
+// aiAntal är så många AI-vandrare sällskapet har.
+func (s Installningar) aiAntal() int {
+	switch s.Sallskap {
+	case "ai":
+		return 1
+	case "tvaai":
+		return 2
+	}
+	return 0
+}
+
+// sattSallskap låter kvällen och lobbyn följa sällskapet. Anropas med
+// låset taget.
+func (l *lobby) sattSallskap(k *grund.Kvall, s Installningar) {
+	l.ensam = s.Sallskap == "ensam"
+	k.SattBaraAI(s.Sallskap == "tvaai")
+	k.SattAI(s.aiAntal())
 }

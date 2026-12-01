@@ -136,7 +136,7 @@ type Vardvy struct {
 	Adresser []string `json:"adresser"`
 	Stangd   bool     `json:"stangd"`
 	Sida     bool     `json:"sida"`               // kvällen körs i skalet
-	Provlage bool     `json:"provlage,omitempty"` // båda platserna är AI-vandrare, och värdsidan kan titta
+	Provlage bool     `json:"provlage,omitempty"` // båda platserna är AI-vandrare just nu, och värdsidan kan titta
 	// Personligheter är AI-kamratens personligheter att välja mellan.
 	Personligheter []personlighetvy `json:"personligheter"`
 	// Loggboken under vandringen (docs/stamningen.md): sekunderna in i
@@ -165,9 +165,10 @@ func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
 	v.k.Gor(func() {
 		k := v.k
 		vy = Vardvy{
-			Fas: k.Fas(), Pausad: k.Pausad(), AllaRedo: v.l.allaRedo(k), Minst: v.l.min,
+			Fas: k.Fas(), Pausad: k.Pausad(), AllaRedo: v.l.allaRedo(k), Minst: v.l.minst(),
 			Tid:     (time.Duration(k.Takt()) * k.Regler().Takt).Seconds(),
 			Platser: []Vardplats{}, Installningar: v.inst, Stangd: k.Stangd(),
+			Provlage: k.BaraAI(),
 		}
 		v.matTakten(k)
 		vy.TakterPS = v.takterPS
@@ -208,7 +209,6 @@ func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
 	})
 	vy.Adresser = v.adresser()
 	vy.Sida = v.sida
-	vy.Provlage = v.l.provlage
 	grund.SkrivJSON(w, http.StatusOK, vy)
 }
 
@@ -259,10 +259,7 @@ func (v *vard) installningar(w http.ResponseWriter, r *http.Request) {
 		}
 		v.inst = ny
 		v.k.SattFranvaro(time.Duration(ny.Franvaro) * time.Second)
-		if v.l.provlage {
-			ny.AI = 2 // provläget har alltid två AI-vandrare
-		}
-		v.k.SattAI(ny.AI)
+		v.l.sattSallskap(v.k, ny)
 		v.l.mote, v.l.personlighet = ny.Mote, ny.Personlighet
 		if !v.l.nattLast {
 			v.l.natt = v.l.data.nattMinuter(ny.Natt)

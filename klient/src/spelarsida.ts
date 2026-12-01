@@ -61,6 +61,7 @@ type Spelvy = {
   sken?: [number, number][];
   radie?: number;
   tittar?: number;
+  provlage?: boolean; // båda platserna är AI-vandrare (docs/sallskapet.md)
   varelser?: Varelsevy[];
   hogar?: Hog[];
   fallor?: Fallvy[];
@@ -216,6 +217,9 @@ tillSkalet("skal.html");
 // AI-vandrare (docs/sikten.md).
 const tittaParam = new URLSearchParams(location.search).get("titta");
 let tittar = tittaParam === null ? -1 : Number(tittaParam) || 0;
+// sjalvTittar är sant när sidan tittar för att spelledaren har låtit två
+// AI-vandrare gå ner, och slutar när sidan får en plats igen.
+let sjalvTittar = false;
 
 const kanal = oppnaKanal({
   titta: tittar >= 0,
@@ -273,7 +277,15 @@ const kanal = oppnaKanal({
             else stigNer(rad, ms);
           }
         }
-        if (vy.du >= 0) besked = "";
+        if (spel.provlage && vy.du < 0 && tittar < 0) {
+          tittar = 0;
+          sjalvTittar = true;
+          kanal.skicka({ t: "titta", nr: tittar });
+        } else if (sjalvTittar && vy.du >= 0) {
+          tittar = -1;
+          sjalvTittar = false;
+        }
+        if (vy.du >= 0 || spel.tittar !== undefined) besked = "";
         byttSprak("spelarsidan", spel.sprak).then((bytt) => bytt && rita());
         rita();
         break;
@@ -562,7 +574,9 @@ function rita() {
   $("lage").hidden = !lageText;
   $("lage").textContent = lageText;
 
-  const beskedText = besked ? t(besked === "stangt" ? "stangt" : besked) : "";
+  // Med två AI-vandrare väntar den utan plats på att få följa dem.
+  const tvaAI = !!vy && !!spel?.provlage && vy.du < 0 && vy.fas === "lobby" && besked !== "stangt";
+  const beskedText = tvaAI ? t("tva_ai") : besked ? t(besked === "stangt" ? "stangt" : besked) : "";
   $("besked").hidden = !beskedText;
   $("beskedText").textContent = beskedText;
   $("taTillbaka").hidden = besked !== "annanflik";
@@ -737,11 +751,14 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   const jagRedo = redo.has(v.du);
   $("redo").textContent = t(jagRedo ? "inte_redo" : "redo");
   $("redo").classList.toggle("andra", jagRedo);
+  // Ensam (docs/sallskapet.md): en plats, och en redo räcker.
+  const ensam = s.minst === 1 && v.platser.length === 1;
+  $("lobbyText").textContent = t(ensam ? "lobby_text_ensam" : "lobby_text");
   const har = v.platser.filter((p) => p.ansluten).length;
   const vantar = v.platser.filter((p) => p.ansluten && !redo.has(p.nr)).length;
   let text = "";
   if (!min) text = t("valj_forst");
-  else if (s.allaRedo) text = t("alla_redo");
+  else if (s.allaRedo) text = t(ensam ? "alla_redo_ensam" : "alla_redo");
   else if (har < s.minst) text = t("for_fa", { antal: s.minst });
   else if (vantar === 1) text = t("vantar_pa_en");
   else text = t("vantar_pa", { antal: vantar });

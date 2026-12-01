@@ -78,7 +78,8 @@ type Regler struct {
 	// testerna och simuleringen.
 	UtanKlocka bool
 	// BaraAI låter alla platser vara AI-spelare, för att prova spelet utan
-	// människor. Annars står alltid en plats kvar åt en människa.
+	// människor. Annars står alltid en plats kvar åt en människa. Det går
+	// att ändra under kvällen med SattBaraAI.
 	BaraAI bool
 }
 
@@ -91,9 +92,12 @@ type Kvall struct {
 	platser  []*Plats // nil är en ledig plats
 	klienter map[*Klient]bool
 	aiAntal  int // så många AI-spelare som spelledaren vill ha
-	stangd   bool
-	omgang   omgangsdata
-	sparing  sparing // ögonblicksbilden som sparas när något ändras (bild.go)
+	// baraAINasta är BaraAI som spelledaren vill ha; under en omgång
+	// gäller det från nästa.
+	baraAINasta bool
+	stangd      bool
+	omgang      omgangsdata
+	sparing     sparing // ögonblicksbilden som sparas när något ändras (bild.go)
 }
 
 // NyKvall ger en kväll i lobbyn. fro är den första omgångens frö, 0 för
@@ -115,6 +119,7 @@ func NyKvall(spel Spel, r Regler, fro uint64) *Kvall {
 		platser:  make([]*Plats, r.MaxPlatser),
 		klienter: map[*Klient]bool{},
 	}
+	k.baraAINasta = r.BaraAI
 	k.omgang.fas = FasLobby
 	return k
 }
@@ -370,13 +375,53 @@ func (k *Kvall) AIAntal() int { return k.aiAntal }
 // direkt i lobbyn och i slutet; under en omgång gäller det från nästa.
 func (k *Kvall) SattAI(n int) {
 	hogst := len(k.platser) - 1
-	if k.regler.BaraAI {
+	if k.baraAINasta {
 		hogst = len(k.platser)
 	}
 	k.aiAntal = max(0, min(hogst, n))
 	if k.omgang.fas != FasOmgang {
 		k.fyllAI()
 		k.Sand()
+	}
+}
+
+// BaraAI är sant när alla platser är AI-spelare, och BaraAINasta när de
+// ska vara det från nästa omgång.
+func (k *Kvall) BaraAI() bool      { return k.regler.BaraAI }
+func (k *Kvall) BaraAINasta() bool { return k.baraAINasta }
+
+// SattBaraAI ändrar Regler.BaraAI. Det gäller direkt i lobbyn och i
+// slutet; under en omgång från nästa. Med BaraAI kliver människorna av
+// sina platser och tittar på; utan får de en plats igen.
+func (k *Kvall) SattBaraAI(b bool) {
+	k.baraAINasta = b
+	if k.omgang.fas != FasOmgang {
+		k.tillampaBaraAI()
+		k.Sand()
+	}
+}
+
+// tillampaBaraAI gör BaraAI till det spelledaren vill ha.
+func (k *Kvall) tillampaBaraAI() {
+	if k.regler.BaraAI == k.baraAINasta {
+		return
+	}
+	k.regler.BaraAI = k.baraAINasta
+	if k.regler.BaraAI {
+		for i, p := range k.platser {
+			if p != nil && !p.AI {
+				k.taBort(i)
+			}
+		}
+		k.fyllAI()
+		return
+	}
+	k.aiAntal = min(k.aiAntal, len(k.platser)-1)
+	k.fyllAI()
+	for kl := range k.klienter {
+		if kl.plats == nil && !kl.titta && !kl.borta {
+			k.anslut(kl, "", false)
+		}
 	}
 }
 

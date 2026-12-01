@@ -59,6 +59,7 @@ func (k *Kvall) StartaOmgang() error {
 	if k.omgang.fas == FasOmgang || k.stangd {
 		return ErrInteNu
 	}
+	k.tillampaBaraAI()
 	k.rensaBorta()
 	k.fyllAI()
 	if len(k.Platser()) == 0 {
@@ -90,6 +91,7 @@ func (k *Kvall) TillLobby() {
 	}
 	gang := k.omgang.gang
 	k.omgang = omgangsdata{fas: FasLobby, gang: gang}
+	k.tillampaBaraAI()
 	k.rensaBorta()
 	k.fyllAI()
 	k.Sand()

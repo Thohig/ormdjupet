@@ -76,8 +76,9 @@ Stäng kvällen med Ctrl+C eller knappen på värdsidan.
 
 Varje flik är en egen spelare, så två flikar räcker för att prova. Den som
 laddar om, eller stänger fliken och öppnar adressen igen i samma
-webbläsare, får tillbaka sin plats. Med `-ai 1` tar AI-kamraten den andra
-platsen.
+webbläsare, får tillbaka sin plats. **Sällskap** på värdsidan säger vilka
+som går ner: två människor, en med AI-kamraten, en ensam, eller två
+AI-vandrare.
 
 När båda är redo trycker spelledaren Gå ner, i lobbyn eller på värdsidan.
 Var och en börjar i sitt ingångsrum, 3–7 chunks från den andra (närmare i
@@ -223,7 +224,9 @@ står stort mitt på kartan. Alla motiv syns på `kortbilder.html`, och all
 dekor och inredning i 3D på `dekorbilder.html` (bredvid spelarsidan, inte
 länkade).
 
-### Provläget
+### Två AI-vandrare
+
+Välj **Två AI-vandrare** under Sällskap på värdsidan, eller starta med
 
 ```bash
 ./starta.sh -ai 2
@@ -232,8 +235,10 @@ länkade).
 Båda platserna är AI-vandrare, som utforskar djupet, tar facklor och
 vänder hem i tid. Tryck Gå ner på värdsidan och sedan Titta vid en av
 dem: spelarsidan öppnas som åskådare, med den vandrarens sikt, och kan
-följa den andra. En människa kan inte ta en AI:s plats i provläget.
-Provläget finns bara med den lokala servern.
+följa den andra. Den som öppnar spelarsidan medan de går följer dem av
+sig själv, och den som stod i lobbyn tittar i stället. Väljer
+spelledaren människor igen får de en plats. Det går både med den lokala
+servern och med länken ([docs/sallskapet.md](docs/sallskapet.md)).
 
 ### Flaggor
 
@@ -242,8 +247,9 @@ Provläget finns bara med den lokala servern.
 - `-klient klient/dist` mapp med den byggda klienten
 - `-fro 0` frö för första vandringen (`0` är slumpat)
 - `-min 2` så många som behövs för att båda ska vara redo, AI-kamraten
-  inräknad (`-min 1` för att prova ensam)
-- `-ai 0` AI-kamraten: `0` eller `1`
+  inräknad; Ensam under Sällskap gör det till ett
+- `-ai 0` så många AI-vandrare den här gången: `0`, `1` eller `2`, som
+  Två människor, Med AI-kamraten och Två AI-vandrare under Sällskap
 - `-sprak sv` språket: `sv` eller `en`
 - `-installningar fil` var spelledarens inställningar sparas (standard
   `~/Library/Application Support/Ormdjupet/installningar.json`, tom för att
@@ -257,14 +263,13 @@ Provläget finns bara med den lokala servern.
   hur långt det är mellan ingångarna, hur
   mycket som är golv och hur lång tid en chunk tar (se Simulera); med
   `-ai 2` spelar den i stället hela vandringar med två AI-vandrare
-- `-ai 2` provläget: två AI-vandrare och Titta på värdsidan
 - `-provmote mote` eller `nara` ställer den andra vandraren nära den
   första när ni går ner, för mötesprovet (`provmote.go`)
 - `-natt 2` nattens längd i minuter, för att prova dånet, ljusschaktet
   och gryningen (`0` för ingen gräns); med `-simulera` och `-ai 2` går
   vandringarna med en natt (`docs/natten.md`)
 
-AI-kamraten och språket gäller bara den här gången när de anges som
+Sällskapet (`-ai`) och språket gäller bara den här gången när de anges som
 flaggor; annars gäller det som är sparat från värdsidan.
 
 ## Spela från en länk
@@ -273,8 +278,9 @@ Ormdjupet spelas från <https://thohig.github.io/ormdjupet/>. Spelledaren
 öppnar adressen på en dator, kopierar inbjudan under Bjud in och skickar
 den till den andra, som öppnar länken på en dator, telefon eller platta.
 Kvällen körs i spelledarens flik, **skalet**, i stället för på en server,
-och den andra ansluter med WebRTC var hen än är. Med AI-kamraten räcker
-det att spelledaren går in själv.
+och den andra ansluter med WebRTC var hen än är. Med AI-kamraten, eller
+Ensam under Sällskap, räcker det att spelledaren går in själv, och med
+Två AI-vandrare tittar alla på.
 
 Sidan byggs och läggs ut av GitHub Actions vid varje push till `main`
 (`.github/workflows/sida.yml`), och `.github/workflows/kontroll.yml` kör

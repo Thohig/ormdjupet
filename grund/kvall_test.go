@@ -263,3 +263,52 @@ func TestBaraAIStarKvar(t *testing.T) {
 		t.Fatal("en människa tog en AI-spelares plats med BaraAI")
 	}
 }
+
+// SattBaraAI i lobbyn: människorna kliver av och tittar, och får en plats
+// igen när spelledaren väljer människor. En åskådare får ingen.
+func TestSattBaraAI(t *testing.T) {
+	k, _ := provkvall(t, Regler{MaxPlatser: 2})
+	a := ny(t, k, false).anslut("")
+	b := ny(t, k, false)
+	b.skicka(`{"t":"anslut","titta":true}`)
+	k.Gor(func() { k.SattBaraAI(true); k.SattAI(2) })
+	if a.plats() != nil {
+		t.Fatal("människan satt kvar med BaraAI")
+	}
+	for _, p := range gor(k, k.Platser) {
+		if !p.AI {
+			t.Fatalf("plats %d är inte AI", p.Nr)
+		}
+	}
+	if n := len(gor(k, k.Platser)); n != 2 {
+		t.Fatalf("%d AI-platser, ville ha 2", n)
+	}
+	k.Gor(func() { k.SattBaraAI(false); k.SattAI(1) })
+	if a.plats() == nil || a.plats().AI {
+		t.Fatal("människan fick ingen plats igen")
+	}
+	if b.plats() != nil {
+		t.Fatal("åskådaren fick en plats")
+	}
+	if n := len(gor(k, k.Platser)); n != 2 {
+		t.Fatalf("%d platser, ville ha människan och AI-kamraten", n)
+	}
+}
+
+// Under en omgång gäller SattBaraAI från nästa.
+func TestSattBaraAIUnderOmgangen(t *testing.T) {
+	k, _ := provkvall(t, Regler{MaxPlatser: 2, UtanKlocka: true})
+	ny(t, k, false).anslut("")
+	k.Gor(func() { k.SattAI(1) })
+	if err := gor(k, k.StartaOmgang); err != nil {
+		t.Fatal(err)
+	}
+	k.Gor(func() { k.SattBaraAI(true) })
+	if gor(k, k.BaraAI) || !gor(k, k.BaraAINasta) {
+		t.Fatal("BaraAI gällde mitt i omgången")
+	}
+	k.Gor(func() { k.AvslutaNu(); k.TillLobby() })
+	if !gor(k, k.BaraAI) {
+		t.Fatal("BaraAI gällde inte i lobbyn efter omgången")
+	}
+}

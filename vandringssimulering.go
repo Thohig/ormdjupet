@@ -67,7 +67,7 @@ func simuleraVandringar(d *Data, antal int, fro uint64, pers []string, natt floa
 		portar := 0
 		nytt := func() grund.Spel {
 			l := nyLobby(d, 1)
-			l.mote, l.provlage, l.provPers, l.natt = mote, true, provPers, natt
+			l.mote, l.provPers, l.natt = mote, provPers, natt
 			return l
 		}
 		r := nyLobby(d, 1).regler(0)

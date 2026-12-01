@@ -94,7 +94,7 @@ const ledigPort = () =>
 async function starta(sort) {
   const port = await ledigPort();
   const inst = path.join(mapp, `installningar-${sort}.json`);
-  fs.writeFileSync(inst, JSON.stringify({ ai: 0, franvaro: 0, sprak, mote: "ibland", personlighet: "slump" }));
+  fs.writeFileSync(inst, JSON.stringify({ sallskap: "tva", franvaro: 0, sprak, mote: "ibland", personlighet: "slump" }));
   const s = spawn(program, ["-provmote", sort, "-sprak", sprak, "-addr", `127.0.0.1:${port}`, "-installningar", inst], { cwd: rot });
   servrar.push(s);
   const logg = fs.createWriteStream(path.join(mapp, `server-${sort}.txt`));

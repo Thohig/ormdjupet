@@ -232,9 +232,15 @@ senare steg fylls i när stegen byggs.
   **väggfackla** (F), **hittar** släckta facklor på golvet och bär dem i
   **packningen** (högst tre), och **tänder** en ny (T). Tagna facklor är
   borta för båda och sparas i bilden.
-- **provläget** (`-ai 2`, bara lokalt): båda platserna är AI-vandrare
-  (`Regler.BaraAI`), och värdsidans **Titta** öppnar spelarsidan som
-  **åskådare** (`?titta=0`) med den vandrarens sikt. **AI:n utforskar**
+- **sällskapet** (Sällskap på värdsidan, `docs/sallskapet.md`): **Två
+  människor**, **Med AI-kamraten**, **Ensam** (en redo människa räcker,
+  ingen AI) eller **Två AI-vandrare**. Det gäller direkt i lobbyn och
+  mitt i en vandring från nästa.
+- **provläget** (Två AI-vandrare, eller `-ai 2`): båda platserna är
+  AI-vandrare (`Regler.BaraAI`, `Kvall.SattBaraAI`), och värdsidans
+  **Titta** öppnar spelarsidan som **åskådare** (`?titta=0`) med den
+  vandrarens sikt. Den som öppnar spelarsidan utan plats följer dem av
+  sig själv, och människorna i lobbyn kliver av och tittar. **AI:n utforskar**
   kanten av det den har sett, åt den andras ingång och nära linjen
   mellan ingångarna (`kantPoang`), och vänder hem när
   facklorna inte räcker eller efter personlighetens `langst_bort` rutor.
@@ -422,3 +428,6 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   webbläsaren, samma frö, telefonen, robotarna, natten i webbläsarprovet,
   tiden för en chunk, portarna, en ruta, provet som inte gick uppåt och
   inredningen. Allt är byggt.
+- [docs/sallskapet.md](docs/sallskapet.md): Sällskap på värdsidan, med
+  två människor, AI-kamraten, ensam eller två AI-vandrare att titta på.
+  Allt är byggt.

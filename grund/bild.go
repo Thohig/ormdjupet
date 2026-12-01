@@ -46,15 +46,18 @@ type frobild struct {
 }
 
 type kvallsbild struct {
-	Version  int              `json:"version"`
-	Fas      Fas              `json:"fas"`
-	Takt     int              `json:"takt,omitempty"`
-	Onskan   map[int][]string `json:"onskan,omitempty"`
-	AIAntal  int              `json:"aiAntal"`
-	Platser  []platsbild      `json:"platser"`
-	Fro      frobild          `json:"fro"`
-	Spel     json.RawMessage  `json:"spel,omitempty"`
-	Franvaro int64            `json:"franvaroMs"`
+	Version int              `json:"version"`
+	Fas     Fas              `json:"fas"`
+	Takt    int              `json:"takt,omitempty"`
+	Onskan  map[int][]string `json:"onskan,omitempty"`
+	AIAntal int              `json:"aiAntal"`
+	BaraAI  bool             `json:"baraAI,omitempty"`
+	// BaraAINasta är BaraAI från nästa omgång (Kvall.SattBaraAI).
+	BaraAINasta bool            `json:"baraAINasta,omitempty"`
+	Platser     []platsbild     `json:"platser"`
+	Fro         frobild         `json:"fro"`
+	Spel        json.RawMessage `json:"spel,omitempty"`
+	Franvaro    int64           `json:"franvaroMs"`
 }
 
 // Bild ger kvällen som JSON. Anropas med låset taget.
@@ -62,7 +65,7 @@ func (k *Kvall) Bild() ([]byte, error) {
 	o := &k.omgang
 	b := kvallsbild{
 		Version: bildversion, Fas: o.fas, Takt: o.takt, Onskan: o.onskan,
-		AIAntal: k.aiAntal, Platser: []platsbild{},
+		AIAntal: k.aiAntal, BaraAI: k.regler.BaraAI, BaraAINasta: k.baraAINasta, Platser: []platsbild{},
 		Fro: frobild{Nu: k.Fro.Nu, Nasta: k.Fro.Nasta}, Franvaro: k.regler.Franvaro.Milliseconds(),
 	}
 	slump, err := k.Fro.pcg.MarshalBinary()
@@ -126,6 +129,7 @@ func (k *Kvall) Atersta(raw []byte) error {
 	}
 	k.platser = platser
 	k.aiAntal = b.AIAntal
+	k.regler.BaraAI, k.baraAINasta = b.BaraAI, b.BaraAINasta
 	k.regler.Franvaro = max(0, time.Duration(b.Franvaro)*time.Millisecond)
 	gang := k.omgang.gang
 	k.omgang = omgangsdata{fas: b.Fas, takt: b.Takt, onskan: b.Onskan, gang: gang}

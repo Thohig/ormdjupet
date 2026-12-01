@@ -13,7 +13,7 @@ import { platsfarg } from "./farger";
 import { bild } from "./kortbilder";
 import { Djupljud, type Facklelage, facklaIkon, fladdra } from "./stamning";
 
-type Installningar = { ai: number; franvaro: number; sprak: string; mote: string; personlighet: string; natt: number };
+type Installningar = { sallskap: string; franvaro: number; sprak: string; mote: string; personlighet: string; natt: number };
 
 type Vardvy = {
   fas: Fas;
@@ -75,14 +75,14 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getEleme
 let vy: Vardvy | null = null;
 let rorFro = false; // spelledaren skriver i fältet för nästa frö
 
-// Valen under Inför nästa vandring: AI-kamraten av eller på, och sekunderna
-// innan AI:n tar över en frånvarande vandrare (franvaroval i
-// installningar.go).
+// Valen under Inför nästa vandring: sällskapet (sallskapen i
+// installningar.go), och sekunderna innan AI:n tar över en frånvarande
+// vandrare (franvaroval).
 function fyllVal() {
-  const ai = $<HTMLSelectElement>("ai");
-  const valdAI = ai.value;
-  ai.replaceChildren(new Option(t("ai_av"), "0"), new Option(t("ai_pa"), "1"));
-  ai.value = valdAI || "0";
+  const sallskap = $<HTMLSelectElement>("sallskap");
+  const valt = sallskap.value;
+  sallskap.replaceChildren(...["tva", "ai", "ensam", "tvaai"].map((s) => new Option(t("sallskap_" + s), s)));
+  sallskap.value = valt || "tva";
   const s = $<HTMLSelectElement>("franvaro");
   const vald = s.value;
   s.replaceChildren(
@@ -166,7 +166,7 @@ $("visaAdressen").onclick = () => {
 
 async function sparaInstallningar() {
   const ny: Installningar = {
-    ai: Number($<HTMLSelectElement>("ai").value),
+    sallskap: $<HTMLSelectElement>("sallskap").value,
     franvaro: Number($<HTMLSelectElement>("franvaro").value),
     sprak: $<HTMLSelectElement>("sprak").value,
     mote: $<HTMLSelectElement>("mote").value,
@@ -178,7 +178,7 @@ async function sparaInstallningar() {
     setTimeout(() => ($("sparat").textContent = ""), 2000);
   }
 }
-for (const id of ["ai", "franvaro", "sprak", "mote", "personlighet", "natt"]) $(id).onchange = sparaInstallningar;
+for (const id of ["sallskap", "franvaro", "sprak", "mote", "personlighet", "natt"]) $(id).onchange = sparaInstallningar;
 
 const froFalt = $<HTMLInputElement>("frotNasta");
 froFalt.onfocus = () => (rorFro = true);
@@ -363,7 +363,7 @@ function rita() {
   // Inför nästa vandring.
   const inst = v.installningar;
   if (document.activeElement?.tagName !== "SELECT") {
-    $<HTMLSelectElement>("ai").value = String(inst.ai);
+    $<HTMLSelectElement>("sallskap").value = inst.sallskap;
     $<HTMLSelectElement>("franvaro").value = String(inst.franvaro);
     $<HTMLSelectElement>("sprak").value = inst.sprak;
     $<HTMLSelectElement>("mote").value = inst.mote;

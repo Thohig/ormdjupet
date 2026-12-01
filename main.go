@@ -26,7 +26,7 @@ func main() {
 	fro := flag.Uint64("fro", 0, "frö för första vandringen; samma frö och samma önskemål ger samma vandring (0 = slumpat)")
 	nattFlagga := flag.Float64("natt", -1, "nattens längd i minuter, som 2 för att prova dånet och gryningen (0 för ingen gräns); gäller också -simulera")
 	minst := flag.Int("min", 2, "så många som behövs för att båda ska vara redo, AI-kamraten inräknad (1 för att prova ensam)")
-	ai := flag.Int("ai", standard.AI, "AI-kamraten: 0 eller 1, eller 2 för provläget med två AI-vandrare (och med -simulera, vandringar)")
+	ai := flag.Int("ai", 0, "så många AI-vandrare den här gången: 0, 1, eller 2 för två AI-vandrare (och med -simulera, vandringar); annars gäller Sällskap på värdsidan")
 	sprak := flag.String("sprak", standard.Sprak, "språket: sv eller en")
 	instFil := flag.String("installningar", grund.Installningsfil("Ormdjupet"), "fil där spelledarens inställningar sparas (tom för att inte spara)")
 	kontrollera := flag.Bool("kontrollera", false, "kontrollera datafilerna och avsluta")
@@ -49,7 +49,7 @@ func main() {
 	flag.Visit(func(f *flag.Flag) {
 		switch f.Name {
 		case "ai":
-			inst.AI = *ai
+			inst.Sallskap = sallskapMedAI(*ai)
 		case "sprak":
 			inst.Sprak = *sprak
 		}
@@ -122,14 +122,8 @@ func main() {
 		l.natt, l.nattLast = *nattFlagga, true
 	}
 	l.provmote = *provmote
-	regler := l.regler(inst.Franvaro)
-	// Provläget: med -ai 2 är båda platserna AI-vandrare, och värdsidan
-	// kan titta på dem (docs/sikten.md). Bara med den lokala servern.
-	if *ai == 2 {
-		l.provlage, regler.BaraAI, inst.AI = true, true, 2
-	}
-	k := grund.NyKvall(l, regler, *fro)
-	k.Gor(func() { k.SattAI(inst.AI) })
+	k := grund.NyKvall(l, l.regler(inst.Franvaro), *fro)
+	k.Gor(func() { l.sattSallskap(k, inst) })
 
 	srv := grund.NyServer(k, *klient)
 	_, port, _ := net.SplitHostPort(*addr)

@@ -395,7 +395,7 @@ func spelaAI(t *testing.T, fro uint64) []string {
 	t.Helper()
 	d := provdata(t, "sv")
 	l := nyLobby(d, 1)
-	l.mote, l.provlage = "ofta", true
+	l.mote = "ofta"
 	r := l.regler(0)
 	r.BaraAI, r.UtanKlocka = true, true
 	k := grund.NyKvall(l, r, fro)
@@ -480,7 +480,6 @@ func TestSammaFroMedAnnanSlump(t *testing.T) {
 	d := provdata(t, "sv")
 	kor := func(stor bool) string {
 		l := nyLobby(d, 1)
-		l.provlage = true
 		r := l.regler(0)
 		r.BaraAI, r.UtanKlocka = true, true
 		k := grund.NyKvall(l, r, 4711)

@@ -344,6 +344,7 @@ body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
 .kronikan h2 { text-align: center; }
 .kronika-karta { display: block; width: 100%; border-radius: 8px; box-shadow: 0 4px 18px rgba(0, 0, 0, .6); margin-bottom: 14px; }
 .kronika-rader { display: grid; grid-template-columns: 1fr minmax(90px, 160px) 1fr; gap: 6px 12px; align-items: start; }
+.kronika-rader.ensam { grid-template-columns: 1fr; max-width: 520px; }
 .kronika-namn { font-size: 15px; padding-bottom: 6px; border-bottom: 1px solid var(--linje); }
 .kronika-hand { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; }
 .kronika-mitt { text-align: center; font-size: 13px; color: var(--guld2); }
@@ -351,6 +352,7 @@ body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
 .kronika-slut { margin-top: 8px; padding: 8px 10px; border-left: 3px solid; font-size: 13px; background: var(--yta2); border-radius: 4px; }
 @media (max-width: 700px) {
   .kronika-rader { grid-template-columns: 1fr 70px 1fr; gap: 4px 6px; }
+  .kronika-rader.ensam { grid-template-columns: 1fr; }
   .kronika-hand { font-size: 12px; }
 }
 /* Under vandringen står bara Värdsidan kvar av sidhuvudet, uppe till höger,

@@ -77,7 +77,11 @@ export class Kronikan {
       d.append(el("strong", "", v.namn), el("div", "svag", [v.klass, v.personlighet].filter(Boolean).join(" · ")));
       return d;
     };
-    rader.append(huvud(a), el("div"), huvud(b));
+    // Den som gick ensam (docs/sallskapet.md) får bara sin spalt.
+    const ensam = !b;
+    rader.classList.toggle("ensam", ensam);
+    const rad3 = (...celler: HTMLElement[]) => rader.append(...(ensam ? celler.slice(0, 1) : celler));
+    rad3(huvud(a), el("div"), huvud(b));
 
     // Händelserna i tidsordning: höjdpunkterna i sin spalt, det som hände
     // båda mitt emellan.
@@ -114,9 +118,10 @@ export class Kronikan {
     }
     alla.sort((x, y) => x.takt - y.takt);
     for (const r of alla) {
+      if (ensam && r.spalt !== 0) continue;
       const rad: HTMLElement[] = [el("div"), el("div"), el("div")];
       rad[r.spalt] = r.cell;
-      rader.append(...rad);
+      rad3(...rad);
     }
 
     // Hur det slutade.
@@ -143,7 +148,7 @@ export class Kronikan {
       }
       return d;
     };
-    rader.append(slut(a), el("div"), slut(b));
+    rad3(slut(a), el("div"), slut(b));
 
     requestAnimationFrame(() => this.ritaKartan(karta, k, chunkar, n, teckenlista));
   }
