@@ -2,6 +2,17 @@
 
 Nyast först.
 
+## 2026-12-02, kolumnen (steg 1)
+
+- **Kolumnen** (`docs/kolumnen.md`): på en bred skärm står en svart
+  kolumn till höger om spelfönstret med minikartan, dockan, ryggsäcken och
+  ritade ikoner för allt man gör. En ikon som inte går att använda är grå
+  och står kvar, så att inget flyttar sig medan man går. På telefonen står
+  samma ikoner i en rad i botten.
+- **Ryggsäcken** är en säck av mörkbrunt läder som man tittar ner i, med
+  föremålen på botten och facklorna och guldet som bilder. Dockan och
+  kistans fönster är mörka.
+
 ## 2026-12-02
 
 Det andra provspelet (`docs/provspelet-2.md`):

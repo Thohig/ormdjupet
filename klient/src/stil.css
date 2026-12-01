@@ -90,7 +90,7 @@ details[open] > summary { margin-bottom: 8px; }
   position: absolute; right: 12px; top: 54px; z-index: 3; display: flex; flex-direction: column;
   align-items: center; gap: 6px;
 }
-.zoomknappar button { width: 38px; padding: 4px 0; font-size: 18px; background: rgba(13, 11, 17, .72); }
+.zoomknappar button.ikon { width: 38px; height: 38px; padding: 5px; }
 .zoomniva {
   font-size: 12px; color: var(--guld2); opacity: 0; transition: opacity .3s; min-height: 14px;
   text-shadow: 0 1px 3px #000;
@@ -101,7 +101,7 @@ details[open] > summary { margin-bottom: 8px; }
    Raden står till höger ovanför minikartan, och det stora kortet mitt på
    kartan. Framsidan bestämmer höjden. */
 .spelkort {
-  position: absolute; right: 14px; bottom: 184px; z-index: 4; width: 165px; cursor: pointer;
+  position: absolute; right: 14px; bottom: calc(184px + var(--ikonrad, 0px)); z-index: 4; width: 165px; cursor: pointer;
   transition: opacity .4s;
 }
 .spelkort .okort { position: absolute; bottom: 0; right: calc(var(--plats) * (100% + 10px)); width: 100%; }
@@ -113,7 +113,7 @@ details[open] > summary { margin-bottom: 8px; }
 @media (max-width: 700px) {
   /* Ovanför minikartan (104 punkter, 10 från botten), på en fast plats så
      att kortet står still; botten slutar före det. */
-  .spelkort { right: 10px; bottom: 128px; width: 130px; }
+  .spelkort { right: 10px; bottom: calc(128px + var(--ikonrad, 0px)); width: 130px; }
   .storkort { width: 190px; }
 }
 .okort { perspective: 800px; }
@@ -166,13 +166,18 @@ details[open] > summary { margin-bottom: 8px; }
 }
 /* Sidan med alla motiv (kortbilder.html). */
 .motiven { display: grid; grid-template-columns: repeat(auto-fill, 165px); gap: 16px; }
+.ikonbilder { display: grid; grid-template-columns: repeat(auto-fill, 150px); gap: 16px; }
+.ikonbild { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; justify-items: center; font-size: 12px; }
+.ikonbild-stor { grid-column: 1 / -1; width: 120px; height: 120px; padding: 10px; color: var(--guld2); background: #17141b; border: 1px solid #332c3b; border-radius: 10px; }
+.ikonbild-stor svg { width: 100%; height: 100%; display: block; }
+.ikonbild figcaption { grid-column: 1 / -1; }
 /* Sidan med dekoren (dekorbilder.html). */
 .dekorbild { margin: 0; text-align: center; font-size: 12px; }
 .dekorbild img { display: block; border-radius: 6px; }
 .dekorbild.saknas figcaption { color: #d8483c; }
 /* Minikartan nere till höger (src/minikartan.ts). */
 .minikartan {
-  position: absolute; right: 14px; bottom: 14px; z-index: 3; border-radius: 50%; cursor: pointer;
+  position: absolute; right: 14px; bottom: calc(14px + var(--ikonrad, 0px)); z-index: 3; border-radius: 50%; cursor: pointer;
   box-shadow: 0 2px 10px rgba(0, 0, 0, .6);
 }
 /* Djupet dånar (docs/natten.md): kartan skakar en stund. */
@@ -200,7 +205,7 @@ details[open] > summary { margin-bottom: 8px; }
 }
 @media (max-width: 700px) {
   /* I hörnet, bredvid botten, som slutar före den (docs/losa-tradar-2.md). */
-  .minikartan { right: 10px; bottom: 10px; }
+  .minikartan { right: 10px; bottom: calc(10px + var(--ikonrad, 0px)); }
 }
 /* Pergamentet över hela kartan (src/pergamentet.ts). Halvt genomskinligt
    när en varelse syns eller man nyss blev träffad. */
@@ -225,7 +230,7 @@ details[open] > summary { margin-bottom: 8px; }
    texten alltid står ovanför knapparna. Den slutar före minikartan.
    Höjden mäts till --botten och --kartrad (spelarsida.ts). */
 .botten {
-  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 3;
+  position: absolute; left: 50%; bottom: calc(18px + var(--ikonrad, 0px)); transform: translateX(-50%); z-index: 3;
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   width: min(640px, calc(100vw - 356px)); pointer-events: none;
 }
@@ -239,7 +244,7 @@ details[open] > summary { margin-bottom: 8px; }
    zoomknapparna. Höjden mäts till --toppen (spelarsida.ts). */
 .toppen {
   position: absolute; left: 14px; top: 14px; z-index: 3; display: flex; flex-direction: column; gap: 4px;
-  max-width: calc(100vw - 150px);
+  max-width: calc(100% - 150px);
 }
 .facklan {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
@@ -275,63 +280,94 @@ body.slut .facklan, body.slut .status, body.slut .kartrad, body.slut .styrning,
 body.slut .zoomknappar, body.slut .zoomniva, body.slut .minikartan,
 body.slut .spelkort, body.slut .storkort, body.slut .teckenval,
 body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
-/* Ryggsäcken och kistans fönster (src/ryggsacken.ts), på pergament som
-   pergamentet. På datorn ligger säcken till höger och kistan bredvid; på
-   telefonen är säcken ett blad över nedre halvan. */
+/* Ryggsäcken, dockan och kistans fönster (src/ryggsacken.ts, src/dockan.ts):
+   mörka, så att de hör till kolumnen (docs/kolumnen.md). Ryggsäcken är
+   en säck av mörkbrunt läder med söm, och ytan där föremålen ligger är
+   som att titta ner i den öppna säcken. Föremålens bilder står på
+   ljusare brickor, eftersom de är ritade med bläck. På datorn utan kolumn
+   ligger säcken till höger och kistan bredvid; på telefonen är säcken ett
+   blad över nedre halvan. */
 .ryggsacken, .kistan, .dockan {
-  position: absolute; z-index: 5; background: #e9d9b0; color: #2a1e12; border-radius: 10px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, .65); padding: 10px 12px; text-align: left;
+  --skinn: #3a2414; --skinn2: #24160c; --som: rgba(240, 213, 142, .32); --bricka: #cbb791;
+  position: absolute; z-index: 5; background: #1d1a1f; color: var(--text); border-radius: 10px;
+  border: 1px solid #3b3347; box-shadow: 0 6px 24px rgba(0, 0, 0, .65); padding: 10px 12px; text-align: left;
 }
-.ryggsacken { right: 14px; top: 150px; width: 320px; }
+.ryggsacken {
+  right: 14px; top: 150px; width: 320px;
+  background:
+    repeating-radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .025) 0 2px, transparent 2px 5px),
+    linear-gradient(160deg, #4a2e19, var(--skinn) 45%, var(--skinn2));
+  border-color: #1a0f07; outline: 1px dashed var(--som); outline-offset: -6px;
+}
 .kistan { right: 348px; top: 150px; width: 220px; display: flex; flex-direction: column; gap: 8px; }
 /* Dockan till vänster, med figuren och platserna under. */
 .dockan { left: 14px; top: 96px; width: 300px; }
-.dk-figur { display: block; width: 100%; height: 170px; border-radius: 8px; background: radial-gradient(ellipse at 50% 60%, #d8c08c, #b89660); }
+.dk-figur { display: block; width: 100%; height: 170px; border-radius: 8px; background: radial-gradient(ellipse at 50% 60%, #3a3129, #151215); }
 .dk-platser { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-top: 6px; }
 .dk-plats {
   display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; min-height: 64px;
-  background: #f3e6c4; color: #6b5a40; border: 1px dashed #b89660; border-radius: 6px; font-size: 11px;
+  background: #241f27; color: var(--svag); border: 1px dashed #4a4152; border-radius: 6px; font-size: 11px;
 }
-.dk-plats.har { border-style: solid; color: #2a1e12; }
+.dk-plats.har { border-style: solid; border-color: #6b4a24; background: var(--bricka); color: #2a1e12; }
 .dk-plats:disabled { opacity: 1; cursor: default; }
 .dk-namn { text-align: center; line-height: 1.15; }
-.dockan h3, .ryggsacken h3, .kistan h3 { margin: 0; font-size: 15px; color: #6b4a24; }
+.dockan h3, .ryggsacken h3, .kistan h3 { margin: 0; font-size: 15px; color: var(--guld2); }
 .rs-huvud { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-.rs-huvud button, .kistan button.liten { color: #6b4a24; border-color: #6b4a24; }
-.kistan button.liten { background: #6b4a24; color: #f3e6c4; }
+.rs-huvud button, .kistan button.liten { color: var(--guld2); border-color: var(--linje); background: rgba(0, 0, 0, .25); }
+.kistan button.liten { background: #6b4a24; color: #f3e6c4; border-color: #6b4a24; }
+/* Ner i den öppna säcken: mörkast i mitten, läder som veckar sig mot
+   kanten och snöret runt öppningen. */
 .rs-yta {
-  position: relative; height: 220px; border-radius: 8px; overflow: hidden; touch-action: none;
-  background: radial-gradient(ellipse at 50% 40%, #d8c08c, #b89660);
+  position: relative; height: 220px; border-radius: 46% 46% 40% 40% / 30% 30% 22% 22%; overflow: hidden; touch-action: none;
+  background:
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(0, 0, 0, .18) 0 6deg, transparent 6deg 18deg),
+    radial-gradient(ellipse at 50% 52%, #0c0704 0 30%, #24160c 55%, #4a2e19 80%, #5c3a20);
+  box-shadow: inset 0 0 0 4px #2a190d, inset 0 0 0 6px rgba(240, 213, 142, .28), inset 0 10px 24px rgba(0, 0, 0, .7);
 }
+/* Ett föremål ligger fritt i den öppna säcken, direkt på läderbotten,
+   där man drar det. Bilden är ritad med bläck, så en tunn ljus kant och
+   en skugga gör att den syns mot det mörka. */
 .rs-sak {
-  position: absolute; width: 52px; height: 52px; padding: 0; transform: translate(-50%, -50%);
-  background: #f3e6c4; border: 1px solid #6b4a24; border-radius: 8px; cursor: grab; touch-action: none;
+  position: absolute; width: 56px; height: 56px; padding: 0; transform: translate(-50%, -50%);
+  background: none; border: 0; cursor: grab; touch-action: none;
 }
+.rs-sak:hover { background: none; }
+.rs-sak svg {
+  filter: drop-shadow(0 0 1px rgba(240, 213, 142, .95)) drop-shadow(0 0 1px rgba(240, 213, 142, .6)) drop-shadow(0 3px 3px rgba(0, 0, 0, .8));
+}
+.rs-sak:hover svg {
+  filter: drop-shadow(0 0 1.5px rgba(255, 236, 170, 1)) drop-shadow(0 0 3px rgba(240, 213, 142, .7)) drop-shadow(0 3px 3px rgba(0, 0, 0, .8));
+}
+.rs-sak:active { cursor: grabbing; }
+.rs-fast { position: absolute; width: 50px; height: 50px; transform: translate(-50%, -50%); pointer-events: auto; }
+.rs-fast svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .7)); }
+.rs-guld { width: 60px; height: 60px; }
 .rs-sak svg, .rs-ikon svg { width: 100%; height: 100%; display: block; }
 .rs-sak.ut { opacity: .5; }
-.rs-tom { padding: 12px; color: #6b4a24; }
-.rs-ge { margin-top: 8px; padding: 10px; border: 2px dashed #6b4a24; border-radius: 8px; text-align: center; font-size: 13px; color: #6b4a24; }
-.rs-ge.over { background: #f3e6c4; }
-.rs-tal { width: 70px; padding: 3px 6px; border: 1px solid #b89660; border-radius: 6px; background: #f3e6c4; color: #2a1e12; font: inherit; }
+.rs-tom { padding: 12px; color: var(--svag); }
+.rs-ge { margin-top: 8px; padding: 10px; border: 2px dashed var(--som); border-radius: 8px; text-align: center; font-size: 13px; color: var(--guld2); }
+.rs-ge.over { background: rgba(240, 213, 142, .12); }
+.rs-tal { width: 70px; padding: 3px 6px; border: 1px solid var(--linje); border-radius: 6px; background: #14111a; color: var(--text); font: inherit; }
 .rs-info button.liten { background: #6b4a24; color: #f3e6c4; }
 .rs-info { margin-top: 8px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
 .rs-rad { display: flex; gap: 12px; align-items: center; }
-.rs-info .svag, .rs-hjalp, .ryggsacken .svag, .kistan .svag { color: #6b5a40; }
-.rs-varn { color: #8a2a18; }
+.rs-info .svag, .rs-hjalp, .ryggsacken .svag, .kistan .svag, .dockan .svag { color: var(--svag); }
+.rs-varn { color: var(--varn); }
 .rs-hjalp { font-size: 12px; margin: 6px 0 0; }
 .rs-lista { display: flex; flex-direction: column; gap: 4px; }
 .rs-visa {
   display: flex; gap: 8px; align-items: center; width: 100%; padding: 4px 6px; text-align: left;
-  background: #f3e6c4; color: #2a1e12; border: 1px solid #b89660; border-radius: 6px; font-size: 13px;
+  background: rgba(0, 0, 0, .3); color: var(--text); border: 1px solid #4a3220; border-radius: 6px; font-size: 13px;
 }
 .rs-visa > span:nth-child(2) { flex: 1; }
-.rs-ikon { width: 34px; height: 34px; flex: none; }
+.rs-ikon { width: 34px; height: 34px; flex: none; border-radius: 6px; }
+.rs-visa .rs-ikon { background: var(--bricka); }
 .rs-listrad { display: flex; gap: 6px; align-items: center; }
-.rs-listrad .andra { color: #6b4a24; border-color: #6b4a24; white-space: nowrap; }
-.ryggsacken.smal .rs-yta { height: auto; max-height: 34vh; overflow-y: auto; background: none; display: flex; flex-direction: column; gap: 4px; }
+.rs-listrad .andra { color: var(--guld2); border-color: var(--linje); white-space: nowrap; }
+.ryggsacken.smal .rs-yta { height: auto; max-height: 34vh; overflow-y: auto; background: none; box-shadow: none; border-radius: 8px; display: flex; flex-direction: column; gap: 4px; }
 .ryggsacken.smal .rs-hjalp { display: none; }
 @media (max-width: 700px) {
-  .ryggsacken { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 50vh; overflow-y: auto; }
+  .ryggsacken { left: 8px; right: 8px; top: auto; bottom: calc(8px + var(--ikonrad, 0px)); width: auto; max-height: 50vh; overflow-y: auto; }
   .kistan { left: 8px; right: 8px; top: 64px; width: auto; }
   .dockan { left: 8px; right: 8px; top: 8px; width: auto; max-height: 46vh; overflow-y: auto; }
   .dk-figur { height: 110px; }
@@ -366,11 +402,14 @@ body.nere #loggen {
 }
 body.nere .logg li:nth-last-child(n+6) { display: none; }
 /* Loggen står ovanför botten, så att den aldrig hamnar under knapparna. */
-body.nere #loggen { bottom: calc(var(--botten, 0px) + 26px); }
+body.nere #loggen { bottom: calc(var(--botten, 0px) + 26px + var(--ikonrad, 0px)); }
 /* Loggen ligger utanför vandringen och därför över allt i den. Medan
-   pergamentet eller dockan är öppen döljs den, men behåller sin höjd
-   (docs/provspelet-2.md). */
-body.nere.pergamentet-oppen #loggen, body.nere.dockan-oppen #loggen { visibility: hidden; }
+   pergamentet, eller dockan utan kolumn, är öppen döljs den, men
+   behåller sin höjd (docs/provspelet-2.md). */
+body.nere.pergamentet-oppen #loggen { visibility: hidden; }
+@media (max-width: 899px) {
+  body.nere.dockan-oppen #loggen { visibility: hidden; }
+}
 @media (max-width: 700px) {
   /* På telefonen står loggen under toppen, och botten med hjälptexten
      och knapparna till vänster om minikartan, så att de aldrig ligger på
@@ -379,7 +418,7 @@ body.nere.pergamentet-oppen #loggen, body.nere.dockan-oppen #loggen { visibility
   body.nere .logg li:nth-last-child(n+4) { display: none; }
   /* Kistans fönster står under loggen, så att raderna inte hamnar på det. */
   body.nere .kistan { top: calc(var(--toppen, 46px) + 22px + var(--loggen, 0px) + 8px); }
-  .botten { left: 10px; right: 148px; bottom: 10px; transform: none; width: auto; }
+  .botten { left: 10px; right: 148px; bottom: calc(10px + var(--ikonrad, 0px)); transform: none; width: auto; }
   .styrning { align-self: stretch; width: auto; text-align: left; }
 }
 
@@ -524,4 +563,74 @@ main.vard header { padding-right: 110px; }
 }
 @media (max-width: 799px) {
   .lobbyscen { height: 42vh; }
+}
+
+/* Spelfönstret och kolumnen (docs/kolumnen.md). Spelfönstret har kartan
+   med toppen, botten, korten och kistan. På en bred skärm står kolumnen
+   till höger med minikartan, dockan, ryggsäcken och ikonerna; på en smal
+   finns ingen kolumn, delarna ligger ovanpå kartan som förut och ikonerna
+   står i en rad i botten (--ikonrad). */
+.spelfonstret { position: absolute; inset: 0; overflow: hidden; }
+.kolumnen, .ikonfot { display: contents; }
+button.ikon {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; padding: 7px; border-radius: 8px;
+  background: rgba(13, 11, 17, .78); color: var(--guld2); border: 1px solid var(--linje);
+}
+.ikon-bild, .ikon-bild svg { display: block; width: 100%; height: 100%; }
+.ikon-tangent {
+  position: absolute; right: 4px; bottom: 2px; font-size: 10px; line-height: 1; opacity: .75;
+  font-variant-numeric: tabular-nums;
+}
+@media (pointer: coarse) {
+  .ikon-tangent { display: none; }
+}
+button.ikon:disabled { opacity: .32; cursor: default; }
+button.ikon.oppen { border-color: var(--guld); box-shadow: inset 0 0 0 1px var(--guld); }
+body.slut .ikonerna, body.slut .kolumnen { display: none; }
+
+@media (max-width: 899px) {
+  body.nere { --ikonrad: 60px; }
+  .ikonerna {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: var(--ikonrad);
+    display: flex; justify-content: center; align-items: center; gap: 5px; padding: 0 6px;
+    background: rgba(13, 11, 17, .86); border-top: 1px solid var(--linje);
+  }
+  .ikonerna button.ikon { flex: 1 1 0; max-width: 56px; height: 46px; padding: 6px; }
+}
+
+@media (min-width: 900px) {
+  body.nere { --kolumn: 300px; }
+  body.nere.slut { --kolumn: 0px; }
+  .spelfonstret { right: var(--kolumn, 0px); }
+  body.nere main > header { right: calc(var(--kolumn, 0px) + 10px); }
+  .botten { width: min(640px, calc(100% - 40px)); }
+  .kolumnen {
+    position: absolute; top: 0; right: 0; bottom: 0; width: var(--kolumn, 300px); z-index: 3;
+    display: flex; flex-direction: column; gap: 10px; padding: 12px 10px 0; overflow-y: auto;
+    background: #050406; color: var(--text);
+    border-left: 1px solid #2a2433; box-shadow: -4px 0 18px rgba(0, 0, 0, .6);
+  }
+  .kistan { right: 14px; }
+  /* I en flexkolumn gäller z-index också utan position, så delarna får
+     inget eget, och ikonerna står över dem när kolumnen rullas. */
+  .kolumnen .minikartan { position: static; z-index: auto; align-self: center; flex: none; }
+  .kolumnen .dockan, .kolumnen .ryggsacken {
+    position: static; z-index: auto; width: auto; flex: none; padding: 8px 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, .6);
+  }
+  .kolumnen .dk-figur { height: 140px; }
+  .kolumnen .rs-yta { height: 180px; }
+  .ikonfot {
+    display: flex; flex-direction: column; gap: 6px; position: sticky; bottom: 0; z-index: 2; margin-top: auto;
+    padding: 8px 0 10px; background: #050406; border-top: 1px solid #2a2433;
+  }
+  .ikonerna, .kolumnen .zoomknappar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .kolumnen .zoomknappar { position: static; align-items: center; }
+  .kolumnen button.ikon, .kolumnen .zoomknappar button.ikon {
+    width: auto; height: 54px; padding: 8px; background: #17141b; color: var(--guld2); border-color: #332c3b;
+  }
+  .kolumnen button.ikon:hover:not(:disabled) { background: #241f2a; }
+  .kolumnen button.ikon.oppen { background: #2a2218; border-color: var(--guld); box-shadow: inset 0 0 0 1px var(--guld); }
+  .kolumnen .zoomknappar button.ikon { height: 40px; padding: 6px; }
+  .kolumnen .zoomniva { color: var(--guld2); text-align: center; }
 }

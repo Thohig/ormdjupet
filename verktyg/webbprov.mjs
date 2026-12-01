@@ -216,7 +216,7 @@ async function granska(w, fran, fas) {
         };
         const delar = {
           facklan: ["#facklan"], status: [".status"], header: ["main > header"], zoom: ["#zoomknappar"],
-          styrning: ["#styrning"], kartrad: ["#kartrad"], minikartan: ["#minikartan"],
+          styrning: ["#styrning"], kartrad: ["#kartrad"], minikartan: ["#minikartan"], ikonerna: ["#ikonerna"],
         };
         const rutor = {};
         for (const [namn, sel] of Object.entries(delar)) {
@@ -267,6 +267,25 @@ async function bild(fas) {
     }).catch(() => "");
     if (krock) fynna(w.namn, `${fas}: knapparna ligger på minikartan (${krock})`);
   }
+  // Nere på datorn står kolumnen till höger om spelfönstret, utan att de
+  // ligger på varandra, och ikonerna syns i den (docs/kolumnen.md).
+  const kol = await ramen(dator).evaluate(() => {
+    const k = document.getElementById("kolumnen"), sf = document.getElementById("spelfonstret");
+    if (!k || !sf || !document.body.classList.contains("nere") || document.body.classList.contains("slut") || document.getElementById("vandringen").hidden) return "";
+    const a = k.getBoundingClientRect(), b = sf.getBoundingClientRect();
+    if (a.width < 200) return `kolumnen är ${Math.round(a.width)} punkter bred`;
+    if (b.right > a.left + 1) return `spelfönstret slutar vid ${Math.round(b.right)} och kolumnen börjar vid ${Math.round(a.left)}`;
+    const ik = document.getElementById("ikonerna");
+    if (ik.hidden) return "";
+    const r = ik.getBoundingClientRect();
+    if (r.bottom > window.innerHeight + 1 || r.top < 0) return `ikonerna står utanför fönstret (${Math.round(r.top)}–${Math.round(r.bottom)})`;
+    // Nedstigningens mörker ligger över allt en stund i början.
+    if (!document.getElementById("nedstigning").hidden) return "";
+    const mitt = document.elementFromPoint(r.left + r.width / 2, r.top + 4);
+    if (!mitt || !ik.contains(mitt)) return `${mitt ? mitt.id || mitt.className || mitt.tagName : "inget"} ligger över ikonerna`;
+    return "";
+  }).catch(() => "");
+  if (kol) fynna("spelledaren", `${fas}: ${kol}`);
 }
 
 // --- Spelledaren öppnar sidan ---------------------------------------
@@ -382,15 +401,17 @@ const startDator = (await vandrarna(ramen(dator))).jag;
 const startTelefon = (await vandrarna(telefon.page.mainFrame())).jag;
 await bild("nere");
 
-// Kartan ritas snett ovanifrån och fyller hela fönstret.
+// Kartan ritas snett ovanifrån och fyller spelfönstret: hela fönstret på
+// telefonen, och allt utom kolumnen på datorn (docs/kolumnen.md).
 const kartyta = () => document.querySelector(".karta3d") || document.getElementById("karta");
 for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.page.mainFrame()]]) {
   if (!(await fran().evaluate(() => window.djupet.karta3d()))) fynna(w.namn, "kartan ritas platt, utan WebGL");
   const m = await fran().evaluate((sel) => {
     const r = (document.querySelector(".karta3d") || document.getElementById("karta")).getBoundingClientRect();
-    return { w: r.width, h: r.height, fw: innerWidth, fh: innerHeight };
+    const f = document.getElementById("spelfonstret").getBoundingClientRect();
+    return { w: r.width, h: r.height, fw: f.width, fh: f.height };
   }, null);
-  if (Math.abs(m.w - m.fw) > 1 || Math.abs(m.h - m.fh) > 1) fynna(w.namn, `kartan är ${m.w} × ${m.h} i ett fönster på ${m.fw} × ${m.fh}`);
+  if (Math.abs(m.w - m.fw) > 1 || Math.abs(m.h - m.fh) > 1) fynna(w.namn, `kartan är ${m.w} × ${m.h} i ett spelfönster på ${m.fw} × ${m.fh}`);
 }
 
 // Skuggningens krok ska gå att bygga också i ett enkelt material
@@ -476,7 +497,7 @@ if (!fackla) {
   observera("telefonen", "ingen väggfackla i sikte med det här fröet");
 } else {
   await telefon.page.evaluate((f) => window.djupet.onska(`m:${f[0]},${f[1]}`), fackla);
-  const framme = await vantaPa("telefonen framför facklan", () => telefon.page.mainFrame(), () => !document.getElementById("taFacklan").hidden, null, 40);
+  const framme = await vantaPa("telefonen framför facklan", () => telefon.page.mainFrame(), () => !document.getElementById("taFacklan").disabled, null, 40);
   if (framme) {
     const fore = await telefon.page.evaluate(() => window.djupet.spel().borta?.length ?? 0);
     await telefon.page.click("#taFacklan");
@@ -575,6 +596,10 @@ if (await telefon.page.evaluate(() => window.djupet.pergamentet())) fynna("telef
 // Ryggsäcken: I öppnar den på datorn och knappen på telefonen, och I
 // respektive krysset stänger den (docs/foremalen.md).
 logga("spelledaren och telefonen öppnar ryggsäcken");
+// På datorn står ryggsäcken och dockan redan öppna i kolumnen.
+if (!(await ramen(dator).evaluate(() => window.djupet.ryggsacken()))) fynna("spelledaren", "ryggsäcken stod inte öppen i kolumnen");
+else await ramen(dator).click("#stangSacken");
+await vanta(300);
 await dator.page.keyboard.press("i");
 await vantaPa("ryggsäcken hos spelledaren", () => ramen(dator), () => window.djupet.ryggsacken() && !document.getElementById("ryggsacken").hidden, null, 5);
 await telefon.page.click("#oppnaSacken");
@@ -590,17 +615,26 @@ if (await telefon.page.evaluate(() => window.djupet.ryggsacken())) fynna("telefo
 
 // Dockan: P öppnar den på datorn och knappen på telefonen.
 logga("spelledaren och telefonen öppnar dockan");
+if (!(await ramen(dator).evaluate(() => window.djupet.dockan()))) fynna("spelledaren", "dockan stod inte öppen i kolumnen");
+else await ramen(dator).click("#stangDockan");
+await vanta(300);
 await dator.page.keyboard.press("p");
 await vantaPa("dockan hos spelledaren", () => ramen(dator), () => window.djupet.dockan() && !document.getElementById("dockan").hidden, null, 5);
 await telefon.page.click("#oppnaDockan");
 await vantaPa("dockan hos telefonen", () => telefon.page.mainFrame(), () => window.djupet.dockan() && !document.getElementById("dockan").hidden, null, 5);
-// Loggen ligger inte över dockan (docs/provspelet-2.md).
+// Loggen ligger inte över dockan (docs/provspelet-2.md): den döljs, eller
+// står någon annanstans, som när dockan är i kolumnen.
 for (const [w, f] of [[dator, ramen(dator)], [telefon, telefon.page.mainFrame()]]) {
-  const syns = await f.evaluate(() => {
-    const l = document.getElementById("loggen");
-    return !l.hidden && getComputedStyle(l).display !== "none" && getComputedStyle(l).visibility !== "hidden";
+  const over = await f.evaluate(() => {
+    const l = document.getElementById("loggen"), d = document.getElementById("dockan");
+    if (l.hidden || getComputedStyle(l).display === "none" || getComputedStyle(l).visibility === "hidden") return false;
+    const a = d.getBoundingClientRect();
+    return [...l.querySelectorAll("li")].filter((li) => li.offsetParent).some((li) => {
+      const b = li.getBoundingClientRect();
+      return b.width > 0 && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    });
   });
-  if (syns) fynna(w.namn, "loggen syns ovanpå dockan");
+  if (over) fynna(w.namn, "loggen syns ovanpå dockan");
 }
 await granska(dator, ramen(dator), "dockan");
 await granska(telefon, telefon.page.mainFrame(), "dockan");
@@ -683,7 +717,7 @@ for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.pa
     const j = window.djupet.spel().vandrare.find((v) => v.nr === window.djupet.vy().du);
     window.djupet.onska(`m:${j.ingang[0]},${j.ingang[1]}`);
   });
-  const framme = await vantaPa(`${w.namn} vid sin ingång`, fran, () => !document.getElementById("gaUpp").hidden, null, 40);
+  const framme = await vantaPa(`${w.namn} vid sin ingång`, fran, () => !document.getElementById("gaUpp").disabled, null, 40);
   if (framme) await fran().click("#gaUpp");
 }
 const slut = await vantaPa("slutet", () => telefon.page.mainFrame(), () => !document.getElementById("slutet").hidden, null, 20);
@@ -762,7 +796,7 @@ await bild("danet");
 const schakt = await ramen(dator).evaluate(() => window.djupet.spel()?.natt?.schakt);
 if (schakt) {
   await ramen(dator).evaluate(([x, y]) => window.djupet.onska(`m:${x},${y}`), schakt);
-  const vid = await vantaPa("spelledaren vid ljusschaktet", () => ramen(dator), () => !document.getElementById("gaUpp").hidden && !!window.djupet.spel()?.paUppgang, null, provMinuter * 60);
+  const vid = await vantaPa("spelledaren vid ljusschaktet", () => ramen(dator), () => !document.getElementById("gaUpp").disabled && !!window.djupet.spel()?.paUppgang, null, provMinuter * 60);
   if (vid) {
     await ramen(dator).click("#gaUpp");
     logga("spelledaren gick upp vid ljusschaktet");

@@ -51,6 +51,23 @@
         "1"
       ],
       "port": 8093
+    },
+    {
+      "name": "foremal",
+      "runtimeExecutable": "go",
+      "runtimeArgs": [
+        "run",
+        ".",
+        "-addr",
+        "0.0.0.0:8094",
+        "-installningar",
+        "",
+        "-ai",
+        "0",
+        "-provmote",
+        "mote"
+      ],
+      "port": 8094
     }
   ]
 }

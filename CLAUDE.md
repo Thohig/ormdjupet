@@ -68,10 +68,14 @@ man startar, provar och bygger.
 - **Samarbete med egna belöningar.** Var och en har sin egen packning och
   sitt eget djup. Mötet ska vara en lättnad och spåren av den andra
   hoppfulla, inte hotfulla.
-- **Slutversionen ser ut som Ormtornet** (användaren 2026-11-29): kameran
-  är nära vandraren, och kartan fyller hela webbläsarfönstret med loggen,
-  korten och knapparna ovanpå, inte i en ruta på sidan. Den platta ytan i
-  steg 2 är tillfällig; kartan i steg 4 ska vara så från början.
+- **Spelfönstret och kolumnen** (användaren 2026-12-02, i stället för
+  att kartan fyller hela fönstret som i Ormtornet, 2026-11-29): kameran
+  är nära vandraren, och kartan fyller spelfönstret med korten ovanpå.
+  Till höger står alltid en kolumn med minikartan, dockan, ryggsäcken
+  och knapparna som ritade ikoner. Loggen blir en journal. Allt kan dras
+  ut över spelfönstret, minimeras och expanderas; telefonen har en rad
+  med ikoner och ark i stället ([docs/kolumnen.md](docs/kolumnen.md)).
+  Tills kolumnen är byggd är det som förut.
 - **Tre genomtänkta klasser hellre än många oklara** (användaren
   2026-11-29): Legoknekten håller fronten, Tjuven hittar guld och fällor,
   Magikern slår på avstånd. Varje klass ska ha en tydlig roll och en
@@ -279,8 +283,10 @@ senare steg fylls i när stegen byggs.
   `klient/src/ryggsacken.ts`): det man hittar i kistorna, hos varelserna
   och i högarna. **Kistans fönster** visar det som ligger i en öppen kista
   eller en hög bredvid; man **tar** det (`k:id`, `k:alla`). I öppnar
-  ryggsäcken, där föremålen ligger fritt (`p:id,x,y`) och dras ut för att
-  **släppas** på golvet (`s:id`). **Tyngden** är föremålen, facklorna och
+  ryggsäcken, en säck av mörkbrunt läder där man tittar ner i den öppna
+  säcken. Föremålen ligger fritt på botten (`p:id,x,y`), som sina egna
+  bilder, och dras ut för att **släppas** på golvet (`s:id`); facklorna
+  och guldet ligger där som små facklor och en hög guld. **Tyngden** är föremålen, facklorna och
   guldet; över gränsen går man långsammare. Den andra ser aldrig ens
   ryggsäck.
 - **dockan** (`dockan.go`, `klient/src/dockan.ts`): det man **har på sig**
@@ -313,8 +319,14 @@ senare steg fylls i när stegen byggs.
 - **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång och syns sedan för båda.
-- **minikartan** (`klient/src/minikartan.ts`): det runda fältet nere till
-  höger med det man har sett runt vandraren, norr uppåt, **pilen hem**
+- **spelfönstret** och **kolumnen** (`klient/index.html`, `stil.css`,
+  `docs/kolumnen.md`): på en bred skärm är spelfönstret kartan med
+  toppen, botten, korten och kistan, och kolumnen till höger, svart, har
+  minikartan, dockan, ryggsäcken och **ikonerna** (`klient/src/ikoner.ts`),
+  ritade knappar som står kvar och är grå när de inte går att använda. På
+  en smal skärm finns ingen kolumn, och ikonerna står i en rad i botten.
+- **minikartan** (`klient/src/minikartan.ts`): det runda fältet i
+  kolumnen, eller nere till höger på en smal skärm, med det man har sett runt vandraren, norr uppåt, **pilen hem**
   i kanten mot den närmaste väg upp man har sett, och **bågen** som visar
   vad som är kvar av natten. M döljer och visar den.
 - **pergamentet** (`klient/src/pergamentet.ts`, `pergamentet.go`): allt
@@ -476,3 +488,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   minikartan på en Retina-skärm, fällan man just har upptäckt och loggen
   ovanpå pergamentet och dockan, och förslag till senare. Allt är
   byggt.
+- [docs/kolumnen.md](docs/kolumnen.md): förslaget om en kolumn till
+  höger med minikartan, dockan, ryggsäcken och ritade ikoner, journalen,
+  och fönster som kan dras ut, minimeras och expanderas. Väntar på
+  godkännande.

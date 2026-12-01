@@ -9,6 +9,7 @@
 import { t } from "./grund/texter";
 import { el } from "./grund/vy";
 import { bild } from "./kortbilder";
+import { sackbild } from "./ikoner";
 import type { Kortvy } from "./spelkort";
 
 // Foremalvy är ett föremål som kvällen skickar (foremalvy i foremal.go).
@@ -130,11 +131,39 @@ export class Ryggsacken {
     this.geFalt.hidden = !v.kanGe || smal;
     if (v.kanGe) this.geFalt.textContent = t("ge_till", { namn: v.kanGe }) + ". " + t("ge_hjalp");
 
-    if (!v.ryggsack.length) {
-      this.yta.replaceChildren(el("p", "svag rs-tom", t("ryggsacken_tom")));
+    // Facklorna och guldet ligger också i säcken, som små facklor och en
+    // hög guld (docs/kolumnen.md). De flyttas inte; det gör föremålen.
+    const fasta = smal ? [] : this.fasta(v);
+    // En tom säck är bara tom, utan text; i telefonens lista står det
+    // att den är tom.
+    if (!v.ryggsack.length && !fasta.length) {
+      this.yta.replaceChildren(...(smal ? [el("p", "svag rs-tom", t("ryggsacken_tom"))] : []));
       return;
     }
-    this.yta.replaceChildren(...v.ryggsack.map((f, i) => (smal ? this.listrad(f, i, v.nere) : this.sak(f, i, v.nere))));
+    this.yta.replaceChildren(...fasta, ...v.ryggsack.map((f, i) => (smal ? this.listrad(f, i, v.nere) : this.sak(f, i, v.nere))));
+  }
+
+  // fasta ger facklorna i packningen, en liten fackla för var och en, och
+  // guldet som en hög som växer med beloppet.
+  private fasta(v: Sackvy): HTMLElement[] {
+    const ut: HTMLElement[] = [];
+    for (let i = 0; i < v.facklor; i++) {
+      const b = el("span", "rs-fast rs-fackla");
+      b.innerHTML = sackbild("fackla");
+      b.title = t("sack_facklor", { n: v.facklor });
+      b.style.left = 14 + i * 7 + "%";
+      b.style.top = 80 - i * 3 + "%";
+      ut.push(b);
+    }
+    if (v.guld > 0) {
+      const b = el("span", "rs-fast rs-guld");
+      b.innerHTML = sackbild(v.guld >= 100 ? "guld_stor" : v.guld >= 25 ? "guld" : "guld_lite");
+      b.title = t("sack_guld", { n: v.guld });
+      b.style.left = "82%";
+      b.style.top = "80%";
+      ut.push(b);
+    }
+    return ut;
   }
 
   // sak är ett föremål som ligger fritt i säcken och kan dras.
@@ -142,7 +171,7 @@ export class Ryggsacken {
     const b = el("button", "rs-sak");
     b.title = f.dryck ? f.namn + " (" + t("drick") + ")" : f.namn;
     b.setAttribute("aria-label", f.namn);
-    b.innerHTML = bild(f.bild);
+    b.innerHTML = bild(f.bild, { utanLjus: true });
     b.style.left = (f.x ?? 0.5) * 100 + "%";
     b.style.top = (f.y ?? 0.5) * 100 + "%";
     let start: { x: number; y: number } | null = null;

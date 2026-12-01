@@ -21,6 +21,7 @@ import { bild } from "./kortbilder";
 import { Kronikan, type Kronika } from "./kronikan";
 import { Ryggsacken, type Foremalvy } from "./ryggsacken";
 import { Dockan } from "./dockan";
+import { ikon } from "./ikoner";
 
 // Spelvy är Ormdjupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -138,7 +139,7 @@ let nerfard = false; // vandrarna går ner för trappan i lobbyns scen
 let efterNerfard: (() => void) | null = null; // nedstigningen, som väntar på den
 if (harWebGL()) {
   $("karta").hidden = true;
-  karta3d = new Karta3d($("vandringen"), tryck, (namn) => visaNiva(namn));
+  karta3d = new Karta3d($("spelfonstret"), tryck, (namn) => visaNiva(namn));
   karta = karta3d;
 } else {
   karta = new PlattKarta($<HTMLCanvasElement>("karta"), tryck);
@@ -163,6 +164,28 @@ $("oppnaDockan").onclick = () => dockan.vaxla();
 $("stangSacken").onclick = () => ryggsacken.stang();
 $("oppnaSacken").onclick = () => ryggsacken.vaxla();
 $("taAllt").onclick = () => onska("k:alla");
+$("oppnaPergamentet").onclick = () => pergamentet.vaxla();
+
+// Ikonerna (ikoner.ts, docs/kolumnen.md) ritas en gång. Bilden byts bara
+// när den ändras, och namnet bara när det ändras, så att Safari inte
+// släpper ett klick (CLAUDE.md).
+for (const b of document.querySelectorAll<HTMLElement>("button.ikon")) ritaIkon(b, b.dataset.ikon ?? "");
+function ritaIkon(b: HTMLElement, namn: string) {
+  if (b.dataset.ritad === namn) return;
+  b.dataset.ritad = namn;
+  b.querySelector(".ikon-bild")!.innerHTML = ikon(namn);
+}
+// namnge sätter ikonens namn, som syns när man håller musen över den och
+// som en skärmläsare läser, utan tangenten inom parentes.
+function namnge(b: HTMLElement, namn: string) {
+  const ren = namn.replace(/\s*\([^()]{1,3}\)$/, "");
+  if (b.title !== namn) b.title = namn;
+  if (b.getAttribute("aria-label") !== ren) b.setAttribute("aria-label", ren);
+}
+// Med en kolumn (docs/kolumnen.md) står dockan och ryggsäcken öppna i den
+// när en vandring börjar.
+const medKolumn = matchMedia("(min-width: 900px)");
+let kolumnenOppnad = false;
 // Krönikan när vandringen är slut; den kommer en gång och sparas här.
 const kronikan = new Kronikan($("kronikan"), (k) => spelkort.visaStort(k));
 let kronika: { k: Kronika; chunkar: Chunkvy[] } | null = null;
@@ -192,10 +215,9 @@ const matHojd = new ResizeObserver(() => {
 });
 for (const id of ["toppen", "botten", "kartrad", "loggen"]) matHojd.observe($(id));
 
-// Med ett finger finns inget tangentbord, så knapparna visar inte
-// tangenten: ”Rista (R)” blir ”Rista”.
+// Med ett finger finns inget tangentbord: hjälptexten säger tryck, och
+// ikonerna visar inte tangenten (stil.css).
 const fingret = matchMedia("(pointer: coarse)");
-const knapptext = (nyckel: string) => (fingret.matches ? t(nyckel).replace(/\s*\([^()]{1,3}\)$/, "") : t(nyckel));
 
 // Hjälptexten står tills vandraren har tagit hjalpSteg steg, och tonar
 // sedan bort. ? visar den igen, eller döljer den.
@@ -280,6 +302,7 @@ const kanal = oppnaKanal({
           spelkort.glom();
           kronikan.glom();
           kronika = null;
+          kolumnenOppnad = false;
           nedstigen = false;
           sistaDanat = 0;
         }
@@ -696,14 +719,27 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   $("tillLobbyn").hidden = !slut || !s.spelledare;
   // Åskådaren ser vandraren, men gör inget åt hen.
   const tittarBara = vv.du < 0;
-  $("gaUpp").hidden = slut || tittarBara || !paIngangen;
-  $("taFacklan").hidden = slut || tittarBara || !(s.kanTa || s.kanOppna || s.kanSatta) || !!jag?.uppe || !!jag?.dod || !!s.oppnar;
-  skriv($("taFacklan"), knapptext(s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : "satt_upp_facklan"));
-  skriv($("tandNy"), knapptext("tand_ny"));
-  skriv($("rista"), knapptext("rista"));
-  skriv($("laggFackla"), knapptext("lagg_fackla"));
-  skriv($("oppnaSacken"), knapptext("ryggsacken_knapp"));
-  skriv($("oppnaDockan"), knapptext("dockan_knapp"));
+  // Ikonerna står kvar, och en som inte går att använda just nu är grå.
+  const nere = !slut && !!jag && !jag.uppe && !jag.dod && vv.du >= 0;
+  $("ikonerna").hidden = slut || tittarBara || !jag || !!jag.uppe;
+  const kanF = nere && !!(s.kanTa || s.kanOppna || s.kanSatta) && !s.oppnar;
+  const fNamn = s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : "satt_upp_facklan";
+  ritaIkon($("taFacklan"), s.kanOppna ? "kista" : s.kanTa || !kanF ? "ta" : "satt");
+  namnge($("taFacklan"), t(fNamn));
+  $<HTMLButtonElement>("taFacklan").disabled = !kanF;
+  $<HTMLButtonElement>("gaUpp").disabled = !nere || !paIngangen;
+  namnge($("gaUpp"), t("ga_upp"));
+  namnge($("tandNy"), t("tand_ny"));
+  namnge($("rista"), t("rista"));
+  namnge($("laggFackla"), t("lagg_fackla"));
+  namnge($("oppnaSacken"), t("ryggsacken_knapp"));
+  namnge($("oppnaDockan"), t("dockan_knapp"));
+  namnge($("oppnaPergamentet"), t("pergamentet_knapp"));
+  $("oppnaSacken").classList.toggle("oppen", ryggsacken.oppet);
+  // Säcken är hopsnörd när ryggsäcken är stängd, och öppen när den är öppen.
+  ritaIkon($("oppnaSacken"), ryggsacken.oppet ? "sack_oppen" : "sack");
+  $("oppnaDockan").classList.toggle("oppen", dockan.oppet);
+  $("oppnaPergamentet").classList.toggle("oppen", pergamentet.oppet);
 
   // Facklan.
   const fackla = s.fackla ?? 0;
@@ -717,12 +753,16 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     ...Array.from({ length: jag?.maxLiv ?? 0 }, (_, i) => el("span", i < liv ? "hjarta" : "hjarta tomt", "♥")),
   );
   skriv($("guldet"), t("guld", { guld: s.guld ?? 0 }));
-  $("tandNy").hidden = tittarBara || !(s.facklor ?? 0);
-  const nere = !slut && !!jag && !jag.uppe && !jag.dod && vv.du >= 0;
-  $("rista").hidden = !nere;
-  $("laggFackla").hidden = !nere || !(s.facklor ?? 0);
-  $("oppnaSacken").hidden = !nere;
-  $("oppnaDockan").hidden = !nere;
+  $<HTMLButtonElement>("tandNy").disabled = !nere || !(s.facklor ?? 0);
+  $<HTMLButtonElement>("rista").disabled = !nere;
+  $<HTMLButtonElement>("laggFackla").disabled = !nere || !(s.facklor ?? 0);
+  $<HTMLButtonElement>("oppnaSacken").disabled = !nere;
+  $<HTMLButtonElement>("oppnaDockan").disabled = !nere;
+  if (nere && medKolumn.matches && !kolumnenOppnad) {
+    kolumnenOppnad = true;
+    if (!ryggsacken.oppet) ryggsacken.oppna();
+    if (!dockan.oppet) dockan.oppna();
+  }
   if (jag) dockan.uppdatera({ pa: s.pa ?? [], klass: jag.klass, farg: platsfarg(jag.nr), nere });
   ryggsacken.uppdatera({
     ryggsack: s.ryggsack ?? [], bredvid: s.bredvid ?? [], tyngd: s.tyngd ?? 0, grans: s.tyngdGrans ?? 0,
@@ -750,7 +790,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     text = t("tittar_pa", { namn: jagNamn }) + (text ? " " + text : "");
   }
   skriv($("vandringText"), text);
-  $("kartrad").hidden = !text && $("gaUpp").hidden && $("taFacklan").hidden && $("folj").hidden && $("rista").hidden && $("oppnaSacken").hidden && $("oppnaDockan").hidden;
+  $("kartrad").hidden = !text && $("folj").hidden;
   // Hjälptexten räknar stegen den här vandringen.
   if (jag && !jag.uppe) {
     const ruta = jag.x + "," + jag.y;

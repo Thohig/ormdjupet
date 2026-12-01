@@ -517,11 +517,14 @@ ${laga(64, 58, 20)}`;
 // motiv är motiven som finns.
 export const motiv = Object.keys(B);
 
-export type Bildval = { svag?: boolean; fallen?: boolean };
+// utanLjus tar bort ljusfläcken under ett föremål, för säcken, där det
+// ligger direkt på lädret (docs/kolumnen.md).
+export type Bildval = { svag?: boolean; fallen?: boolean; utanLjus?: boolean };
 
 // bild ger kortets bild som SVG-text, nedtonad eller överkorsad.
 export function bild(namn: string, opt: Bildval = {}): string {
   let inner = (B[namn] ?? B.fackla)();
+  if (opt.utanLjus) inner = inner.split(ljus).join("");
   if (opt.svag) inner = `<g opacity="0.45" style="filter: grayscale(1)">${inner}</g>`;
   if (opt.fallen) inner = `<g opacity="0.6">${inner}</g>${KRYSS}`;
   return svg(inner);
