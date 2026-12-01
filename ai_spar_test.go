@@ -32,7 +32,14 @@ func TestAIForljerInteSparenNarDeSerVarandra(t *testing.T) {
 				for n, v := range l.vand.vandrare() {
 					if v.AIFoljde > fore[n] {
 						alla++
-						if v.Senast != nil && k.Takt()-v.Senast.Takt < d.takter(aiSparEfterMote) {
+						// Ljudet av strid går den mot, också nära den andra.
+						strid := false
+						for _, lj := range v.ljud {
+							if (lj.Sort == "strid" || lj.Sort == "skrik") && k.Takt()-lj.Takt < d.takter(5) {
+								strid = true
+							}
+						}
+						if !strid && v.Senast != nil && k.Takt()-v.Senast.Takt < d.takter(aiSparEfterMote) {
 							ring++
 						}
 					}

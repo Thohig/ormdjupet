@@ -182,9 +182,33 @@ func (w *vandring) aiTeckenOchMote(k *grund.Kvall, nr int, v *vandrare, d *Data)
 			if n == nr || a.Uppe || a.Dod {
 				continue
 			}
-			if avstand([2]int{v.X, v.Y}, [2]int{a.X, a.Y}) > 2 && takt-v.aiFoljTakt >= d.takter(1) {
+			// Två AI-vandrare följer inte båda med varandra: då går båda mot
+			// den andra och byter ruta om och om igen. Den med lägst plats
+			// går först, som vanligt, och den andra följer.
+			if q := k.Plats(n); q != nil && q.AIStyr() && a.Personlighet != "" && takt < a.aiFoljaTill && nr < n {
+				break
+			}
+			har := [2]int{v.X, v.Y}
+			if avstand(har, [2]int{a.X, a.Y}) <= 2 {
+				// Nära nog: den står kvar, och glömmer målet den hade, så att
+				// den inte går förbi den andra.
+				if v.Mal != nil || v.Hall != "" {
+					return "sta"
+				}
+				return ""
+			}
+			if takt-v.aiFoljTakt >= d.takter(1) {
 				v.aiFoljTakt = takt
-				return fmt.Sprintf("m:%d,%d", a.X, a.Y)
+				// Till rutan bredvid den andra som ligger närmast, inte till
+				// hens ruta.
+				mal, bast := [2]int{a.X, a.Y}, 1<<30
+				for _, h := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
+					p := [2]int{a.X + h[0], a.Y + h[1]}
+					if w.djup.Gangbar(p[0], p[1]) && avstand(har, p) < bast {
+						mal, bast = p, avstand(har, p)
+					}
+				}
+				return fmt.Sprintf("m:%d,%d", mal[0], mal[1])
 			}
 			return ""
 		}
