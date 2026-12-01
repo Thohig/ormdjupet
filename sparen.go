@@ -685,10 +685,14 @@ func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool
 	if lag || w.utanSpar || v.AIFoljde >= aiFoljMax || takt-v.aiFoljTakt < d.takter(3) {
 		return ""
 	}
+	// Spåren och kristallernas klang är till för att hitta den andra. Den
+	// som ser henom, eller såg henom nyss, följer dem inte; annars jagar två
+	// AI-vandrare nära varandra varandras spår i en ring.
+	nyss := v.Senast != nil && takt-v.Senast.Takt < d.takter(aiSparEfterMote)
 	// Ljudet av strid, när liven räcker.
 	if v.Liv > v.MaxLiv/2 {
 		for _, l := range v.ljud {
-			if (l.Sort == "strid" || l.Sort == "skrik" || l.Sort == "klang") && l.Takt > v.aiLjud && takt-l.Takt < d.takter(5) {
+			if (l.Sort == "strid" || l.Sort == "skrik" || l.Sort == "klang" && !nyss) && l.Takt > v.aiLjud && takt-l.Takt < d.takter(5) {
 				v.aiLjud, v.aiFoljTakt = l.Takt, takt
 				if taktslump(k, slumpAIFolja, int64(nr)).Float64() >= v.pers(d).Folja {
 					continue // personligheten bryr sig inte om det
@@ -700,6 +704,9 @@ func (w *vandring) aiSpar(k *grund.Kvall, nr int, v *vandrare, d *Data, lag bool
 		}
 	}
 	// Det färskaste fotspåret från den andra som syns, åt det håll det pekar.
+	if nyss {
+		return ""
+	}
 	grans := d.takter(d.Sparen.FotsparSek)
 	bast, bastTakt := [2]int{}, v.aiSpar
 	var bastHall [2]int
@@ -779,3 +786,7 @@ func (l *lobby) sagSpar(takt int) {
 		}
 	}
 }
+
+// aiSparEfterMote är hur många sekunder efter att AI:n senast såg den
+// andra den inte följer hens spår.
+const aiSparEfterMote = 20
