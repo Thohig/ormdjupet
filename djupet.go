@@ -543,7 +543,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	losa = append(losa, dj.rollensFacklor(b, losa)...)
 	c := &Chunk{
 		CX: cx, CY: cy, Sort: sorten, Tema: t.ID, Variant: t.variant, Rutor: b.rutor, Facklor: b.facklor, Kistor: b.kistor,
-		KistForemal: dj.kistforemal(cx, cy, b.kistor), Losa: losa, Fallor: dj.lottaFallor(b, cx, cy, losa),
+		KistForemal: dj.kistforemal(cx, cy, t.ID, b.kistor), Losa: losa, Fallor: dj.lottaFallor(b, cx, cy, losa),
 	}
 	c.Varelser = dj.rollensVarelser(b, dj.lottaVarelser(b, cx, cy, t.Varelser))
 	c.Rum = b.chunkRum()

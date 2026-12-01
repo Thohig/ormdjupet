@@ -77,7 +77,7 @@ func (l *lobby) geForemal(k *grund.Kvall, nr int, v *vandrare, id int) bool {
 	bild := motivFor(t.Bild, t.ID)
 	l.laggKort(v, spelkort{Slag: "gavan", Bild: bild, Rubrik: t.Namn, Text: l.data.Text("kort_gav", "namn", platsnamn(k, n)), utanKronika: true})
 	l.laggKort(w, spelkort{Slag: "gavan", Bild: bild, Rubrik: t.Namn, Text: l.data.Text("kort_fick", "namn", platsnamn(k, nr)),
-		Rader: append(l.data.foremalsRader(t), l.radTyngd(w, t))})
+		Rader: append(l.data.foremalsRaderFor(t, f), l.radTyngd(w, t))})
 	return true
 }
 
@@ -114,7 +114,7 @@ func (w *vandring) aiGe(k *grund.Kvall, nr int, v *vandrare, d *Data) string {
 		if t == nil || f.Fick == n+1 || slices.Contains(v.aiProvatGe, f.ID) {
 			continue
 		}
-		if t.blockerar() || aiVinst(t, a, d) <= 0 {
+		if t.blockerar() || t.Forbannad || t.Laga || aiVinst(t, a, d) <= 0 {
 			continue
 		}
 		v.aiProvatGe = append(v.aiProvatGe, f.ID)

@@ -161,6 +161,8 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 			}
 			c.Mitt = append(c.Mitt, h)
 		}
+		// Skålen, medaljongen, de delade händelserna och väckelsen.
+		c.Mitt = append(c.Mitt, w.Mitt...)
 		// Gick de upp tillsammans vid ljusschaktet (natten.go).
 		if n := w.Natt; n != nil && n.Tillsammans > 0 && n.Schakt != nil {
 			c.Mitt = append(c.Mitt, kronhandelse{Takt: n.Tillsammans, Typ: "tillsammans", X: n.Schakt[0], Y: n.Schakt[1]})

@@ -8,6 +8,7 @@ package main
 // släcker den, och T tänder den igen och tar av det som satt där.
 
 import (
+	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -23,35 +24,68 @@ func platserFor(plats string) []string {
 
 // faktorVarden är värdena som multipliceras, inte läggs till: 1 är som
 // utan.
-var faktorVarden = map[string]bool{"brinntid": true, "ljud": true, "vila": true, "fast": true, "kisttid": true}
+var faktorVarden = map[string]bool{"brinntid": true, "ljud": true, "vila": true, "fast": true, "kisttid": true, "vatten": true}
 
 // varde ger vandrarens värde: klassens, och det hen har på sig, med
-// straffet för klassen.
+// straffet för klassen, det som har vänt, gåvans värde och det hen har
+// druckit (drycker.go).
 func (d *Data) varde(v *vandrare, namn string, annars float64) float64 {
 	x := d.klass(v.Klass).varde(namn, annars)
+	lagg := func(varden map[string]float64) {
+		if y, ok := varden[namn]; ok {
+			if faktorVarden[namn] {
+				x *= y
+			} else {
+				x += y
+			}
+		}
+	}
 	for _, f := range v.Pa {
 		t := d.foremalstyp(f.Typ)
 		if t == nil {
 			continue
 		}
-		for _, varden := range []map[string]float64{t.Varden, t.Straff[v.Klass]} {
-			if y, ok := varden[namn]; ok {
-				if faktorVarden[namn] {
-					x *= y
-				} else {
-					x += y
-				}
-			}
+		varden := t.aktiva(f)
+		lagg(varden)
+		lagg(t.Straff[v.Klass])
+		if f.Fick > 0 && gavansVarde(varden) == namn {
+			x++
+		}
+	}
+	for _, e := range v.Verkan {
+		if e.Till > v.nu {
+			lagg(e.Varden)
 		}
 	}
 	return x
 }
 
+// aktiva är föremålets värden just nu: de vända när det har vänt.
+func (t *Foremalstyp) aktiva(f foremal) map[string]float64 {
+	if f.Vant && t.Vander != nil {
+		return t.Vander.Varden
+	}
+	return t.Varden
+}
+
+// gavansVarde är värdet en gåva ger ett till: det största som läggs
+// till, eller "" för inget.
+func gavansVarde(varden map[string]float64) string {
+	bast, storst := "", 0.0
+	for _, namn := range slices.Sorted(maps.Keys(varden)) {
+		if x := varden[namn]; !faktorVarden[namn] && x > storst {
+			bast, storst = namn, x
+		}
+	}
+	return bast
+}
+
 // blockerar är sant för ett föremål i vänster hand som inte själv bär
-// lågan, som en sköld eller ett vapen för båda händerna.
+// lågan, som en sköld eller ett vapen för båda händerna. Lyktan och
+// fackelskölden låter facklan sitta kvar.
 func (t *Foremalstyp) blockerar() bool {
 	_, lyser := t.Varden["brinntid"]
-	return slices.Contains(platserFor(t.Plats), "vanster") && !lyser
+	return slices.Contains(platserFor(t.Plats), "vanster") && !lyser && !t.Lagan
 }
 
 // handenUpptagen är sant när vänster hand har något som facklan inte får
@@ -80,8 +114,11 @@ func (l *lobby) taPa(v *vandrare, id int) bool {
 	if t == nil {
 		return false
 	}
-	v.Ryggsack = slices.Delete(v.Ryggsack, i, i+1)
 	platser := platserFor(t.Plats)
+	if t.Dryck != nil || t.Laga || l.sitterFast(v, platser) {
+		return false
+	}
+	v.Ryggsack = slices.Delete(v.Ryggsack, i, i+1)
 	v.Pa = slices.DeleteFunc(v.Pa, func(g foremal) bool {
 		gt := d.foremalstyp(g.Typ)
 		if gt == nil || !overlappar(platser, platserFor(gt.Plats)) {
@@ -91,7 +128,10 @@ func (l *lobby) taPa(v *vandrare, id int) bool {
 		v.Ryggsack = append(v.Ryggsack, g)
 		return true
 	})
-	f.X, f.Y = 0, 0
+	f.X, f.Y, f.Buren = 0, 0, 0
+	if t.Vander == nil || !t.Vander.fastnar() {
+		f.Vant = false
+	}
 	v.Pa = append(v.Pa, f)
 	if t.blockerar() && v.Fackla > 0 {
 		v.Slackt, v.Fackla = v.Fackla, 0
@@ -100,10 +140,14 @@ func (l *lobby) taPa(v *vandrare, id int) bool {
 	return true
 }
 
-// taAv tar av föremålet och lägger det i ryggsäcken.
+// taAv tar av föremålet och lägger det i ryggsäcken, utom det som är
+// förbannat (verkan.go).
 func (l *lobby) taAv(v *vandrare, id int) bool {
 	i := slices.IndexFunc(v.Pa, func(f foremal) bool { return f.ID == id })
 	if i < 0 {
+		return false
+	}
+	if t := l.data.foremalstyp(v.Pa[i].Typ); t != nil && t.Forbannad && l.vand.annanNere(v) {
 		return false
 	}
 	f := v.Pa[i]

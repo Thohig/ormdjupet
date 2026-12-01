@@ -15,6 +15,8 @@ import type { Kortvy } from "./spelkort";
 export type Foremalvy = {
   id: number; typ: string; namn: string; kort: string; bild: string; tyngd: number; plats: string;
   rader?: { text: string; ton?: string }[]; x?: number; y?: number;
+  dryck?: boolean; // dricks i stället för att tas på (drycker.go)
+  forbannad?: boolean;
 };
 
 // Sackvy är det ryggsäcken visar.
@@ -138,7 +140,7 @@ export class Ryggsacken {
   // sak är ett föremål som ligger fritt i säcken och kan dras.
   private sak(f: Foremalvy, i: number, nere: boolean): HTMLElement {
     const b = el("button", "rs-sak");
-    b.title = f.namn;
+    b.title = f.dryck ? f.namn + " (" + t("drick") + ")" : f.namn;
     b.setAttribute("aria-label", f.namn);
     b.innerHTML = bild(f.bild);
     b.style.left = (f.x ?? 0.5) * 100 + "%";
@@ -220,7 +222,7 @@ export class Ryggsacken {
     visa.onclick = () => this.visaKort(this.kort(f, -1 - i));
     rad.append(visa);
     if (nere) {
-      const pa = el("button", "andra liten", t("ta_pa"));
+      const pa = el("button", "andra liten", t(f.dryck ? "drick" : "ta_pa"));
       pa.onclick = () => this.onska("pa:" + f.id);
       const slapp = el("button", "andra liten", t("slapp"));
       slapp.onclick = () => this.onska("s:" + f.id);

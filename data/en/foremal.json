@@ -81,6 +81,113 @@
         "id": "ljuskupa",
         "namn": "torch reflector",
         "kort": "A cup of polished metal set behind the torch. It throws the light further."
+      },
+      {
+        "id": "vadarstovlar",
+        "namn": "waders",
+        "kort": "Tall boots of tarred leather. The water never gets in."
+      },
+      {
+        "id": "dyrkar",
+        "namn": "lockpicks",
+        "kort": "A bundle of crooked iron wires in a leather case. The gates in the deep are old, and so are their locks."
+      },
+      {
+        "id": "fackelskold",
+        "namn": "torch shield",
+        "kort": "A small round shield with an iron holder at the rim, where the torch can stay."
+      },
+      {
+        "id": "ugglemask",
+        "namn": "owl mask",
+        "kort": "A birch-bark mask with two large holes. Through it the dark looks grey, but the torch dazzles."
+      },
+      {
+        "id": "klatterkrok",
+        "namn": "grappling hook",
+        "kort": "An iron hook on a rope. It reaches across a narrow chasm, and then stays there."
+      },
+      {
+        "id": "kristallsplitter",
+        "namn": "crystal shard",
+        "kort": "A shard of a singing crystal. It chimes now and then, always towards the other."
+      },
+      {
+        "id": "manstenen",
+        "namn": "moonstone",
+        "kort": "A pale stone in a pewter ring. It is cool and calm, until the night begins to run out."
+      },
+      {
+        "id": "djupjarn",
+        "namn": "deep iron",
+        "kort": "A blunt iron that grows sharper the deeper you carry it."
+      },
+      {
+        "id": "sovande_ringen",
+        "namn": "the sleeping ring",
+        "kort": "A ring that feels dead. An eye is carved on the inside, closed."
+      },
+      {
+        "id": "viskande_kronan",
+        "namn": "the whispering crown",
+        "kort": "A slender crown of dark gold. It whispers of gold, and it whispers loudly."
+      },
+      {
+        "id": "blyhandsken",
+        "namn": "the lead glove",
+        "kort": "A glove of lead. The blow grows heavy, and the hand will not let go."
+      },
+      {
+        "id": "halva_medaljongen",
+        "namn": "half a locket",
+        "kort": "Half a silver locket, broken down the middle. Someone else ought to wear the other half."
+      },
+      {
+        "id": "tvillinglyktan",
+        "namn": "the twin lantern",
+        "kort": "A lantern with two flames leaning towards each other, as if they were searching."
+      },
+      {
+        "id": "lakedryck",
+        "namn": "healing draught",
+        "kort": "A small bottle of something red and bitter.",
+        "dryck": {"text": "One life back."}
+      },
+      {
+        "id": "fackelolja",
+        "namn": "torch oil",
+        "kort": "A clay jar of thick oil that smells of soot. It is poured on the torch.",
+        "dryck": {"text": "The torch burns two minutes longer."}
+      },
+      {
+        "id": "ugglebrygd",
+        "namn": "owl brew",
+        "kort": "A murky brew with feathers in it. Afterwards you can see in the dark.",
+        "dryck": {"text": "For a minute you see two squares further in the dark."}
+      },
+      {
+        "id": "tystnaden",
+        "namn": "draught of silence",
+        "kort": "Clear as water and tasteless. Afterwards you cannot hear your own steps.",
+        "dryck": {"text": "For a while the creatures see and hear you less."}
+      },
+      {
+        "id": "svampbrygd",
+        "namn": "mushroom brew",
+        "kort": "A brew of glowing mushrooms. Nobody quite knows what it does.",
+        "dryck": {"text": "It does something, but you will not know what until you have drunk it.", "slump": [{"id": "varme", "text": "Warmth spreads through you. Two lives back."}, {"id": "morker", "text": "The dark turns grey, and you can see in it for a while."}, {"id": "syner", "text": "The walls are moving. You see less far for a while."}]}
+      },
+      {
+        "id": "bitter_rot",
+        "namn": "bitter root",
+        "kort": "A root from the wet caves. It tastes of earth and iron.",
+        "dryck": {"text": "The spores will not bite you for two minutes."}
+      },
+      {
+        "id": "skalen",
+        "namn": "the walkers' toast",
+        "kort": "A bottle of dark wine and two cups. It is meant for two.",
+        "dryck": {"text": "Only with the other beside you: two lives each, and resting goes twice as fast for a minute."}
       }
     ]
   }

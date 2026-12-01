@@ -1,11 +1,12 @@
 {
-  "_om": "Föremålen (foremal.go, docs/foremalen.md). Allt man kan bära i ryggsäcken utom facklorna och guldet. tyngd_grans är hur mycket man bär utan att gå långsammare; över den tar varje steg langsammare_per_tyngd takter till för varje tyngd över gränsen (avrundat uppåt). En fackla väger tyngd_fackla och hundra guld tyngd_per_100_guld. i_kista är chansen att en kista har ett föremål utöver guldet; varelsernas chans att tappa ett står i varelser.json (tappar). Varje föremål har en plats på dockan (huvudet, halsen, kroppen, manteln, vanster, hoger, bada för båda händerna, fingret, baltet eller fotterna), en tyngd, vikter som säger hur ofta det lottas från så många chunks från ingången (som varelserna), bild för spelkortets motiv (annars id:t) och varden som läggs till klassens när man har det på sig (från steg 2): liv, kraft och forsvar läggs till, sikt ändrar hur långt man ser, radie facklans ljus, syn_mot hur nära varelserna ser en, avstand Magikerns räckvidd och kistguld guldet ur kistorna; brinntid, ljud, vila och fast är faktorer (1 är som utan). straff är värden som läggs till för en klass: Magikern slår kortare i tung rustning, och Tjuven smyger inte i ringbrynja. Ett föremål i vänster hand eller i båda händerna släcker facklan, om det inte själv har brinntid.",
+  "_om": "Föremålen (foremal.go, docs/foremalen.md). Allt man kan bära i ryggsäcken utom facklorna och guldet. tyngd_grans är hur mycket man bär utan att gå långsammare; över den tar varje steg langsammare_per_tyngd takter till för varje tyngd över gränsen (avrundat uppåt). En fackla väger tyngd_fackla och hundra guld tyngd_per_100_guld. i_kista är chansen att en kista har ett föremål utöver guldet; varelsernas chans att tappa ett står i varelser.json (tappar). Varje föremål har en plats på dockan (huvudet, halsen, kroppen, manteln, vanster, hoger, bada för båda händerna, fingret, baltet eller fotterna), en tyngd, vikter som säger hur ofta det lottas från så många chunks från ingången (som varelserna), bild för spelkortets motiv (annars id:t) och varden som läggs till klassens när man har det på sig (från steg 2): liv, kraft och forsvar läggs till, sikt ändrar hur långt man ser, radie facklans ljus, syn_mot hur nära varelserna ser en, avstand Magikerns räckvidd och kistguld guldet ur kistorna; brinntid, ljud, vila och fast är faktorer (1 är som utan). straff är värden som läggs till för en klass: Magikern slår kortare i tung rustning, och Tjuven smyger inte i ringbrynja. Ett föremål i vänster hand eller i båda händerna släcker facklan, om det inte själv har brinntid. lyft_sekunder är hur länge den andra ska stå bredvid för att lyfta av något förbannat. Fler värden (docs/fler-foremal.md): vatten är en faktor på hur mycket längre ett steg i grunt vatten tar, morker rutor man ser utan fackla, dyrka sekunderna det tar att dyrka upp ett galler, klinga sekunderna mellan gångerna splittret klingar mot den andra, och klattra att man kommer över en smal klyfta. lagan säger att facklan sitter kvar bredvid något i vänster hand. forbannad är det man inte kan ta av själv. vander är andra värden när något har hänt: nar är danet, djup (fran chunks från ingången), buren (fran sekunder på sig), ser_andra eller hel (vid ett möte, och den andra får den andra halvan). teman ger vikten en faktor i de temana. En dryck har dryck i stället för en plats: liv, fackla_sekunder, sekunder med varden, sporer, tillsammans (skålen, bredvid den andra) eller slump att lotta bland, och text.",
   "foremal": {
     "tyngd_grans": 10,
     "langsammare_per_tyngd": 0.5,
     "tyngd_fackla": 1,
     "tyngd_per_100_guld": 1,
     "i_kista": 0.45,
+    "lyft_sekunder": 3,
     "typer": [
       {
         "id": "laderhuva",
@@ -152,6 +153,193 @@
         "tyngd": 1,
         "vikter": [{ "fran": 3, "vikt": 2 }],
         "varden": { "radie": 1 }
+      },
+      {
+        "id": "vadarstovlar",
+        "namn": "vadarstövlar",
+        "kort": "Höga stövlar av tjärat läder. Vattnet når aldrig in.",
+        "plats": "fotterna",
+        "tyngd": 2,
+        "vikter": [{ "fran": 0, "vikt": 1 }, { "fran": 4, "vikt": 2 }],
+        "varden": {"vatten": 0.5},
+        "teman": {"grottorna": 3, "svampdjupet": 2}
+      },
+      {
+        "id": "dyrkar",
+        "namn": "dyrkar",
+        "kort": "En knippa krokiga järntrådar i ett läderfodral. Gallren i djupet är gamla, och låsen är det också.",
+        "plats": "baltet",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 0, "vikt": 2 }],
+        "varden": {"dyrka": 4}
+      },
+      {
+        "id": "fackelskold",
+        "namn": "fackelsköld",
+        "kort": "En liten rund sköld med ett järnfäste vid kanten, där facklan får sitta kvar.",
+        "plats": "vanster",
+        "tyngd": 2.5,
+        "vikter": [{ "fran": 1, "vikt": 1 }, { "fran": 4, "vikt": 2 }],
+        "varden": {"forsvar": 1},
+        "lagan": true
+      },
+      {
+        "id": "ugglemask",
+        "namn": "ugglemask",
+        "kort": "En mask av näver med två stora hål. Genom den ser mörkret grått ut, men facklan bländar.",
+        "plats": "huvudet",
+        "tyngd": 1,
+        "vikter": [{ "fran": 2, "vikt": 1 }],
+        "varden": {"radie": -1, "morker": 2}
+      },
+      {
+        "id": "klatterkrok",
+        "namn": "klätterkrok",
+        "kort": "En järnkrok med ett rep. Den räcker över en smal klyfta, och sitter sedan kvar där.",
+        "plats": "baltet",
+        "tyngd": 1.5,
+        "vikter": [{ "fran": 0, "vikt": 1 }, { "fran": 3, "vikt": 2 }],
+        "varden": {"klattra": 1},
+        "teman": {"grottorna": 3, "gruvan": 2}
+      },
+      {
+        "id": "kristallsplitter",
+        "namn": "kristallsplitter",
+        "kort": "Ett splitter av en sjungande kristall. Det klingar ibland, alltid åt samma håll som den andra.",
+        "plats": "halsen",
+        "tyngd": 0.2,
+        "vikter": [{ "fran": 1, "vikt": 1 }],
+        "varden": {"klinga": 45},
+        "teman": {"grottorna": 4}
+      },
+      {
+        "id": "manstenen",
+        "namn": "månsten",
+        "kort": "En blek sten i en ring av tenn. Den är sval och lugn, tills natten börjar ta slut.",
+        "plats": "fingret",
+        "tyngd": 0,
+        "vikter": [{ "fran": 1, "vikt": 1 }],
+        "varden": {"vila": 0.75},
+        "vander": {"nar": "danet", "varden": {"kraft": 1}}
+      },
+      {
+        "id": "djupjarn",
+        "namn": "djupjärn",
+        "kort": "Ett trubbigt järn som blir vassare ju längre ner man bär det.",
+        "plats": "hoger",
+        "tyngd": 3,
+        "vikter": [{ "fran": 2, "vikt": 1 }, { "fran": 5, "vikt": 2 }],
+        "varden": {"kraft": 1},
+        "vander": {"nar": "djup", "fran": 3, "varden": {"kraft": 3}}
+      },
+      {
+        "id": "sovande_ringen",
+        "namn": "den sovande ringen",
+        "kort": "En ring som känns död. På insidan är ett öga ristat, slutet.",
+        "plats": "fingret",
+        "tyngd": 0,
+        "vikter": [{ "fran": 2, "vikt": 0.7 }],
+        "varden": {},
+        "vander": {"nar": "buren", "fran": 300, "varden": {"liv": 1, "kraft": 1, "forsvar": 1}}
+      },
+      {
+        "id": "viskande_kronan",
+        "namn": "den viskande kronan",
+        "kort": "En smal krona av mörkt guld. Den viskar om guld, och den viskar högt.",
+        "plats": "huvudet",
+        "tyngd": 1.5,
+        "vikter": [{ "fran": 3, "vikt": 0.6 }],
+        "varden": {"kistguld": 0.5, "ljud": 1.5},
+        "forbannad": true
+      },
+      {
+        "id": "blyhandsken",
+        "namn": "blyhandsken",
+        "kort": "En handske av bly. Slaget blir tungt, och handen vill inte släppa.",
+        "plats": "hoger",
+        "tyngd": 3,
+        "vikter": [{ "fran": 2, "vikt": 0.8 }],
+        "varden": {"kraft": 2},
+        "forbannad": true
+      },
+      {
+        "id": "halva_medaljongen",
+        "namn": "halva medaljongen",
+        "kort": "En halv medaljong i silver, bruten mitt itu. Någon annan borde bära den andra halvan.",
+        "plats": "halsen",
+        "tyngd": 0.2,
+        "vikter": [{ "fran": 0, "vikt": 0.8 }],
+        "varden": {},
+        "vander": {"nar": "hel", "varden": {"liv": 1}}
+      },
+      {
+        "id": "tvillinglyktan",
+        "namn": "tvillinglyktan",
+        "kort": "En lykta med två lågor som lutar mot varandra, som om de letade.",
+        "plats": "vanster",
+        "tyngd": 2,
+        "vikter": [{ "fran": 1, "vikt": 1 }],
+        "varden": {"brinntid": 1.2},
+        "vander": {"nar": "ser_andra", "varden": {"brinntid": 10}}
+      },
+      {
+        "id": "lakedryck",
+        "namn": "läkedryck",
+        "kort": "En liten flaska med något rött och bittert.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 0, "vikt": 3 }],
+        "dryck": {"liv": 1, "text": "Ett liv tillbaka."}
+      },
+      {
+        "id": "fackelolja",
+        "namn": "fackelolja",
+        "kort": "En lerkruka med tjock olja som luktar sot. Den hälls på facklan.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 0, "vikt": 2 }],
+        "teman": {"gruvan": 3},
+        "dryck": {"fackla_sekunder": 120, "text": "Facklan brinner två minuter till."}
+      },
+      {
+        "id": "ugglebrygd",
+        "namn": "ugglebrygd",
+        "kort": "En grumlig brygd med fjädrar i. Efteråt ser man i mörkret.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 1, "vikt": 1 }],
+        "dryck": {"sekunder": 60, "varden": {"morker": 2}, "text": "En minut ser du två rutor längre i mörkret."}
+      },
+      {
+        "id": "tystnaden",
+        "namn": "tystnadens dryck",
+        "kort": "Klar som vatten och utan smak. Efteråt hör man inte sina egna steg.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 1, "vikt": 1 }],
+        "dryck": {"sekunder": 40, "varden": {"syn_mot": -3, "ljud": 0.2}, "text": "En stund ser och hör varelserna dig sämre."}
+      },
+      {
+        "id": "svampbrygd",
+        "namn": "svampbrygd",
+        "kort": "En brygd av lysande svamp. Ingen vet riktigt vad den gör.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 0, "vikt": 1 }],
+        "teman": {"svampdjupet": 5, "salarna": 0.3},
+        "dryck": {"text": "Den gör något, men man vet inte vad förrän man har druckit.", "slump": [{"id": "varme", "vikt": 3, "liv": 2, "text": "Värmen sprider sig. Två liv tillbaka."}, {"id": "morker", "vikt": 2, "sekunder": 90, "varden": {"morker": 3}, "text": "Mörkret blir grått, och du ser i det en stund."}, {"id": "syner", "vikt": 1, "sekunder": 30, "varden": {"sikt": -3}, "text": "Väggarna rör sig. Du ser kortare en stund."}]}
+      },
+      {
+        "id": "bitter_rot",
+        "namn": "bitter rot",
+        "kort": "En rot från de våta grottorna. Den smakar jord och järn.",
+        "tyngd": 0.3,
+        "vikter": [{ "fran": 0, "vikt": 1 }],
+        "teman": {"grottorna": 3, "svampdjupet": 2},
+        "dryck": {"sporer": true, "sekunder": 120, "text": "Sporerna biter inte på dig på två minuter."}
+      },
+      {
+        "id": "skalen",
+        "namn": "vandrarnas skål",
+        "kort": "En flaska mörkt vin och två bägare. Den är till för två.",
+        "tyngd": 1,
+        "vikter": [{ "fran": 1, "vikt": 0.8 }],
+        "dryck": {"tillsammans": true, "liv": 2, "sekunder": 60, "varden": {"vila": 0.5}, "text": "Bara med den andra bredvid: två liv var, och vilan går dubbelt så fort en minut."}
       }
     ]
   }

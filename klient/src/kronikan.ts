@@ -111,6 +111,10 @@ export class Kronikan {
         : h.typ === "korsning" ? t("kronika_korsning", { tid: tid(h.tal ?? 0) })
         : h.typ === "gava" && h.sak ? t("kronika_gava", { fran: fran?.namn ?? "", till: till?.namn ?? "", sak: h.sak })
         : h.typ === "gava" ? t("kronika_gava_guld", { fran: fran?.namn ?? "", till: till?.namn ?? "", guld: h.tal ?? 0 })
+        // Skålen, medaljongen, väckelsen och de delade händelserna
+        // (docs/fler-foremal.md, docs/delade.md, docs/vackelsen.md).
+        : h.typ === "skal" || h.typ === "medaljong" || h.typ === "vackelse" ? t("kronika_" + h.typ, { fran: fran?.namn ?? "", till: till?.namn ?? "" })
+        : h.typ === "delad" ? t("kronika_delad_" + (h.sak ?? ""), { fran: fran?.namn ?? "", till: till?.namn ?? "" })
         : t("kronika_narmast", { n: h.tal ?? 0 });
       const cell = el("div", "kronika-mitt");
       cell.append(el("span", "svag", tid(h.takt)), el("div", "", text));

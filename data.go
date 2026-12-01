@@ -118,7 +118,8 @@ var oversattning = grund.Oversattningsregler{
 			strings.HasPrefix(s, ".sparen.tecken[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].glyf")) ||
 			strings.HasPrefix(s, ".platser.typer[") && !strings.HasSuffix(s, "].namn") ||
 			(strings.HasPrefix(s, ".stamningen.intro[") || strings.HasPrefix(s, ".stamningen.djupet[") || strings.HasPrefix(s, ".stamningen.natten[")) && strings.HasSuffix(s, "].id") ||
-			strings.HasPrefix(s, ".foremal.typer[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].plats") || strings.Contains(s, "].varden") || strings.Contains(s, "].vikter") || strings.Contains(s, "].straff"))
+			strings.HasPrefix(s, ".foremal.typer[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].plats") || strings.Contains(s, "].varden") || strings.Contains(s, "].vikter") || strings.Contains(s, "].straff") ||
+				strings.Contains(s, "].vander") || strings.Contains(s, "].teman") || strings.Contains(s, "].dryck") && !strings.HasSuffix(s, ".text") && !strings.HasSuffix(s, ".dryck") && !strings.HasSuffix(s, ".slump"))
 	},
 	Utan: func(s string) bool { return s == ".namn.fornamn" },
 }

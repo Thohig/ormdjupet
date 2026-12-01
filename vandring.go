@@ -162,6 +162,17 @@ type vandrare struct {
 	Pa     []foremal `json:"pa,omitempty"`
 	Slackt int       `json:"slackt,omitempty"`
 	Brann  float64   `json:"brann,omitempty"`
+	// Verkan är det vandraren har druckit och som verkar en stund
+	// (drycker.go).
+	Verkan []verkan `json:"verkan,omitempty"`
+	// BredvidSedan är takten då den andra kom bredvid, för att lyfta en
+	// förbannelse; KlingTakt när splittret senast klingade; och Dyrkar
+	// gallret vandraren dyrkar upp (verkan.go).
+	BredvidSedan int       `json:"bredvidSedan,omitempty"`
+	KlingTakt    int       `json:"klingTakt,omitempty"`
+	Dyrkar       *dyrkning `json:"dyrkar,omitempty"`
+	// nu är takten just nu, för det som verkar en stund.
+	nu int
 
 	// vag är vägen till målet, som söks en gång och följs steg för steg,
 	// och sikt det vandraren ser. De sparas inte i bilden; de räknas igen
@@ -235,8 +246,11 @@ type vandring struct {
 	// portarna de har öppnat (handelser.go).
 	Handelser map[string]bool `json:"handelser,omitempty"`
 	Oppnade   [][2]int        `json:"oppnade,omitempty"`
-	nastaID   int
-	djup      *Djup
+	// Mitt är det som krönikan säger mitt emellan och som inte räknas ut i
+	// slutet: skålen, medaljongen, de delade händelserna och väckelsen.
+	Mitt    []kronhandelse `json:"mitt,omitempty"`
+	nastaID int
+	djup    *Djup
 	// utanSpar stänger av att AI:n följer spår, för simuleringen.
 	utanSpar bool
 }
@@ -418,7 +432,8 @@ func (v *vandrare) radie(d *Data) int {
 func (v *vandrare) radieUtanSporer(d *Data) int {
 	s := d.Sikten
 	if v.Fackla <= 0 {
-		return s.RadieSlocknad
+		// Ugglemasken och ugglebrygden ser i mörkret (docs/fler-foremal.md).
+		return min(s.SiktMax, s.RadieSlocknad+int(d.varde(v, "morker", 0)))
 	}
 	sista := d.takter(s.SlocknarSista)
 	full := min(s.SiktMax, s.Radie+int(d.varde(v, "radie", 0)))
@@ -447,6 +462,8 @@ const (
 	slumpVarelse
 	slumpStrid
 	slumpNatt
+	slumpDryck
+	slumpVackelse
 )
 
 // lotta ger ett tal mellan de två, med slumpen r.
@@ -585,9 +602,11 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 	}
 	// I grunt vatten tar steget dubbelt så lång tid: steget dit glider
 	// långsamt, och nästa får vänta lika länge (terrang.go).
+	// Vadarstövlarna gör det mindre (vatten i foremal.json).
+	vatten := int(float64(tps)*d.varde(v, "vatten", 1) + 0.5)
 	vantar := tps
 	if w.djup.IVatten(v.X, v.Y) {
-		vantar *= 2
+		vantar += vatten
 	}
 	if v.Uppe || v.Dod || takt < v.FastTill || takt-v.Steg < vantar {
 		return nil
@@ -614,7 +633,7 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 	w.flytta(v, x, y, takt)
 	v.StegTakter = tps
 	if w.djup.IVatten(x, y) {
-		v.StegTakter *= 2
+		v.StegTakter += vatten
 	}
 	return nil
 }
@@ -706,6 +725,9 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	}
 	// När natten är sen, och efter dånet, går den hem (natten.go).
 	w.aiNatten(v, d, k.Takt())
+	if o := w.aiDryck(p.Nr, v, d, lag); o != "" {
+		return o
+	}
 	if o := w.aiSpar(k, p.Nr, v, d, lag); o != "" {
 		return o
 	}

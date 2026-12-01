@@ -29,16 +29,49 @@ type Foremalstyp struct {
 	Varden map[string]float64 `json:"varden"`
 	// Straff är värden som läggs till för en klass som bär föremålet.
 	Straff map[string]map[string]float64 `json:"straff,omitempty"`
+	// Lagan är sant för något i vänster hand som facklan sitter kvar
+	// bredvid, som fackelskölden (dockan.go).
+	Lagan bool `json:"lagan,omitempty"`
+	// Forbannad är sant för det man inte kan ta av själv; den andra lyfter
+	// av det (verkan.go, docs/fler-foremal.md).
+	Forbannad bool `json:"forbannad,omitempty"`
+	// Vander är andra värden när något har hänt (verkan.go).
+	Vander *Vandning `json:"vander,omitempty"`
+	// Dryck är det en dryck gör; en dryck har ingen plats (drycker.go).
+	Dryck *Dryck `json:"dryck,omitempty"`
+	// Laga är sant för lågan, som man bär tillbaka till den döda
+	// (vackelsen.go).
+	Laga bool `json:"laga,omitempty"`
+	// Teman ger vikten en faktor i de temana, så att något mest finns där.
+	Teman map[string]float64 `json:"teman,omitempty"`
 }
+
+// Vandning är föremålets andra värden: Nar säger när (danet, djup,
+// buren, ser_andra eller hel) och Fran hur långt, i chunks eller
+// sekunder.
+type Vandning struct {
+	Nar    string             `json:"nar"`
+	Fran   float64            `json:"fran,omitempty"`
+	Varden map[string]float64 `json:"varden"`
+}
+
+// vandningar är när ett föremål kan vända.
+var vandningar = []string{"danet", "djup", "buren", "ser_andra", "hel"}
+
+// fastnar är sant för de vändningar som sitter kvar när de har skett.
+func (v *Vandning) fastnar() bool { return v.Nar == "buren" || v.Nar == "hel" }
 
 // Foremaldata är föremålen och tyngden ur data/foremal.json.
 type Foremaldata struct {
-	TyngdGrans  float64       `json:"tyngd_grans"`
-	Langsammare float64       `json:"langsammare_per_tyngd"`
-	TyngdFackla float64       `json:"tyngd_fackla"`
-	TyngdGuld   float64       `json:"tyngd_per_100_guld"`
-	IKista      float64       `json:"i_kista"`
-	Typer       []Foremalstyp `json:"typer"`
+	TyngdGrans  float64 `json:"tyngd_grans"`
+	Langsammare float64 `json:"langsammare_per_tyngd"`
+	TyngdFackla float64 `json:"tyngd_fackla"`
+	TyngdGuld   float64 `json:"tyngd_per_100_guld"`
+	IKista      float64 `json:"i_kista"`
+	// LyftSek är hur länge den andra ska stå bredvid för att lyfta av en
+	// förbannelse (verkan.go).
+	LyftSek float64       `json:"lyft_sekunder"`
+	Typer   []Foremalstyp `json:"typer"`
 }
 
 // dockansPlatser är platserna på dockan; bada är båda händerna.
@@ -48,6 +81,7 @@ var dockansPlatser = []string{"huvudet", "halsen", "kroppen", "manteln", "vanste
 var foremalsVarden = map[string]bool{
 	"liv": true, "kraft": true, "forsvar": true, "sikt": true, "radie": true, "syn_mot": true,
 	"avstand": true, "kistguld": true, "brinntid": true, "ljud": true, "vila": true, "fast": true,
+	"vatten": true, "morker": true, "dyrka": true, "klinga": true, "klattra": true,
 }
 
 func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
@@ -59,6 +93,16 @@ func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
 	if f.TyngdFackla < 0 || f.TyngdGuld < 0 || f.IKista < 0 || f.IKista > 1 {
 		k.Fel(fil, "tyngd_fackla och tyngd_per_100_guld ska vara 0 eller mer, i_kista 0–1")
 	}
+	if f.LyftSek <= 0 || f.LyftSek > 60 {
+		k.Fel(fil, "lyft_sekunder ska vara över 0 och högst 60")
+	}
+	kanda := func(id, var_ string, m map[string]float64) {
+		for v := range m {
+			if !foremalsVarden[v] {
+				k.Fel(fil, "%s: okänt värde %q i %s", id, v, var_)
+			}
+		}
+	}
 	sett := map[string]bool{}
 	for _, t := range f.Typer {
 		if t.ID == "" || sett[t.ID] || strings.ContainsAny(t.ID, ",: ") {
@@ -68,8 +112,30 @@ func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
 		if t.Namn == "" || t.Kort == "" {
 			k.Fel(fil, "%s saknar namn eller kort", t.ID)
 		}
-		if !slices.Contains(dockansPlatser, t.Plats) {
+		switch {
+		case t.Dryck != nil || t.Laga:
+			if t.Plats != "" || t.Dryck != nil && t.Laga {
+				k.Fel(fil, "%s: en dryck och lågan har ingen plats, och inget är båda", t.ID)
+			}
+		case !slices.Contains(dockansPlatser, t.Plats):
 			k.Fel(fil, "%s har platsen %q, som ska vara en av %v", t.ID, t.Plats, dockansPlatser)
+		}
+		if t.Dryck != nil {
+			d.kontrolleraDryck(k, t.ID, t.Dryck, kanda)
+		}
+		if vn := t.Vander; vn != nil {
+			if !slices.Contains(vandningar, vn.Nar) || vn.Fran < 0 || len(vn.Varden) == 0 {
+				k.Fel(fil, "%s: vander ska ha nar som en av %v, fran 0 eller mer och värden", t.ID, vandningar)
+			}
+			kanda(t.ID, "vander", vn.Varden)
+			if _, ok := d.Spelarsidan["rad_vander_"+vn.Nar]; !ok {
+				k.Fel("spelarsidan.json", "vändningen %s saknar sin text rad_vander_%s", vn.Nar, vn.Nar)
+			}
+		}
+		for tema, x := range t.Teman {
+			if x < 0 || !slices.ContainsFunc(d.Djupet.Teman, func(tm Temadata) bool { return tm.ID == tema }) {
+				k.Fel(fil, "%s: okänt tema %q eller en faktor under 0", t.ID, tema)
+			}
 		}
 		if t.Tyngd < 0 || t.Tyngd > 50 {
 			k.Fel(fil, "%s: tyngd ska vara 0–50 (%g)", t.ID, t.Tyngd)
@@ -77,11 +143,7 @@ func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
 		if len(t.Vikter) == 0 {
 			k.Fel(fil, "%s saknar vikter", t.ID)
 		}
-		for v := range t.Varden {
-			if !foremalsVarden[v] {
-				k.Fel(fil, "%s: okänt värde %q", t.ID, v)
-			}
-		}
+		kanda(t.ID, "varden", t.Varden)
 		for klass, varden := range t.Straff {
 			if !slices.ContainsFunc(d.Klasser, func(c Klass) bool { return c.ID == klass }) {
 				k.Fel(fil, "%s: straff för den okända klassen %q", t.ID, klass)
@@ -133,16 +195,28 @@ type foremal struct {
 	Y   float64 `json:"y,omitempty"`
 	// Fick är platsen plus ett för den som gav föremålet (gavor.go).
 	Fick int `json:"fick,omitempty"`
+	// Buren är hur många takter det har suttit på, och Vant sant när det
+	// har vänt (verkan.go).
+	Buren int  `json:"buren,omitempty"`
+	Vant  bool `json:"vant,omitempty"`
+	// Slocknar är takten då lågan slocknar, och Dod den dödas plats plus
+	// ett (vackelsen.go).
+	Slocknar int `json:"slocknar,omitempty"`
+	Dod      int `json:"dod,omitempty"`
 }
 
-// lottaForemal lottar ett föremål med vikterna för avståndet a, eller "".
-func lottaForemal(typer []Foremalstyp, a int, r *rand.Rand) string {
+// lottaForemal lottar ett föremål med vikterna för avståndet a och
+// temat, eller "".
+func lottaForemal(typer []Foremalstyp, a int, tema string, r *rand.Rand) string {
 	vikt := func(t Foremalstyp) float64 {
 		v := 0.0
 		for _, w := range t.Vikter {
 			if a >= w.Fran {
 				v = w.Vikt
 			}
+		}
+		if x, ok := t.Teman[tema]; ok {
+			v *= x
 		}
 		return v
 	}
@@ -164,7 +238,7 @@ func lottaForemal(typer []Foremalstyp, a int, r *rand.Rand) string {
 
 // kistforemal lottar föremålet i varje kista i chunken, "" för ingen. Det
 // har en egen slump, så att resten av chunken blir som utan föremål.
-func (dj *Djup) kistforemal(cx, cy int, kistor [][3]int) []string {
+func (dj *Djup) kistforemal(cx, cy int, tema string, kistor [][3]int) []string {
 	f := dj.foremal
 	if f == nil || len(kistor) == 0 {
 		return nil
@@ -174,7 +248,7 @@ func (dj *Djup) kistforemal(cx, cy int, kistor [][3]int) []string {
 	ut := make([]string, len(kistor))
 	for i := range kistor {
 		if r.Float64() < f.IKista {
-			ut[i] = lottaForemal(f.Typer, a, r)
+			ut[i] = lottaForemal(f.Typer, a, tema, r)
 		}
 	}
 	return ut
@@ -210,7 +284,8 @@ func (w *vandring) tappar(e *varelse, t *Varelsetyp, d *Data) string {
 		return ""
 	}
 	n := w.djup.n
-	return lottaForemal(d.Foremal.Typer, w.djup.Avstand(golvdiv(e.Hem[0], n), golvdiv(e.Hem[1], n)), r)
+	cx, cy := golvdiv(e.Hem[0], n), golvdiv(e.Hem[1], n)
+	return lottaForemal(d.Foremal.Typer, w.djup.Avstand(cx, cy), w.djup.Chunk(cx, cy).Tema, r)
 }
 
 // tyngd är hur mycket vandraren bär: föremålen, facklorna och guldet.
@@ -383,6 +458,10 @@ type foremalvy struct {
 	Rader []kortrad `json:"rader,omitempty"` // var det bärs och vad det gör, som på kortet
 	X     float64   `json:"x,omitempty"`
 	Y     float64   `json:"y,omitempty"`
+	// Dryck är sant för en dryck, som man dricker i stället för att ta på,
+	// och Forbannad för det som inte går att ta av själv.
+	Dryck     bool `json:"dryck,omitempty"`
+	Forbannad bool `json:"forbannad,omitempty"`
 }
 
 // foremalvyer ger föremålen med texterna.
@@ -393,24 +472,60 @@ func (d *Data) foremalvyer(fs []foremal) []foremalvy {
 		if t == nil {
 			continue
 		}
-		ut = append(ut, foremalvy{f.ID, f.Typ, storForsta(t.Namn), t.Kort, motivFor(t.Bild, t.ID), t.Tyngd, t.Plats, d.foremalsRader(t), f.X, f.Y})
+		ut = append(ut, foremalvy{f.ID, f.Typ, storForsta(t.Namn), t.Kort, motivFor(t.Bild, t.ID), t.Tyngd, t.Plats, d.foremalsRaderFor(t, f), f.X, f.Y, t.Dryck != nil, t.Forbannad})
 	}
 	return ut
 }
 
 // foremalsRader är raderna på föremålets kort: var det bärs, vad det gör
 // och straffet för en klass.
-func (d *Data) foremalsRader(t *Foremalstyp) []kortrad {
-	rader := []kortrad{{Text: d.Text("rad_bars", "plats", d.Text(nyckel("plats_", t.Plats)))}}
-	varden := func(m map[string]float64) string {
-		var delar []string
-		for _, namn := range slices.Sorted(maps.Keys(m)) {
-			delar = append(delar, d.Text(nyckel("varde_", namn), "n", d.vardeTal(namn, m[namn])))
-		}
-		return strings.Join(delar, ", ")
+func (d *Data) foremalsRader(t *Foremalstyp) []kortrad { return d.foremalsRaderFor(t, foremal{}) }
+
+// vardenText skriver värdena, som "kraft +1, försvar +2".
+func (d *Data) vardenText(m map[string]float64) string {
+	var delar []string
+	for _, namn := range slices.Sorted(maps.Keys(m)) {
+		delar = append(delar, d.Text(nyckel("varde_", namn), "n", d.vardeTal(namn, m[namn])))
 	}
+	return strings.Join(delar, ", ")
+}
+
+// foremalsRaderFor är raderna för just det föremålet: också när det har
+// vänt och om det var en gåva.
+func (d *Data) foremalsRaderFor(t *Foremalstyp, f foremal) []kortrad {
+	switch {
+	case t.Dryck != nil:
+		return []kortrad{{t.Dryck.Text, "gold"}}
+	case t.Laga:
+		return []kortrad{{d.Text("rad_laga"), "gold"}}
+	}
+	rader := []kortrad{{Text: d.Text("rad_bars", "plats", d.Text(nyckel("plats_", t.Plats)))}}
+	varden := d.vardenText
 	if len(t.Varden) > 0 {
-		rader = append(rader, kortrad{storForsta(varden(t.Varden)) + ".", "gold"})
+		ton := "gold"
+		if f.Vant {
+			ton = "dim"
+		}
+		rader = append(rader, kortrad{storForsta(varden(t.Varden)) + ".", ton})
+	}
+	if vn := t.Vander; vn != nil {
+		n := d.tal(vn.Fran)
+		if vn.Nar == "buren" {
+			n = d.tal(vn.Fran / 60)
+		}
+		ton := "dim"
+		if f.Vant {
+			ton = "gold"
+		}
+		rader = append(rader, kortrad{d.Text(nyckel("rad_vander_", vn.Nar), "n", n, "varden", varden(vn.Varden)), ton})
+	}
+	if f.Fick > 0 {
+		if namn := gavansVarde(t.aktiva(f)); namn != "" {
+			rader = append(rader, kortrad{d.Text("rad_gava", "varde", d.Text(nyckel("varde_", namn), "n", "+1")), "gold"})
+		}
+	}
+	if t.Forbannad {
+		rader = append(rader, kortrad{d.Text("rad_forbannad"), "varn"})
 	}
 	for _, c := range d.Klasser {
 		if s, ok := t.Straff[c.ID]; ok {
@@ -425,6 +540,9 @@ func (d *Data) foremalsRader(t *Foremalstyp) []kortrad {
 
 // vardeTal skriver ett värde: +1 och −1, eller ×2 för en faktor.
 func (d *Data) vardeTal(namn string, x float64) string {
+	if namn == "dyrka" || namn == "klinga" {
+		return d.tal(x) // sekunder
+	}
 	if faktorVarden[namn] {
 		return "×" + d.tal(x)
 	}

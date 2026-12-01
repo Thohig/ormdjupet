@@ -236,7 +236,9 @@ func (l *lobby) ske(nr int, v *vandrare, t *Handelsetyp, p [2]int, takt int, sen
 		ljud.DX, ljud.DY = max(-12, min(12, dx)), max(-12, min(12, dy))
 		ljud.Sort = "klang"
 	case "sikt":
-		v.Sporer = l.data.takter(t.Sekunder)
+		if !v.sporskydd() { // bitter rot skyddar (drycker.go)
+			v.Sporer = l.data.takter(t.Sekunder)
+		}
 	case "port":
 		if !w.oppnaPort(p) {
 			return false

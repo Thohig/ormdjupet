@@ -535,6 +535,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		// Önskemålen i den ordning de kom, så att Esc och sedan F både
 		// stannar och tar facklan. Nålarna går att sätta också uppe och
 		// efter döden.
+		v.nu = takt
 		borta := v.Uppe || v.Dod
 		for _, o := range onskan[p.Nr] {
 			if n, ar := tolkaNal(o); ar {
@@ -551,6 +552,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 				if l.vand.borjaOppna(v, takt, l.data) {
 				} else if _, vagg := l.vand.vaggfackla(v); vagg && l.taVaggfackla(v) {
 					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
+				} else if l.borjaDyrka(p.Nr, v, takt) {
 				} else if !l.taTillbaka(p.Nr, v) {
 					if l.vand.sattUpp(p.Nr, v, takt, l.data) {
 						l.kortUr(v, "uppsatt", l.radFacklor(v))
@@ -570,10 +572,15 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 						l.geGuld(k, p.Nr, v, n)
 					}
 				} else if sort, id, ok := tolkaDockan(o); ok {
-					if sort == "pa" {
-						l.taPa(v, id)
-					} else {
-						l.taAv(v, id)
+					switch {
+					case sort == "pa" && l.arDryck(v, id):
+						l.drick(k, p, v, id)
+					case sort == "pa":
+						if !l.taPa(v, id) && l.forbannadPa(v, id) {
+							l.svara(p, v, takt, "logg_sitter_fast")
+						}
+					case !l.taAv(v, id) && l.forbannadAv(v, id):
+						l.svara(p, v, takt, "logg_sitter_fast")
 					}
 				} else if sort, id, x, y, ok := tolkaForemal(o); ok {
 					switch sort {
@@ -608,6 +615,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 			continue
 		}
 		l.forfolj(k, p.Nr, v)
+		l.klattra(p.Nr, v)
 		// Ett steg mot en varelse är ett slag.
 		if e := l.vand.stega(p.Nr, v, takt, l.data); e != nil {
 			l.anfall(k, p.Nr, v, e, true)
@@ -625,10 +633,14 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 			l.kortUr(v, "fackla_hittad", l.radFacklor(v))
 		}
 		l.plockaHog(p.Nr, v)
+		l.foremalensTakt(k, p.Nr, v)
+		l.klinga(k, p.Nr, v)
+		l.dyrka(p.Nr, v, takt)
 		l.vand.sikten(v, l.data)
 		l.vand.upptacka(v, l.data, l)
 		l.utlos(k, p.Nr, v)
 	}
+	l.lyftForbannelser(k)
 	l.vand.minnasAndra(takt)
 	l.vand.glomSpar(takt, l.data)
 	l.vand.slocknaUppsatta(takt)

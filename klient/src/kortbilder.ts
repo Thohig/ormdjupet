@@ -370,6 +370,150 @@ B.ljuskupa = () => `${ljus}
 ${laga(60, 54, 20)}
 <path d="M66 40l14 -8M70 52h14M66 64l14 8" stroke="#e8a83a" stroke-width="2" stroke-linecap="round" opacity="0.7"/>`;
 
+// --- Fler föremål och drycker (docs/fler-foremal.md) ---
+
+B.vadarstovlar = () => `${ljus}
+${[32, 56].map((x: number) => `<path d="M${x} 20h14v46q8 2 10 10H${x}z" fill="#3e3428" stroke="${BLAECK}" stroke-width="1.4"/><path d="M${x} 28h14" stroke="#6a5a44" stroke-width="3"/>`).join("")}
+<path d="M18 84q16 -6 32 0t32 0" stroke="#5a7a8a" stroke-width="3" fill="none" opacity="0.7"/>`;
+
+B.dyrkar = () => `${ljus}
+<rect x="30" y="58" width="40" height="18" rx="4" fill="${BRUN}" stroke="${BLAECK}" stroke-width="1.4"/>
+${[38, 46, 54, 62].map((x: number, i: number) => `<path d="M${x} 58V${30 + i * 3}q0 -6 ${i % 2 ? 6 : -6} -8" stroke="${JARN}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join("")}`;
+
+B.fackelskold = () => `${ljus}
+<circle cx="46" cy="58" r="22" fill="${BRUN}" stroke="${BLAECK}" stroke-width="2"/>
+<circle cx="46" cy="58" r="6" fill="${JARN}"/>
+<path d="M64 44l6 -4v-10" stroke="${JARN}" stroke-width="3" fill="none"/>
+<rect x="67" y="24" width="5" height="14" rx="1" fill="${BRUN}"/>
+${laga(69.5, 24, 14)}`;
+
+B.ugglemask = () => `${ljus}
+<path d="M24 36q26 -18 52 0q2 30 -26 44q-28 -14 -26 -44z" fill="#c9b48a" stroke="${BLAECK}" stroke-width="1.6"/>
+<circle cx="39" cy="48" r="8" fill="${BLAECK}"/><circle cx="61" cy="48" r="8" fill="${BLAECK}"/>
+<path d="M47 58l3 8 3 -8z" fill="${BRUN}"/>
+<path d="M28 30l-4 -10 10 8M72 30l4 -10 -10 8" fill="#c9b48a" stroke="${BLAECK}" stroke-width="1.2"/>`;
+
+B.klatterkrok = () => `${ljus}
+<path d="M50 20v26" stroke="${JARN}" stroke-width="4"/>
+<path d="M50 46q-16 0 -16 -14M50 46q16 0 16 -14M50 46v8" stroke="${JARN}" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M50 54q-14 10 0 18t0 18" stroke="#a08a5a" stroke-width="3" fill="none"/>`;
+
+B.kristallsplitter = () => `${ljus}
+<path d="M50 22l12 26 -12 34 -12 -34z" fill="#8fd0ff" stroke="#4d5a6e" stroke-width="1.6"/>
+<path d="M50 22l4 26 -4 34" stroke="#e8f6ff" stroke-width="1.4" fill="none"/>
+<path d="M70 38q6 6 0 12M76 34q10 10 0 20" stroke="#8fd0ff" stroke-width="2" fill="none" opacity="0.8"/>`;
+
+B.manstenen = () => `${ljus}
+<ellipse cx="50" cy="62" rx="18" ry="12" fill="none" stroke="#9a958c" stroke-width="6"/>
+<circle cx="50" cy="46" r="11" fill="#dfe6f0" stroke="#7a8494" stroke-width="2"/>
+<path d="M46 42q6 -2 8 4" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.8"/>`;
+
+B.djupjarn = () => `${ljus}
+<path d="M48 84V40l4 -20 4 20v44z" fill="${JARN}" stroke="${BLAECK}" stroke-width="1.4"/>
+<path d="M40 70h24" stroke="${BRUN}" stroke-width="5" stroke-linecap="round"/>
+<path d="M52 24v40" stroke="#9a958c" stroke-width="1.2" opacity="0.8"/>`;
+
+B.sovande_ringen = () => `${ljus}
+<ellipse cx="50" cy="56" rx="20" ry="14" fill="none" stroke="${MORK_STEN}" stroke-width="7"/>
+<path d="M40 52q10 8 20 0" stroke="${BLAECK}" stroke-width="2" fill="none"/>
+<path d="M42 54l-2 4M50 56v4M58 54l2 4" stroke="${BLAECK}" stroke-width="1.4"/>`;
+
+B.viskande_kronan = () => `${ljus}
+<path d="M26 70l4 -30 12 14 8 -22 8 22 12 -14 4 30z" fill="#a8822a" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M26 70h48v6H26z" fill="#7a5a1a"/>
+<path d="M18 40q-6 6 0 12M82 40q6 6 0 12M12 36q-10 10 0 20M88 36q10 10 0 20" stroke="${GRON}" stroke-width="2" fill="none" opacity="0.8"/>`;
+
+B.blyhandsken = () => `${ljus}
+<path d="M34 80V46q0 -6 5 -6v-12q0 -4 4 -4t4 4v-4q0 -4 4 -4t4 4v4q0 -4 4 -4t4 4v28q4 -6 8 -2l-8 16v10z" fill="#6c7078" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M34 80h32" stroke="${BLAECK}" stroke-width="3"/>`;
+
+B.halva_medaljongen = () => `${ljus}
+<path d="M50 30a20 20 0 0 0 0 40l4 -8 -6 -6 6 -6 -6 -6 6 -6z" fill="#c8ccd4" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M50 30q-6 -10 0 -12" stroke="#9a958c" stroke-width="2" fill="none"/>
+<path d="M42 44q-4 6 0 12" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.7"/>`;
+
+B.tvillinglyktan = () => `${ljus}
+<path d="M42 22q8 -8 16 0" fill="none" stroke="${JARN}" stroke-width="2"/>
+<rect x="36" y="30" width="28" height="40" rx="3" fill="#f0d080" opacity="0.5" stroke="${JARN}" stroke-width="2"/>
+${laga(44, 62, 16)}${laga(56, 62, 16)}
+<path d="M34 70h32v8H34z" fill="${JARN}" stroke="${BLAECK}" stroke-width="1"/>`;
+
+// En flaska med en färg, för dryckerna.
+const flaska = (farg: string, extra = "") => `${ljus}
+<path d="M44 22h12v14q14 8 14 26q0 20 -20 20t-20 -20q0 -18 14 -26z" fill="${farg}" opacity="0.85" stroke="${BLAECK}" stroke-width="1.6"/>
+<rect x="43" y="16" width="14" height="7" rx="2" fill="${BRUN}"/>
+<path d="M38 56q4 -10 10 -12" stroke="#ffffff" stroke-width="2.4" fill="none" opacity="0.5"/>${extra}`;
+
+B.lakedryck = () => flaska("#9a2a1e");
+B.ugglebrygd = () => flaska("#5a6a4a", `<path d="M54 30l10 -14 -2 12z" fill="#c9b48a" stroke="${BLAECK}" stroke-width="1"/>`);
+B.tystnaden = () => flaska("#cfe0ea");
+B.svampbrygd = () => flaska("#3a8a78", `<circle cx="50" cy="64" r="4" fill="#5ac4aa"/><circle cx="58" cy="58" r="2.5" fill="#5ac4aa"/>`);
+B.fackelolja = () => `${ljus}
+<path d="M34 40q0 -10 16 -10t16 10v30q0 12 -16 12t-16 -12z" fill="#8a5a38" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M40 30v-6h20v6" fill="none" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M60 52q14 2 16 14" stroke="#2a2018" stroke-width="4" fill="none" stroke-linecap="round"/>
+${laga(50, 22, 10)}`;
+B.bitter_rot = () => `${ljus}
+<path d="M50 22q-8 20 0 34t-6 30M50 40q12 6 18 20M50 50q-14 4 -20 16" stroke="#6a4a2a" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M46 22q4 -8 10 -4" stroke="${GRON}" stroke-width="4" fill="none"/>`;
+B.skalen = () => `${ljus}
+<path d="M46 18h8v12q10 6 10 20v30H36V50q0 -14 10 -20z" fill="#4a1a2a" stroke="${BLAECK}" stroke-width="1.6"/>
+${[22, 70].map((x: number) => `<path d="M${x} 58h12l-2 12h-8z" fill="#b8a890" stroke="${BLAECK}" stroke-width="1.2"/><path d="M${x + 6} 70v8M${x + 2} 80h8" stroke="#b8a890" stroke-width="2"/>`).join("")}`;
+
+// --- Delade händelser (docs/delade.md) och väckelsen (docs/vackelsen.md) ---
+
+B.spak = () => `${vagg()}${golv()}
+<rect x="34" y="66" width="32" height="12" rx="2" fill="${JARN}" stroke="${BLAECK}" stroke-width="1.4"/>
+<path d="M50 70L66 30" stroke="${BRUN}" stroke-width="5" stroke-linecap="round"/>
+<circle cx="67" cy="28" r="5" fill="${JARN}"/>
+<path d="M20 40h8M20 48h8M20 56h8" stroke="${JARN}" stroke-width="2" opacity="0.6"/>`;
+
+B.sluss = () => `${vagg(6, 50)}
+<path d="M6 58h88v36H6z" fill="#3a5a6a" opacity="0.7"/>
+<rect x="38" y="20" width="24" height="44" fill="${BRUN}" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M50 20V8M42 8h16" stroke="${JARN}" stroke-width="3"/>
+<path d="M16 72q10 -6 20 0t20 0t20 0" stroke="#8fc0d0" stroke-width="2" fill="none"/>`;
+
+B.eldskal = () => `${vagg()}${golv()}
+<path d="M30 58h40l-6 14H36z" fill="${JARN}" stroke="${BLAECK}" stroke-width="1.4"/>
+<path d="M44 72l-4 12M56 72l4 12" stroke="${JARN}" stroke-width="3"/>
+<circle cx="50" cy="40" r="22" fill="#e8a83a" opacity="0.18"/>
+${laga(42, 58, 22)}${laga(56, 58, 26)}`;
+
+B.brunn = () => `${golv(70)}
+<ellipse cx="50" cy="44" rx="28" ry="10" fill="#140e09" stroke="${STEN}" stroke-width="5"/>
+<path d="M22 44v26q28 14 56 0V44" fill="${MORK_STEN}" opacity="0.8"/>
+<path d="M28 44V14h44v30" stroke="${BRUN}" stroke-width="4" fill="none"/>
+<path d="M50 14v22" stroke="#a08a5a" stroke-width="1.6"/>`;
+
+B.spegel = () => `${vagg()}
+<ellipse cx="50" cy="48" rx="20" ry="28" fill="#c8d8e0" stroke="#7a5a2a" stroke-width="5"/>
+<path d="M40 34q6 -6 14 -4" stroke="#ffffff" stroke-width="2.4" fill="none" opacity="0.8"/>
+<circle cx="54" cy="52" r="6" fill="${BLAECK}" opacity="0.35"/>
+<path d="M44 86l6 -10 6 10" fill="${BRUN}"/>`;
+
+B.laga = () => `<rect x="0" y="0" width="100" height="100" fill="#1a120c" opacity="0.15"/>
+<circle cx="50" cy="52" r="30" fill="#8fd0ff" opacity="0.15"/>
+${laga(50, 70, 40)}
+<path d="M50 30q-6 10 0 16" stroke="#8fd0ff" stroke-width="2" fill="none" opacity="0.8"/>`;
+
+B.lagbararen = () => `${golv()}
+<path d="M30 80q-4 -30 20 -46q24 16 20 46z" fill="#2a2420" stroke="${BLAECK}" stroke-width="1.6"/>
+<circle cx="44" cy="46" r="3" fill="#e8a83a"/><circle cx="56" cy="46" r="3" fill="#e8a83a"/>
+<path d="M68 56l10 -10" stroke="${BLAECK}" stroke-width="3"/>
+${laga(80, 46, 16)}`;
+
+B.irrbloss = () => `<circle cx="50" cy="50" r="34" fill="#8fd0ff" opacity="0.12"/>
+<circle cx="50" cy="50" r="18" fill="#bfe6ff" opacity="0.35"/>
+<circle cx="50" cy="50" r="8" fill="#ffffff" opacity="0.9"/>
+<path d="M50 58q-10 14 -4 26M50 58q8 12 14 20" stroke="#bfe6ff" stroke-width="2" fill="none" opacity="0.6"/>`;
+
+B.vackt = () => `${golv()}
+<path d="M34 80l8 -34h16l8 34" fill="${BRUN}" opacity="0.5"/>
+<circle cx="50" cy="38" r="9" fill="${BRUN}" opacity="0.6"/>
+<circle cx="50" cy="44" r="30" fill="#e8a83a" opacity="0.15"/>
+${laga(64, 58, 20)}`;
+
 // motiv är motiven som finns.
 export const motiv = Object.keys(B);
 
