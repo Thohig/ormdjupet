@@ -7,7 +7,7 @@ import "./installning";
 import spelarsidan from "../../data/spelarsidan.json";
 import { atgard, oppnaKanal, tillSkalet, type Lage, type Meddelande } from "./grund/natet";
 import { byttSprak, forval, laddade, laddaTexter, t } from "./grund/texter";
-import { el, type PlatsVy, type Vy } from "./grund/vy";
+import { el, skriv, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
 import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Nattvy, type Senast, type Sparvy, type Uppsattvy, type Teckenvy, type Teckentyp, type Vandrarvy, type Varelsevy } from "./platt";
 import { Karta3d } from "./karta3d";
@@ -429,7 +429,7 @@ function danar(n: Nattvy | undefined, takt: number) {
 let nedstigningSlut = 0;
 function stigNer(rad: string, ms: number) {
   const ruta = $("nedstigning");
-  $("nedstigningRad").textContent = rad;
+  skriv($("nedstigningRad"), rad);
   ruta.style.setProperty("--ms", ms + "ms");
   ruta.classList.remove("igang");
   void ruta.offsetWidth; // så att animationen börjar om
@@ -618,13 +618,13 @@ function rita() {
     : lage === "ansluter" && vy ? t("ansluter")
     : "";
   $("lage").hidden = !lageText;
-  $("lage").textContent = lageText;
+  skriv($("lage"), lageText);
 
   // Med två AI-vandrare väntar den utan plats på att få följa dem.
   const tvaAI = !!vy && !!spel?.provlage && vy.du < 0 && vy.fas === "lobby" && besked !== "stangt";
   const beskedText = tvaAI ? "" : besked ? t(besked === "stangt" ? "stangt" : besked) : "";
   $("besked").hidden = !beskedText;
-  $("beskedText").textContent = beskedText;
+  skriv($("beskedText"), beskedText);
   $("taTillbaka").hidden = besked !== "annanflik";
 
   const harPlats = !!vy && (vy.du >= 0 || spel?.tittar !== undefined || tvaAI) && besked !== "annanflik" && besked !== "stangt";
@@ -658,7 +658,7 @@ function rita() {
   $("loggen").hidden = !spel || spel.logg.length === 0;
   const foljd = spel?.tittar !== undefined ? vy?.platser.find((p) => p.nr === spel!.tittar) : undefined;
   $("loggFor").hidden = !foljd;
-  if (foljd) $("loggFor").textContent = t("logg_for", { namn: foljd.namn });
+  if (foljd) skriv($("loggFor"), t("logg_for", { namn: foljd.namn }));
   if (spel) $("logg").replaceChildren(...spel.logg.map((r) => el("li", "", r)));
   if (!vy || !spel || !harPlats) return;
 
@@ -698,25 +698,25 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   const tittarBara = vv.du < 0;
   $("gaUpp").hidden = slut || tittarBara || !paIngangen;
   $("taFacklan").hidden = slut || tittarBara || !(s.kanTa || s.kanOppna || s.kanSatta) || !!jag?.uppe || !!jag?.dod || !!s.oppnar;
-  $("taFacklan").textContent = knapptext(s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : "satt_upp_facklan");
-  $("tandNy").textContent = knapptext("tand_ny");
-  $("rista").textContent = knapptext("rista");
-  $("laggFackla").textContent = knapptext("lagg_fackla");
-  $("oppnaSacken").textContent = knapptext("ryggsacken_knapp");
-  $("oppnaDockan").textContent = knapptext("dockan_knapp");
+  skriv($("taFacklan"), knapptext(s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : "satt_upp_facklan"));
+  skriv($("tandNy"), knapptext("tand_ny"));
+  skriv($("rista"), knapptext("rista"));
+  skriv($("laggFackla"), knapptext("lagg_fackla"));
+  skriv($("oppnaSacken"), knapptext("ryggsacken_knapp"));
+  skriv($("oppnaDockan"), knapptext("dockan_knapp"));
 
   // Facklan.
   const fackla = s.fackla ?? 0;
   $("facklan").hidden = slut || !jag || !!jag.uppe || !!jag.dod;
   $("facklanKvar").style.width = Math.round(fackla * 100) + "%";
   $("facklanKvar").parentElement!.classList.toggle("lag", fackla < 0.25);
-  $("facklorKvar").textContent = t("i_packningen", { n: s.facklor ?? 0 });
+  skriv($("facklorKvar"), t("i_packningen", { n: s.facklor ?? 0 }));
   // Liven som hjärtan, och guldet.
   const liv = jag?.liv ?? 0;
   $("hjartan").replaceChildren(
     ...Array.from({ length: jag?.maxLiv ?? 0 }, (_, i) => el("span", i < liv ? "hjarta" : "hjarta tomt", "♥")),
   );
-  $("guldet").textContent = t("guld", { guld: s.guld ?? 0 });
+  skriv($("guldet"), t("guld", { guld: s.guld ?? 0 }));
   $("tandNy").hidden = tittarBara || !(s.facklor ?? 0);
   const nere = !slut && !!jag && !jag.uppe && !jag.dod && vv.du >= 0;
   $("rista").hidden = !nere;
@@ -741,16 +741,15 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   else if (paIngangen) text = t("pa_ingangen");
   else if (s.slackt && fackla <= 0) text = t("facklan_slackt");
   else if (fackla <= 0) text = t("slocknad");
-  $("vandringText").textContent = text;
   // Åskådaren kan följa den andra.
   const andra = v.platser.find((p) => p.nr !== v.du);
   $("folj").hidden = vv.du >= 0 || !andra;
-  if (andra) $("folj").textContent = t("folj", { namn: andra.namn });
+  if (andra) skriv($("folj"), t("folj", { namn: andra.namn }));
   if (vv.du < 0) {
     const jagNamn = v.platser.find((p) => p.nr === v.du)?.namn ?? "";
     text = t("tittar_pa", { namn: jagNamn }) + (text ? " " + text : "");
-    $("vandringText").textContent = text;
   }
+  skriv($("vandringText"), text);
   $("kartrad").hidden = !text && $("gaUpp").hidden && $("taFacklan").hidden && $("folj").hidden && $("rista").hidden && $("oppnaSacken").hidden && $("oppnaDockan").hidden;
   // Hjälptexten räknar stegen den här vandringen.
   if (jag && !jag.uppe) {
@@ -782,30 +781,36 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   prickar($("prickar"), v.platser, v.du, (p) => redo.has(p.nr), s);
   // Klasserna att välja mellan.
   const min = s.klass?.[String(v.du)];
-  $("klasser").replaceChildren(
-    ...(s.klasser ?? []).map((c) => {
-      // Klassen som ett spelkort: namnet, bilden, texten, styrkan och
-      // svagheten.
-      const k = el("button", "klasskort okort" + (c.id === min ? " vald" : ""));
-      k.dataset.klass = c.id;
-      const fram = el("div", "ok-front");
-      const b = el("div", "ok-bild");
-      b.innerHTML = bild(c.bild);
-      const rader = el("div", "ok-rader");
-      rader.append(el("div", "styrka", t("styrka") + ": " + c.styrka), el("div", "svaghet", t("svaghet") + ": " + c.svaghet));
-      fram.append(el("div", "ok-namn", c.namn), b, el("div", "ok-text", c.text), rader);
-      k.append(fram);
-      k.onclick = () => kanal.skicka({ t: "klass", klass: c.id });
-      return k;
-    }),
-  );
+  // Korten byggs bara om när de ändras, så att ett klick på ett kort inte
+  // släpps av Safari (skriv i grund/vy.ts).
+  const nyckel = JSON.stringify([s.klasser, min, t("styrka")]);
+  if ($("klasser").dataset.nyckel !== nyckel) {
+    $("klasser").dataset.nyckel = nyckel;
+    $("klasser").replaceChildren(
+      ...(s.klasser ?? []).map((c) => {
+        // Klassen som ett spelkort: namnet, bilden, texten, styrkan och
+        // svagheten.
+        const k = el("button", "klasskort okort" + (c.id === min ? " vald" : ""));
+        k.dataset.klass = c.id;
+        const fram = el("div", "ok-front");
+        const b = el("div", "ok-bild");
+        b.innerHTML = bild(c.bild);
+        const rader = el("div", "ok-rader");
+        rader.append(el("div", "styrka", t("styrka") + ": " + c.styrka), el("div", "svaghet", t("svaghet") + ": " + c.svaghet));
+        fram.append(el("div", "ok-namn", c.namn), b, el("div", "ok-text", c.text), rader);
+        k.append(fram);
+        k.onclick = () => kanal.skicka({ t: "klass", klass: c.id });
+        return k;
+      }),
+    );
+  }
   $<HTMLButtonElement>("redo").disabled = !min;
   const jagRedo = redo.has(v.du);
-  $("redo").textContent = t(jagRedo ? "inte_redo" : "redo");
+  skriv($("redo"), t(jagRedo ? "inte_redo" : "redo"));
   $("redo").classList.toggle("andra", jagRedo);
   // Ensam (docs/sallskapet.md): en plats, och en redo räcker.
   const ensam = s.minst === 1 && v.platser.length === 1;
-  $("lobbyText").textContent = t(ensam ? "lobby_text_ensam" : "lobby_text");
+  skriv($("lobbyText"), t(ensam ? "lobby_text_ensam" : "lobby_text"));
   const har = v.platser.filter((p) => p.ansluten).length;
   const vantar = v.platser.filter((p) => p.ansluten && !redo.has(p.nr)).length;
   let text = "";
@@ -821,10 +826,10 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   $("klasser").hidden = askar;
   $("redo").hidden = askar;
   if (askar) {
-    $("lobbyText").textContent = t("tva_ai");
+    skriv($("lobbyText"), t("tva_ai"));
     text = s.allaRedo && !s.spelledare ? t("alla_redo") : "";
   }
-  $("redoText").textContent = text;
+  skriv($("redoText"), text);
   $("gaNer").hidden = !s.spelledare;
   $<HTMLButtonElement>("gaNer").disabled = !s.allaRedo;
 }

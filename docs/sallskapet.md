@@ -139,5 +139,14 @@ men knappen hade en svaghet som stämmer med det:
   som den nya vandrarens chunkar kommer, och korten som följer med
   bytet vänds inte upp.
 
-Om Safari stoppar skalets flik helt i bakgrunden räcker det inte; då
-behöver Titta öppnas i skalets egen ram i stället för i en ny flik.
+Det räckte inte: Följ fungerade i Safari bara efter många tryck. Felet
+var att klicket aldrig kom fram. Spelarsidan ritas om varje takt, tio
+gånger i sekunden, och satte då om texten i knapparna. Byts textnoden i
+en knapp mellan att musknappen trycks ner och släpps släpper Safari
+klicket, så bara de tryck som hann mellan två takter gick fram.
+
+- `skriv` i `klient/src/grund/vy.ts` sätter en text bara när den
+  ändras, och spelarsidan använder den för knapparna och raderna den
+  ritar om, som Följ, Ta facklan, Rista, Ryggsäcken och Redo.
+- Klasskorten i lobbyn och listan på värdsidan med Titta och Ta över
+  (som ritas om varje sekund) byggs bara om när det de visar ändras.

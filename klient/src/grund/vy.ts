@@ -26,3 +26,10 @@ export function el<K extends keyof HTMLElementTagNameMap>(tagg: K, klass?: strin
   if (text !== undefined) e.textContent = text;
   return e;
 }
+
+// skriv sätter texten bara när den ändras. En sida som ritas om varje
+// takt byter annars textnoden i en knapp mitt i ett klick, och Safari
+// släpper då klicket.
+export function skriv(e: HTMLElement, text: string): void {
+  if (e.textContent !== text) e.textContent = text;
+}

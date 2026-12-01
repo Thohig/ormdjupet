@@ -312,40 +312,46 @@ function rita() {
 
   // Vid trappan: ett kort för var och en, med klassens motiv och facklan.
   $("ingen").hidden = v.platser.length > 0;
-  $("platser").replaceChildren(
-    ...v.platser.map((p) => {
-      const li = el("li");
-      li.style.setProperty("--farg", platsfarg(p.nr));
-      const motiv = el("span", "motiv");
-      motiv.innerHTML = bild(p.klass || "fackla", { svag: !p.klass, fallen: !!p.dod });
-      const lage = facklelage(v, p);
-      const fackla = el("span", "fackla " + lage);
-      fackla.innerHTML = facklaIkon(lage);
-      fackla.title = t(lage === "tand" ? "fackla_tand" : lage === "osar" ? "fackla_osar" : "fackla_slocknad");
-      li.append(motiv, el("span", "punkt"), el("span", "namn", p.namn), fackla);
-      let status: string;
-      if (p.ai) status = t("status_ai") + (p.personlighet ? ", " + p.personlighet : "");
-      else if (v.fas !== "lobby" && p.uppe) status = t("status_uppe");
-      else if (p.overtagen) status = t("status_overtagen");
-      else if (!p.ansluten) status = t("status_borta");
-      else if (v.fas === "lobby") status = t(p.redo ? "status_redo" : "status_vantar");
-      else status = t("status_nere");
-      if (p.spelledare) status = (status ? status + " · " : "") + t("status_spelledare");
-      li.append(el("span", "vardstatus", status));
-      if (v.provlage && v.fas === "omgang") {
-        const lank = el("a", "knapp andra liten", t("titta"));
-        lank.href = "./?titta=" + p.nr;
-        lank.target = "_blank";
-        li.append(lank);
-      }
-      if (v.fas === "omgang" && !p.ai && !p.ansluten && !p.overtagen && !p.uppe) {
-        const knapp = el("button", "andra liten", t("ta_over"));
-        knapp.onclick = () => gor("/spelledare/taover", { nr: p.nr });
-        li.append(knapp);
-      }
-      return li;
-    }),
-  );
+  // Listan byggs bara om när den ändras, så att Titta och Ta över inte
+  // byts ut mitt i ett klick (Safari släpper det då).
+  const nyckel = JSON.stringify([v.platser, v.fas, v.provlage, v.platser.map((p) => facklelage(v, p)), t("titta")]);
+  if ($("platser").dataset.nyckel !== nyckel) {
+    $("platser").dataset.nyckel = nyckel;
+    $("platser").replaceChildren(
+      ...v.platser.map((p) => {
+        const li = el("li");
+        li.style.setProperty("--farg", platsfarg(p.nr));
+        const motiv = el("span", "motiv");
+        motiv.innerHTML = bild(p.klass || "fackla", { svag: !p.klass, fallen: !!p.dod });
+        const lage = facklelage(v, p);
+        const fackla = el("span", "fackla " + lage);
+        fackla.innerHTML = facklaIkon(lage);
+        fackla.title = t(lage === "tand" ? "fackla_tand" : lage === "osar" ? "fackla_osar" : "fackla_slocknad");
+        li.append(motiv, el("span", "punkt"), el("span", "namn", p.namn), fackla);
+        let status: string;
+        if (p.ai) status = t("status_ai") + (p.personlighet ? ", " + p.personlighet : "");
+        else if (v.fas !== "lobby" && p.uppe) status = t("status_uppe");
+        else if (p.overtagen) status = t("status_overtagen");
+        else if (!p.ansluten) status = t("status_borta");
+        else if (v.fas === "lobby") status = t(p.redo ? "status_redo" : "status_vantar");
+        else status = t("status_nere");
+        if (p.spelledare) status = (status ? status + " · " : "") + t("status_spelledare");
+        li.append(el("span", "vardstatus", status));
+        if (v.provlage && v.fas === "omgang") {
+          const lank = el("a", "knapp andra liten", t("titta"));
+          lank.href = "./?titta=" + p.nr;
+          lank.target = "_blank";
+          li.append(lank);
+        }
+        if (v.fas === "omgang" && !p.ai && !p.ansluten && !p.overtagen && !p.uppe) {
+          const knapp = el("button", "andra liten", t("ta_over"));
+          knapp.onclick = () => gor("/spelledare/taover", { nr: p.nr });
+          li.append(knapp);
+        }
+        return li;
+      }),
+    );
+  }
 
   // Loggboken, under och efter vandringen.
   fyllLoggbok(v);

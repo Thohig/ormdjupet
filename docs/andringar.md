@@ -9,6 +9,10 @@ Nyast först.
   följer fel, så att ett byte som försvann (sett i Safari) inte gör
   knappen verkningslös. Kartan glöms först när kvällen har bytt, och den
   nya vandrarens gamla kort vänds inte upp vid bytet.
+- **Knapparna i Safari.** Sidorna satte om knapparnas texter varje takt,
+  och Safari släppte då klick som föll mellan två takter. Nu sätts en
+  text bara när den ändras, och klasskorten och värdsidans lista med
+  Titta och Ta över byggs bara om när de ändras.
 
 ## 2026-12-01, kvällen
 
