@@ -31,7 +31,7 @@
     <h2 data-t="lobby_rubrik"></h2>
     <p class="svag" id="lobbyText"></p>
     <div class="prickar" id="prickar"></div>
-    <h2 data-t="valj_klass" style="margin-top:14px"></h2>
+    <h2 id="valjKlass" data-t="valj_klass" style="margin-top:14px"></h2>
     <div class="klasser" id="klasser"></div>
     <div class="rad">
       <button id="redo" data-t="redo"></button>
@@ -135,6 +135,8 @@
   </section>
 
   <section id="loggen" hidden>
+    <!-- Åskådaren läser den följdas logg, där ”du” är vandraren. -->
+    <div class="svag loggfor" id="loggFor" hidden></div>
     <ul class="logg" id="logg"></ul>
   </section>
 </main>

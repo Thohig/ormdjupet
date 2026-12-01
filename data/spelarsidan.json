@@ -219,6 +219,7 @@
     "annanflik": "Du spelar i en annan flik. Den här fliken är inte med längre.",
     "ta_tillbaka": "Spela här i stället",
     "pagar": "En vandring pågår. Du kommer in när den är slut.",
+    "logg_for": "Loggen för {namn}",
     "tva_ai": "Spelledaren låter två AI-vandrare gå ner. Du får följa dem när de går ner.",
     "full": "Det är fullt: två vandrare är redan här. Du kommer in om en plats blir ledig.",
     "natet_letar": "Letar efter spelledaren …",

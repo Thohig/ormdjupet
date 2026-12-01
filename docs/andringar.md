@@ -10,6 +10,10 @@ Nyast först.
   `-ai 2` och går också med länken; den som öppnar spelarsidan medan de
   går följer dem av sig själv. Den som går ensam får en krönika med bara
   sin spalt.
+- **Åskådaren** ser trappan med AI-vandrarna i lobbyn, ”Loggen för …”
+  över den följdas logg, och följer samma vandrare efter en omladdning.
+  Hen får inte längre den följdas knappar, och spelledarens flik behåller
+  Värdsidan, Gå ner och Till lobbyn när den tittar.
 
 ## 2026-11-30, kvällen
 

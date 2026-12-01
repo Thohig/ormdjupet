@@ -379,3 +379,21 @@ func TestTvaAIVandrare(t *testing.T) {
 	}
 	a.Stang()
 }
+
+// Spelledarens flik som tittar på två AI-vandrare behåller sina knappar,
+// och en annan dators flik får dem inte.
+func TestAskadarenSomArSpelledare(t *testing.T) {
+	l := nyLobby(provdata(t, "sv"), 2)
+	k := grund.NyKvall(l, l.regler(30), 1)
+	k.Gor(func() { l.sattSallskap(k, Installningar{Sallskap: "tvaai"}) })
+	for _, lokal := range []bool{true, false} {
+		a := nyAnslutning()
+		go k.Betjana(a, lokal)
+		a.skicka(`{"t":"anslut"}`)
+		g, s := a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.Provlage })
+		if g.Du >= 0 || s.Spelledare != lokal {
+			t.Fatalf("lokal %v: du %d, spelledare %v", lokal, g.Du, s.Spelledare)
+		}
+		a.Stang()
+	}
+}

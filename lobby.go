@@ -693,6 +693,10 @@ func (l *lobby) Handelse(_ *grund.Kvall, h grund.Handelse) {
 func (l *lobby) TillstandFor(k *grund.Kvall, kl *grund.Klient) any {
 	p := kl.Plats()
 	v := l.Tillstand(k, p).(spelarvy)
+	if p == nil {
+		// Spelledaren som tittar från sin egen dator behåller sina knappar.
+		v.Spelledare = kl.Lokal
+	}
 	if k.Fas() == grund.FasLobby || l.vand == nil {
 		return v
 	}
@@ -701,7 +705,7 @@ func (l *lobby) TillstandFor(k *grund.Kvall, kl *grund.Klient) any {
 	} else if nr, ok := l.tittar[kl]; ok && k.BaraAI() {
 		// Åskådaren ser loggen för vandraren den följer.
 		v = l.Tillstand(k, k.Plats(nr)).(spelarvy)
-		v.Spelledare = false
+		v.Spelledare = kl.Lokal
 		v.Tittar = &nr
 		l.sikt(k, &v, kl, nr, k.Takt())
 	}

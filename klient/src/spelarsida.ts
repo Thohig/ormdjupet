@@ -215,8 +215,26 @@ tillSkalet("skal.html");
 
 // En åskådare i provläget (?titta=0) tar ingen plats och följer en
 // AI-vandrare (docs/sikten.md).
+// Vandraren åskådaren följer sparas i fliken, så att en omladdning följer
+// samma vandrare.
+const TITTAR = "djupet-tittar";
+const sparadTittar = (): number | null => {
+  try {
+    const v = sessionStorage.getItem(TITTAR);
+    return v === null ? null : Number(v) || 0;
+  } catch {
+    return null;
+  }
+};
+const sparaTittar = () => {
+  try {
+    sessionStorage.setItem(TITTAR, String(tittar));
+  } catch {
+    // utan sessionStorage börjar omladdningen med den första
+  }
+};
 const tittaParam = new URLSearchParams(location.search).get("titta");
-let tittar = tittaParam === null ? -1 : Number(tittaParam) || 0;
+let tittar = tittaParam === null ? -1 : (sparadTittar() ?? (Number(tittaParam) || 0));
 // sjalvTittar är sant när sidan tittar för att spelledaren har låtit två
 // AI-vandrare gå ner, och slutar när sidan får en plats igen.
 let sjalvTittar = false;
@@ -230,7 +248,7 @@ const kanal = oppnaKanal({
         vy = m.grund as Vy;
         spel = m.spel as Spelvy;
         // Från lobbyn går vandrarna ner för trappan innan nedstigningen.
-        if (forut === "lobby" && vy.fas === "omgang" && lobbyscen && !$("lobbyscen").hidden && tittar < 0) {
+        if (forut === "lobby" && vy.fas === "omgang" && lobbyscen && !$("lobbyscen").hidden && (tittar < 0 || sjalvTittar)) {
           nerfard = true;
           $("lobbyscen").classList.add("nerfard");
           lobbyscen.gaNer(1800).then(() => {
@@ -278,7 +296,7 @@ const kanal = oppnaKanal({
           }
         }
         if (spel.provlage && vy.du < 0 && tittar < 0) {
-          tittar = 0;
+          tittar = sparadTittar() ?? 0;
           sjalvTittar = true;
           kanal.skicka({ t: "titta", nr: tittar });
         } else if (sjalvTittar && vy.du >= 0) {
@@ -416,11 +434,15 @@ $("redo").onclick = () => kanal.skicka({ t: "redo" });
 $("gaNer").onclick = () => atgard("/spelledare/ner").catch(() => {});
 $("tillLobbyn").onclick = () => atgard("/spelledare/lobby").catch(() => {});
 
-// Önskemålen till kvällen.
-const onska = (onskan: string) => kanal.skicka({ t: "onskan", onskan });
+// Önskemålen till kvällen. En åskådare har ingen vandrare att önska åt.
+const askadare = () => !!vy && vy.du < 0;
+const onska = (onskan: string) => {
+  if (!askadare()) kanal.skicka({ t: "onskan", onskan });
+};
 $("gaUpp").onclick = () => onska("upp");
 $("folj").onclick = () => {
   tittar = tittar === 0 ? 1 : 0;
+  sparaTittar();
   karta.glom();
   minne.glom();
   kanal.skicka({ t: "titta", nr: tittar });
@@ -432,6 +454,7 @@ $("laggFackla").onclick = () => onska("l");
 // valjTecken visar tecknen att rista (R), eller döljer listan.
 function valjTecken() {
   const v = $("teckenval");
+  if (askadare()) return;
   if (!v.hidden) {
     v.hidden = true;
     return;
@@ -576,12 +599,12 @@ function rita() {
 
   // Med två AI-vandrare väntar den utan plats på att få följa dem.
   const tvaAI = !!vy && !!spel?.provlage && vy.du < 0 && vy.fas === "lobby" && besked !== "stangt";
-  const beskedText = tvaAI ? t("tva_ai") : besked ? t(besked === "stangt" ? "stangt" : besked) : "";
+  const beskedText = tvaAI ? "" : besked ? t(besked === "stangt" ? "stangt" : besked) : "";
   $("besked").hidden = !beskedText;
   $("beskedText").textContent = beskedText;
   $("taTillbaka").hidden = besked !== "annanflik";
 
-  const harPlats = !!vy && (vy.du >= 0 || spel?.tittar !== undefined) && besked !== "annanflik" && besked !== "stangt";
+  const harPlats = !!vy && (vy.du >= 0 || spel?.tittar !== undefined || tvaAI) && besked !== "annanflik" && besked !== "stangt";
   $("tillVard").hidden = !spel?.spelledare;
   $("lobbyn").hidden = !harPlats || vy!.fas !== "lobby";
   // Trappans topp syns bakom lobbyn, och medan vandrarna går ner.
@@ -610,6 +633,9 @@ function rita() {
     dockan.stang();
   }
   $("loggen").hidden = !spel || spel.logg.length === 0;
+  const foljd = spel?.tittar !== undefined ? vy?.platser.find((p) => p.nr === spel!.tittar) : undefined;
+  $("loggFor").hidden = !foljd;
+  if (foljd) $("loggFor").textContent = t("logg_for", { namn: foljd.namn });
   if (spel) $("logg").replaceChildren(...spel.logg.map((r) => el("li", "", r)));
   if (!vy || !spel || !harPlats) return;
 
@@ -645,8 +671,10 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   document.body.classList.toggle("slut", slut);
   if (slut && kronika) kronikan.visa(kronika.k, kronika.chunkar, s.chunkSida!, v.taktMs, s.teckenlista ?? []);
   $("tillLobbyn").hidden = !slut || !s.spelledare;
-  $("gaUpp").hidden = slut || !paIngangen;
-  $("taFacklan").hidden = slut || !(s.kanTa || s.kanOppna || s.kanSatta) || !!jag?.uppe || !!jag?.dod || !!s.oppnar;
+  // Åskådaren ser vandraren, men gör inget åt hen.
+  const tittarBara = vv.du < 0;
+  $("gaUpp").hidden = slut || tittarBara || !paIngangen;
+  $("taFacklan").hidden = slut || tittarBara || !(s.kanTa || s.kanOppna || s.kanSatta) || !!jag?.uppe || !!jag?.dod || !!s.oppnar;
   $("taFacklan").textContent = knapptext(s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : "satt_upp_facklan");
   $("tandNy").textContent = knapptext("tand_ny");
   $("rista").textContent = knapptext("rista");
@@ -666,7 +694,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     ...Array.from({ length: jag?.maxLiv ?? 0 }, (_, i) => el("span", i < liv ? "hjarta" : "hjarta tomt", "♥")),
   );
   $("guldet").textContent = t("guld", { guld: s.guld ?? 0 });
-  $("tandNy").hidden = !(s.facklor ?? 0);
+  $("tandNy").hidden = tittarBara || !(s.facklor ?? 0);
   const nere = !slut && !!jag && !jag.uppe && !jag.dod && vv.du >= 0;
   $("rista").hidden = !nere;
   $("laggFackla").hidden = !nere || !(s.facklor ?? 0);
@@ -762,6 +790,16 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   else if (har < s.minst) text = t("for_fa", { antal: s.minst });
   else if (vantar === 1) text = t("vantar_pa_en");
   else text = t("vantar_pa", { antal: vantar });
+  // Åskådaren med två AI-vandrare (docs/sallskapet.md) ser vandrarna vid
+  // trappan men väljer inget.
+  const askar = v.du < 0;
+  $("valjKlass").hidden = askar;
+  $("klasser").hidden = askar;
+  $("redo").hidden = askar;
+  if (askar) {
+    $("lobbyText").textContent = t("tva_ai");
+    text = s.allaRedo && !s.spelledare ? t("alla_redo") : "";
+  }
   $("redoText").textContent = text;
   $("gaNer").hidden = !s.spelledare;
   $<HTMLButtonElement>("gaNer").disabled = !s.allaRedo;

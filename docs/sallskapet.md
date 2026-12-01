@@ -101,3 +101,21 @@ kunna titta på AI-vandrarna, vilket Titta och spelarsidan gör.
 - Krönikan för den som gick ensam har bara sin spalt.
 - Valet i bilden: `BaraAI` och det som gäller från nästa omgång sparas i
   ögonblicksbilden, så att en omladdning mitt i en vandring inte byter.
+
+## Det provet hittade
+
+Användaren bad 2026-12-01 om ett prov med två AI-vandrare, och att laga
+det som provet hittade hos åskådaren:
+
+- Åskådaren fick knapparna och tangenterna för den följdas önskemål,
+  som Tänd en ny och Sätt upp en fackla. Nu skickar en sida utan plats
+  inga önskemål, och knapparna syns inte.
+- Spelledarens egen flik tappade Värdsidan, Gå ner och Till lobbyn när
+  den tittade. En åskådare från spelledarens dator är nu spelledare.
+- Loggen sa ”du” utan att säga vem. Åskådaren ser nu ”Loggen för …”
+  över den följdas logg.
+- En omladdning började om med den första vandraren. Den som följs
+  sparas nu i fliken.
+- Lobbyn var en rad text. Åskådaren ser nu trappan med de två
+  AI-vandrarna och deras klasser, utan klassval och Redo, och följer dem
+  ner för trappan.
