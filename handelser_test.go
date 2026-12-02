@@ -107,33 +107,6 @@ func TestPortenOppnas(t *testing.T) {
 	})
 }
 
-// TestSparetKraverDenAndra: ett spår sker bara när den andra har gått där
-// nyss.
-func TestSparetKraverDenAndra(t *testing.T) {
-	k, l, _, _ := provvandring(t)
-	var p [2]int
-	k.Gor(func() { p = hittaHandelse(t, l, "spar") })
-	stall(k, l, 0, p)
-	takter(k, 2)
-	nyckel := chunkNyckel(p[0], p[1])
-	k.Gor(func() {
-		if l.vand.Handelser[nyckel] {
-			t.Fatal("spåret skedde utan den andras fotspår")
-		}
-		b := l.vand.V[1]
-		if b.Spar == nil {
-			b.Spar = map[string]fotspar{}
-		}
-		b.Spar[chunkNyckel(p[0]+1, p[1])] = fotspar{Takt: k.Takt()}
-	})
-	takter(k, 2)
-	k.Gor(func() {
-		if !l.vand.Handelser[nyckel] {
-			t.Fatal("spåret skedde inte med den andras fotspår")
-		}
-	})
-}
-
 // TestSporerna: facklan lyser kortare en stund, och sedan som förut. En
 // händelse till inom en minut sker inte.
 func TestSporerna(t *testing.T) {
@@ -157,35 +130,4 @@ func TestSporerna(t *testing.T) {
 		}
 	})
 	_ = grund.FasOmgang
-}
-
-// TestRiktningen: kristallerna klingar mot den andra när hen är nere och
-// inte syns, och ljudet kommer från hens håll.
-func TestRiktningen(t *testing.T) {
-	k, l, _, _ := provvandring(t)
-	var p, q [2]int
-	k.Gor(func() {
-		p = hittaHandelse(t, l, "riktning")
-		var ok bool
-		q, ok = l.vand.djup.golvNara([2]int{p[0] + 40, p[1]}, 20)
-		if !ok {
-			t.Skip("inget golv för den andra")
-		}
-	})
-	stall(k, l, 1, q)
-	stall(k, l, 0, p)
-	takter(k, 2)
-	k.Gor(func() {
-		v := l.vand.V[0]
-		if !l.vand.Handelser[chunkNyckel(p[0], p[1])] {
-			t.Fatal("kristallerna klingade inte")
-		}
-		ljud := v.ljud[len(v.ljud)-1]
-		if ljud.Sort != "klang" || ljud.DX <= 0 {
-			t.Fatalf("ljudet %+v kommer inte från den andra", ljud)
-		}
-		if rad := l.logg[len(l.logg)-1]; rad.Hall == "" || l.data.handelseText(rad) == "" {
-			t.Fatalf("raden %+v saknar hållet", rad)
-		}
-	})
 }

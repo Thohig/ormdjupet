@@ -106,32 +106,6 @@ func (a *provanslutning) vanta(t *testing.T, ok func(grund.Vy, spelarvy) bool) (
 	}
 }
 
-// Med AI-kamraten räcker det att människan är redo.
-func TestRedoMedAIKamraten(t *testing.T) {
-	l := nyLobby(provdata(t, "sv"), 2)
-	k := grund.NyKvall(l, l.regler(30), 1)
-	k.Gor(func() { k.SattAI(1) })
-	a := nyAnslutning()
-	go k.Betjana(a, false)
-	a.skicka(`{"t":"anslut"}`)
-	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return len(g.Platser) == 2 && g.Du >= 0 })
-	a.skicka(`{"t":"klass","klass":"legoknekt"}`)
-	a.skicka(`{"t":"redo"}`)
-	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.AllaRedo })
-	// En tredje kommer inte in: AI-kamraten kliver åt sidan.
-	b := nyAnslutning()
-	go k.Betjana(b, false)
-	b.skicka(`{"t":"anslut"}`)
-	g, _ := b.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
-	for _, p := range g.Platser {
-		if p.AI {
-			t.Fatal("AI-kamraten är kvar fast två människor har kommit")
-		}
-	}
-	a.Stang()
-	b.Stang()
-}
-
 // provvard ger värdsidans adresser för en kväll.
 func provvard(t *testing.T) (*vard, *http.ServeMux) {
 	l := nyLobby(provdata(t, "sv"), 2)
@@ -156,38 +130,6 @@ func fraga(mux *http.ServeMux, metod, vag, kropp, adress string) *httptest.Respo
 	w := httptest.NewRecorder()
 	mux.ServeHTTP(w, r)
 	return w
-}
-
-func TestVardsidan(t *testing.T) {
-	v, mux := provvard(t)
-	if w := fraga(mux, "GET", "/spelledare/status", "", "192.0.2.1:1"); w.Code != http.StatusForbidden {
-		t.Fatalf("en spelare fick se värdsidan: %d", w.Code)
-	}
-	w := fraga(mux, "POST", "/spelledare/installningar", `{"ai":3,"franvaro":15,"sprak":"en"}`, "127.0.0.1:1")
-	if w.Code != http.StatusOK {
-		t.Fatalf("inställningarna: %d %s", w.Code, w.Body)
-	}
-	var vy Vardvy
-	json.Unmarshal(w.Body.Bytes(), &vy)
-	if vy.Installningar.Sprak != "sv" || vy.Installningar.Franvaro != 15 {
-		t.Fatalf("inställningarna gällde inte: %+v", vy)
-	}
-	if w := fraga(mux, "GET", "/texter/spelarsidan.json", "", "192.0.2.1:1"); !strings.Contains(w.Body.String(), `"sprak":"sv"`) {
-		t.Fatalf("engelska blev inte svenska: %s", w.Body)
-	}
-	if w := fraga(mux, "POST", "/spelledare/fro", `{"fro":1000000000}`, "127.0.0.1:1"); w.Code != http.StatusBadRequest {
-		t.Fatalf("ett för stort frö gick igenom: %d", w.Code)
-	}
-	fraga(mux, "POST", "/spelledare/fro", `{"fro":4711}`, "127.0.0.1:1")
-	if v.k.Fro.Nasta != 4711 {
-		t.Fatalf("nästa frö var %d", v.k.Fro.Nasta)
-	}
-	// Ett okänt val av frånvaro blir standard.
-	w = fraga(mux, "POST", "/spelledare/installningar", `{"ai":0,"franvaro":7,"sprak":"sv"}`, "127.0.0.1:1")
-	json.Unmarshal(w.Body.Bytes(), &vy)
-	if vy.Installningar.Franvaro != standard.Franvaro || len(vy.Platser) != 0 {
-		t.Fatalf("inställningarna: %+v", vy.Installningar)
-	}
 }
 
 func TestLobbynIBilden(t *testing.T) {
@@ -254,48 +196,6 @@ func TestKlassForeRedo(t *testing.T) {
 	v := vandrareNr(k, l, 0)
 	if v.Klass != "magiker" || v.MaxLiv != l.data.Strid.Liv-1 || v.Liv != v.MaxLiv {
 		t.Fatalf("vandraren: %s med %d av %d liv", v.Klass, v.Liv, v.MaxLiv)
-	}
-	a.Stang()
-}
-
-// Sällskapet (docs/sallskapet.md): ett gammalt val blir rätt sällskap.
-func TestSallskapFranGamlaAI(t *testing.T) {
-	for _, f := range []struct {
-		in   Installningar
-		vill string
-	}{
-		{Installningar{AI: 1}, "ai"},
-		{Installningar{AI: 0}, "tva"},
-		{Installningar{Sallskap: "ensam"}, "ai"},
-		{Installningar{Sallskap: "ensam", AI: 1}, "ai"},
-		{Installningar{Sallskap: "okant"}, "tva"},
-	} {
-		if s := f.in.normalisera(); s.Sallskap != f.vill || s.AI != 0 {
-			t.Errorf("%+v blev %+v, ville ha %s", f.in, s, f.vill)
-		}
-	}
-}
-
-// Ensam med -min 1: en redo människa räcker, och ingen AI-kamrat kommer.
-// Sällskapet Ensam på värdsidan är borttaget (docs/motet.md).
-func TestEnsam(t *testing.T) {
-	l := nyLobby(provdata(t, "sv"), 1)
-	k := grund.NyKvall(l, l.regler(30), 1)
-	k.Gor(func() { l.sattSallskap(k, Installningar{Sallskap: "tva"}) })
-	a := nyAnslutning()
-	go k.Betjana(a, false)
-	a.skicka(`{"t":"anslut"}`)
-	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
-	a.skicka(`{"t":"klass","klass":"tjuv"}`)
-	a.skicka(`{"t":"redo"}`)
-	g, s := a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.AllaRedo })
-	if len(g.Platser) != 1 || s.Minst != 1 {
-		t.Fatalf("ensam: %d platser, minst %d", len(g.Platser), s.Minst)
-	}
-	var err error
-	k.Gor(func() { err = l.gaNer(k) })
-	if err != nil {
-		t.Fatal(err)
 	}
 	a.Stang()
 }

@@ -166,18 +166,3 @@ func TestDenAndraSerDetManHarPaSig(t *testing.T) {
 		t.Fatalf("den egna dockan: %+v, ryggsäcken %+v", egen.Pa, egen.Ryggsack)
 	}
 }
-
-func TestAIGarPaSigDetBasta(t *testing.T) {
-	_, l, _, _ := provvandring(t)
-	d := l.data
-	v := klar(l, "legoknekt", "laderhuva", "rund_skold")
-	v.Personlighet = "girig"
-	o := l.vand.aiTaForemal(v, d)
-	if o != "pa:"+itoa(idFor(v, "laderhuva")) {
-		t.Fatalf("AI:n önskade %q", o)
-	}
-	l.taPa(v, idFor(v, "laderhuva"))
-	if o := l.vand.aiTaForemal(v, d); o != "" {
-		t.Fatalf("AI:n önskade %q, och skölden släcker facklan", o)
-	}
-}

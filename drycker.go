@@ -22,11 +22,8 @@ type Dryck struct {
 	Varden    map[string]float64 `json:"varden,omitempty"`
 	// Sporer tar bort sporerna, och skyddar mot dem i Sek sekunder
 	// (handelser.go).
-	Sporer bool `json:"sporer,omitempty"`
-	// Tillsammans är skålen: den dricks bara bredvid den andra, och båda
-	// får verkan.
-	Tillsammans bool   `json:"tillsammans,omitempty"`
-	Text        string `json:"text"`
+	Sporer bool   `json:"sporer,omitempty"`
+	Text   string `json:"text"`
 	// Slump är verkningarna att lotta bland, var och en med sitt id och
 	// sin vikt.
 	Slump []Dryck `json:"slump,omitempty"`
@@ -53,13 +50,10 @@ func (d *Data) kontrolleraDryck(k *grund.Kontroll, id string, dr *Dryck, kanda f
 	if len(dr.Varden) > 0 && dr.Sek <= 0 {
 		k.Fel(fil, "%s: en dryck med värden behöver sekunder", id)
 	}
-	if dr.Tillsammans && len(dr.Slump) > 0 {
-		k.Fel(fil, "%s: en skål kan inte lotta", id)
-	}
 	kanda(id, "dryck", dr.Varden)
 	for i := range dr.Slump {
 		s := &dr.Slump[i]
-		if s.Vikt <= 0 || len(s.Slump) > 0 || s.Tillsammans {
+		if s.Vikt <= 0 || len(s.Slump) > 0 {
 			k.Fel(fil, "%s: varje verkan att lotta behöver en vikt över 0, och lottar inte själv", id)
 		}
 		d.kontrolleraDryck(k, id, s, kanda)
@@ -103,14 +97,6 @@ func (l *lobby) drick(k *grund.Kvall, p *grund.Plats, v *vandrare, id int) {
 	}
 	takt := k.Takt()
 	dr := t.Dryck
-	var andra *vandrare
-	n := -1
-	if dr.Tillsammans {
-		if n, andra = l.vand.bredvid(p.Nr, v); andra == nil {
-			l.svara(p, v, takt, "logg_skal_ensam")
-			return
-		}
-	}
 	if len(dr.Slump) > 0 {
 		dr = lottaDryck(taktslump(k, slumpDryck, int64(p.Nr)), dr.Slump)
 	}
@@ -121,16 +107,6 @@ func (l *lobby) drick(k *grund.Kvall, p *grund.Plats, v *vandrare, id int) {
 	v.Ryggsack = slices.Delete(v.Ryggsack, i, i+1)
 	v.Steg = takt // att dricka tar ett steg
 	bild := motivFor(t.Bild, t.ID)
-	if andra != nil {
-		l.verka(andra, dr, takt)
-		l.loggaTill(p.Nr, loggrad{Key: "logg_skalen", Vars: []string{"namn", platsnamn(k, n)}})
-		l.loggaTill(n, loggrad{Key: "logg_skalen", Vars: []string{"namn", platsnamn(k, p.Nr)}})
-		for _, w := range []*vandrare{v, andra} {
-			l.laggKort(w, spelkort{Slag: "gavan", Bild: bild, Rubrik: t.Namn, Text: dr.Text})
-		}
-		l.vand.Mitt = append(l.vand.Mitt, kronhandelse{Takt: takt, Typ: "skal", X: v.X, Y: v.Y, Fran: p.Nr + 1})
-		return
-	}
 	l.loggaTill(p.Nr, loggrad{Key: "logg_drack", Vars: []string{"sak", t.Namn, "text", dr.Text}})
 	l.laggKort(v, spelkort{Slag: "foremal", Bild: bild, Rubrik: t.Namn, Text: dr.Text, Rader: []kortrad{l.radLivNu(v)}})
 }
@@ -182,35 +158,4 @@ func (v *vandrare) glomVerkan(takt int) {
 	if len(v.Verkan) != fore {
 		v.sikt = nil
 	}
-}
-
-// aiDryck är det AI:n dricker: läkedrycken när den har ett liv kvar, oljan
-// när facklan börjar ta slut och packningen är tom, roten i sporerna, och
-// skålen bredvid den andra när någon av dem saknar liv.
-func (w *vandring) aiDryck(nr int, v *vandrare, d *Data, lag bool) string {
-	_, andra := w.bredvid(nr, v)
-	for _, f := range v.Ryggsack {
-		t := d.foremalstyp(f.Typ)
-		if t == nil || t.Dryck == nil {
-			continue
-		}
-		dr := t.Dryck
-		ja := false
-		switch {
-		case dr.Tillsammans:
-			ja = andra != nil && (v.Liv < v.MaxLiv || andra.Liv < andra.MaxLiv)
-		case len(dr.Slump) > 0:
-			ja = false // svampbrygden vågar den inte
-		case dr.Liv > 0:
-			ja = v.Liv <= 1 && v.MaxLiv > 1
-		case dr.FacklaSek > 0:
-			ja = lag && v.Facklor == 0 && v.Fackla > 0
-		case dr.Sporer:
-			ja = v.Sporer > 0
-		}
-		if ja {
-			return "pa:" + strconv.Itoa(f.ID)
-		}
-	}
-	return ""
 }

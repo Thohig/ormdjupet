@@ -5,7 +5,6 @@
     "traff": { "bas": 50, "per_steg": 10, "min": 10, "max": 90 },
     "morker_kraft": 1,
     "vila_sekunder": 20,
-    "fall_sekunder": 2.5,
-    "laka_sekunder": 4
+    "fall_sekunder": 2.5
   }
 }

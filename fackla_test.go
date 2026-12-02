@@ -89,7 +89,7 @@ func TestAttTaEnVaggfackla(t *testing.T) {
 		t.Fatal(err)
 	}
 	l2 := nyLobby(l.data, 2)
-	k2 := grund.NyKvall(l2, l2.regler(30), 1)
+	k2 := grund.NyKvall(l2, provregler(l2), 1)
 	k2.Gor(func() { err = k2.Atersta(bild) })
 	if err != nil || !l2.vand.djup.borta[fackla] {
 		t.Fatal("den tagna facklan följde inte med i bilden")

@@ -12,8 +12,11 @@ import (
 func provvandring(t *testing.T) (*grund.Kvall, *lobby, *provanslutning, *provanslutning) {
 	t.Helper()
 	l := nyLobby(provdata(t, "sv"), 2)
-	r := l.regler(30)
+	r := l.regler(0)
 	r.UtanKlocka = true
+	// Spelet är för en (docs/ensam.md), men testerna har två vandrare som
+	// prövar var sin sak i samma djup.
+	r.MaxPlatser = 2
 	k := grund.NyKvall(l, r, 1)
 	a, b := nyAnslutning(), nyAnslutning()
 	go k.Betjana(a, true)
@@ -334,39 +337,6 @@ func TestAvslutaVandringen(t *testing.T) {
 	}
 }
 
-// AI-kamraten går ner, vandrar och går upp av sig själv, och samma frö ger
-// samma vandring. (En plats måste alltid finnas kvar åt en människa, så
-// det blir bara en.)
-func TestAIKamraterGarNerOchUpp(t *testing.T) {
-	d := provdata(t, "sv")
-	kor := func() []string {
-		var ut []string
-		err := grund.Simulera(func() grund.Spel { return nyLobby(d, 2) }, nyLobby(d, 2).regler(30), 10, 1, 3,
-			func(_ int, k *grund.Kvall) {
-				l := k.Spel().(*lobby)
-				if len(l.vand.V) != 1 {
-					t.Fatalf("%d vandrare", len(l.vand.V))
-				}
-				for nr, v := range l.vand.V {
-					if !v.Uppe && !v.Dod {
-						t.Fatalf("AI-kamrat %d varken gick upp eller dog", nr)
-					}
-				}
-				ut = append(ut, itoa(k.Takt()))
-			})
-		if err != nil {
-			t.Fatal(err)
-		}
-		return ut
-	}
-	a, b := kor(), kor()
-	for i := range a {
-		if a[i] != b[i] {
-			t.Fatalf("omgång %d: %s och %s takter", i+1, a[i], b[i])
-		}
-	}
-}
-
 func TestVandringenIBilden(t *testing.T) {
 	k, l, a, _ := provvandring(t)
 	onska(t, a, k, "g:o")
@@ -378,7 +348,7 @@ func TestVandringenIBilden(t *testing.T) {
 		t.Fatal(err)
 	}
 	l2 := nyLobby(l.data, 2)
-	k2 := grund.NyKvall(l2, l2.regler(30), 1)
+	k2 := grund.NyKvall(l2, provregler(l2), 1)
 	k2.Gor(func() { err = k2.Atersta(bild) })
 	if err != nil {
 		t.Fatal(err)
@@ -389,23 +359,27 @@ func TestVandringenIBilden(t *testing.T) {
 	}
 }
 
-// spelaAI spelar en vandring med två AI-vandrare och ger var alla stod
-// efter varje takt.
-func spelaAI(t *testing.T, fro uint64) []string {
+// spelaSamma spelar fröet en stund med två platser utan någon som
+// ansluter: vandrarna går åt fasta håll, som byts var trettionde takt,
+// och varelserna, striden och slumpen gör resten. Det ger en rad per takt.
+func spelaSamma(t *testing.T, fro uint64) []string {
 	t.Helper()
 	d := provdata(t, "sv")
 	l := nyLobby(d, 1)
-	l.mote = "ofta"
 	r := l.regler(0)
-	r.BaraAI, r.UtanKlocka = true, true
+	r.BaraAI, r.UtanKlocka, r.MaxPlatser = true, true, 2
 	k := grund.NyKvall(l, r, fro)
+	hall := []string{"g:o", "g:s", "g:v", "g:n"}
 	var ut []string
 	k.Gor(func() {
 		k.SattAI(2)
 		if err := k.StartaOmgang(); err != nil {
 			t.Fatal(err)
 		}
-		for k.Fas() == grund.FasOmgang && !k.Pausad() {
+		for takt := 0; takt < 600 && k.Fas() == grund.FasOmgang; takt++ {
+			for n, v := range l.vand.vandrare() {
+				v.onska(hall[(takt/30+n)%len(hall)], false)
+			}
 			k.TaktNu()
 			s := ""
 			for n, v := range l.vand.vandrare() {
@@ -425,9 +399,9 @@ func spelaAI(t *testing.T, fro uint64) []string {
 // exempel varelserna vaknade i olika ordning.
 func TestSammaFroSammaVandring(t *testing.T) {
 	for fro := uint64(1); fro <= 2; fro++ {
-		a := spelaAI(t, fro)
+		a := spelaSamma(t, fro)
 		for range 4 {
-			b := spelaAI(t, fro)
+			b := spelaSamma(t, fro)
 			for i := range min(len(a), len(b)) {
 				if a[i] != b[i] {
 					t.Fatalf("frö %d skiljer sig i takt %d:\n%s\n%s", fro, i, a[i], b[i])
@@ -473,36 +447,9 @@ func TestSvarNarIngetHander(t *testing.T) {
 	}
 }
 
-// TestSammaFroMedAnnanSlump: två AI-vandrare går samma vandring också när
-// något annat drar ur kvällens gemensamma slump mitt i, som ett namn när
-// en sida ansluter (docs/losa-tradar-2.md).
-func TestSammaFroMedAnnanSlump(t *testing.T) {
-	d := provdata(t, "sv")
-	kor := func(stor bool) string {
-		l := nyLobby(d, 1)
-		r := l.regler(0)
-		r.BaraAI, r.UtanKlocka = true, true
-		k := grund.NyKvall(l, r, 4711)
-		ut := ""
-		k.Gor(func() {
-			k.SattAI(2)
-			if err := k.StartaOmgang(); err != nil {
-				t.Fatal(err)
-			}
-			for k.Fas() == grund.FasOmgang && k.Takt() < 3000 {
-				if stor && k.Takt()%250 == 0 {
-					k.Fro.Slump.Float64()
-				}
-				k.TaktNu()
-			}
-			for nr, v := range l.vand.vandrare() {
-				ut += fmt.Sprintf("%d:%d,%d,%d,%v,%d ", nr, v.X, v.Y, v.Guld, v.Dod, len(v.Vag))
-			}
-			ut += fmt.Sprintf("takt %d möte %d varelser %d", k.Takt(), l.vand.Motet, len(l.vand.Varelser))
-		})
-		return ut
-	}
-	if a, b := kor(false), kor(true); a != b {
-		t.Fatalf("samma frö gav olika vandringar:\n%s\n%s", a, b)
-	}
+// provregler är reglerna med två platser, som provvandring har.
+func provregler(l *lobby) grund.Regler {
+	r := l.regler(0)
+	r.MaxPlatser = 2
+	return r
 }

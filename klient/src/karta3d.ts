@@ -19,7 +19,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import kartan from "../../data/kartan.json";
-import sparen from "../../data/sparen.json";
 import { FRAN, Kamera } from "./grund/kamera";
 import { jord, konturer, kullersten, murverk, sken, skugga, stengolv } from "./grund/stil";
 import { dekorDelar, uppgangFigur } from "./dekor";
@@ -33,7 +32,6 @@ const TONA = 220;
 const K = kartan.kartan;
 // Fotspårens genomskinlighet efter ålder, från de färska till de nästan
 // bortblekta.
-const SPAR_OPACITET = [0.85, 0.62, 0.4, 0.2];
 const H = K.murhojd;
 
 // golv är sant för en ruta man kan stå på, också grunt vatten.
@@ -197,8 +195,6 @@ export class Karta3d implements Kartvy {
   private fallNyckel = "";
   private hogNyckel = "";
   // Den andras fotspår: en form per ålder, så att de äldre är blekare.
-  private sparFormer: THREE.InstancedMesh[] = [];
-  private sparNyckel = "";
   // Facklorna vandrarna har satt upp, och de tända som lyser.
   private uppsattGrupp = new THREE.Group();
   private uppsattNyckel = "";
@@ -259,22 +255,6 @@ export class Karta3d implements Kartvy {
     this.sol.castShadow = true;
     this.sol.shadow.mapSize.set(1024, 1024);
     this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp, this.hogGrupp, this.fallGrupp, this.uppsattGrupp, this.eldGrupp, this.teckenGrupp);
-    // Fotspåren: två avlånga avtryck, som pekar mot −z innan de vrids.
-    const fot = (x: number, z: number) => {
-      const g = new THREE.CircleGeometry(0.075, 8);
-      g.scale(1, 1.7, 1);
-      g.rotateX(-Math.PI / 2);
-      g.translate(x, 0, z);
-      return g;
-    };
-    const fotter = mergeGeometries([fot(-0.1, 0.13), fot(0.1, -0.15)]);
-    for (const opacitet of SPAR_OPACITET) {
-      const m = new THREE.InstancedMesh(fotter, new THREE.MeshBasicMaterial({ transparent: true, opacity: opacitet, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 512);
-      m.count = 0;
-      m.frustumCulled = false;
-      this.sparFormer.push(m);
-      this.scene.add(m);
-    }
     for (let i = 0; i < K.ljuskallor; i++) {
       const l = new THREE.PointLight(0xffa64a, 0, K.fackla_radie, 1.6);
       this.ljus.push(l);
@@ -1021,7 +1001,6 @@ export class Karta3d implements Kartvy {
     this.ritaVarelser(l, takt, t);
     this.ritaHogar(l);
     this.ritaFallor(l);
-    this.ritaSpar(l, takt);
     this.ritaUppsatta(l);
     this.ritaEldar(l);
     this.ritaTecken(l, jag);
@@ -1359,37 +1338,6 @@ export class Karta3d implements Kartvy {
       this.eldGrupp.add(g);
       this.eldLjus.push({ p: new THREE.Vector3(x + 0.5, 0.6, y + 0.5), x, y });
     }
-  }
-
-  // ritaSpar ritar den andras fotspår, blekare ju äldre de är, när de eller
-  // deras ålder har ändrats.
-  private ritaSpar(l: Kartlage, takt: number) {
-    const langd = (sparen.sparen.fotspar_sekunder * 1000) / l.taktMs;
-    const spar = l.spar ?? [];
-    const alder = (s: { takt: number }) => Math.min(SPAR_OPACITET.length - 1, Math.floor(((takt - s.takt) / langd) * SPAR_OPACITET.length));
-    const nyckel = spar.map((s) => `${s.x},${s.y},${s.takt},${alder(s)}`).join(";");
-    if (nyckel === this.sparNyckel) return;
-    this.sparNyckel = nyckel;
-    const antal = this.sparFormer.map(() => 0);
-    const m4 = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const upp = new THREE.Vector3(0, 1, 0);
-    const farg = new THREE.Color();
-    for (const s of spar) {
-      const i = alder(s);
-      const form = this.sparFormer[i];
-      if (antal[i] >= 512) continue;
-      q.setFromAxisAngle(upp, Math.atan2(-s.dx, -s.dy));
-      m4.compose(new THREE.Vector3(s.x + 0.5, 0.012, s.y + 0.5), q, new THREE.Vector3(1, 1, 1));
-      form.setMatrixAt(antal[i], m4);
-      form.setColorAt(antal[i], farg.set(platsfarg(s.nr)));
-      antal[i]++;
-    }
-    this.sparFormer.forEach((f, i) => {
-      f.count = antal[i];
-      f.instanceMatrix.needsUpdate = true;
-      if (f.instanceColor) f.instanceColor.needsUpdate = true;
-    });
   }
 
   // ritaHogar ritar guldet och packningarna man ser, när de har ändrats.

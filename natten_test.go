@@ -24,78 +24,6 @@ func stall(k *grund.Kvall, l *lobby, nr int, p [2]int) {
 	})
 }
 
-// TestDanetOchTillsammans: raderna kommer, djupet dånar en gång,
-// ljusschaktet ligger på golv och är en väg upp för båda, och att gå upp
-// där nära varandra ger kortet och krönikans rad.
-func TestDanetOchTillsammans(t *testing.T) {
-	k, l, a, b := provnatt(t)
-	var n natt
-	k.Gor(func() { n = *l.vand.Natt })
-	if n.Langd != 120 || n.Danet != 80 {
-		t.Fatalf("natten är %d takter och dånar vid %d", n.Langd, n.Danet)
-	}
-	takter(k, n.Danet+1)
-	var schakt [2]int
-	k.Gor(func() {
-		w := l.vand
-		if w.Natt.Danat == 0 || w.Natt.Schakt == nil {
-			t.Fatal("djupet dånade inte, eller inget ljusschakt")
-		}
-		vantade := 0
-		for _, r := range l.data.Stamningen.Natten {
-			if r.Del <= float64(n.Danet+1)/float64(n.Langd) {
-				vantade++
-			}
-		}
-		if w.Natt.Rader != vantade {
-			t.Fatalf("%d av raderna under natten kom", w.Natt.Rader)
-		}
-		schakt = *w.Natt.Schakt
-		if w.djup.Ruta(schakt[0], schakt[1]) != rutaGolv || w.djup.uppgangVid(schakt[0], schakt[1]) != uppgangSchakt {
-			t.Fatalf("ljusschaktet %v är inte en väg upp på golv", schakt)
-		}
-		for nr, v := range w.vandrare() {
-			harKort := false
-			for _, c := range v.kort {
-				harKort = harKort || c.Bild == "danet"
-			}
-			if !harKort {
-				t.Fatalf("%d fick inget kort när djupet dånade", nr)
-			}
-		}
-	})
-	danat := n.Danet
-	takter(k, 5)
-	k.Gor(func() {
-		if l.vand.Natt.Danat > danat+1 {
-			t.Fatal("djupet dånade två gånger")
-		}
-	})
-	// Båda går upp vid schaktet, den ena efter den andra.
-	stall(k, l, 0, schakt)
-	onska(t, a, k, "upp")
-	takter(k, 1)
-	stall(k, l, 1, schakt)
-	onska(t, b, k, "upp")
-	takter(k, 1)
-	if gor(k, k.Fas) != grund.FasSlut {
-		t.Fatalf("fasen är %s när båda är uppe", gor(k, k.Fas))
-	}
-	k.Gor(func() {
-		w := l.vand
-		if w.Natt.Tillsammans == 0 {
-			t.Fatal("de gick inte upp tillsammans")
-		}
-		hittad := false
-		for _, h := range w.Kronika.Mitt {
-			hittad = hittad || h.Typ == "tillsammans"
-		}
-		if !hittad || w.Kronika.Vandrare[0].UppVid != l.data.Text("kronika_upp_schaktet") {
-			t.Fatalf("krönikan säger inte att de gick upp tillsammans: %+v", w.Kronika.Mitt)
-		}
-	})
-}
-
 // TestGryningen: när natten är slut blir den som är nere kvar, och
 // vandringen är slut.
 func TestGryningen(t *testing.T) {
@@ -164,5 +92,66 @@ func TestEnRuta(t *testing.T) {
 		if en, fler := d.Text("kronika_langst", "n", "1", "tid", "X"), d.Text("kronika_langst", "n", "2", "tid", "X"); en == fler || en != d.Text("kronika_langst_en", "tid", "X") {
 			t.Fatalf("%s: %q och %q", s, en, fler)
 		}
+	}
+}
+
+// TestDanet: raderna kommer, djupet dånar en gång, och ljusschaktet
+// ligger på golv och är en väg upp.
+func TestDanet(t *testing.T) {
+	k, l, a, b := provnatt(t)
+	var n natt
+	k.Gor(func() { n = *l.vand.Natt })
+	if n.Langd != 120 || n.Danet != 80 {
+		t.Fatalf("natten är %d takter och dånar vid %d", n.Langd, n.Danet)
+	}
+	takter(k, n.Danet+1)
+	var schakt [2]int
+	k.Gor(func() {
+		w := l.vand
+		if w.Natt.Danat == 0 || w.Natt.Schakt == nil {
+			t.Fatal("djupet dånade inte, eller inget ljusschakt")
+		}
+		vantade := 0
+		for _, r := range l.data.Stamningen.Natten {
+			if r.Del <= float64(n.Danet+1)/float64(n.Langd) {
+				vantade++
+			}
+		}
+		if w.Natt.Rader != vantade {
+			t.Fatalf("%d av raderna under natten kom", w.Natt.Rader)
+		}
+		schakt = *w.Natt.Schakt
+		if w.djup.Ruta(schakt[0], schakt[1]) != rutaGolv || w.djup.uppgangVid(schakt[0], schakt[1]) != uppgangSchakt {
+			t.Fatalf("ljusschaktet %v är inte en väg upp på golv", schakt)
+		}
+		for nr, v := range w.vandrare() {
+			harKort := false
+			for _, c := range v.kort {
+				harKort = harKort || c.Bild == "danet"
+			}
+			if !harKort {
+				t.Fatalf("%d fick inget kort när djupet dånade", nr)
+			}
+		}
+	})
+	danat := n.Danet
+	takter(k, 5)
+	k.Gor(func() {
+		if l.vand.Natt.Danat > danat+1 {
+			t.Fatal("djupet dånade två gånger")
+		}
+	})
+	// Båda går upp vid schaktet.
+	stall(k, l, 0, schakt)
+	onska(t, a, k, "upp")
+	takter(k, 1)
+	stall(k, l, 1, schakt)
+	onska(t, b, k, "upp")
+	takter(k, 1)
+	if gor(k, k.Fas) != grund.FasSlut {
+		t.Fatalf("fasen är %s när båda är uppe", gor(k, k.Fas))
+	}
+	if gor(k, func() string { return l.vand.Kronika.Vandrare[0].UppVid }) != gor(k, func() string { return l.data.Text("kronika_upp_schaktet") }) {
+		t.Fatal("krönikan säger inte att vandraren gick upp vid schaktet")
 	}
 }

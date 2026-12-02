@@ -27,7 +27,6 @@ const (
 	rutaGrunt  byte = '~' // grunt vatten, där ett steg tar dubbelt så lång tid
 	rutaDjupt  byte = 'w' // djupt vatten, som man inte kan gå i men ser över
 	rutaKlyfta byte = '_' // en klyfta, som man inte kan gå över men ser över
-	// rutaTungt, det tunga gallret, står i tva.go.
 )
 
 // gangbar är sant för en ruta man kan stå på.
@@ -62,10 +61,6 @@ const (
 	delHandelse
 	// Slumpen under vandringen (taktslump i vandring.go).
 	delTaktslump
-	// Det som kräver två och sidan på portarna med galler (tva.go).
-	delTva
-	delGaller
-	delEldstad
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -87,8 +82,6 @@ type Djupdata struct {
 	Trakt      int                 `json:"trakt"`
 	Teman      []Temadata          `json:"teman"`
 	Dekortyper map[string]Dekortyp `json:"dekortyper"`
-	// Eldstader är var eldstäderna ligger (nara.go).
-	Eldstader Eldstadsdata `json:"eldstader"`
 	// StangdPort är chansen att en port är stängd, där kanten har minst
 	// två, och Stangda hur ofta varje sort lottas.
 	StangdPort float64            `json:"stangd_port"`
@@ -158,10 +151,6 @@ type Chunk struct {
 	Handelser []ChunkHandelse
 	// Uppgang är chunkens väg upp, nil för ingen (uppgangar.go).
 	Uppgang *ChunkUppgang
-	// Tva är det som kräver två i chunken, nil för inget (tva.go).
-	Tva *ChunkTva
-	// Eldstad är chunkens eldstad, nil för ingen (nara.go).
-	Eldstad *[2]int
 }
 
 // Hållen en fackla vetter åt. Kameran tittar från sydost, så facklorna
@@ -224,8 +213,6 @@ type Djup struct {
 	// handelser händelserna (handelser.go).
 	rummen    *Rumdata
 	handelser *Handelsedata
-	// tva är det som kräver två, nil för ett djup utan det (tva.go).
-	tva *Tvadata
 	// schakt är ljusschaktet efter dånet, och schaktSken hur långt det
 	// lyser (natten.go).
 	schakt     *[2]int
@@ -541,9 +528,6 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	var platsLosa [][2]int
 	var platsDekor []ChunkDekor
 	var uppgang *ChunkUppgang
-	var tva *ChunkTva
-	var tvaDekor []ChunkDekor
-	var tvaKistor [][2]int
 	if ingang {
 		b.satt(n/2, n/2, rutaTrappa)
 	} else {
@@ -554,7 +538,6 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 		dj.lagKlyftor(b, t, punkter)
 		dj.lagVatten(b, t, punkter)
 		uppgang = dj.lagUppgang(b, t, dj.slump(delUppgang, int64(cx), int64(cy), 1))
-		tva, tvaDekor, tvaKistor = dj.lottaTva(b)
 	}
 	losa := append(dj.losaFacklor(b, cx, cy), platsLosa...)
 	losa = append(losa, dj.rollensFacklor(b, losa)...)
@@ -567,15 +550,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	c.Dekor = append(dj.lottaDekor(b, t, losa, c.Fallor), platsDekor...)
 	c.Plats = plats
 	c.Uppgang = uppgang
-	c.Tva = tva
-	c.Dekor = append(c.Dekor, tvaDekor...)
-	dj.tvaForemal(c, tvaKistor)
 	c.Handelser = dj.lottaHandelse(b, t.ID)
-	c.Dekor = append(c.Dekor, dj.handelsensDekor(c.Handelser)...)
-	if e := dj.lagEldstad(b, c); e != nil {
-		c.Eldstad = e
-		c.Dekor = append(c.Dekor, ChunkDekor{X: e[0], Y: e[1], Typ: "lagereld"})
-	}
 	return c
 }
 

@@ -6,37 +6,6 @@ import (
 	"djupet/grund"
 )
 
-func TestNarmastOchKorsningen(t *testing.T) {
-	a := &vandrare{Ingang: [2]int{0, 0}}
-	b := &vandrare{Ingang: [2]int{40, 0}}
-	// a går österut, b västerut en rad längre ner, och båda går över
-	// rutan 20,0 med 30 takter emellan.
-	for i := 1; i <= 20; i++ {
-		a.Vag = append(a.Vag, [3]int{i, 0, i * 3})
-	}
-	for i := 1; i <= 20; i++ {
-		b.Vag = append(b.Vag, [3]int{40 - i, 2, i * 3})
-	}
-	b.Vag = append(b.Vag, [3]int{20, 1, 63}, [3]int{20, 0, 90})
-	h, ok := narmast(a, b, 12)
-	if !ok || h.Tal > 2 {
-		t.Fatalf("närmast blev %+v", h)
-	}
-	k, ok := vagarnasKorsning(a, b)
-	if !ok || k.X != 20 || k.Y != 0 || k.Tal != 30 {
-		t.Fatalf("korsningen blev %+v", k)
-	}
-	if _, ok := narmast(a, &vandrare{Ingang: [2]int{500, 500}}, 12); ok {
-		t.Fatal("två långt ifrån varandra var nära")
-	}
-	// En som har dött står inte kvar: att b går förbi där a dog är inte
-	// att vara nära varandra.
-	dod := &vandrare{Ingang: [2]int{19, 0}, Dod: true, DogTakt: 3, Vag: [][3]int{{20, 0, 3}}}
-	if h, ok := narmast(dod, b, 12); ok {
-		t.Fatalf("b var nära den döda efter döden: %+v", h)
-	}
-}
-
 func TestKronikanByggsEnGang(t *testing.T) {
 	k, l, a, _ := provvandring(t)
 	g := gor(k, func() [2]int { return l.vand.djup.Ingang(0) })
@@ -84,7 +53,7 @@ func TestKronikanByggsEnGang(t *testing.T) {
 	var bild []byte
 	k.Gor(func() { bild, _ = k.Bild() })
 	l2 := nyLobby(l.data, 2)
-	k2 := grund.NyKvall(l2, l2.regler(30), 1)
+	k2 := grund.NyKvall(l2, provregler(l2), 1)
 	k2.Gor(func() {
 		if err := k2.Atersta(bild); err != nil {
 			t.Fatal(err)

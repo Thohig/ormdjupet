@@ -447,45 +447,11 @@ $("hjalpen").onclick = () => {
 // Spelledaren som öppnar sidan utan länk kommer till skalet.
 tillSkalet("skal.html");
 
-// En åskådare i provläget (?titta=0) tar ingen plats och följer en
-// AI-vandrare (docs/sikten.md).
-// Vandraren åskådaren följer sparas i fliken, så att en omladdning följer
-// samma vandrare.
-const TITTAR = "djupet-tittar";
-const sparadTittar = (): number | null => {
-  try {
-    const v = sessionStorage.getItem(TITTAR);
-    return v === null ? null : Number(v) || 0;
-  } catch {
-    return null;
-  }
-};
-const sparaTittar = () => {
-  try {
-    sessionStorage.setItem(TITTAR, String(tittar));
-  } catch {
-    // utan sessionStorage börjar omladdningen med den första
-  }
-};
-const tittaParam = new URLSearchParams(location.search).get("titta");
-let tittar = tittaParam === null ? -1 : (sparadTittar() ?? (Number(tittaParam) || 0));
-// sjalvTittar är sant när sidan tittar för att spelledaren har låtit två
-// AI-vandrare gå ner, och slutar när sidan får en plats igen.
-let sjalvTittar = false;
-// foljd är vandraren som kvällen senast sa att åskådaren följer. Kartan
-// glöms först när den byter, eftersom den nya vandrarens chunkar kommer
-// i samma tillstånd. Säger kvällen en annan än tittar frågar sidan igen,
-// högst en gång i sekunden, så att ett byte som försvann inte lämnar
-// sidan och kvällen oense om vem man följer.
-let foljd: number | undefined;
-let fragadeTitta = 0;
-const fragaTitta = () => {
-  fragadeTitta = performance.now();
-  kanal.skicka({ t: "titta", nr: tittar });
-};
+// Spelet är för en (docs/ensam.md): ingen åskådare och ingen följer.
+const tittar = -1;
+const sjalvTittar = false;
 
 const kanal = oppnaKanal({
-  titta: tittar >= 0,
   vidMeddelande: (m: Meddelande) => {
     switch (m.t) {
       case "tillstand": {
@@ -519,22 +485,11 @@ const kanal = oppnaKanal({
           nedstigen = false;
           sistaDanat = 0;
         }
-        // Åskådaren har bytt vandrare: det den förra såg glöms, och korten
-        // den nya redan har fått vänds inte upp.
-        const bytt = spel.tittar !== undefined && foljd !== undefined && spel.tittar !== foljd;
-        if (bytt) {
-          karta.glom();
-          minne.glom();
-          glomJournalen();
-        }
-        foljd = spel.tittar;
-        if (tittar >= 0 && spel.tittar !== undefined && spel.tittar !== tittar && performance.now() - fragadeTitta > 1000) fragaTitta();
         if (spel.chunks) {
           for (const c of spel.chunks) minne.chunk(c, spel.chunkSida ?? 32);
           karta.nyaChunks(spel.chunks);
         }
         if (spel.ser) minne.nyttSer(spel.ser, spel.chunkSida ?? 32);
-        if (spel.avritat) minne.nyttAvritat(spel.avritat, spel.chunkSida ?? 32);
         if (spel.kronika) kronika = { k: spel.kronika, chunkar: spel.kronikaChunkar ?? [] };
         if (vy.fas === "lobby" && tittar < 0 && spel.intro?.length && !introVisat()) beratta(spel.intro, spel.introMsPerRad ?? 2400);
         // Korten som kom i vandringens sista takt, som gryningen och den
@@ -544,7 +499,7 @@ const kanal = oppnaKanal({
         if (vy.fas === "omgang") {
           danar(spel.natt, vy.takt ?? 0);
           ljuden.nya(spel.ljud ?? []);
-          if (!bytt) spelkort.nya(spel.kort ?? []);
+          spelkort.nya(spel.kort ?? []);
           if (spel.nedstigning && !nedstigen) {
             nedstigen = true;
             const rad = spel.nedstigning, ms = spel.nedstigningMs ?? 3000;
@@ -552,15 +507,7 @@ const kanal = oppnaKanal({
             else stigNer(rad, ms);
           }
         }
-        if (spel.provlage && vy.du < 0 && tittar < 0) {
-          tittar = sparadTittar() ?? 0;
-          sjalvTittar = true;
-          kanal.skicka({ t: "titta", nr: tittar });
-        } else if (sjalvTittar && vy.du >= 0) {
-          tittar = -1;
-          sjalvTittar = false;
-        }
-        if (vy.du >= 0 || spel.tittar !== undefined) besked = "";
+        if (vy.du >= 0) besked = "";
         byttSprak("spelarsidan", spel.sprak).then((bytt) => bytt && rita());
         rita();
         break;
@@ -697,43 +644,10 @@ const onska = (onskan: string) => {
   if (!askadare()) kanal.skicka({ t: "onskan", onskan });
 };
 $("gaUpp").onclick = () => onska("upp");
-// Följ ber om den vandrare knappen visar namnet på, den andra än den
-// kvällen säger att man följer, i stället för att växla sitt eget tal.
-$("folj").onclick = () => {
-  const nu = spel?.tittar ?? tittar;
-  const andra = vy?.platser.find((p) => p.nr !== nu);
-  if (!andra) return;
-  tittar = andra.nr;
-  sparaTittar();
-  fragaTitta();
-};
 $("taFacklan").onclick = () => onska("ta");
-$("rista").onclick = () => valjTecken();
 $("laggFackla").onclick = () => onska("l");
 
-// valjTecken visar tecknen att rista (R), eller döljer listan.
-function valjTecken() {
-  const v = $("teckenval");
-  if (askadare()) return;
-  if (!v.hidden) {
-    v.hidden = true;
-    return;
-  }
-  v.replaceChildren(
-    el("div", "", t("rista_valj")),
-    ...(spel?.teckenlista ?? []).map((typ) => {
-      const k = el("button", "", typ.glyf + "  " + typ.namn);
-      k.onclick = () => {
-        onska("r:" + typ.id);
-        v.hidden = true;
-      };
-      return k;
-    }),
-  );
-  v.hidden = false;
-}
 $("tandNy").onclick = () => onska("tand");
-$("laka").onclick = () => onska("lk");
 
 // Tangenterna: piltangenterna och WASD går så länge de hålls. Hålls flera
 // gäller den senaste, och släpps den gäller den som hölls innan.
@@ -778,10 +692,6 @@ window.addEventListener("keydown", (e) => {
     onska("ta");
   } else if (e.key === "t" || e.key === "T") {
     onska("tand");
-  } else if (e.key === "h" || e.key === "H") {
-    onska("lk");
-  } else if (e.key === "r" || e.key === "R") {
-    valjTecken();
   } else if (e.key === "l" || e.key === "L") {
     onska("l");
   } else if (e.key === "k" || e.key === "K") {
@@ -870,7 +780,6 @@ function rita() {
   $("taTillbaka").hidden = besked !== "annanflik";
 
   const harPlats = !!vy && (vy.du >= 0 || spel?.tittar !== undefined || tvaAI) && besked !== "annanflik" && besked !== "stangt";
-  $("tillVard").hidden = !spel?.spelledare;
   $("lobbyn").hidden = !harPlats || vy!.fas !== "lobby";
   // Trappans topp syns bakom lobbyn, och medan vandrarna går ner.
   const lobby3d = !!lobbyscen && !$("lobbyn").hidden;

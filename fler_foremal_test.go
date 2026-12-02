@@ -46,94 +46,6 @@ func TestDryckerGerLivOchVerkan(t *testing.T) {
 	})
 }
 
-func TestSkalenBaraBredvid(t *testing.T) {
-	k, l, a, _ := provvandring(t)
-	var id int
-	k.Gor(func() {
-		lugn(l)
-		f := l.vand.nyttForemal("skalen")
-		id = f.ID
-		l.vand.V[0].Ryggsack = []foremal{f}
-		l.vand.V[0].Liv, l.vand.V[1].Liv = 1, 1
-		l.vand.V[1].X += 10
-	})
-	onska(t, a, k, "pa:"+itoa(id))
-	takter(k, 1)
-	if v := vandrareNr(k, l, 0); len(v.Ryggsack) != 1 || v.Liv != 1 {
-		t.Fatal("skålen dracks utan den andra")
-	}
-	k.Gor(func() { bredvidVarandra(l) })
-	onska(t, a, k, "pa:"+itoa(id))
-	takter(k, 1)
-	v, w := vandrareNr(k, l, 0), vandrareNr(k, l, 1)
-	if len(v.Ryggsack) != 0 || v.Liv != 3 || w.Liv != 3 {
-		t.Fatalf("efter skålen: %d kvar, liv %d och %d", len(v.Ryggsack), v.Liv, w.Liv)
-	}
-	if gor(k, func() int { return len(l.vand.Mitt) }) != 1 {
-		t.Fatal("krönikan säger inget om skålen")
-	}
-}
-
-func TestForbannelsenLyftsAvDenAndra(t *testing.T) {
-	k, l, a, _ := provvandring(t)
-	var id int
-	k.Gor(func() {
-		lugn(l)
-		v := l.vand.V[0]
-		paFor(l, v, "viskande_kronan")
-		id = v.Pa[0].ID
-		l.vand.V[1].X += 10
-	})
-	onska(t, a, k, "av:"+itoa(id))
-	takter(k, 1)
-	if v := vandrareNr(k, l, 0); len(v.Pa) != 1 {
-		t.Fatal("kronan gick att ta av")
-	}
-	k.Gor(func() { bredvidVarandra(l) })
-	takter(k, l.data.takter(l.data.Foremal.LyftSek)+2)
-	v := vandrareNr(k, l, 0)
-	if len(v.Pa) != 0 || !slices.ContainsFunc(v.Ryggsack, func(f foremal) bool { return f.Typ == "viskande_kronan" }) {
-		t.Fatalf("efter att ha stått bredvid: på sig %v", v.bar())
-	}
-}
-
-func TestDetSomVander(t *testing.T) {
-	k, l, _, _ := provvandring(t)
-	d := l.data
-	v := l.vand.V[0]
-	paFor(l, v, "sovande_ringen")
-	if d.varde(v, "kraft", 0) != 0 {
-		t.Fatal("ringen ger kraft från början")
-	}
-	v.Pa[0].Buren = d.takter(300) - 1
-	k.Gor(func() { l.foremalensTakt(k, 0, v) })
-	if !v.Pa[0].Vant || d.varde(v, "kraft", 0) != 1 || v.MaxLiv != d.Strid.Liv+d.klass(v.Klass).Liv+1 {
-		t.Fatalf("efter fem minuter: vänd %v, kraft %g, maxliv %d", v.Pa[0].Vant, d.varde(v, "kraft", 0), v.MaxLiv)
-	}
-	// Ett vänt föremål som var en gåva får ett till på sitt största värde.
-	v.Pa[0].Fick = 2
-	if d.varde(v, "liv", 0) != 2 && d.varde(v, "kraft", 0) != 2 && d.varde(v, "forsvar", 0) != 2 {
-		t.Fatal("gåvan gav inget till")
-	}
-}
-
-func TestMedaljongenBlirHelVidMotet(t *testing.T) {
-	k, l, _, _ := provvandring(t)
-	k.Gor(func() {
-		bredvidVarandra(l)
-		paFor(l, l.vand.V[0], "halva_medaljongen")
-	})
-	takter(k, 3)
-	v, w := vandrareNr(k, l, 0), vandrareNr(k, l, 1)
-	if !v.Pa[0].Vant {
-		t.Fatal("medaljongen blev inte hel vid mötet")
-	}
-	i := slices.IndexFunc(w.Ryggsack, func(f foremal) bool { return f.Typ == "halva_medaljongen" })
-	if i < 0 || !w.Ryggsack[i].Vant || w.Ryggsack[i].Fick != 1 {
-		t.Fatalf("den andra fick %+v", w.Ryggsack)
-	}
-}
-
 func TestDyrkarOchKroken(t *testing.T) {
 	_, l, _, _ := provvandring(t)
 	lugn(l)
@@ -179,19 +91,17 @@ func TestVadarstovlarnaIVattnet(t *testing.T) {
 	}
 }
 
-func TestAIDrickerOchTarInteForbannat(t *testing.T) {
-	_, l, _, _ := provvandring(t)
+func TestDetSomVander(t *testing.T) {
+	k, l, _, _ := provvandring(t)
 	d := l.data
 	v := l.vand.V[0]
-	v.Personlighet = "forsiktig"
-	v.Liv = 1
-	f := l.vand.nyttForemal("lakedryck")
-	g := l.vand.nyttForemal("blyhandsken")
-	v.Ryggsack = []foremal{g, f}
-	if o := l.vand.aiDryck(0, v, d, false); o != "pa:"+itoa(f.ID) {
-		t.Fatalf("AI:n med ett liv önskar %q", o)
+	paFor(l, v, "sovande_ringen")
+	if d.varde(v, "kraft", 0) != 0 {
+		t.Fatal("ringen ger kraft från början")
 	}
-	if o := l.vand.aiTaForemal(v, d); o != "" {
-		t.Fatalf("AI:n tar på sig %q", o)
+	v.Pa[0].Buren = d.takter(300) - 1
+	k.Gor(func() { l.foremalensTakt(k, 0, v) })
+	if !v.Pa[0].Vant || d.varde(v, "kraft", 0) != 1 || v.MaxLiv != d.Strid.Liv+d.klass(v.Klass).Liv+1 {
+		t.Fatalf("efter fem minuter: vänd %v, kraft %g, maxliv %d", v.Pa[0].Vant, d.varde(v, "kraft", 0), v.MaxLiv)
 	}
 }

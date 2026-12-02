@@ -8,7 +8,6 @@ package main
 // släcker den, och T tänder den igen och tar av det som satt där.
 
 import (
-	"maps"
 	"slices"
 	"strconv"
 	"strings"
@@ -48,9 +47,6 @@ func (d *Data) varde(v *vandrare, namn string, annars float64) float64 {
 		varden := t.aktiva(f)
 		lagg(varden)
 		lagg(t.Straff[v.Klass])
-		if f.Fick > 0 && gavansVarde(varden) == namn {
-			x++
-		}
 	}
 	for _, e := range v.Verkan {
 		if e.Till > v.nu {
@@ -66,18 +62,6 @@ func (t *Foremalstyp) aktiva(f foremal) map[string]float64 {
 		return t.Vander.Varden
 	}
 	return t.Varden
-}
-
-// gavansVarde är värdet en gåva ger ett till: det största som läggs
-// till, eller "" för inget.
-func gavansVarde(varden map[string]float64) string {
-	bast, storst := "", 0.0
-	for _, namn := range slices.Sorted(maps.Keys(varden)) {
-		if x := varden[namn]; !faktorVarden[namn] && x > storst {
-			bast, storst = namn, x
-		}
-	}
-	return bast
 }
 
 // blockerar är sant för ett föremål i vänster hand som inte själv bär
@@ -147,7 +131,7 @@ func (l *lobby) taAv(v *vandrare, id int) bool {
 	if i < 0 {
 		return false
 	}
-	if t := l.data.foremalstyp(v.Pa[i].Typ); t != nil && t.Forbannad && l.vand.annanNere(v) {
+	if t := l.data.foremalstyp(v.Pa[i].Typ); t != nil && t.Forbannad {
 		return false
 	}
 	f := v.Pa[i]

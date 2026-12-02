@@ -32,8 +32,8 @@ type Foremalstyp struct {
 	// Lagan är sant för något i vänster hand som facklan sitter kvar
 	// bredvid, som fackelskölden (dockan.go).
 	Lagan bool `json:"lagan,omitempty"`
-	// Forbannad är sant för det man inte kan ta av själv; den andra lyfter
-	// av det (verkan.go, docs/fler-foremal.md).
+	// Forbannad är sant för det man inte kan ta av förrän man är uppe
+	// (verkan.go, docs/fler-foremal.md, docs/ensam.md).
 	Forbannad bool `json:"forbannad,omitempty"`
 	// Vander är andra värden när något har hänt (verkan.go).
 	Vander *Vandning `json:"vander,omitempty"`
@@ -56,22 +56,19 @@ type Vandning struct {
 }
 
 // vandningar är när ett föremål kan vända.
-var vandningar = []string{"danet", "djup", "buren", "ser_andra", "hel"}
+var vandningar = []string{"danet", "djup", "buren"}
 
 // fastnar är sant för de vändningar som sitter kvar när de har skett.
-func (v *Vandning) fastnar() bool { return v.Nar == "buren" || v.Nar == "hel" }
+func (v *Vandning) fastnar() bool { return v.Nar == "buren" }
 
 // Foremaldata är föremålen och tyngden ur data/foremal.json.
 type Foremaldata struct {
-	TyngdGrans  float64 `json:"tyngd_grans"`
-	Langsammare float64 `json:"langsammare_per_tyngd"`
-	TyngdFackla float64 `json:"tyngd_fackla"`
-	TyngdGuld   float64 `json:"tyngd_per_100_guld"`
-	IKista      float64 `json:"i_kista"`
-	// LyftSek är hur länge den andra ska stå bredvid för att lyfta av en
-	// förbannelse (verkan.go).
-	LyftSek float64       `json:"lyft_sekunder"`
-	Typer   []Foremalstyp `json:"typer"`
+	TyngdGrans  float64       `json:"tyngd_grans"`
+	Langsammare float64       `json:"langsammare_per_tyngd"`
+	TyngdFackla float64       `json:"tyngd_fackla"`
+	TyngdGuld   float64       `json:"tyngd_per_100_guld"`
+	IKista      float64       `json:"i_kista"`
+	Typer       []Foremalstyp `json:"typer"`
 }
 
 // dockansPlatser är platserna på dockan; bada är båda händerna.
@@ -81,7 +78,7 @@ var dockansPlatser = []string{"huvudet", "halsen", "kroppen", "manteln", "vanste
 var foremalsVarden = map[string]bool{
 	"liv": true, "kraft": true, "forsvar": true, "sikt": true, "radie": true, "syn_mot": true,
 	"avstand": true, "kistguld": true, "brinntid": true, "ljud": true, "vila": true, "fast": true,
-	"vatten": true, "morker": true, "dyrka": true, "klinga": true, "klattra": true,
+	"vatten": true, "morker": true, "dyrka": true, "klattra": true,
 }
 
 func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
@@ -92,9 +89,6 @@ func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
 	}
 	if f.TyngdFackla < 0 || f.TyngdGuld < 0 || f.IKista < 0 || f.IKista > 1 {
 		k.Fel(fil, "tyngd_fackla och tyngd_per_100_guld ska vara 0 eller mer, i_kista 0–1")
-	}
-	if f.LyftSek <= 0 || f.LyftSek > 60 {
-		k.Fel(fil, "lyft_sekunder ska vara över 0 och högst 60")
 	}
 	kanda := func(id, var_ string, m map[string]float64) {
 		for v := range m {
@@ -193,8 +187,6 @@ type foremal struct {
 	Typ string  `json:"typ"`
 	X   float64 `json:"x,omitempty"`
 	Y   float64 `json:"y,omitempty"`
-	// Fick är platsen plus ett för den som gav föremålet (gavor.go).
-	Fick int `json:"fick,omitempty"`
 	// Buren är hur många takter det har suttit på, och Vant sant när det
 	// har vänt (verkan.go).
 	Buren int  `json:"buren,omitempty"`
@@ -538,11 +530,6 @@ func (d *Data) foremalsRaderFor(t *Foremalstyp, f foremal) []kortrad {
 		}
 		rader = append(rader, kortrad{d.Text(nyckel("rad_vander_", vn.Nar), "n", n, "varden", varden(vn.Varden)), ton})
 	}
-	if f.Fick > 0 {
-		if namn := gavansVarde(t.aktiva(f)); namn != "" {
-			rader = append(rader, kortrad{d.Text("rad_gava", "varde", d.Text(nyckel("varde_", namn), "n", "+1")), "gold"})
-		}
-	}
 	if t.Forbannad {
 		rader = append(rader, kortrad{d.Text("rad_forbannad"), "varn"})
 	}
@@ -559,7 +546,7 @@ func (d *Data) foremalsRaderFor(t *Foremalstyp, f foremal) []kortrad {
 
 // vardeTal skriver ett värde: +1 och −1, eller ×2 för en faktor.
 func (d *Data) vardeTal(namn string, x float64) string {
-	if namn == "dyrka" || namn == "klinga" {
+	if namn == "dyrka" {
 		return d.tal(x) // sekunder
 	}
 	if faktorVarden[namn] {

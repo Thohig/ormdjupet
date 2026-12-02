@@ -141,17 +141,6 @@ func TestVagenGarRuntVattnet(t *testing.T) {
 	}
 }
 
-func TestIngaFotsparIVattnet(t *testing.T) {
-	dj := provdjup(t, 4, "ibland")
-	g := dj.Ingang(0)
-	v := &vandrare{X: g[0] + 1, Y: g[1], FranX: g[0], FranY: g[1]}
-	grundRuta(dj, g[0], g[1])
-	v.laggSpar(10, dj)
-	if len(v.Spar) != 0 {
-		t.Fatal("ett fotspår i vattnet")
-	}
-}
-
 // TestKlyftorna: sprickorna och schakten finns, ligger aldrig vid kanten,
 // och inget läggs på dem. Att allt ändå hänger ihop provar
 // TestAllaRutorHangerIhop.

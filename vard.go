@@ -1,9 +1,9 @@
 package main
 
-// Värdsidan: det spelledaren ser och gör (klient/vardsida.html). Sidan
-// frågar efter läget på /spelledare/status och gör det spelledaren väljer
-// med POST till /spelledare/... (grund.Atgard). Sidornas texter på kvällens
-// språk ligger på /texter/.
+// Det spelaren gör med kvällen (docs/ensam.md): Gå ner, Till lobbyn och
+// fröet med POST till /spelledare/... (grund.Atgard), och läget på
+// /spelledare/status för proven. Värdsidan är borta; spelet är för en.
+// Sidornas texter på kvällens språk ligger på /texter/.
 
 import (
 	"encoding/json"
@@ -14,7 +14,7 @@ import (
 	"djupet/grund"
 )
 
-// vard är det värdsidan behöver.
+// vard är det spelarsidan och proven behöver av kvällen.
 type vard struct {
 	k        *grund.Kvall
 	l        *lobby
@@ -39,11 +39,9 @@ func (v *vard) rutter(mux *http.ServeMux) {
 	mux.HandleFunc("GET /spelledare/status", grund.BaraLokal(v.status))
 	mux.HandleFunc("/spelledare/installningar", grund.Atgard(v.installningar))
 	mux.HandleFunc("/spelledare/fro", grund.Atgard(v.fro))
-	mux.HandleFunc("GET /spelledare/avtryck", grund.BaraLokal(v.visaAvtryck))
 	mux.HandleFunc("/spelledare/ner", grund.Atgard(v.gor(func() error { return v.l.gaNer(v.k) })))
 	mux.HandleFunc("/spelledare/avsluta", grund.Atgard(v.gor(func() error { return v.l.avsluta(v.k) })))
 	mux.HandleFunc("/spelledare/lobby", grund.Atgard(v.gor(func() error { return v.l.tillLobbyn(v.k) })))
-	mux.HandleFunc("/spelledare/taover", grund.Atgard(v.taOver))
 	mux.HandleFunc("/spelledare/stang", grund.Atgard(func(w http.ResponseWriter, r *http.Request) {
 		v.k.Gor(func() { v.l.logga("logg_stanger"); v.k.Sand() })
 		grund.SkrivJSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -90,28 +88,11 @@ func (v *vard) gor(f func() error) http.HandlerFunc {
 	}
 }
 
-// taOver låter AI:n ta över en frånvarande vandrare direkt.
-func (v *vard) taOver(w http.ResponseWriter, r *http.Request) {
-	var b struct {
-		Nr int `json:"nr"`
-	}
-	ok := false
-	if json.NewDecoder(r.Body).Decode(&b) == nil {
-		v.k.Gor(func() { ok = v.k.TaOverNu(b.Nr) })
-	}
-	if !ok {
-		v.fel(w, "server_inte_nu")
-		return
-	}
-	v.status(w, r)
-}
-
 // Vardplats är en plats som värdsidan visar den.
 type Vardplats struct {
 	grund.PlatsVy
-	Redo         bool   `json:"redo,omitempty"`
-	Uppe         bool   `json:"uppe,omitempty"`
-	Personlighet string `json:"personlighet,omitempty"` // AI-platsens personlighet (ai.go)
+	Redo bool `json:"redo,omitempty"`
+	Uppe bool `json:"uppe,omitempty"`
 	// Klass är klassen vandraren har valt, och Dod om hen dog under
 	// vandringen. Värdsidan visar klassens motiv (docs/stamningen.md).
 	Klass string `json:"klass,omitempty"`
@@ -136,16 +117,7 @@ type Vardvy struct {
 	} `json:"fro"`
 	Adresser []string `json:"adresser"`
 	Stangd   bool     `json:"stangd"`
-	Sida     bool     `json:"sida"`               // kvällen körs i skalet
-	Provlage bool     `json:"provlage,omitempty"` // båda platserna är AI-vandrare just nu, och värdsidan kan titta
-	// Personligheter är AI-kamratens personligheter att välja mellan.
-	Personligheter []personlighetvy `json:"personligheter"`
-	// Loggboken under vandringen (docs/stamningen.md): sekunderna in i
-	// vandringen då de först möttes, 0 innan, och den senaste raden från
-	// djupet med sitt nummer, en rad var loggbok_minuter.
-	Motet float64 `json:"motet,omitempty"`
-	RadNr int     `json:"radNr,omitempty"`
-	Raden string  `json:"raden,omitempty"`
+	Sida     bool     `json:"sida"` // kvällen körs i skalet
 	// Natten (natten.go): längderna att välja mellan, raderna under natten
 	// som har kommit, med sekunderna, när djupet dånade och om det har
 	// grytt.
@@ -169,7 +141,6 @@ func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
 			Fas: k.Fas(), Pausad: k.Pausad(), AllaRedo: v.l.allaRedo(k), Minst: v.l.minst(),
 			Tid:     (time.Duration(k.Takt()) * k.Regler().Takt).Seconds(),
 			Platser: []Vardplats{}, Installningar: v.inst, Stangd: k.Stangd(),
-			Provlage: k.BaraAI(),
 		}
 		v.matTakten(k)
 		vy.TakterPS = v.takterPS
@@ -178,16 +149,10 @@ func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
 			if w := v.l.vandrare(p); w != nil && k.Fas() != grund.FasLobby {
 				vp.Uppe, vp.Dod, vp.Klass = w.Uppe, w.Dod, w.Klass
 			}
-			if p.AI {
-				vp.Personlighet = v.l.aiNamn(k, p.Nr)
-			}
 			vy.Platser = append(vy.Platser, vp)
 		}
 		vy.Fro.Nu, vy.Fro.Nasta, vy.Fro.Max = k.Fro.Nu, k.Fro.Nasta, grund.MaxFro
 		if k.Fas() != grund.FasLobby && v.l.vand != nil {
-			if t := v.l.vand.Motet; t > 0 {
-				vy.Motet = (time.Duration(t) * k.Regler().Takt).Seconds()
-			}
 			if n := v.l.vand.Natt; n != nil {
 				sek := func(t int) float64 { return (time.Duration(t) * k.Regler().Takt).Seconds() }
 				for _, r := range v.l.data.Stamningen.Natten[:min(n.Rader, len(v.l.data.Stamningen.Natten))] {
@@ -198,15 +163,8 @@ func (v *vard) status(w http.ResponseWriter, _ *http.Request) {
 				}
 				vy.Grytt = n.Grytt
 			}
-			s := &v.l.data.Stamningen
-			if nr := int(vy.Tid / (s.LoggbokMinuter * 60)); k.Fas() == grund.FasOmgang && nr >= 1 {
-				vy.RadNr, vy.Raden = nr, s.radFranDjupet(k.Fro.Nu, nr)
-			}
 		}
 		vy.Nattval = v.l.data.Natten.Langder
-		for _, p := range v.l.data.AI.Personligheter {
-			vy.Personligheter = append(vy.Personligheter, personlighetvy{p.ID, p.Namn})
-		}
 	})
 	vy.Adresser = v.adresser()
 	vy.Sida = v.sida
@@ -231,9 +189,8 @@ func (v *vard) matTakten(k *grund.Kvall) {
 	}
 }
 
-// installningar tar emot det spelledaren valde under Inför nästa vandring.
-// AI-kamraten gäller direkt i lobbyn, och frånvaron och språket direkt.
-// Språket går inte att byta mitt i en vandring.
+// installningar tar emot inställningarna: nattens längd, för nästa
+// vandring. Språket går inte att byta mitt i en vandring.
 func (v *vard) installningar(w http.ResponseWriter, r *http.Request) {
 	var ny Installningar
 	if json.NewDecoder(r.Body).Decode(&ny) != nil {
@@ -259,9 +216,6 @@ func (v *vard) installningar(w http.ResponseWriter, r *http.Request) {
 			v.l.data = data
 		}
 		v.inst = ny
-		v.k.SattFranvaro(time.Duration(ny.Franvaro) * time.Second)
-		v.l.sattSallskap(v.k, ny)
-		v.l.mote, v.l.personlighet = ny.Mote, ny.Personlighet
 		if !v.l.nattLast {
 			v.l.natt = v.l.data.nattMinuter(ny.Natt)
 		}

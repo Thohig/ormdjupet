@@ -145,30 +145,3 @@ func TestLoggenSagerPlatsen(t *testing.T) {
 		}
 	})
 }
-
-func TestAIVantarVidPlatsen(t *testing.T) {
-	k, l, _, _ := provvandring(t)
-	takter(k, 1)
-	k.Gor(func() {
-		w := l.vand
-		v := w.V[0]
-		v.Personlighet = "nyfiken"
-		_, nyckel := platsRunt(l, v)
-		// Har den inte sett platsen bryr den sig inte om den.
-		if o := w.aiPlats(k, v, l.data); o != "" {
-			t.Fatalf("AI:n gick till en plats den inte har sett: %q", o)
-		}
-		v.Platser = []string{nyckel}
-		if o := w.aiPlats(k, v, l.data); o != "sta" || v.aiVantaTill <= k.Takt() {
-			t.Fatalf("AI:n mitt på platsen: %q", o)
-		}
-		if o := w.aiPlats(k, v, l.data); o != "" {
-			t.Fatalf("AI:n väntade två gånger vid samma plats: %q", o)
-		}
-		// Efter mötet väntar den inte vid platser.
-		v.aiPlatser, w.Motet = nil, 5
-		if o := w.aiPlats(k, v, l.data); o != "" {
-			t.Fatalf("AI:n väntade efter mötet: %q", o)
-		}
-	})
-}

@@ -29,10 +29,8 @@ func main() {
 		return
 	}
 	l := nyLobby(d, 1)
-	l.mote, l.personlighet = inst.Mote, inst.Personlighet
 	l.natt = d.nattMinuter(inst.Natt)
 	k := grund.NyKvall(l, l.regler(0), 0)
-	k.Gor(func() { l.sattSallskap(k, inst) })
 
 	mux := http.NewServeMux()
 	v := &vard{

@@ -57,56 +57,6 @@ func TestMagikernSlarPaAvstand(t *testing.T) {
 	}
 }
 
-func TestVandrarenDorOchPackningenLigger(t *testing.T) {
-	k, l, _, _ := provvandring(t)
-	k.Gor(func() {
-		sakerTraff(l)
-		v := l.vand.V[0]
-		v.Liv, v.Guld, v.Facklor = 1, 30, 2
-		e := vidVandraren(t, l, 0, 1)
-		e.Jagar = 0
-	})
-	takter(k, 20)
-	v := vandrareNr(k, l, 0)
-	if !v.Dod {
-		t.Fatal("vandraren dog inte")
-	}
-	var h *hog
-	k.Gor(func() {
-		for _, x := range l.vand.Hogar {
-			if x.Dod == 1 {
-				h = x
-			}
-		}
-	})
-	if h == nil || h.Guld != 30 || h.Facklor != 2 {
-		t.Fatalf("packningen: %+v", h)
-	}
-	// Medan lågan brinner är den döda ett irrbloss och kvar; sedan inte
-	// (vackelsen.go).
-	if !gor(k, func() bool { return l.ArKvar(k, k.Plats(0)) && l.vand.V[0].irrbloss() }) {
-		t.Fatal("den döda blev inget irrbloss")
-	}
-	k.Gor(func() { l.vand.V[0].LagaTill = k.Takt() })
-	takter(k, 1)
-	if gor(k, func() bool { return l.ArKvar(k, k.Plats(0)) }) {
-		t.Fatal("den döda är kvar i vandringen när lågan har slocknat")
-	}
-}
-
-func TestVila(t *testing.T) {
-	d := provdata(t, "sv")
-	v := &vandrare{Liv: 2, MaxLiv: 4}
-	v.vila(d.takter(d.Strid.VilaSek)-1, d, false)
-	if v.Liv != 2 {
-		t.Fatal("vilan kom för tidigt")
-	}
-	v.vila(d.takter(d.Strid.VilaSek), d, false)
-	if v.Liv != 3 {
-		t.Fatal("vilan gav inget liv")
-	}
-}
-
 func TestTraffchansen(t *testing.T) {
 	d := provdata(t, "sv")
 	k := grund.NyKvall(nyLobby(d, 1), grund.Regler{}, 5)
@@ -161,5 +111,48 @@ func TestUndanflykten(t *testing.T) {
 	takter(k, tps-1)
 	if v := vandrareNr(k, l, 0); v.Y != start.Y-2 {
 		t.Fatalf("efter en träff kom andra steget inte efter %d takter: y %d (från %d)", tps-1, v.Y, start.Y)
+	}
+}
+
+func TestVila(t *testing.T) {
+	d := provdata(t, "sv")
+	v := &vandrare{Liv: 2, MaxLiv: 4}
+	v.vila(d.takter(d.Strid.VilaSek)-1, d)
+	if v.Liv != 2 {
+		t.Fatal("vilan kom för tidigt")
+	}
+	v.vila(d.takter(d.Strid.VilaSek), d)
+	if v.Liv != 3 {
+		t.Fatal("vilan gav inget liv")
+	}
+}
+
+func TestVandrarenDorOchPackningenLigger(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	k.Gor(func() {
+		sakerTraff(l)
+		v := l.vand.V[0]
+		v.Liv, v.Guld, v.Facklor = 1, 30, 2
+		e := vidVandraren(t, l, 0, 1)
+		e.Jagar = 0
+	})
+	takter(k, 20)
+	v := vandrareNr(k, l, 0)
+	if !v.Dod {
+		t.Fatal("vandraren dog inte")
+	}
+	var h *hog
+	k.Gor(func() {
+		for _, x := range l.vand.Hogar {
+			if x.Dod == 1 {
+				h = x
+			}
+		}
+	})
+	if h == nil || h.Guld != 30 || h.Facklor != 2 {
+		t.Fatalf("packningen: %+v", h)
+	}
+	if gor(k, func() bool { return l.ArKvar(k, k.Plats(0)) }) {
+		t.Fatal("den döda är kvar i vandringen")
 	}
 }

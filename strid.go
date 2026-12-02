@@ -55,7 +55,6 @@ func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse, narstrid
 	c := d.klass(v.Klass)
 	t := d.varelsetyp(e.Typ)
 	v.Slag, v.Strid = takt, takt
-	l.hor(k, "strid", e.X, e.Y, nr)
 	kraft := c.Kraft + int(d.varde(v, "kraft", 0))
 	if narstrid {
 		kraft += int(d.varde(v, "narstrid", 0))
@@ -92,7 +91,6 @@ func (w *vandring) dor(e *varelse, takt int, t *Varelsetyp, d *Data) {
 	if typ := w.tappar(e, t, d); typ != "" {
 		h.Foremal = []foremal{w.nyttForemal(typ)}
 	}
-	w.tappaLagan(e, h, d)
 	if h.Guld > 0 || len(h.Foremal) > 0 {
 		w.Hogar = append(w.Hogar, h)
 	}
@@ -143,7 +141,7 @@ func tolkaAnfall(o string) (int, bool) {
 func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	d := l.data
 	takt := k.Takt()
-	if e.Jagar < 0 || takt-e.Slag < d.takter(t.SlagSek) || l.vand.lugnVid([2]int{e.X, e.Y}, takt, d) {
+	if e.Jagar < 0 || takt-e.Slag < d.takter(t.SlagSek) {
 		return
 	}
 	v := l.vand.V[e.Jagar]
@@ -152,11 +150,9 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	}
 	e.Slag = takt
 	v.Strid = takt
-	l.hor(k, "strid", v.X, v.Y, e.Jagar)
 	kraft := t.Kraft
-	// I ett sken, eller nära den andra med tänd fackla, är det inte mörkt
-	// (nara.go).
-	if v.Fackla <= 0 && !l.vand.djup.iSken(v.X, v.Y) && !l.vand.ljusBredvid(v, d) {
+	// I ett sken är det inte mörkt.
+	if v.Fackla <= 0 && !l.vand.djup.iSken(v.X, v.Y) {
 		kraft += d.Strid.MorkerKraft
 	}
 	if !d.traffar(k, 1000+e.ID, kraft, d.klass(v.Klass).Forsvar+int(d.varde(v, "forsvar", 0))) {
@@ -169,26 +165,16 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	}
 	if v.Liv <= 0 {
 		l.vandrarenDor(k, e.Jagar, v, "v:"+e.Typ)
-	} else if v.Liv == 1 {
-		l.hor(k, "skrik", v.X, v.Y, e.Jagar)
 	}
 }
 
 // vandrarenDor gör vandraren död: hen faller, och packningen blir liggande.
 func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare, orsak string) {
-	// Hållet hen var på väg åt, eller bort från ingången, till viskningen.
 	v.DogAv = orsak
-	dx, dy := v.X-v.FranX, v.Y-v.FranY
-	if dx == 0 && dy == 0 {
-		dx, dy = v.X-v.Ingang[0], v.Y-v.Ingang[1]
-	}
-	v.DogHall = vaderstreck(dx, dy)
 	v.Liv, v.Dod = 0, true
-	v.Kropp = &[2]int{v.X, v.Y}
 	v.Hall, v.Mal, v.vag = "", nil, nil
 	v.FranX, v.FranY = v.X, v.Y
 	v.DogTakt = k.Takt()
-	l.hor(k, "dor", v.X, v.Y, nr)
 	if v.Slackt > 0 {
 		v.Facklor, v.Slackt = v.Facklor+1, 0
 	}
@@ -210,18 +196,12 @@ func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare, orsak string) 
 		l.logga("logg_dog", "namn", p.Namn)
 	}
 	l.kortUr(v, "doden", kortrad{l.data.Text("rad_doden"), "dim"})
-	l.lagan(k, nr, v)
 }
 
 // vila ger tillbaka ett liv till den som inte har stridit på en stund,
-// fortare för två som står nära varandra.
-func (v *vandrare) vila(takt int, d *Data, tillsammans bool) {
+// med klassens och föremålens vila.
+func (v *vandrare) vila(takt int, d *Data) {
 	sek := d.Strid.VilaSek * d.varde(v, "vila", 1)
-	if tillsammans {
-		sek *= d.Sparen.VilaTillsammans
-	}
-	// Mötets värme (nara.go).
-	sek *= 1 - (1-d.Sparen.VarmeVila)*v.varme
 	if v.Liv < v.MaxLiv && takt-v.Strid >= d.takter(sek) {
 		v.Liv++
 		v.Strid = takt

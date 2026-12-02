@@ -12,14 +12,6 @@ import (
 	"strings"
 )
 
-// senast är var och i vilken takt vandraren senast såg den andra.
-type senast struct {
-	Nr   int `json:"nr"`
-	X    int `json:"x"`
-	Y    int `json:"y"`
-	Takt int `json:"takt"`
-}
-
 // nal är en nål vandraren har satt på pergamentet.
 type nal struct {
 	X   int    `json:"x"`
@@ -76,32 +68,16 @@ func (v *vandrare) sattNal(n nal, d *Data) {
 	}
 }
 
-// minnasAndra låter varje vandrare minnas var hen senast såg den andra.
-func (w *vandring) minnasAndra(takt int) {
-	for nr, v := range w.vandrare() {
-		if v.Uppe || v.Dod {
-			continue
-		}
-		for n, a := range w.vandrare() {
-			if n != nr && !a.Uppe && v.ser(a.X, a.Y) {
-				v.Senast = &senast{n, a.X, a.Y, takt}
-			}
-		}
-	}
-}
-
-// utforskadeChunkar ger chunkarna vandraren har sett något i eller ritat
-// av från den andra (sparen.go), de närmaste först.
+// utforskadeChunkar ger chunkarna vandraren har sett något i, de
+// närmaste först.
 func (v *vandrare) utforskadeChunkar(n int) [][2]int {
 	cx, cy := golvdiv(v.X, n), golvdiv(v.Y, n)
 	var ut [][2]int
 	sett := map[string]bool{}
-	for _, m := range []map[string][]uint64{v.Sett, v.Avritat} {
-		for k := range m {
-			if x, y, ok := tolkaChunkNyckel(k); ok && !sett[k] {
-				sett[k] = true
-				ut = append(ut, [2]int{x, y})
-			}
+	for k := range v.Sett {
+		if x, y, ok := tolkaChunkNyckel(k); ok && !sett[k] {
+			sett[k] = true
+			ut = append(ut, [2]int{x, y})
 		}
 	}
 	sort.Slice(ut, func(i, j int) bool {

@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json", "handelser.json", "vackelsen.json", "tva.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json", "handelser.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -55,7 +55,6 @@ type Data struct {
 	Fallor      Falldata          `json:"fallor"`
 	Sparen      Spardata          `json:"sparen"`
 	Spelkort    Kortdata          `json:"spelkort"`
-	AI          AIdata            `json:"ai"`
 	Kronikan    Kronikdata        `json:"kronikan"`
 	Foremal     Foremaldata       `json:"foremal"`
 	Stamningen  Stamningdata      `json:"stamningen"`
@@ -63,8 +62,6 @@ type Data struct {
 	Natten      Nattdata          `json:"natten"`
 	Rummen      Rumdata           `json:"rummen"`
 	Handelser   Handelsedata      `json:"handelser"`
-	Vackelsen   Vackelsedata      `json:"vackelsen"`
-	Tva         Tvadata           `json:"tva"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -78,9 +75,7 @@ type Striddata struct {
 	} `json:"traff"`
 	MorkerKraft int     `json:"morker_kraft"`
 	VilaSek     float64 `json:"vila_sekunder"`
-	// LakaSek är hur länge det tar att läka den andra (nara.go).
-	LakaSek float64 `json:"laka_sekunder"`
-	FallSek float64 `json:"fall_sekunder"`
+	FallSek     float64 `json:"fall_sekunder"`
 }
 
 // Taktdata är takten och rörelsen (vandring.go).
@@ -113,12 +108,12 @@ type Namndata struct {
 // oversattning säger vilka fält som inte är texter att översätta.
 var oversattning = grund.Oversattningsregler{
 	Kod: func(s string) bool {
-		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") || strings.HasPrefix(s, ".djupet.uppgangar.") || strings.HasPrefix(s, ".djupet.eldstader.") ||
+		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") || strings.HasPrefix(s, ".djupet.uppgangar.") ||
 			strings.HasPrefix(s, ".handelser.typer[") && !strings.HasSuffix(s, "].text") && !strings.HasSuffix(s, "].text_sen") && !strings.HasSuffix(s, "].text_andra") ||
 			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden")) ||
 			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id") ||
-			strings.HasPrefix(s, ".spelkort.") || strings.HasPrefix(s, ".kronikan.") || strings.HasPrefix(s, ".vackelsen.") ||
-			strings.HasPrefix(s, ".ai.personligheter[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].klasser")) || strings.HasSuffix(s, "].bild") ||
+			strings.HasPrefix(s, ".spelkort.") || strings.HasPrefix(s, ".kronikan.") ||
+			strings.HasSuffix(s, "].bild") ||
 			strings.HasPrefix(s, ".sparen.tecken[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].glyf")) ||
 			strings.HasPrefix(s, ".platser.typer[") && !strings.HasSuffix(s, "].namn") ||
 			(strings.HasPrefix(s, ".stamningen.intro[") || strings.HasPrefix(s, ".stamningen.djupet[") || strings.HasPrefix(s, ".stamningen.natten[")) && strings.HasSuffix(s, "].id") ||
@@ -195,14 +190,11 @@ func laggTill(d, del *Data) {
 	if len(del.Fallor.Typer) > 0 {
 		d.Fallor = del.Fallor
 	}
-	if del.Sparen.FotsparSek != 0 {
+	if del.Sparen.UppsattBrinntid != 0 {
 		d.Sparen = del.Sparen
 	}
 	if len(del.Spelkort.Ordning) > 0 {
 		d.Spelkort = del.Spelkort
-	}
-	if len(del.AI.Personligheter) > 0 {
-		d.AI = del.AI
 	}
 	if del.Kronikan.HojdMax != 0 {
 		d.Kronikan = del.Kronikan
@@ -224,12 +216,6 @@ func laggTill(d, del *Data) {
 	}
 	if len(del.Handelser.Typer) > 0 {
 		d.Handelser = del.Handelser
-	}
-	if del.Vackelsen.LagaSek != 0 {
-		d.Vackelsen = del.Vackelsen
-	}
-	if del.Tva.SpakSek != 0 {
-		d.Tva = del.Tva
 	}
 }
 
@@ -274,7 +260,6 @@ func (d *Data) kontrollera() error {
 	if t.SvarSek < 0 || t.SvarSek > 60 {
 		k.Fel("takt.json", "svar_sekunder ska vara 0–60 (%g)", t.SvarSek)
 	}
-	d.AI.kontrollera(&k, d.Klasser)
 	d.Djupet.kontrollera(&k)
 	d.kontrolleraMiljoerna(&k)
 	d.Stamningen.kontrollera(&k)
@@ -288,13 +273,10 @@ func (d *Data) kontrollera() error {
 	d.Varelser.kontrollera(&k)
 	d.Skatter.kontrollera(&k)
 	d.Sparen.kontrollera(&k)
-	d.kontrolleraLjud(&k)
 	d.kontrolleraKorten(&k)
 	d.kontrolleraKronikan(&k)
 	d.Fallor.kontrollera(&k)
 	d.kontrolleraForemal(&k)
-	d.kontrolleraVackelsen(&k)
-	d.Tva.kontrollera(&k)
 	if d.Strid.Liv < 1 || d.Strid.Liv > 20 {
 		k.Fel("strid.json", "liv ska vara 1–20 (%d)", d.Strid.Liv)
 	}
@@ -303,9 +285,6 @@ func (d *Data) kontrollera() error {
 	}
 	if d.Strid.VilaSek < 1 || d.Strid.FallSek < 0 || d.Strid.MorkerKraft < 0 {
 		k.Fel("strid.json", "vila_sekunder minst 1, fall_sekunder och morker_kraft 0 eller mer")
-	}
-	if d.Strid.LakaSek < 0.5 || d.Strid.LakaSek > 60 {
-		k.Fel("strid.json", "laka_sekunder ska vara 0,5–60 (%g)", d.Strid.LakaSek)
 	}
 	for _, c := range d.Klasser {
 		if d.Strid.Liv+c.Liv < 1 {

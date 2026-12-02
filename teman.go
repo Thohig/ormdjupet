@@ -482,18 +482,6 @@ func (d *Djupdata) kontrolleraTeman(k *grund.Kontroll, par func(string, [2]int, 
 	if d.Trakt < 1 || d.Trakt > 10 {
 		k.Fel(fil, "trakt ska vara 1–10 (%d)", d.Trakt)
 	}
-	// Eldstäderna (nara.go).
-	if e := d.Eldstader; e.Chans < 0 || e.Chans > 1 {
-		k.Fel(fil, "eldstader.chans ska vara 0–1 (%g)", e.Chans)
-	}
-	for _, id := range d.Eldstader.Teman {
-		if !slices.ContainsFunc(d.Teman, func(t Temadata) bool { return t.ID == id }) {
-			k.Fel(fil, "eldstader: okänt tema %q", id)
-		}
-	}
-	if _, ok := d.Dekortyper["lagereld"]; !ok {
-		k.Fel(fil, "dekortyper saknar lagereld")
-	}
 	if len(d.Teman) == 0 {
 		k.Fel(fil, "teman saknas")
 		return

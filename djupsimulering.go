@@ -181,3 +181,19 @@ func (dj *Djup) vaglangd(a, b [2]int, x0, y0, x1, y1 int) int {
 	}
 	return -1
 }
+
+// andelar skriver hur stor del av antalet varje tema har, i temanas ordning.
+func andelar(antal map[string]int, teman []Temadata) string {
+	summa := 0
+	for _, a := range antal {
+		summa += a
+	}
+	ut := ""
+	for i, t := range teman {
+		if i > 0 {
+			ut += ", "
+		}
+		ut += fmt.Sprintf("%s %.0f %%", t.ID, 100*float64(antal[t.ID])/float64(max(1, summa)))
+	}
+	return ut
+}

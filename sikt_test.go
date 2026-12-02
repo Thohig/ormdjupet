@@ -109,38 +109,6 @@ func TestUpplystRumSynsPaAvstand(t *testing.T) {
 	}
 }
 
-func TestDenAndraSynsBaraNarHenSyns(t *testing.T) {
-	k, l, a, _ := provvandring(t)
-	takter(k, 1)
-	// De börjar långt isär: a får bara sig själv.
-	a.skicka(`{"t":"puls"}`)
-	var v spelarvy
-	k.Gor(func() {
-		l.serSkickad = nil // sidan har redan fått sikten; här frågar testet själv
-		v = l.TillstandFor(k, k.Plats(0).Klient()).(spelarvy)
-	})
-	if len(v.Vandrare) != 1 || v.Vandrare[0].Nr != 0 {
-		t.Fatalf("a får %d vandrare", len(v.Vandrare))
-	}
-	if v.Ser == nil {
-		t.Fatal("a får inte det hen ser")
-	}
-	// b ställs bredvid a.
-	k.Gor(func() {
-		g := l.vand.djup.Ingang(0)
-		b := l.vand.V[1]
-		b.X, b.Y = g[0]+1, g[1]
-	})
-	takter(k, 1)
-	k.Gor(func() { v = l.TillstandFor(k, k.Plats(0).Klient()).(spelarvy) })
-	if len(v.Vandrare) != 2 {
-		t.Fatalf("a ser inte b bredvid sig: %d vandrare", len(v.Vandrare))
-	}
-	if gor(k, func() int { return l.vand.Motet }) == 0 {
-		t.Fatal("mötet räknades inte")
-	}
-}
-
 func TestSiktenSkickasBaraNarDenAndras(t *testing.T) {
 	k, l, _, _ := provvandring(t)
 	takter(k, 1)
@@ -164,7 +132,7 @@ func TestDetUtforskadeIBilden(t *testing.T) {
 		t.Fatal(err)
 	}
 	l2 := nyLobby(l.data, 2)
-	k2 := grund.NyKvall(l2, l2.regler(30), 1)
+	k2 := grund.NyKvall(l2, provregler(l2), 1)
 	k2.Gor(func() { err = k2.Atersta(bild) })
 	if err != nil {
 		t.Fatal(err)

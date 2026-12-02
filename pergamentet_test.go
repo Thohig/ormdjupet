@@ -55,26 +55,6 @@ func TestOgiltigaNalar(t *testing.T) {
 	}
 }
 
-func TestSenastSedd(t *testing.T) {
-	k, l, _, _ := provvandring(t)
-	takter(k, 1)
-	if vandrareNr(k, l, 0).Senast != nil {
-		t.Fatal("den andra syntes från början")
-	}
-	k.Gor(func() {
-		b := l.vand.V[1]
-		g := l.vand.djup.Ingang(0)
-		b.X, b.Y = g[0]+1, g[1]
-		b.FranX, b.FranY = b.X, b.Y
-	})
-	takter(k, 1)
-	s := vandrareNr(k, l, 0).Senast
-	g := gor(k, func() [2]int { return l.vand.djup.Ingang(0) })
-	if s == nil || s.Nr != 1 || s.X != g[0]+1 || s.Y != g[1] {
-		t.Fatalf("var den andra syntes minns inte: %+v", s)
-	}
-}
-
 func TestUtforskadeChunkarEfterOmladdning(t *testing.T) {
 	k, l, _, _ := provvandring(t)
 	kl := &grund.Klient{}

@@ -83,8 +83,6 @@
         ]
       }
     ],
-    "_eldstader": "Eldstäderna (nara.go, docs/motet.md): chansen för en eldstad mitt i ett rum i en chunk med något av temana. Två som lägger var sin fackla i den (F) tänder lägerelden.",
-    "eldstader": { "chans": 0.15, "teman": ["salarna", "kryptorna"] },
     "_dekortyper": "Dekoren, som bara syns (teman.go, klient/src/dekor.ts). En låg sak ligger på golvet intill en mur, en hög står mot en mur som vetter mot kameran. En hög som lyser har ett sken med den radien i rutor (docs/miljoerna-b.md): det lyser upp rutorna för sikten som en väggfackla, tar bort mörkret i striden, slocknar aldrig och går inte att ta.",
     "dekortyper": {
       "ben": { "hog": false },
@@ -121,19 +119,7 @@
       "verktyg": { "hog": false },
       "mogel": { "hog": true },
       "puffboll": { "hog": false },
-      "jatterot": { "hog": true },
-      "spak": { "hog": false },
-      "klocka": { "hog": false },
-      "sluss": { "hog": false },
-      "eldskal": { "hog": false },
-      "brunn": { "hog": false },
-      "spegel": { "hog": false },
-      "platta": { "hog": false },
-      "dubbelspak": { "hog": false },
-      "dubbelspak_nere": { "hog": false },
-      "tvillingkista": { "hog": false },
-      "tvillingkista_oppen": { "hog": false },
-      "lagereld": { "hog": false }
+      "jatterot": { "hog": true }
     },
     "_motet": "Mötesläget som spelledaren väljer (docs/oppet-djup.md): ingangar_avstand är hur många chunks isär ingångarna ligger öst–väst, och ingangar_rader hur många chunkrader isär norr–söder, båda lottade mellan lägst och högst.",
     "motet": {

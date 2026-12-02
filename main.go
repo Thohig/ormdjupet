@@ -9,13 +9,11 @@ package main
 import (
 	"flag"
 	"fmt"
-	"io"
 	"log"
 	"net"
 	"os"
 	"os/exec"
 	"slices"
-	"strings"
 
 	"djupet/grund"
 )
@@ -25,18 +23,14 @@ func main() {
 	mapp := flag.String("data", "data", "mapp med datafilerna (de inbyggda används när en fil saknas)")
 	klient := flag.String("klient", "klient/dist", "mapp med den byggda klienten")
 	fro := flag.Uint64("fro", 0, "frö för första vandringen; samma frö och samma önskemål ger samma vandring (0 = slumpat)")
-	avtryckFil := flag.String("avtryck", "", "med -simulera och -ai 2: spela bara mötesläget -mote och skriv avtrycket av varje takt i filen, för verktyg/froprov.mjs")
 	nattFlagga := flag.Float64("natt", -1, "nattens längd i minuter, som 2 för att prova dånet och gryningen (0 för ingen gräns); gäller också -simulera")
-	ai := flag.Int("ai", 0, "så många AI-vandrare den här gången: 0, 1, eller 2 för två AI-vandrare (och med -simulera, vandringar); annars gäller Sällskap på värdsidan")
-	instFil := flag.String("installningar", grund.Installningsfil("Ormdjupet"), "fil där spelledarens inställningar sparas (tom för att inte spara)")
+	instFil := flag.String("installningar", grund.Installningsfil("Ormdjupet"), "fil där inställningarna sparas (tom för att inte spara)")
 	kontrollera := flag.Bool("kontrollera", false, "kontrollera datafilerna och avsluta")
-	oppna := flag.Bool("oppna", false, "öppna värdsidan i webbläsaren när servern har startat")
+	oppna := flag.Bool("oppna", false, "öppna spelet i webbläsaren när servern har startat")
 	karta := flag.String("karta", "", "rita djupet runt ingångarna för fröet (-fro) som en PNG i filen och avsluta")
-	provmote := flag.String("provmote", "", "provet av mötet (verktyg/motesprov.mjs): ställ den andra vandraren bredvid den första (mote), nära bakom en mur (nara) eller död nära bakom en mur (viskning) när ni går ner; bara lokalt")
 	sim := flag.Int("simulera", 0, "bygg djupet för så många frön från -fro och skriv hur det blev")
 	mote := flag.String("mote", "ibland", "mötesläget för -karta och -simulera: sallan, ibland eller ofta")
 	rader := flag.Int("rader", 6, "chunkrader åt varje håll från ingångarna för -karta och -simulera")
-	personlighet := flag.String("personlighet", "", "AI-vandrarnas personligheter för -simulera -ai 2, som forsiktig,girig (tom för slumpen)")
 	flag.Parse()
 
 	// De sparade inställningarna gäller, utom det som anges med flaggor:
@@ -46,12 +40,6 @@ func main() {
 		fmt.Printf("Kunde inte läsa de sparade inställningarna (%v). Använder standard.\n", err)
 		inst = standard
 	}
-	flag.Visit(func(f *flag.Flag) {
-		switch f.Name {
-		case "ai":
-			inst.Sallskap = sallskapMedAI(*ai)
-		}
-	})
 	inst = inst.normalisera()
 
 	d, kalla, err := lasData(*mapp, inst.Sprak)
@@ -72,27 +60,6 @@ func main() {
 			f = grund.SlumpatFro()
 		}
 		if *sim > 0 {
-			aiAngiven := false
-			flag.Visit(func(fl *flag.Flag) { aiAngiven = aiAngiven || fl.Name == "ai" })
-			if aiAngiven && *ai == 2 {
-				var pers []string
-				if *personlighet != "" {
-					pers = strings.Split(*personlighet, ",")
-				}
-				var avtr io.Writer
-				if *avtryckFil != "" {
-					fil, err := os.Create(*avtryckFil)
-					if err != nil {
-						log.Fatal(err)
-					}
-					defer fil.Close()
-					avtr = fil
-				}
-				if err := simuleraVandringar(d, *sim, f, pers, max(0, *nattFlagga), avtr, *mote, os.Stdout); err != nil {
-					log.Fatalf("simuleringen: %v", err)
-				}
-				return
-			}
 			simuleraDjupet(&d.Djupet, &d.Platser, &d.Rummen, *mote, *sim, f, *rader, os.Stdout)
 			return
 		}
@@ -104,7 +71,6 @@ func main() {
 		dj.platser = &d.Platser
 		dj.rummen = &d.Rummen
 		dj.handelser = &d.Handelser
-		dj.tva = &d.Tva
 		if err := ritaKarta(dj, fil, *rader, 3, golvfarger(&d.Kartan)); err != nil {
 			log.Fatal(err)
 		}
@@ -114,14 +80,11 @@ func main() {
 	}
 
 	l := nyLobby(d, 1)
-	l.mote, l.personlighet = inst.Mote, inst.Personlighet
 	l.natt = d.nattMinuter(inst.Natt)
 	if *nattFlagga >= 0 {
 		l.natt, l.nattLast = *nattFlagga, true
 	}
-	l.provmote = *provmote
 	k := grund.NyKvall(l, l.regler(0), *fro)
-	k.Gor(func() { l.sattSallskap(k, inst) })
 
 	srv := grund.NyServer(k, *klient)
 	_, port, _ := net.SplitHostPort(*addr)
