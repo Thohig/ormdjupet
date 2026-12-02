@@ -139,7 +139,7 @@ export class Minikartan {
         else if (t === "~" || t === "w") f = m.serNu(x, y) ? (t === "w" ? F.djupt : F.vatten) : F.minne;
         else if (golv(t)) f = m.serNu(x, y) ? F.golv : F.minne;
         else if (t === "%") f = F.ras;
-        else if (t === "=") f = F.galler;
+        else if (t === "=" || t === "+") f = F.galler;
         else if (oppen(m.ruta(x + 1, y)) || oppen(m.ruta(x - 1, y)) || oppen(m.ruta(x, y + 1)) || oppen(m.ruta(x, y - 1))) f = F.mur;
         if (!f) continue;
         const [sx, sy] = skarm(x - 0.5, y - 0.5);

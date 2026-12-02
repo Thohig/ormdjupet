@@ -327,6 +327,13 @@ senare steg fylls i när stegen byggs.
 - **de delade händelserna** (`delade.go`, `docs/delade.md`): en
   **spak**, **klocka**, **sluss**, **eldskål**, **brunn** eller **spegel**
   som man trycker F vid, och som hjälper den andra långt bort.
+- **det som kräver två** (`tva.go`, `data/tva.json`, `docs/motet.md`):
+  delar nära linjen mellan ingångarna som ingen klarar ensam: det
+  **tunga gallret** (`+`) som står öppet medan någon står på **plattan**,
+  de **dubbla spakarna** som öppnar en **skattkammare** när två drar dem
+  inom tio sekunder, och **tvillingkistan** som öppnas när båda står vid
+  den. **Kamrarna** grävs in i berget och stänger aldrig en väg. Portarna
+  med galler har en sida med **regeln**, där F öppnar dem för båda.
 - **väckelsen** (`vackelsen.go`, `data/vackelsen.json`,
   `docs/vackelsen.md`): den dödas **låga** bärs bort av en
   **lågbärare**; den döda är ett **irrbloss** medan den brinner, och den

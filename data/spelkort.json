@@ -96,7 +96,12 @@
       "vackt",
       "danet",
       "schaktet",
-      "gryningen"
+      "gryningen",
+      "tunga_gallret",
+      "dubbla_spakar",
+      "skattkammare",
+      "tvillingkista",
+      "regel"
     ],
     "kort": {
       "fackla_tagen": {
@@ -184,6 +189,26 @@
         "slag": "natten",
         "bild": "gryningen",
         "stor": true
+      },
+      "tunga_gallret": {
+        "slag": "guldet",
+        "bild": "tunga_gallret"
+      },
+      "spaken": {
+        "slag": "sparen",
+        "bild": "dubbla_spakar"
+      },
+      "skattkammaren": {
+        "slag": "guldet",
+        "bild": "skattkammare"
+      },
+      "tvillingkistan": {
+        "slag": "guldet",
+        "bild": "tvillingkista"
+      },
+      "regeln": {
+        "slag": "sparen",
+        "bild": "regel"
       }
     }
   }

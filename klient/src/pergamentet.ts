@@ -564,7 +564,7 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
           g.lineTo(px + i * 3 + 3, py);
         }
         g.stroke();
-      } else if (t === "=") {
+      } else if (t === "=" || t === "+") {
         g.strokeStyle = F.galler;
         g.lineWidth = 1.2;
         g.beginPath();

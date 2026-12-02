@@ -125,7 +125,12 @@
       "sluss": { "hog": false },
       "eldskal": { "hog": false },
       "brunn": { "hog": false },
-      "spegel": { "hog": false }
+      "spegel": { "hog": false },
+      "platta": { "hog": false },
+      "dubbelspak": { "hog": false },
+      "dubbelspak_nere": { "hog": false },
+      "tvillingkista": { "hog": false },
+      "tvillingkista_oppen": { "hog": false }
     },
     "_motet": "Mötesläget som spelledaren väljer (docs/oppet-djup.md): ingangar_avstand är hur många chunks isär ingångarna ligger öst–väst, och ingangar_rader hur många chunkrader isär norr–söder, båda lottade mellan lägst och högst.",
     "motet": {

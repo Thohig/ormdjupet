@@ -91,6 +91,43 @@ klara ensam, och ingen av dem stänger vägen hem.
 
 Allt som öppnas sparas i bilden och syns för båda.
 
+### Hur det blev (steg 2)
+
+Byggt i `tva.go`, med siffrorna i `data/tva.json`:
+
+- **Var:** en chunk som ligger högst en chunk från linjen mellan
+  ingångarnas chunks får något med chansen 0,3, ur en egen slump, så att
+  resten av djupet blir som förut utom i de chunkarna. Det blir ungefär
+  fem per natt i Ibland. Ingångarna får inget. `go run . -karta` visar dem
+  rosa, med en ram runt kamrarna.
+- **Kamrarna** grävs in i berget bakom en mur, med golv framför och en
+  ruta mur runt om, så att de aldrig stänger en väg. Öppningen är ett
+  **tungt galler** (`+`), som man ser genom men inte går igenom.
+  Kistorna där inne har två och en halv gånger så mycket guld och oftast
+  ett föremål.
+- **Tunga gallret:** plattan ligger två till fyra steg från gallret.
+  Gallret står öppet så länge någon står på plattan, i öppningen eller
+  i kammaren, så att ingen blir instängd; därför kan båda gå in om den
+  andra hinner in innan den första kliver av. Läget räknas om varje takt
+  och behöver inte sparas.
+- **Dubbla spakar:** spakarna står sex till fjorton steg isär utan fri
+  sikt mellan dem. De måste dras inom tio sekunder **av två olika**, annars
+  kunde en ensam springa mellan dem. Den som drar hör kedjan från den
+  andra spaken, och den andra hör den inom 40 rutor. En dragen spak syns
+  nere, och går upp igen när tiden har gått.
+- **Tvillingkistan** ställs där det är golv runt om. F öppnar den bara när
+  båda står vid den, och var och en får guld och kanske ett föremål ur
+  sin egen taktslump, direkt i ryggsäcken.
+- **Låst från andra sidan:** varje kant med galler har en sida med
+  regeln, ur fröet. F från den sidan öppnar hela porten för båda. På fel
+  sida säger loggen var regeln sitter, och regeln syns i 3D; dyrkarna
+  fungerar som förut från båda sidor.
+- Spelkort med nya motiv (`tunga_gallret`, `dubbla_spakar`,
+  `skattkammare`, `tvillingkista`, `regel`), ny dekor (plattan, spakarna
+  och tvillingkistan, också öppen och nere) och ljudet `kedja`.
+- AI:n gör inget särskilt än (steg 3). Den går in i en kammare när
+  gallret står öppet och tar kistan, och den blir aldrig instängd.
+
 ## Steg 3: AI:n som samarbetar
 
 Det svåraste i planen. AI:n ska kännas som en person, inte som en maskin

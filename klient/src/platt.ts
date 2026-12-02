@@ -26,6 +26,7 @@ export type Chunkvy = {
   avritat?: string; // det man har ritat av från den andra, likadant
   losa: [number, number][]; // släckta facklor på golvet
   kistor: [number, number, number][]; // kistorna: x och y i chunken, och guldet; de öppnade står i borta
+  galler?: [number, number, number][]; // portarna med galler: x och y i chunken, och sidan regeln sitter på (tva.go)
 };
 
 // Uppgangvy är en väg upp i en chunk (ChunkUppgang i uppgangar.go): x och
@@ -134,6 +135,7 @@ const farger: Record<string, string> = {
   "<": "#3a3446",
   "%": "#6b4a2e",
   "=": "#3e6f9e",
+  "+": "#3e6f9e", // det tunga gallret (tva.go)
   "~": "#2f6e86",
   w: "#173a52",
   _: "#050407",

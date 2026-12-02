@@ -322,6 +322,8 @@ type chunkvy struct {
 	Plats *platsvy     `json:"plats,omitempty"`
 	// Uppgang är chunkens väg upp (uppgangar.go).
 	Uppgang *ChunkUppgang `json:"uppgang,omitempty"`
+	// Galler är portarna med galler och sidan regeln sitter på (tva.go).
+	Galler [][3]int `json:"galler,omitempty"`
 }
 
 // chunkRadie är hur många chunks åt varje håll från den egna vandraren
@@ -599,6 +601,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 				} else if _, vagg := l.vand.vaggfackla(v); vagg && l.taVaggfackla(v) {
 					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
 				} else if l.delad(k, p, v) {
+				} else if l.tvaTa(k, p, v) {
+				} else if l.regeln(k, p, v) {
 				} else if l.borjaDyrka(p.Nr, v, takt) {
 				} else if !l.taTillbaka(p.Nr, v) {
 					if l.vand.sattUpp(p.Nr, v, takt, l.data) {
@@ -692,6 +696,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		l.kannaTyngden(p, v)
 	}
 	l.lyftForbannelser(k)
+	l.tvaTakt(k)
 	l.vackelsensTakt(k)
 	l.vand.minnasAndra(takt)
 	l.vand.glomSpar(takt, l.data)
@@ -963,7 +968,7 @@ func (l *lobby) chunkvy(v *vandrare, x, y int) chunkvy {
 	if p := c.Plats; p != nil {
 		plats = &platsvy{*p, l.data.platsNamn(p.ID)}
 	}
-	return chunkvy{x, y, c.Sort, c.Tema, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, v.avritatBitar(dj.n, x, y), c.Dekor, plats, c.Uppgang}
+	return chunkvy{x, y, c.Sort, c.Tema, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, v.avritatBitar(dj.n, x, y), l.vand.tvaDekor(c), plats, c.Uppgang, dj.gallervy(c)}
 }
 
 // tillLobbyn tar kvällen från slutet till lobbyn. Anropas med låset taget.

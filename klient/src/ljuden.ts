@@ -124,6 +124,11 @@ export class Ljuden {
       case "vag":
         lj.brus("bandpass", 420, nu, 2.5, 0.2, till);
         break;
+      // En kedja som rasslar genom väggen från den andra spaken (tva.go).
+      case "kedja":
+        for (let i = 0; i < 6; i++) lj.brus("bandpass", 2600 - i * 120, nu + i * 0.09, 0.05, 0.3, till);
+        lj.glidton("square", 140, 90, nu + 0.6, 0.15, 0.2, 700, till);
+        break;
       case "ras":
         lj.brus("lowpass", 600, nu, 1.1, 0.6, till);
         lj.glidton("square", 110, 45, nu, 0.5, 0.35, 500, till);

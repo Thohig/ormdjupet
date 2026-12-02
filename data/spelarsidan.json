@@ -364,6 +364,30 @@
     "logg_lobbyn": "Tillbaka i lobbyn.",
     "logg_bort": "{namn} är inte med längre.",
     "logg_annanflik": "{namn} spelar nu i en annan flik.",
-    "logg_stanger": "Kvällen stänger."
-  }
+    "logg_stanger": "Kvällen stänger.",
+    "logg_tungt_platta": "Gallret är för tungt att lyfta. En kedja går från det ner i golvet, mot en platta en bit bort.",
+    "logg_tungt_spakar": "Gallret är för tungt att lyfta. Kedjorna från det går in i väggarna, åt två håll.",
+    "logg_platta": "Plattan sjunker under dina fötter, och ett tungt galler lyfts.",
+    "logg_spak_dragen": "Spaken går ner med ett klonk. Bakom väggen åt {hall} rasslar en kedja, och väntar.",
+    "logg_spak_andra": "En kedja rasslar åt {hall}. Någon drog i en spak.",
+    "logg_spak_samma": "Kedjan spänns, men släpper. Det behövs två händer, på var sin spak.",
+    "logg_spak_nere": "Spaken är redan nere. Den andra spaken måste dras nu.",
+    "logg_spak_upp": "Spaken glider tillbaka upp.",
+    "logg_skattkammaren": "Båda spakarna går ner, och en skattkammare öppnas.",
+    "logg_tvilling_ensam": "Kistan har två lås, för långt isär för en. Någon måste stå vid den andra sidan.",
+    "logg_tvillingkistan": "Ni vrider om låsen tillsammans, och tvillingkistan öppnas.",
+    "logg_tvilling_foremal": "I din halva av kistan låg {sak}.",
+    "logg_regel_last": "Gallret är reglat från andra sidan. Regeln sitter åt {hall}.",
+    "logg_regel_upp": "Du drar regeln åt sidan, och gallret går upp.",
+    "kort_tunga_gallret": "Det tunga gallret",
+    "kort_tunga_gallret_text": "Det står öppet så länge någon står på plattan.",
+    "kort_spaken": "En spak",
+    "kort_spaken_text": "Någonstans bakom väggen finns en till.",
+    "kort_skattkammaren": "Skattkammaren",
+    "kort_skattkammaren_text": "Två spakar, två händer, en kista för var och en.",
+    "kort_tvillingkistan": "Tvillingkistan",
+    "kort_tvillingkistan_text": "Var och en fick sin egen halva.",
+    "kort_regeln": "Regeln",
+    "kort_regeln_text": "Gallret är öppet nu, för er båda."
+}
 }

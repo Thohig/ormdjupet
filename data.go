@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json", "handelser.json", "vackelsen.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "ai.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json", "handelser.json", "vackelsen.json", "tva.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -64,6 +64,7 @@ type Data struct {
 	Rummen      Rumdata           `json:"rummen"`
 	Handelser   Handelsedata      `json:"handelser"`
 	Vackelsen   Vackelsedata      `json:"vackelsen"`
+	Tva         Tvadata           `json:"tva"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -225,6 +226,9 @@ func laggTill(d, del *Data) {
 	if del.Vackelsen.LagaSek != 0 {
 		d.Vackelsen = del.Vackelsen
 	}
+	if del.Tva.SpakSek != 0 {
+		d.Tva = del.Tva
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -288,6 +292,7 @@ func (d *Data) kontrollera() error {
 	d.Fallor.kontrollera(&k)
 	d.kontrolleraForemal(&k)
 	d.kontrolleraVackelsen(&k)
+	d.Tva.kontrollera(&k)
 	if d.Strid.Liv < 1 || d.Strid.Liv > 20 {
 		k.Fel("strid.json", "liv ska vara 1–20 (%d)", d.Strid.Liv)
 	}
