@@ -2,6 +2,17 @@
 
 Nyast först.
 
+## 2026-12-02, fönstren (kolumnen, steg 2)
+
+- **Fönstren** (`docs/kolumnen.md`): kartan, dockan, ryggsäcken,
+  journalen och handlingarna dras dit man vill ha dem, i kolumnen, i en
+  list under spelfönstret eller fritt, minimeras och blir större med ett
+  dubbelklick. Spelfönstret ändrar storlek med sina kanter, och allt
+  sparas i webbläsaren tills man ställer tillbaka det.
+- **Journalen** visar allt som har hänt under vandringen, med tiden, och
+  ersätter loggen på datorn. På telefonen är dockan, ryggsäcken och
+  journalen ark från botten.
+
 ## 2026-12-02, kolumnen (steg 1)
 
 - **Kolumnen** (`docs/kolumnen.md`): på en bred skärm står en svart

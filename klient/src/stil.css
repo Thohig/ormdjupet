@@ -567,11 +567,14 @@ main.vard header { padding-right: 110px; }
 
 /* Spelfönstret och kolumnen (docs/kolumnen.md). Spelfönstret har kartan
    med toppen, botten, korten och kistan. På en bred skärm står kolumnen
-   till höger med minikartan, dockan, ryggsäcken och ikonerna; på en smal
-   finns ingen kolumn, delarna ligger ovanpå kartan som förut och ikonerna
-   står i en rad i botten (--ikonrad). */
+   till höger och listen under spelfönstret, och kartan, dockan,
+   ryggsäcken, journalen och ikonerna är fönster (grund/fonster.ts) som
+   står i dem eller flyter. På en smal finns ingen kolumn: dockan,
+   ryggsäcken och journalen är ark från botten, och ikonerna står i en rad
+   i botten (--ikonrad). */
 .spelfonstret { position: absolute; inset: 0; overflow: hidden; }
-.kolumnen, .ikonfot { display: contents; }
+.kolumnen, .ikonfot, .kartfonster { display: contents; }
+.listen, .delare { display: none; }
 button.ikon {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
   width: 48px; height: 48px; padding: 7px; border-radius: 8px;
@@ -587,7 +590,36 @@ button.ikon {
 }
 button.ikon:disabled { opacity: .32; cursor: default; }
 button.ikon.oppen { border-color: var(--guld); box-shadow: inset 0 0 0 1px var(--guld); }
-body.slut .ikonerna, body.slut .kolumnen { display: none; }
+/* En prick på journalens ikon när det har kommit nya rader. */
+button.ikon.nytt::after {
+  content: ""; position: absolute; right: 5px; top: 5px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--varn); box-shadow: 0 0 6px var(--varn);
+}
+body.slut .ikonerna, body.slut .kolumnen, body.slut .journalen, body.slut .listen, body.slut .delare { display: none; }
+
+/* Journalen: rader med tiden, nyast nederst. Vanlig visar den de fem
+   senaste; större, i listen och som ark visar den alla och rullar. */
+.journalen {
+  background: #1d1a1f; color: var(--text); border: 1px solid #3b3347; border-radius: 10px;
+  padding: 8px 10px; text-align: left;
+}
+.journalen h3 { margin: 0; font-size: 15px; color: var(--guld2); }
+.journal-rader { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--svag); overflow-y: auto; }
+.journal-rader li { padding: 2px 0; }
+.journal-rader li:last-child { color: var(--text); }
+.journalen:not(.fonster-stor) .journal-rader li:nth-last-child(n+6) { display: none; }
+.listen .journalen .journal-rader li, .journalen.fonster-stor .journal-rader li { display: list-item; }
+.listen .journalen .journal-rader { max-height: calc(var(--listen, 200px) - 60px); }
+.journalen.fonster-stor .journal-rader { max-height: 60vh; }
+.journal-tid {
+  display: inline-block; min-width: 46px; margin-right: 6px; color: #7d7468; font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.journal-nya { font-size: 11px; color: var(--varn); margin-right: auto; margin-left: 8px; }
+.fonster-huvud { gap: 6px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
+.fonster-huvud h3 { flex: 1; }
+.fonster-min-knapp { min-width: 26px; color: var(--guld2); border-color: var(--linje); background: rgba(0, 0, 0, .25); }
+.fonster-drar { opacity: .92; cursor: grabbing; }
 
 @media (max-width: 899px) {
   body.nere { --ikonrad: 60px; }
@@ -597,40 +629,99 @@ body.slut .ikonerna, body.slut .kolumnen { display: none; }
     background: rgba(13, 11, 17, .86); border-top: 1px solid var(--linje);
   }
   .ikonerna button.ikon { flex: 1 1 0; max-width: 56px; height: 46px; padding: 6px; }
+  #kartHuvud, #ikonHuvud, .fonster-min-knapp, #stallTillbaka, #oppnaPergamentet { display: none; }
+  /* Arken: dockan, ryggsäcken och journalen glider upp från botten, ett
+     i taget. Uppåt blir arket större, neråt stängs det. */
+  .dockan, .ryggsacken, .journalen {
+    position: absolute; left: 0; right: 0; top: auto; bottom: var(--ikonrad); width: auto; z-index: 5;
+    max-height: 55%; overflow-y: auto; border-radius: 14px 14px 0 0; border-bottom: 0;
+    animation: arket .25s ease-out;
+  }
+  .dockan.fonster-stor, .ryggsacken.fonster-stor, .journalen.fonster-stor {
+    top: calc(var(--toppen, 46px) + 20px); max-height: none;
+  }
+  .dockan .fonster-huvud::before, .ryggsacken .fonster-huvud::before, .journalen .fonster-huvud::before {
+    content: ""; position: absolute; left: 50%; top: 4px; width: 40px; height: 4px; margin-left: -20px;
+    border-radius: 2px; background: rgba(240, 213, 142, .35);
+  }
+  .dockan .fonster-huvud, .ryggsacken .fonster-huvud, .journalen .fonster-huvud { position: relative; padding-top: 8px; }
+  .journalen .journal-rader li { display: list-item; }
+  .journalen .journal-rader { max-height: 40vh; }
+  /* Loggens rader överst behövs inte när journalen är öppen, och de
+     ligger annars över ett stort ark. */
+  body.nere:has(.journalen:not([hidden])) #loggen, body.nere:has(.fonster-stor:not([hidden])) #loggen { visibility: hidden; }
+  .journalen.fonster-stor .journal-rader { max-height: none; }
+}
+@keyframes arket { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .dockan, .ryggsacken, .journalen { animation: none; }
 }
 
 @media (min-width: 900px) {
-  body.nere { --kolumn: 300px; }
-  body.nere.slut { --kolumn: 0px; }
-  .spelfonstret { right: var(--kolumn, 0px); }
+  body.nere { --kolumn: 300px; --listen: 0px; }
+  body.nere.slut { --kolumn: 0px; --listen: 0px; }
+  /* Loggen är journalen på datorn. */
+  body.nere #loggen { display: none; }
+  .spelfonstret { right: var(--kolumn, 0px); bottom: var(--listen, 0px); }
   body.nere main > header { right: calc(var(--kolumn, 0px) + 10px); }
   .botten { width: min(640px, calc(100% - 40px)); }
+  .kistan { right: 14px; }
   .kolumnen {
     position: absolute; top: 0; right: 0; bottom: 0; width: var(--kolumn, 300px); z-index: 3;
     display: flex; flex-direction: column; gap: 10px; padding: 12px 10px 0; overflow-y: auto;
     background: #050406; color: var(--text);
     border-left: 1px solid #2a2433; box-shadow: -4px 0 18px rgba(0, 0, 0, .6);
   }
-  .kistan { right: 14px; }
-  /* I en flexkolumn gäller z-index också utan position, så delarna får
-     inget eget, och ikonerna står över dem när kolumnen rullas. */
-  .kolumnen .minikartan { position: static; z-index: auto; align-self: center; flex: none; }
-  .kolumnen .dockan, .kolumnen .ryggsacken {
-    position: static; z-index: auto; width: auto; flex: none; padding: 8px 10px; box-shadow: 0 2px 10px rgba(0, 0, 0, .6);
+  body.med-list .listen {
+    position: absolute; left: 0; bottom: 0; right: var(--kolumn, 300px); height: var(--listen); z-index: 3;
+    display: flex; gap: 10px; padding: 10px; overflow-x: auto; align-items: stretch;
+    background: #050406; border-top: 1px solid #2a2433;
   }
+  .delare { display: block; position: absolute; z-index: 6; background: transparent; transition: background .15s; }
+  .delare:hover, .delare.drar { background: rgba(217, 178, 95, .35); }
+  .delare-kolumn { top: 0; bottom: 0; right: calc(var(--kolumn, 300px) - 4px); width: 8px; cursor: col-resize; }
+  .delare-listen { left: 0; right: var(--kolumn, 300px); bottom: calc(var(--listen, 0px) - 4px); height: 8px; cursor: row-resize; }
+  .fonster-mal { outline: 2px dashed var(--guld); outline-offset: -4px; }
+
+  /* Fönstren, var de än står. I en flexkolumn gäller z-index också utan
+     position, så de som är fästa får inget eget. */
+  .kartfonster, .ikonfot {
+    display: flex; flex-direction: column; gap: 6px; background: #1d1a1f; color: var(--text);
+    border: 1px solid #3b3347; border-radius: 10px; padding: 8px 10px;
+  }
+  .kartfonster h3, .ikonfot h3 { margin: 0; font-size: 15px; color: var(--guld2); }
+  .kartfonster .rs-huvud, .ikonfot .rs-huvud, .journalen .rs-huvud { margin-bottom: 2px; }
+  .kolumnen > .fonster, .listen > .fonster {
+    position: static; z-index: auto; width: auto; flex: none; box-shadow: 0 2px 10px rgba(0, 0, 0, .6);
+  }
+  .listen > .fonster { width: 300px; max-height: 100%; overflow-y: auto; }
+  .listen > .journalen { width: 380px; }
+  .listen > .kartfonster { width: 190px; }
+  .listen > .fonster-min { align-self: flex-start; }
+  .fonster-fri {
+    position: absolute; right: auto; bottom: auto; max-height: calc(100% - 16px); overflow-y: auto;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .85);
+  }
+  .dockan.fonster, .ryggsacken.fonster { padding: 8px 10px; }
+  .fonster-min > :not(.fonster-huvud):not(.ikonerna) { display: none; }
+  .fonster-min .fonster-huvud { margin-bottom: 0; }
+  .ikonfot.fonster-min .ikonerna button.ikon:not(.ofta) { display: none; }
+  /* Ikonerna står kvar nederst i kolumnen när den rullas, om de står sist. */
+  .kolumnen > .ikonfot:last-child { position: sticky; bottom: 0; z-index: 2; margin-top: auto; margin-bottom: 10px; }
+
+  .kartfonster .minikartan { position: static; z-index: auto; align-self: center; flex: none; display: block; }
   .kolumnen .dk-figur { height: 140px; }
-  .kolumnen .rs-yta { height: 180px; }
-  .ikonfot {
-    display: flex; flex-direction: column; gap: 6px; position: sticky; bottom: 0; z-index: 2; margin-top: auto;
-    padding: 8px 0 10px; background: #050406; border-top: 1px solid #2a2433;
-  }
-  .ikonerna, .kolumnen .zoomknappar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .kolumnen .zoomknappar { position: static; align-items: center; }
-  .kolumnen button.ikon, .kolumnen .zoomknappar button.ikon {
+  .ryggsacken.fonster .rs-yta { height: 190px; }
+  .dockan.fonster-stor .dk-figur { height: 320px; }
+  .ryggsacken.fonster-stor .rs-yta { height: 400px; }
+  .ikonerna, .ikonfot .zoomknappar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .ikonfot .zoomknappar { position: static; align-items: center; }
+  .ikonfot button.ikon, .ikonfot .zoomknappar button.ikon {
     width: auto; height: 54px; padding: 8px; background: #17141b; color: var(--guld2); border-color: #332c3b;
   }
-  .kolumnen button.ikon:hover:not(:disabled) { background: #241f2a; }
-  .kolumnen button.ikon.oppen { background: #2a2218; border-color: var(--guld); box-shadow: inset 0 0 0 1px var(--guld); }
-  .kolumnen .zoomknappar button.ikon { height: 40px; padding: 6px; }
-  .kolumnen .zoomniva { color: var(--guld2); text-align: center; }
+  .ikonfot.fonster-stor button.ikon { height: 90px; padding: 14px; }
+  .ikonfot button.ikon:hover:not(:disabled) { background: #241f2a; }
+  .ikonfot button.ikon.oppen { background: #2a2218; border-color: var(--guld); box-shadow: inset 0 0 0 1px var(--guld); }
+  .ikonfot .zoomknappar button.ikon { height: 40px; padding: 6px; }
+  .ikonfot .zoomniva { color: var(--guld2); text-align: center; }
 }

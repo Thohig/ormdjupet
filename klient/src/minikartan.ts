@@ -25,6 +25,8 @@ export class Minikartan {
   private vantar = 0; // en timer när en ritning väntar
   private hall: [number, number] = [0, -1]; // hållet den egna vandraren gick senast
   private dold = localStorage.getItem("minikartan") === "dold";
+  // skala är 2 när kartans fönster är expanderat (docs/kolumnen.md).
+  skala = 1;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -87,7 +89,7 @@ export class Minikartan {
     const l = this.lage;
     if (!l || this.dold) return;
     const smal = matchMedia("(max-width: 700px)").matches;
-    const sida = smal ? M.storlek_smal : M.storlek;
+    const sida = (smal ? M.storlek_smal : M.storlek) * (smal ? 1 : this.skala);
     const dpr = window.devicePixelRatio || 1;
     // Både bredden och höjden: 150 punkter gånger 2 är 300, som är den
     // bredd en canvas har från början (docs/provspelet-2.md).

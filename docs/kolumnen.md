@@ -15,7 +15,34 @@ Samma dag svarade användaren på frågorna i förslaget:
   expanderas.
 - Telefonen får jag bestämma själv.
 
-Användaren godkände förslaget samma dag. Steg 1 är byggt; resten väntar.
+Användaren godkände förslaget samma dag. Steg 1 och 2 är byggda; steg 3
+och 4 väntar.
+
+## Hur det blev i steg 2
+
+- **Fönstren** (`klient/src/grund/fonster.ts`) står i kolumnen, i listen
+  eller flyter, och dras i sitt huvud. Ett fönster som släpps över
+  kolumnen eller listen fästs där, bland de andra, där det släpptes. −
+  minimerar och + visar igen. Ett dubbelklick på huvudet, eller i
+  ryggsäcken utanför föremålen, gör fönstret dubbelt så brett, och det
+  flyter då; ett nytt ställer tillbaka det dit det stod.
+- **Spelfönstrets storlek**: kanten mot kolumnen dras för kolumnens
+  bredd (220 punkter till hälften av fönstret), och nederkanten för
+  listen (under 90 punkter är den borta, högst hälften). Ett dubbelklick
+  på en kant ställer tillbaka den eller ger en list på 200 punkter.
+- **Journalen** ersätter loggen på datorn och börjar flytande nere till
+  vänster. Kvällen numrerar raderna (`loggN`) och skickar deras sekund i
+  vandringen (`loggSek`), så att sidan kan samla hela vandringen och
+  spara den i fliken. Nya rader när den är stängd eller minimerad syns
+  som en siffra i huvudet och en prick på ikonen.
+- **Handlingarna** minimerade visar de fyra ikoner man har använt mest,
+  räknade i webbläsaren.
+- **Telefonen** (under 900 punkter): dockan, ryggsäcken och journalen är
+  ark, ett i taget, och loggens rader överst döljs medan journalen är
+  öppen eller ett ark är stort. Ikonen för pergamentet och Ställ
+  tillbaka finns inte där; ett tryck på minikartan öppnar pergamentet.
+- I, P och J öppnar ett stängt fönster, visar ett minimerat och stänger
+  annars.
 
 ## Hur det blev i steg 1
 

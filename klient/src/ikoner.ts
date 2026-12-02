@@ -49,6 +49,10 @@ const I: Record<string, string> = {
   docka: `<circle cx="50" cy="22" r="10"/><path d="M50 32v30M30 44h40M50 62l-14 24M50 62l14 24"/><path d="M36 44l-6 18M64 44l6 18"/>`,
   // Pergamentet: en rulle papper med en karta.
   pergament: `<path d="M22 22h50q8 0 8 8v52H30q-8 0 -8 -8z"/><path d="M22 22q-8 0 -8 8v6h8"/><path d="M34 40h14v12h14v14"/><circle cx="62" cy="66" r="4" fill="currentColor"/>`,
+  // Journalen: en uppslagen bok med rader.
+  journal: `<path d="M50 28q-16 -8 -36 -4v54q20 -4 36 4q16 -8 36 -4V24q-20 -4 -36 4z"/><path d="M50 28v54"/><path d="M22 38q10 -2 20 2M22 50q10 -2 20 2M22 62q10 -2 20 2M58 40q10 -4 20 -2M58 52q10 -4 20 -2" stroke-width="3"/>`,
+  // Ställ tillbaka fönstren: en ram med kolumnen och en pil tillbaka.
+  stall: `<path d="M14 22h72v56H14z"/><path d="M62 22v56"/><path d="M48 44H26M34 36l-8 8 8 8"/>`,
   // Kameran närmare och längre bort: ett förstoringsglas med plus och minus.
   narmare: `<circle cx="42" cy="42" r="24"/><path d="M60 60l24 24"/><path d="M30 42h24M42 30v24"/>`,
   langre: `<circle cx="42" cy="42" r="24"/><path d="M60 60l24 24"/><path d="M30 42h24"/>`,

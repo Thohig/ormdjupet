@@ -20,6 +20,8 @@
 // - att ett tryck på en mur går till golvet framför den,
 // - att ta en fackla från väggen,
 // - att minikartan är rund, också med dubbla bildpunkter,
+// - att fönstren går att dra ut, göra större, minimera och ställa tillbaka,
+//   och att de står kvar efter en omladdning, och journalen på telefonen,
 // - att öppna och stänga ryggsäcken och dockan på datorn och telefonen,
 //   och att loggen inte ligger över dockan och pergamentet,
 // - hur lång tid en bildruta tar på telefonen,
@@ -644,6 +646,73 @@ await telefon.page.click("#stangDockan");
 await vanta(300);
 if (await ramen(dator).evaluate(() => window.djupet.dockan())) fynna("spelledaren", "P stängde inte dockan");
 if (await telefon.page.evaluate(() => window.djupet.dockan())) fynna("telefonen", "krysset stängde inte dockan");
+
+// Fönstren (docs/kolumnen.md): spelledaren drar ut ryggsäcken ur kolumnen,
+// gör den större med ett dubbelklick och mindre igen, minimerar journalen
+// och laddar om, och ställer tillbaka allt. Telefonen öppnar journalen som
+// ett ark.
+logga("spelledaren flyttar fönstren och telefonen öppnar journalen");
+{
+  const f = ramen(dator);
+  if (!(await f.evaluate(() => window.djupet.ryggsacken()))) await dator.page.keyboard.press("i");
+  await vanta(300);
+  const huvud = await f.$("#ryggsacken .fonster-huvud h3");
+  const b = huvud ? await huvud.boundingBox() : null;
+  if (!b) fynna("spelledaren", "ryggsäcken har inget huvud att dra i");
+  else {
+    await dator.page.mouse.move(b.x + 10, b.y + b.height / 2);
+    await dator.page.mouse.down();
+    for (let i = 1; i <= 10; i++) await dator.page.mouse.move(b.x + 10 - i * 60, b.y + b.height / 2 + i * 10);
+    await dator.page.mouse.up();
+    await vanta(300);
+    const ute = await f.evaluate(() => {
+      const r = document.getElementById("ryggsacken");
+      return r.classList.contains("fonster-fri") && r.parentElement?.id === "vandringen";
+    });
+    if (!ute) fynna("spelledaren", "ryggsäcken gick inte att dra ut ur kolumnen");
+    const smal = await f.evaluate(() => document.getElementById("ryggsacken").getBoundingClientRect().width);
+    // Mitt på vänster sida: säcken är rund, och föremålen ligger mest i mitten.
+    const yta = await f.evaluate(() => document.getElementById("sackYta").getBoundingClientRect().height);
+    await f.dblclick("#sackYta", { position: { x: 24, y: Math.round(yta / 2) } });
+    await vanta(300);
+    const stor = await f.evaluate(() => document.getElementById("ryggsacken").getBoundingClientRect().width);
+    if (!(stor > smal * 1.5)) fynna("spelledaren", `ett dubbelklick gjorde inte ryggsäcken större (${Math.round(smal)} och ${Math.round(stor)})`);
+    await f.dblclick("#ryggsacken .fonster-huvud h3");
+    await vanta(300);
+    const igen = await f.evaluate(() => document.getElementById("ryggsacken").getBoundingClientRect().width);
+    if (!(igen < stor)) fynna("spelledaren", "ett nytt dubbelklick gjorde inte ryggsäcken mindre");
+  }
+  if (await f.evaluate(() => document.getElementById("journalen").hidden)) await dator.page.keyboard.press("j");
+  await f.click("#journalen .fonster-min-knapp");
+  await bild("fonstren");
+  // Bara spelarsidan i skalets ram laddas om, så att kvällen går vidare.
+  await ramen(dator).evaluate(() => location.reload()).catch(() => {});
+  await vanta(1500);
+  const tillbaka = await vantaPa("vandringen efter omladdningen", () => ramen(dator), () => !document.getElementById("vandringen").hidden, null, 30);
+  if (tillbaka) {
+    await vanta(1000);
+    const lage = await ramen(dator).evaluate(() => ({
+      min: document.getElementById("journalen").classList.contains("fonster-min"),
+      fri: document.getElementById("ryggsacken").classList.contains("fonster-fri"),
+    }));
+    if (!lage.min) fynna("spelledaren", "journalen var inte minimerad efter omladdningen");
+    if (!lage.fri) fynna("spelledaren", "ryggsäcken stod inte kvar där den drogs efter omladdningen");
+    await ramen(dator).click("#stallTillbaka");
+    await vanta(300);
+    const ater = await ramen(dator).evaluate(() => document.getElementById("ryggsacken").parentElement?.id === "kolumnen" && !document.getElementById("journalen").classList.contains("fonster-min"));
+    if (!ater) fynna("spelledaren", "Ställ tillbaka satte inte fönstren på sina platser");
+  }
+  await telefon.page.click("#oppnaJournalen");
+  await vanta(400);
+  const ark = await telefon.page.evaluate(() => {
+    const j = document.getElementById("journalen");
+    const r = j.getBoundingClientRect();
+    return !j.hidden && r.height > 40 && r.bottom <= window.innerHeight + 1 && j.querySelectorAll("li").length > 0;
+  });
+  if (!ark) fynna("telefonen", "journalen öppnades inte som ett ark med raderna");
+  await granska(telefon, telefon.page.mainFrame(), "journalen");
+  await telefon.page.click("#stangJournalen");
+}
 
 // Spelledaren ristar ett tecken med R, och telefonen med knappen.
 logga("spelledaren och telefonen ristar ett tecken");

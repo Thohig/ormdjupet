@@ -397,3 +397,36 @@ func TestAskadarenSomArSpelledare(t *testing.T) {
 		a.Stang()
 	}
 }
+
+// TestLoggradernaHarNummer: varje rad i loggen får ett nummer som växer
+// också när de äldsta glöms, och vyn har ett nummer och en sekund för
+// varje rad, för journalen (docs/kolumnen.md).
+func TestLoggradernaHarNummer(t *testing.T) {
+	l := nyLobby(provdata(t, "sv"), 2)
+	k := grund.NyKvall(l, l.regler(30), 1)
+	k.Gor(func() {
+		for i := 0; i < loggrader+5; i++ {
+			l.logga("tillbaka_lobbyn")
+		}
+	})
+	var v spelarvy
+	k.Gor(func() { v = l.Tillstand(k, nil).(spelarvy) })
+	if len(v.LoggN) != len(v.Logg) || len(v.LoggSek) != len(v.Logg) {
+		t.Fatalf("%d rader, %d nummer och %d sekunder", len(v.Logg), len(v.LoggN), len(v.LoggSek))
+	}
+	if n := v.LoggN[len(v.LoggN)-1]; n != l.loggN || n < loggrader+5 {
+		t.Fatalf("den sista raden har nummer %d, loggen %d", n, l.loggN)
+	}
+	for i := 1; i < len(v.LoggN); i++ {
+		if v.LoggN[i] != v.LoggN[i-1]+1 {
+			t.Fatalf("numren följer inte på varandra: %v", v.LoggN)
+		}
+	}
+	// Numret finns kvar efter en omladdning av skalet.
+	var bild []byte
+	k.Gor(func() { b, _ := l.Bild(k); bild = b })
+	l2 := nyLobby(provdata(t, "sv"), 2)
+	if err := l2.Atersta(k, bild); err != nil || l2.loggN != l.loggN {
+		t.Fatalf("efter bilden är numret %d, ville ha %d (%v)", l2.loggN, l.loggN, err)
+	}
+}

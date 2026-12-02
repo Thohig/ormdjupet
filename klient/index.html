@@ -93,8 +93,17 @@
       <div class="morker"></div>
       <p id="nedstigningRad"></p>
     </div>
+    <!-- Listen under spelfönstret och handtagen som ändrar kolumnens bredd
+         och listens höjd (docs/kolumnen.md, grund/fonster.ts). -->
+    <div id="listen" class="listen"></div>
+    <div id="delareKolumn" class="delare delare-kolumn"></div>
+    <div id="delareListen" class="delare delare-listen"></div>
+    <!-- Kolumnen: fönster som kan dras ut, minimeras och göras större. -->
     <aside id="kolumnen" class="kolumnen">
-      <canvas id="minikartan" class="minikartan" data-t-title="minikartan"></canvas>
+      <section id="kartfonster" class="kartfonster">
+        <div id="kartHuvud" class="rs-huvud"><h3 data-t="kartan_rubrik"></h3></div>
+        <canvas id="minikartan" class="minikartan" data-t-title="minikartan"></canvas>
+      </section>
       <div id="dockan" class="dockan" hidden>
         <div class="rs-huvud">
           <h3 data-t="dockan"></h3>
@@ -114,7 +123,17 @@
         <div id="sackInfo" class="rs-info"></div>
         <p class="svag rs-hjalp" data-t="sack_hjalp"></p>
       </div>
-      <div class="ikonfot">
+      <section id="journalen" class="journalen" hidden>
+        <div id="journalHuvud" class="rs-huvud">
+          <h3 data-t="journalen"></h3>
+          <span id="journalNya" class="journal-nya" hidden></span>
+          <button id="stangJournalen" class="andra liten" data-t-title="stang" aria-label="×">×</button>
+        </div>
+        <div class="svag loggfor" id="journalFor" hidden></div>
+        <ol id="journalRader" class="journal-rader"></ol>
+      </section>
+      <section id="ikonfot" class="ikonfot">
+        <div id="ikonHuvud" class="rs-huvud"><h3 data-t="ikonerna_rubrik"></h3></div>
         <!-- Ikonerna (src/ikoner.ts) står kvar på sin plats, och en som inte
              går att använda just nu är grå. -->
         <div id="ikonerna" class="ikonerna" hidden>
@@ -126,6 +145,8 @@
           <button id="oppnaSacken" class="ikon" data-ikon="sack"><span class="ikon-bild"></span><span class="ikon-tangent">I</span></button>
           <button id="oppnaDockan" class="ikon" data-ikon="docka"><span class="ikon-bild"></span><span class="ikon-tangent">P</span></button>
           <button id="oppnaPergamentet" class="ikon" data-ikon="pergament"><span class="ikon-bild"></span><span class="ikon-tangent">K</span></button>
+          <button id="oppnaJournalen" class="ikon" data-ikon="journal"><span class="ikon-bild"></span><span class="ikon-tangent">J</span></button>
+          <button id="stallTillbaka" class="ikon" data-ikon="stall"><span class="ikon-bild"></span></button>
         </div>
         <div id="zoomknappar" class="zoomknappar">
           <button id="zoomIn" class="ikon" data-ikon="narmare" data-t-title="zoom_in"><span class="ikon-bild"></span><span class="ikon-tangent">+</span></button>
@@ -133,7 +154,7 @@
           <button id="zoomUt" class="ikon" data-ikon="langre" data-t-title="zoom_ut"><span class="ikon-bild"></span><span class="ikon-tangent">−</span></button>
           <button id="hjalpen" class="ikon" data-ikon="hjalp" data-t-title="hjalpen"><span class="ikon-bild"></span></button>
         </div>
-      </div>
+      </section>
     </aside>
     <div id="slutet" class="slutet" hidden>
       <h2 data-t="slut_rubrik"></h2>

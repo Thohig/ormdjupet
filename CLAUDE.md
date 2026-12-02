@@ -325,6 +325,18 @@ senare steg fylls i när stegen byggs.
   minikartan, dockan, ryggsäcken och **ikonerna** (`klient/src/ikoner.ts`),
   ritade knappar som står kvar och är grå när de inte går att använda. På
   en smal skärm finns ingen kolumn, och ikonerna står i en rad i botten.
+- **fönstren** (`klient/src/grund/fonster.ts`): kartan, dockan,
+  ryggsäcken, journalen och ikonerna (**handlingarna**), som står i
+  kolumnen, i **listen** under spelfönstret eller **flyter**. Man drar dem
+  i **huvudet**, **minimerar** dem och **expanderar** dem med ett
+  dubbelklick, och drar i **delarna** (kanterna) för att ändra kolumnens
+  bredd och listens höjd. Allt sparas i webbläsaren; **Ställ tillbaka**
+  ställer tillbaka det. På en smal skärm är dockan, ryggsäcken och
+  journalen **ark** från botten.
+- **journalen**: allt som har hänt under vandringen, med tiden, i stället
+  för loggen på datorn (J). Kvällen skickar de senaste raderna med deras
+  **nummer** (`loggN`) och sekund (`loggSek`), och sidan samlar dem och
+  sparar dem i fliken.
 - **minikartan** (`klient/src/minikartan.ts`): det runda fältet i
   kolumnen, eller nere till höger på en smal skärm, med det man har sett runt vandraren, norr uppåt, **pilen hem**
   i kanten mot den närmaste väg upp man har sett, och **bågen** som visar

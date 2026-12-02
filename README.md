@@ -118,6 +118,19 @@ från varandra gick ni upp tillsammans. När natten är slut gryr det, och
 den som fortfarande är nere blir kvar i djupet: hen är inte död, men det
 hen bär räknas inte.
 
+På en bred skärm står kartan i spelfönstret till vänster och en kolumn
+till höger med kartan, dockan, ryggsäcken och ikonerna för allt man gör,
+och journalen med det som har hänt nere till vänster
+([docs/kolumnen.md](docs/kolumnen.md)). Varje sådant fönster dras i sitt
+huvud dit man vill ha det, i kolumnen, i listen under spelfönstret eller
+fritt, minimeras med − och blir större med ett dubbelklick (ryggsäcken
+också med ett dubbelklick i säcken). Kanterna mellan spelfönstret,
+kolumnen och listen dras för att ändra storlekarna. Allt sparas i
+webbläsaren, och ikonen Ställ tillbaka ställer tillbaka det. På
+telefonen står ikonerna i en rad i botten, och ryggsäcken, dockan och
+journalen (J) glider upp som ark, större när man drar uppåt och stängda
+när man drar neråt.
+
 Kartan följer den egna vandraren. Knapparna + och − uppe till höger,
 tangenterna Z, + och −, hjulet och två fingrar byter hur nära den går:
 Rummet (bara på telefonen), Nära, Mellan och Långt. Valet sparas i
@@ -468,7 +481,7 @@ en dator (1440 × 900, med dubbla bildpunkter) och den andra på en telefon (iPh
 med länken över WebRTC. Under vägen provar det att spelledaren kommer
 till skalet och värdsidan, att telefonen får en plats, Gå in själv, Redo
 och "Båda är redo", Gå ner, att kartan ritas snett ovanifrån i hela
-fönstret, att gå med piltangenten på datorn och med ett tryck på
+spelfönstret, att kolumnen står bredvid och att ikonerna syns, att gå med piltangenten på datorn och med ett tryck på
 telefonen, att ett tryck på en mur går till golvet framför den, att det
 okända är svart och att telefonen inte får
 spelledaren förrän hen syns, att ta en fackla från väggen, att
@@ -476,7 +489,10 @@ hjärtana och guldet syns och ett slag med G mot en varelse som syns (en
 observation när ingen gör det, som oftast vid ingången), minikartan,
 att öppna pergamentet med K och ett tryck på minikartan, sätta en nål med
 ett högerklick och stänga det med K och krysset, att öppna ryggsäcken med I
-och dockan med P och knapparna och stänga dem, att rista ett tecken med
+och dockan med P och knapparna och stänga dem, att dra ut ryggsäcken ur
+kolumnen, göra den större och mindre med ett dubbelklick, minimera
+journalen, att det står kvar efter en omladdning och att Ställ tillbaka
+ställer tillbaka det, journalen som ett ark på telefonen, att rista ett tecken med
 R och med knappen, att ett spelkort vänds upp när telefonen tar en fackla
 och försvinner vid ett tryck, krönikan i slutet på datorn och
 telefonen och efter en omladdning, att byta

@@ -45,6 +45,8 @@ type lobby struct {
 	// vandTakt takten just nu, för höjdpunkterna i krönikan.
 	kortNr   int
 	vandTakt int
+	// loggN är numret på den senaste raden i loggen.
+	loggN int
 	// kronikaSkickad är sidorna som har fått krönikans karta (kronika.go).
 	kronikaSkickad map[*grund.Klient]bool
 	// utanSpar stänger av att AI:n följer spår, för simuleringen.
@@ -68,6 +70,11 @@ type lobby struct {
 // loggrad är en rad i loggen: nyckeln och värdena, så att raden skrivs
 // på kvällens språk när den skickas, också efter ett språkbyte.
 type loggrad struct {
+	// N är radens nummer i kvällen, från 1, och Takt vandringens takt när
+	// den kom, så att journalen kan samla hela vandringen fast bara de
+	// senaste raderna skickas (docs/kolumnen.md).
+	N    int      `json:"n,omitempty"`
+	Takt int      `json:"takt,omitempty"`
 	Key  string   `json:"key,omitempty"`
 	Vars []string `json:"vars,omitempty"`
 	// Till är platsens nummer plus ett för en rad som bara den vandraren
@@ -143,6 +150,8 @@ func (l *lobby) svara(p *grund.Plats, v *vandrare, takt int, nyckel string) {
 
 // loggaRad lägger till en rad och glömmer de äldsta.
 func (l *lobby) loggaRad(r loggrad) {
+	l.loggN++
+	r.N, r.Takt = l.loggN, l.vandTakt
 	l.logg = append(l.logg, r)
 	if len(l.logg) > loggrader {
 		l.logg = l.logg[len(l.logg)-loggrader:]
@@ -219,14 +228,18 @@ func (l *lobby) minst() int {
 
 // spelarvy är Ormdjupets del av det spelarsidan får.
 type spelarvy struct {
-	Sprak      string         `json:"sprak"`
-	Spelledare bool           `json:"spelledare,omitempty"`
-	Redo       []int          `json:"redo"`
-	Minst      int            `json:"minst"`
-	AllaRedo   bool           `json:"allaRedo,omitempty"`
-	Logg       []string       `json:"logg"`
-	Klasser    []klassvy      `json:"klasser"`         // klasserna att välja mellan
-	Klass      map[int]string `json:"klass,omitempty"` // klassen varje plats har valt
+	Sprak      string   `json:"sprak"`
+	Spelledare bool     `json:"spelledare,omitempty"`
+	Redo       []int    `json:"redo"`
+	Minst      int      `json:"minst"`
+	AllaRedo   bool     `json:"allaRedo,omitempty"`
+	Logg       []string `json:"logg"`
+	// LoggN är radernas nummer och LoggSek sekunden i vandringen när de
+	// kom, för journalen (docs/kolumnen.md).
+	LoggN   []int          `json:"loggN"`
+	LoggSek []int          `json:"loggSek"`
+	Klasser []klassvy      `json:"klasser"`         // klasserna att välja mellan
+	Klass   map[int]string `json:"klass,omitempty"` // klassen varje plats har valt
 	// Personligheter är AI-platsernas personligheter: platsen som id och
 	// namnet (ai.go).
 	Personligheter []personlighetvy `json:"personligheter,omitempty"`
@@ -364,7 +377,7 @@ type irrvy struct {
 }
 
 func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
-	v := spelarvy{Sprak: l.data.Sprak, Redo: []int{}, Minst: l.minst(), AllaRedo: l.allaRedo(k), Logg: []string{}, Provlage: k.BaraAI(), Klass: l.klass}
+	v := spelarvy{Sprak: l.data.Sprak, Redo: []int{}, Minst: l.minst(), AllaRedo: l.allaRedo(k), Logg: []string{}, LoggN: []int{}, LoggSek: []int{}, Provlage: k.BaraAI(), Klass: l.klass}
 	// AI-kamratens personlighet och klass: i lobbyn den den kommer att få,
 	// sedan den den har.
 	if k.Fas() == grund.FasLobby {
@@ -406,6 +419,7 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 		if r.Till != 0 && (p == nil || r.Till != p.Nr+1) {
 			continue
 		}
+		fore := len(v.Logg)
 		if r.Varelse != "" {
 			v.Logg = append(v.Logg, l.data.varelseText(r.Varelse, r.Text, r.Nr))
 		} else if r.Falla != "" {
@@ -433,6 +447,10 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 		} else {
 			v.Logg = append(v.Logg, l.data.Text(r.Key, r.Vars...))
 		}
+		if len(v.Logg) > fore {
+			v.LoggN = append(v.LoggN, r.N)
+			v.LoggSek = append(v.LoggSek, r.Takt/max(1, l.data.Takt.TakterISekunden))
+		}
 	}
 	for _, q := range k.Platser() {
 		if l.arRedo(q) {
@@ -456,6 +474,7 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 // BorjaOmgang ställer var och en vid sin ingång.
 func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 	l.redo = map[int]bool{}
+	l.vandTakt = 0 // journalens tider räknas från vandringens början
 	// Den som inte har valt får en klass av slumpen, och AI-kamraten sin
 	// personlighet och klassen den väljer (ai.go).
 	if l.klass == nil {
@@ -986,13 +1005,14 @@ func (l *lobby) gaNer(k *grund.Kvall) error {
 type lobbybild struct {
 	Redo  []int          `json:"redo"`
 	Logg  []loggrad      `json:"logg"`
+	LoggN int            `json:"loggN,omitempty"`
 	Vand  *vandring      `json:"vandring,omitempty"`
 	Mote  string         `json:"mote,omitempty"`
 	Klass map[int]string `json:"klass,omitempty"`
 }
 
 func (l *lobby) Bild(*grund.Kvall) (json.RawMessage, error) {
-	b := lobbybild{Redo: []int{}, Logg: l.logg, Vand: l.vand, Mote: l.mote, Klass: l.klass}
+	b := lobbybild{Redo: []int{}, Logg: l.logg, LoggN: l.loggN, Vand: l.vand, Mote: l.mote, Klass: l.klass}
 	for nr, r := range l.redo {
 		if r {
 			b.Redo = append(b.Redo, nr)
@@ -1011,6 +1031,10 @@ func (l *lobby) Atersta(k *grund.Kvall, raw json.RawMessage) error {
 		l.redo[nr] = true
 	}
 	l.logg = b.Logg
+	l.loggN = b.LoggN
+	for _, r := range l.logg {
+		l.loggN = max(l.loggN, r.N)
+	}
 	l.vand = b.Vand
 	l.klass = b.Klass
 	if b.Mote != "" {
