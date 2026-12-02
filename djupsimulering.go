@@ -197,3 +197,72 @@ func andelar(antal map[string]int, teman []Temadata) string {
 	}
 	return ut
 }
+
+// simuleraNivaer mäter nivåerna (nivaer.go) för antal frön från fro: hur
+// långt det är från där man kommer in på en nivå till närmaste trappa ner,
+// och hur många varelser, hur starka och hur mycket guld i kistorna det
+// finns i chunkarna runt, nivå för nivå, så att siffrorna i
+// data/djupet.json går att pröva.
+func simuleraNivaer(d *Data, antal int, fro uint64, ut io.Writer) {
+	const nivaer, sok, runt = 4, 15, 3
+	type matt struct {
+		hittade, saknas, avst int
+		chunks, varelser      int
+		liv, skada, guld      int
+	}
+	m := make([]matt, nivaer)
+	for i := range antal {
+		dj := nyttDjup(fro+uint64(i), &d.Djupet, motesStandard)
+		dj.platser, dj.rummen, dj.handelser = &d.Platser, &d.Rummen, &d.Handelser
+		dj.varelser, dj.skatter = &d.Varelser, &d.Skatter
+		g := dj.Ingang(0)
+		in := [2]int{golvdiv(g[0], dj.n), golvdiv(g[1], dj.n)}
+		for niva := range nivaer {
+			// Chunkarna runt där man kommer in.
+			for cy := in[1] - runt; cy <= in[1]+runt; cy++ {
+				for cx := in[0] - runt; cx <= in[0]+runt; cx++ {
+					c := dj.Chunk(cx, cy)
+					m[niva].chunks++
+					for _, v := range c.Varelser {
+						if t := d.varelsetyp(v.Typ); t != nil {
+							m[niva].varelser++
+							m[niva].liv += t.Liv
+							m[niva].skada += t.Skada
+						}
+					}
+					for _, k := range c.Kistor {
+						m[niva].guld += k[2]
+					}
+				}
+			}
+			// Närmaste trappa ner, i chunks.
+			hittad := false
+			for r := 1; r <= sok && !hittad; r++ {
+				for cy := in[1] - r; cy <= in[1]+r && !hittad; cy++ {
+					for cx := in[0] - r; cx <= in[0]+r; cx++ {
+						if max(abs(cx-in[0]), abs(cy-in[1])) == r && dj.arNer(cx, cy) {
+							m[niva].hittade++
+							m[niva].avst += r
+							in = [2]int{cx, cy + d.Djupet.Nivaer.Band}
+							hittad = true
+							break
+						}
+					}
+				}
+			}
+			if !hittad {
+				m[niva].saknas++
+				break
+			}
+		}
+	}
+	fmt.Fprintf(ut, "\nNivåerna, %d frön från %d (inom %d chunks från där man kommer in):\n", antal, fro, sok)
+	for niva, x := range m {
+		if x.chunks == 0 {
+			continue
+		}
+		snitt := func(a, b int) float64 { return float64(a) / float64(max(1, b)) }
+		fmt.Fprintf(ut, "  nivå %d: trappan ner %.1f chunks bort (%d hittade, %d inte), %.2f varelser per chunk med %.1f liv och %.1f skada, %.0f guld per chunk i kistorna\n",
+			niva+1, snitt(x.avst, x.hittade), x.hittade, x.saknas, snitt(x.varelser, x.chunks), snitt(x.liv, x.varelser), snitt(x.skada, x.varelser), snitt(x.guld, x.chunks))
+	}
+}

@@ -21,6 +21,7 @@ const (
 	rutaVagg   byte = '#'
 	rutaGolv   byte = '.'
 	rutaTrappa byte = '<' // ingången, där man går upp
+	rutaNer    byte = '>' // en trappa ner till nästa nivå (nivaer.go)
 	rutaRas    byte = '%' // en rasad port
 	rutaGaller byte = '=' // en port låst från andra sidan
 	rutaDold   byte = '?' // en gömd port, som ser ut som vägg
@@ -30,7 +31,7 @@ const (
 )
 
 // gangbar är sant för en ruta man kan stå på.
-func gangbar(r byte) bool { return r == rutaGolv || r == rutaTrappa || r == rutaGrunt }
+func gangbar(r byte) bool { return r == rutaGolv || r == rutaTrappa || r == rutaNer || r == rutaGrunt }
 
 // IVatten är sant när rutan är grunt vatten, där ett steg tar dubbelt så
 // lång tid (docs/miljoerna-b.md).
@@ -544,7 +545,11 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	var platsDekor []ChunkDekor
 	var uppgang *ChunkUppgang
 	if ingang {
-		b.satt(n/2, n/2, rutaTrappa)
+		if dj.arNer(cx, cy) {
+			b.satt(n/2, n/2, rutaNer)
+		} else {
+			b.satt(n/2, n/2, rutaTrappa)
+		}
 	} else {
 		if typ := dj.platsFor(cx, cy); typ != nil {
 			plats, platsLosa, platsDekor = dj.lagPlats(b, typ, dj.slump(delPlats, int64(cx), int64(cy), 1))

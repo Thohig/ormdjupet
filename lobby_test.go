@@ -147,6 +147,7 @@ func TestLobbynIBilden(t *testing.T) {
 	var err error
 	rader := 0
 	k.Gor(func() {
+		l.logga("logg_lobbyn") // en rad i loggen, som ska följa med
 		bild, err = k.Bild()
 		rader = len(l.logg)
 	})

@@ -205,6 +205,31 @@ en trappa när det finns en nära ingången, laddar om skalet, och spelar en
 kort natt till krönikan och de bästa vandringarna. `vilka-prov.sh` säger
 bara om webbläsarprovet behövs.
 
-**Kvar som lösa trådar** står i [todo.md](todo.md): ritkoden för spåren,
-tecknen och irrblosset på sidan som inte får något längre, och texter i
-`data/spelarsidan.json` som inget använder.
+### Lösa trådar (2026-12-03)
+
+Användaren bad samma natt om alla sex trådarna i todo.md:
+
+1. **Trappan ner** har en egen ruta, `>` (`rutaNer`), och ritas som ett
+   mörkt hål med steg nedåt och en kant i 3D, som en fylld ruta på
+   pergamentet och den platta kartan, och som ett svart hål med ljus kant
+   på minikartan.
+2. **Nivåernas siffror.** `-simulera` mäter nu också nivåerna
+   (`simuleraNivaer`). Med `ner_chans` 0,06 och `avstand` 4 låg trappan
+   ner bara 2–2,4 chunks bort, och nivå 4 hade fyra gånger så många
+   varelser. Nu är det 0,03 och 2: trappan ligger cirka tre chunks bort,
+   ungefär en halv minuts gång, och nivå 4 har tre gånger så många
+   varelser (1,8 per chunk) och 2,6 gånger så mycket guld som nivå 1.
+3. **Ritkoden för det som är borta** är borttagen: tecknen, skenet från
+   den andras fackla, irrblosset, eldstäderna, det avritade, var man
+   senast såg den andra, krönikans mitt, åskådaren, ge-fältet, det tunga
+   gallret och regeln, dekoren för de delade händelserna och lägerelden,
+   lågbäraren, 20 spelkort och 21 motiv.
+4. **Texterna som inget använde**, 238 stycken, är borta ur
+   `data/spelarsidan.json` och `data/vardsidan.json`.
+5. **Den egna omladdningen** står inte i journalen: att sidan försvinner,
+   kommer tillbaka eller tas över loggas inte längre (bara en annan flik).
+6. **Tjuven.** Utan AI:n mäter `-strid` dueller mellan varje klass och
+   varelse (`stridsimulering.go`). Tjuven vann 32 % mot benväktaren och
+   73 % mot fjällvakten, som Magikern. Med `ryggstot` 3 i stället för 2
+   vinner hon 57 % och 92 %, mellan Magikern och Legoknekten, och hennes
+   svaghet i långa strider står kvar.

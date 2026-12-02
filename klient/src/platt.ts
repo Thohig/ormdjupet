@@ -23,10 +23,8 @@ export type Chunkvy = {
   rutor: string;
   facklor: [number, number, number][];
   sett: string; // det man har sett i chunken, en bit per ruta i base64
-  avritat?: string; // det man har ritat av från den andra, likadant
   losa: [number, number][]; // släckta facklor på golvet
   kistor: [number, number, number][]; // kistorna: x och y i chunken, och guldet; de öppnade står i borta
-  galler?: [number, number, number][]; // portarna med galler: x och y i chunken, och sidan regeln sitter på (tva.go)
 };
 
 // Uppgangvy är en väg upp i en chunk (ChunkUppgang i uppgangar.go): x och
@@ -82,30 +80,16 @@ export type Vandrarvy = {
   slocknad?: boolean; // facklan brinner inte
   uppe?: boolean;
   ingang: [number, number];
-  // Irrblosset för en död vars låga brinner (vackelsen.go); x och y är då
-  // kroppen.
-  irr?: { x: number; y: number; franX: number; franY: number; steg: number; slocknar: number };
 };
 
 // Nal är en nål man har satt på pergamentet, och Senast var och när man
 // senast såg den andra (pergamentet.go).
 export type Nal = { x: number; y: number; typ: string };
-export type Senast = { nr: number; x: number; y: number; takt: number };
-
-// Sparvy är den andras fotspår på en ruta man ser (sparvy i sparen.go).
-export type Sparvy = { x: number; y: number; nr: number; takt: number; dx: number; dy: number };
-
-// Teckenvy är ett ristat tecken (teckenvy i sparen.go): på muren åt hall,
-// eller i golvet när hall är −1. Teckentyp är ett tecken ur
-// data/sparen.json.
-export type Teckenvy = { x: number; y: number; hall: number; typ: string; nr: number; dx?: number; dy?: number };
-export type Teckentyp = { id: string; glyf: string; namn: string; text: string };
 
 export type Kartlage = {
   chunkSida: number;
   minne: Minne; // det man ser och har sett
   borta: Set<string>; // "x,y" för facklorna som har tagits
-  sken: [number, number][]; // facklor man ser på avstånd utan att se den som bär dem
   fackla: number; // hur mycket som är kvar av den egna facklan, 0–1
   varelser: Varelsevy[];
   hogar: Hog[];
@@ -119,25 +103,18 @@ export type Kartlage = {
   takterPerSteg: number;
   pausad: boolean;
   nalar?: Nal[];
-  senast?: Senast;
-  spar?: Sparvy[];
   uppsatta?: Uppsattvy[];
-  tecken?: Teckenvy[];
-  teckenlista?: Teckentyp[];
-  andra?: number; // den andras plats, för färgen på det avritade
   hem?: [number, number]; // den närmaste väg upp man känner till, dit pilen hem pekar
   natt?: Nattvy; // natten, med bågen runt minikartan och ljusschaktet
-  eldar?: [number, number][]; // eldstäderna som brinner (nara.go)
-  varme?: number; // det som är kvar av mötets värme, 0–1, som en varm båge runt minikartan
 };
 
 // Rutornas färger (rutorna i djupet.go). En gömd port kommer som vägg.
 const farger: Record<string, string> = {
   ".": "#3a3446",
   "<": "#3a3446",
+  ">": "#120d10",
   "%": "#6b4a2e",
   "=": "#3e6f9e",
-  "+": "#3e6f9e", // det tunga gallret (tva.go)
   "~": "#2f6e86",
   w: "#173a52",
   _: "#050407",
@@ -242,7 +219,7 @@ export class PlattKarta implements Kartvy {
     const x = Math.floor((px - w / 2) / this.storlek + this.kamera.x + 0.5);
     const y = Math.floor((py - h / 2) / this.storlek + this.kamera.y + 0.5);
     const r = this.ruta(x, y);
-    if (r !== "." && r !== "<") return null;
+    if (r !== "." && r !== "<" && r !== ">") return null;
     return [x, y];
   }
 
@@ -291,7 +268,7 @@ export class PlattKarta implements Kartvy {
     const x1 = Math.ceil(k.x + w / 2 / r) + 1;
     const y0 = Math.floor(k.y - h / 2 / r) - 1;
     const y1 = Math.ceil(k.y + h / 2 / r) + 1;
-    const golv = (t: string) => t === "." || t === "<" || t === "~" || t === "w" || t === "_";
+    const golv = (t: string) => t === "." || t === "<" || t === ">" || t === "~" || t === "w" || t === "_";
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
         const t = this.ruta(x, y);
@@ -361,15 +338,6 @@ export class PlattKarta implements Kartvy {
       c.moveTo(sx + b, sy - b);
       c.lineTo(sx - b, sy + b);
       c.stroke();
-    }
-    c.globalAlpha = 1;
-
-    // Den andras fotspår, som små prickar i hens färg.
-    for (const s of l.spar ?? []) {
-      const [sx, sy] = skarm(s.x, s.y);
-      c.globalAlpha = 0.6;
-      c.fillStyle = platsfarg(s.nr);
-      c.fillRect(sx - r * 0.12, sy - r * 0.12, r * 0.24, r * 0.24);
     }
     c.globalAlpha = 1;
 

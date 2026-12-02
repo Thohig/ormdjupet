@@ -11,7 +11,7 @@ import { el, skriv, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
 import { visaDatorvarning } from "./datorvarning";
 import { sparaVandring, visaBasta } from "./basta";
-import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Nattvy, type Senast, type Sparvy, type Uppsattvy, type Teckenvy, type Teckentyp, type Vandrarvy, type Varelsevy } from "./platt";
+import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Nattvy, type Uppsattvy, type Vandrarvy, type Varelsevy } from "./platt";
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
@@ -56,45 +56,28 @@ type Spelvy = {
   natt?: Nattvy; // natten, utan gräns ingen (natten.go)
   hem?: [number, number]; // den närmaste väg upp man känner till
   kanSatta?: boolean;
-  tecken?: Teckenvy[];
-  teckenlista?: Teckentyp[];
   ljud?: Ljudvy[];
   kort?: Kortvy[];
   kronika?: Kronika;
   kronikaChunkar?: Chunkvy[];
-  avritat?: { cx: number; cy: number; bitar: string }[];
   uppsatta?: Uppsattvy[];
   oppnar?: number;
   ser?: Siktvy;
   borta?: [number, number][];
-  sken?: [number, number][];
   radie?: number;
-  tittar?: number;
-  provlage?: boolean; // båda platserna är AI-vandrare (docs/sallskapet.md)
   varelser?: Varelsevy[];
   hogar?: Hog[];
   fallor?: Fallvy[];
   guld?: number;
   nalar?: Nal[];
-  senast?: Senast;
-  spar?: Sparvy[];
   klasser?: { id: string; bild: string; namn: string; text: string; styrka: string; svaghet: string }[];
   klass?: Record<string, string>;
-  personligheter?: { id: string; namn: string }[]; // AI-platsernas personligheter, med platsen som id
   ryggsack?: Foremalvy[];
   bredvid?: Foremalvy[];
   tyngd?: number;
   tyngdGrans?: number;
   pa?: Foremalvy[];
   slackt?: boolean;
-  kanGe?: string;
-  bredvidDod?: string;
-  // Nära varandra (nara.go, docs/motet.md).
-  kanLaka?: boolean; // den andra står bredvid och kan läkas (H)
-  laker?: number; // hur långt läkningen har kommit, 0–1
-  kanElda?: boolean; // F lägger en fackla i eldstaden
-  eldar?: [number, number][]; // eldstäderna som brinner
-  varme?: number; // det som är kvar av mötets värme, 0–1
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -171,7 +154,7 @@ const spelkort = new Spelkort($("spelkort"), $("storkort"));
 // Dockan (P), med det man har på sig (dockan.ts).
 const dockan = new Dockan($("dockan"), $("dockPlatser"), harWebGL() ? $<HTMLCanvasElement>("dockFigur") : null, (o) => onska(o));
 const ryggsacken = new Ryggsacken(
-  $("ryggsacken"), $("sackYta"), $("sackInfo"), $("kistan"), $("kistYta"), $("kistRubrik"), $("geFalt"), (o) => onska(o), (k) => spelkort.visaStort(k),
+  $("ryggsacken"), $("sackYta"), $("sackInfo"), $("kistan"), $("kistYta"), $("kistRubrik"), (o) => onska(o), (k) => spelkort.visaStort(k),
   (x, y) => dockan.over(x, y),
 );
 $("stangDockan").onclick = () => dockan.stang();
@@ -764,8 +747,6 @@ function prickar(rot: HTMLElement, platser: PlatsVy[], du: number, fylld: (p: Pl
       if (p.nr === du) marken.push(t("du"));
       const klass = s?.klasser?.find((c) => c.id === s.klass?.[String(p.nr)]);
       if (klass) marken.push(klass.namn);
-      const pers = s?.personligheter?.find((q) => q.id === String(p.nr));
-      if (pers) marken.push(pers.namn);
       if (p.ai) marken.push(t("ai"));
       if (!p.ansluten) marken.push(t("borta"));
       if (fylld(p) && vy?.fas === "lobby") marken.push(t("ar_redo"));
@@ -789,14 +770,12 @@ function rita() {
   $("lage").hidden = !lageText;
   skriv($("lage"), lageText);
 
-  // Med två AI-vandrare väntar den utan plats på att få följa dem.
-  const tvaAI = !!vy && !!spel?.provlage && vy.du < 0 && vy.fas === "lobby" && besked !== "stangt";
-  const beskedText = tvaAI ? "" : besked ? t(besked === "stangt" ? "stangt" : besked) : "";
+  const beskedText = besked ? t(besked === "stangt" ? "stangt" : besked) : "";
   $("besked").hidden = !beskedText;
   skriv($("beskedText"), beskedText);
   $("taTillbaka").hidden = besked !== "annanflik";
 
-  const harPlats = !!vy && (vy.du >= 0 || spel?.tittar !== undefined || tvaAI) && besked !== "annanflik" && besked !== "stangt";
+  const harPlats = !!vy && vy.du >= 0 && besked !== "annanflik" && besked !== "stangt";
   $("lobbyn").hidden = !harPlats || vy!.fas !== "lobby";
   // Trappans topp syns bakom lobbyn, och medan vandrarna går ner.
   const lobby3d = !!lobbyscen && !$("lobbyn").hidden;
@@ -824,13 +803,8 @@ function rita() {
     dockan.stang();
   }
   $("loggen").hidden = !spel || spel.logg.length === 0;
-  const foljd = spel?.tittar !== undefined ? vy?.platser.find((p) => p.nr === spel!.tittar) : undefined;
-  $("loggFor").hidden = !foljd;
-  if (foljd) skriv($("loggFor"), t("logg_for", { namn: foljd.namn }));
   if (spel) $("logg").replaceChildren(...spel.logg.map((r) => el("li", "", r)));
   if (spel && vy) samlaJournalen(spel, iVandring && vy.fas !== "lobby");
-  $("journalFor").hidden = !foljd;
-  if (foljd) skriv($("journalFor"), t("logg_for", { namn: foljd.namn }));
   if (!vy || !spel || !harPlats) return;
 
   if (vy.fas === "lobby") {
@@ -843,22 +817,17 @@ function rita() {
   else if (iVandring) ritaVandringen(vy, spel);
 }
 
-function ritaVandringen(vv: Vy, s: Spelvy) {
-  // Åskådaren ser det vandraren den följer ser, som om den vore sin egen.
-  const v = vv.du >= 0 ? vv : { ...vv, du: s.tittar ?? -1 };
+function ritaVandringen(v: Vy, s: Spelvy) {
   const vandrare = s.vandrare ?? [];
   const lage: Kartlage = {
     chunkSida: s.chunkSida!, vandrare, du: v.du, takt: v.takt ?? 0, taktMs: v.taktMs,
     takterPerSteg: s.takterPerSteg ?? 1, pausad: !!v.pausad || v.fas !== "omgang",
     namn: new Map(v.platser.map((p) => [p.nr, p.namn])),
-    minne, borta: new Set((s.borta ?? []).map(([x, y]) => x + "," + y)), sken: s.sken ?? [],
+    minne, borta: new Set((s.borta ?? []).map(([x, y]) => x + "," + y)),
     fackla: s.fackla ?? 0, radie: s.radie ?? 1, varelser: s.varelser ?? [], hogar: s.hogar ?? [], fallor: s.fallor ?? [],
-    nalar: s.nalar ?? [], senast: s.senast, spar: s.spar ?? [], uppsatta: s.uppsatta ?? [], tecken: s.tecken ?? [], teckenlista: s.teckenlista ?? [],
-    andra: v.platser.find((p) => p.nr !== v.du)?.nr,
+    nalar: s.nalar ?? [], uppsatta: s.uppsatta ?? [],
     hem: s.hem,
     natt: s.natt,
-    eldar: s.eldar ?? [],
-    varme: s.varme ?? 0,
   };
   karta.uppdatera(lage);
   minikartan.uppdatera(lage);
@@ -868,16 +837,14 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   const paIngangen = !!jag && !jag.uppe && !!s.paUppgang;
   $("slutet").hidden = !slut;
   document.body.classList.toggle("slut", slut);
-  if (slut && kronika) kronikan.visa(kronika.k, kronika.chunkar, s.chunkSida!, v.taktMs, s.teckenlista ?? []);
+  if (slut && kronika) kronikan.visa(kronika.k, kronika.chunkar, s.chunkSida!, v.taktMs);
   $("tillLobbyn").hidden = !slut || !s.spelledare;
-  // Åskådaren ser vandraren, men gör inget åt hen.
-  const tittarBara = vv.du < 0;
   // Ikonerna står kvar, och en som inte går att använda just nu är grå.
-  const nere = !slut && !!jag && !jag.uppe && !jag.dod && vv.du >= 0;
-  $("ikonerna").hidden = slut || tittarBara || !jag || !!jag.uppe;
-  const kanF = nere && !!(s.kanTa || s.kanOppna || s.kanElda || s.kanSatta) && !s.oppnar;
-  const fNamn = s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : s.kanElda ? "elda" : "satt_upp_facklan";
-  ritaIkon($("taFacklan"), s.kanOppna ? "kista" : s.kanTa || !kanF ? "ta" : s.kanElda ? "elda" : "satt");
+  const nere = !slut && !!jag && !jag.uppe && !jag.dod;
+  $("ikonerna").hidden = slut || !jag || !!jag.uppe;
+  const kanF = nere && !!(s.kanTa || s.kanOppna || s.kanSatta) && !s.oppnar;
+  const fNamn = s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : "satt_upp_facklan";
+  ritaIkon($("taFacklan"), s.kanOppna ? "kista" : s.kanTa || !kanF ? "ta" : "satt");
   namnge($("taFacklan"), t(fNamn));
   $<HTMLButtonElement>("taFacklan").disabled = !kanF;
   $<HTMLButtonElement>("gaUpp").disabled = !nere || !paIngangen;
@@ -928,31 +895,21 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   if (jag) dockan.uppdatera({ pa: s.pa ?? [], klass: jag.klass, farg: platsfarg(jag.nr), nere });
   ryggsacken.uppdatera({
     ryggsack: s.ryggsack ?? [], bredvid: s.bredvid ?? [], tyngd: s.tyngd ?? 0, grans: s.tyngdGrans ?? 0,
-    guld: s.guld ?? 0, facklor: s.facklor ?? 0, nere, sprak: s.sprak, kanGe: s.kanGe, bredvidDod: s.bredvidDod,
+    guld: s.guld ?? 0, facklor: s.facklor ?? 0, nere, sprak: s.sprak,
   });
   const plats = v.platser.find((p) => p.nr === v.du);
   let text = "";
   if (slut) text = "";
   else if (v.pausad) text = t("pausad");
-  else if (jag?.dod && jag.irr) text = t("du_ar_irrbloss");
   else if (jag?.dod) text = t("du_ar_dod");
   else if (s.oppnar) text = t("oppnar") + " " + Math.round(s.oppnar * 100) + " %";
-  else if (s.laker) text = t("laker") + " " + Math.round(s.laker * 100) + " %";
   else if (jag?.uppe) text = t("du_ar_uppe");
   else if (plats?.overtagen) text = t("ai_gar_for_dig");
   else if (paIngangen) text = t("pa_ingangen");
   else if (s.slackt && fackla <= 0) text = t("facklan_slackt");
   else if (fackla <= 0) text = t("slocknad");
-  // Åskådaren kan följa den andra.
-  const andra = v.platser.find((p) => p.nr !== v.du);
-  $("folj").hidden = vv.du >= 0 || !andra;
-  if (andra) skriv($("folj"), t("folj", { namn: andra.namn }));
-  if (vv.du < 0) {
-    const jagNamn = v.platser.find((p) => p.nr === v.du)?.namn ?? "";
-    text = t("tittar_pa", { namn: jagNamn }) + (text ? " " + text : "");
-  }
   skriv($("vandringText"), text);
-  $("kartrad").hidden = !text && $("folj").hidden;
+  $("kartrad").hidden = !text;
   // Hjälptexten räknar stegen den här vandringen.
   if (jag && !jag.uppe) {
     const ruta = jag.x + "," + jag.y;
@@ -963,7 +920,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     hjalpen.ruta = ruta;
   }
   const styrning = $("styrning");
-  const visa = !slut && vv.du >= 0 && (hjalpen.visad || hjalpen.steg < hjalpSteg);
+  const visa = !slut && v.du >= 0 && (hjalpen.visad || hjalpen.steg < hjalpSteg);
   styrning.textContent = visa || hjalpLage === "tonar" ? t(fingret.matches ? "styrning_tryck" : "styrning") : "";
   if (visa) {
     clearTimeout(hjalpTimer);

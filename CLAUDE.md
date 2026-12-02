@@ -146,8 +146,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   en väg upp till.
 - **nivåerna** (`nivaer.go`, `data/djupet.json`, `docs/ensam.md`): djupet
   går nedåt. Varje nivå är ett eget **band** av chunks i samma djup,
-  `band` chunkrader söder om nivån ovanför. En **trappa ner** står mitt i
-  ett ingångsrum; **N** tar en ner till **trappan upp** rakt under, och
+  `band` chunkrader söder om nivån ovanför. En **trappa ner** (`>`, ett
+  mörkt hål) står mitt i ett ingångsrum; **N** tar en ner till **trappan upp** rakt under, och
   **U** där tar en tillbaka. Längre ner räknas djupet som längre bort
   (`avstand` chunks per nivå), så att varelserna, skatterna och temana
   blir farligare och rikare. Repet och rötterna finns bara överst. Nivån
@@ -206,8 +206,9 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   **packningen** (högst tre), **tänder** en ny (T), **sätter upp** en på
   en tom mur (F) och **lägger** en på golvet (L).
 - **den platta kartan** (`klient/src/platt.ts`): djupet platt ovanifrån,
-  bara när WebGL saknas. `go run . -karta` ritar djupet som en bild och
-  `-simulera` mäter det.
+  bara när WebGL saknas. `go run . -karta` ritar djupet som en bild,
+  `-simulera` mäter det och nivåerna, och `-strid` mäter klasserna mot
+  varelserna (`stridsimulering.go`).
 - **klassen** (`data/klasser.json`): **Legoknekten**, **Tjuven** eller
   **Magikern**, vald på kortet i lobbyn. Tjuven **smyger**, gör ett
   **hugg i ryggen** och har **undanflykt** (`docs/tjuven.md`).

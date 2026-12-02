@@ -24,7 +24,7 @@ import { jord, konturer, kullersten, murverk, sken, skugga, stengolv } from "./g
 import { dekorDelar, uppgangFigur } from "./dekor";
 import { platsfarg } from "./farger";
 import * as M from "./modeller";
-import type { Chunkvy, Kartlage, Kartvy, Vandrarvy } from "./platt";
+import type { Chunkvy, Kartlage, Kartvy } from "./platt";
 
 // TONA är hur länge den förra och den nya siktbilden blandas, i ms.
 const TONA = 220;
@@ -35,19 +35,18 @@ const K = kartan.kartan;
 const H = K.murhojd;
 
 // golv är sant för en ruta man kan stå på, också grunt vatten.
-const golv = (t: string) => t === "." || t === "<" || t === "~";
+const golv = (t: string) => t === "." || t === "<" || t === ">" || t === "~";
 // TRYCK_TILLBAKA är hur många rutor ett tryck på en mur går tillbaka mot
 // kameran för att hitta golvet framför den.
 const TRYCK_TILLBAKA = 4;
 // oppen är sant för en ruta som inte är mur eller berg: golv, djupt vatten,
 // klyftor och de stängda portarna, som står på golvet.
-const oppen = (t: string) => golv(t) || t === "w" || t === "_" || t === "%" || t === "=" || t === "+";
+const oppen = (t: string) => golv(t) || t === "w" || t === "_" || t === "%" || t === "=";
 // KLYFTA är hur djupt klyftornas kanter går ner.
 const KLYFTA = 1.6;
 
 // Hållen en fackla vetter åt (djupet.go).
 const SODER = 0;
-const OSTER = 1;
 
 // Temana och dekorens färger (data/kartan.json, docs/miljoerna.md).
 const TEMAN = K.farger.teman as Record<string, Record<string, string>>;
@@ -165,7 +164,6 @@ export class Karta3d implements Kartvy {
   private byggda = new Map<string, Byggd>();
   private aktorer = new Map<number, Aktor>();
   // Irrblossen, ett för varje död vars låga brinner (vackelsen.go).
-  private irrbloss = new Map<number, THREE.Group>();
   private igang = false;
   private forraBild = 0;
   private niva: number; // index i nivaer
@@ -188,7 +186,6 @@ export class Karta3d implements Kartvy {
   private siktTid = 0; // när den nya siktbilden kom
   private siktCentrum = ""; // chunken mitt i siktbilden
   private bortaAntal = 0;
-  private skenGrupp = new THREE.Group(); // skenet från den andras fackla på avstånd
   private varelser = new Map<number, { figur: M.Figur; vinkel: number; forra: THREE.Vector3 | null; dog: number | null }>();
   private hogGrupp = new THREE.Group(); // guld och packningar på golvet
   private fallGrupp = new THREE.Group(); // fällorna man känner till
@@ -200,12 +197,7 @@ export class Karta3d implements Kartvy {
   private uppsattNyckel = "";
   private uppsattaLjus: { p: THREE.Vector3; x: number; y: number; hall: number }[] = [];
   // Eldstäderna som brinner (nara.go): lågorna, och deras ljus.
-  private eldGrupp = new THREE.Group();
-  private eldNyckel = "";
-  private eldLjus: { p: THREE.Vector3; x: number; y: number }[] = [];
   // De ristade tecknen, och texten för det närmaste.
-  private teckenGrupp = new THREE.Group();
-  private teckenNyckel = "";
   private teckenSkylt: HTMLDivElement | null = null;
   private teckenStalle: THREE.Vector3 | null = null;
   private material = new Map<string, THREE.Material>();
@@ -254,7 +246,7 @@ export class Karta3d implements Kartvy {
 
     this.sol.castShadow = true;
     this.sol.shadow.mapSize.set(1024, 1024);
-    this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp, this.hogGrupp, this.fallGrupp, this.uppsattGrupp, this.eldGrupp, this.teckenGrupp);
+    this.scene.add(this.man, this.sol, this.sol.target, this.hogGrupp, this.fallGrupp, this.uppsattGrupp);
     for (let i = 0; i < K.ljuskallor; i++) {
       const l = new THREE.PointLight(0xffa64a, 0, K.fackla_radie, 1.6);
       this.ljus.push(l);
@@ -549,7 +541,6 @@ export class Karta3d implements Kartvy {
     const klyfta = { kant: new Byggare(), botten: new Byggare() };
     const extra: THREE.BufferGeometry[] = []; // ras
     const galler: THREE.BufferGeometry[] = [];
-    const tunga: THREE.BufferGeometry[] = [];
     const grupp = new THREE.Group();
     const synliga: Byggd["synliga"] = [];
     const borta = this.lage!.borta;
@@ -572,8 +563,11 @@ export class Karta3d implements Kartvy {
           if (t === "~" || t === "w") vatten[t].fyr([[x, 0.04, z], [x + 1, 0.04, z], [x + 1, 0.04, z + 1], [x, 0.04, z + 1]], 0, 1, 0);
           if (t === "%") extra.push(...ras(x, z));
           if (t === "=") galler.push(...gallret(x, z, lx === 0 || lx === n - 1));
-          // Det tunga gallret (tva.go) står tvärs över öppningen i muren.
-          if (t === "+") tunga.push(...tungaGallret(x, z, !oppen(this.ruta(x, z - 1)) && !oppen(this.ruta(x, z + 1))));
+          if (t === ">") {
+            const tr = trappaNer(x, z, this.mat(tema, "mur"));
+            grupp.add(tr);
+            synliga.push({ x, y: z, o: tr });
+          }
           if (t === "<") {
             const tr = trappa(x, z, this.lage!.vandrare.find((v) => v.ingang[0] === x && v.ingang[1] === z)?.nr ?? 0, this.mat(tema, "mur"));
             grupp.add(tr);
@@ -631,24 +625,6 @@ export class Karta3d implements Kartvy {
     }
     if (galler.length) {
       const m = new THREE.Mesh(mergeGeometries(galler), this.enkel("galler", K.farger.galler));
-      m.userData.egen = true;
-      m.castShadow = true;
-      grupp.add(m);
-    }
-    if (tunga.length) {
-      const m = new THREE.Mesh(mergeGeometries(tunga), this.enkel("tunga_gallret", K.farger.tunga_gallret));
-      m.userData.egen = true;
-      m.castShadow = true;
-      grupp.add(m);
-    }
-    // Regeln på portarna med galler sitter på den sida som kan öppna dem
-    // (tva.go): en bom och ett lås, så att den på fel sida ser det.
-    const regler: THREE.BufferGeometry[] = [];
-    for (const [gx, gy, sida] of c.galler ?? []) {
-      if (c.rutor[gy * n + gx] === "=") regler.push(...regeln(ox + gx, oz + gy, gx === 0, sida));
-    }
-    if (regler.length) {
-      const m = new THREE.Mesh(mergeGeometries(regler), this.enkel("regel", K.farger.regel));
       m.userData.egen = true;
       m.castShadow = true;
       grupp.add(m);
@@ -988,22 +964,11 @@ export class Karta3d implements Kartvy {
       const modell = a.figur.grupp.userData.modell as THREE.Group | undefined;
       if (modell) modell.rotation.x = v.dod ? (Math.PI / 2.2) * Math.min(1, (takt - (v.dogTakt ?? takt)) / 6) : 0;
       a.skylt.style.opacity = v.dod ? "0.5" : "1";
-      if (v.irr) {
-        const q = this.ritaIrrbloss(v.nr, v.irr, takt, l.takterPerSteg, t);
-        if (v.nr === l.du) jag = q; // kameran följer det egna irrblosset
-      }
-    }
-    for (const [nr, g] of this.irrbloss) {
-      if (l.vandrare.some((v) => v.nr === nr && v.irr)) continue;
-      this.scene.remove(g);
-      this.irrbloss.delete(nr);
     }
     this.ritaVarelser(l, takt, t);
     this.ritaHogar(l);
     this.ritaFallor(l);
     this.ritaUppsatta(l);
-    this.ritaEldar(l);
-    this.ritaTecken(l, jag);
     for (const [nr, a] of this.aktorer) {
       if (sedda.has(nr)) continue;
       this.scene.remove(a.figur.grupp);
@@ -1060,7 +1025,6 @@ export class Karta3d implements Kartvy {
       for (const s of b.sken) if (l.minne.harSett(s.x, s.y)) alla.push({ p: s.p, sken: s });
     }
     for (const u of this.uppsattaLjus) if (l.minne.harSett(u.x, u.y)) alla.push({ p: u.p });
-    for (const e of this.eldLjus) alla.push({ p: e.p });
     alla.sort((a, b) => a.p.distanceToSquared(mitt) - b.p.distanceToSquared(mitt));
     this.ljus.forEach((ljus, i) => {
       const a = alla[i];
@@ -1087,15 +1051,6 @@ export class Karta3d implements Kartvy {
       ljus.intensity = K.vandrarens_fackla.styrka * kvar * (0.9 + 0.1 * Math.sin(t / 83 + nr)) * (nr === l.du ? this.facklanTands() : 1);
     }
     for (; i < this.egnaFacklor.length; i++) this.egnaFacklor[i].intensity = 0;
-
-    // Skenet från den andras fackla, där den syns på avstånd.
-    while (this.skenGrupp.children.length > l.sken.length) this.skenGrupp.remove(this.skenGrupp.children[0]);
-    while (this.skenGrupp.children.length < l.sken.length) {
-      const s = new THREE.Sprite(this.skenMaterial);
-      s.scale.set(2.6, 2.6, 1);
-      this.skenGrupp.add(s);
-    }
-    l.sken.forEach(([x, y], j) => this.skenGrupp.children[j].position.set(x + 0.5, 1.4, y + 0.5));
 
     // Månljuset följer kameran, så att skuggorna är skarpa där man tittar.
     this.sol.position.copy(mitt).add(new THREE.Vector3(-6, 14, 9));
@@ -1206,92 +1161,6 @@ export class Karta3d implements Kartvy {
     }
   }
 
-  // ritaTecken ritar de ristade tecknen på murarna och i golvet, och
-  // texten för det närmaste när vandraren står inom två rutor.
-  private ritaTecken(l: Kartlage, jag: THREE.Vector3 | null) {
-    const lista = l.tecken ?? [];
-    const nyckel = lista.map((t) => `${t.x},${t.y},${t.hall},${t.typ}`).join(";");
-    if (nyckel !== this.teckenNyckel) {
-      this.teckenNyckel = nyckel;
-      this.teckenGrupp.clear();
-      for (const t of lista) {
-        const typ = l.teckenlista?.find((y) => y.id === t.typ);
-        if (!typ) continue;
-        // Pilen pekar åt hållet vandraren gick: i golvet och på en mur mot
-        // söder som på kartan, på en mur mot öster med norr åt höger.
-        const dx = t.dx ?? 0, dy = t.dy ?? 0;
-        const vinkel = t.hall === OSTER ? Math.atan2(-dx, -dy) : Math.atan2(dy, dx);
-        const m = new THREE.Mesh(geo("tecken", () => new THREE.PlaneGeometry(0.5, 0.5)), this.teckenMaterial(typ.glyf, vinkel, t.typ === "pil"));
-        if (t.hall < 0) {
-          m.rotation.x = -Math.PI / 2;
-          m.position.set(t.x + 0.5, 0.013, t.y + 0.5);
-        } else if (t.hall === SODER) {
-          m.position.set(t.x + 0.5, H * 0.45, t.y + 1.005);
-        } else {
-          m.rotation.y = Math.PI / 2;
-          m.position.set(t.x + 1.005, H * 0.45, t.y + 0.5);
-        }
-        m.userData.text = typ.text;
-        m.userData.ruta = t.hall < 0 ? [t.x, t.y] : t.hall === SODER ? [t.x, t.y + 1] : [t.x + 1, t.y];
-        this.teckenGrupp.add(m);
-      }
-    }
-    // Texten för tecknet närmast vandraren, inom två rutor.
-    let narmast: THREE.Object3D | null = null;
-    let bast = 2.6;
-    for (const m of this.teckenGrupp.children) {
-      const [x, y] = m.userData.ruta as [number, number];
-      m.visible = l.minne.harSett(x, y);
-      if (!jag) continue;
-      const d = Math.hypot(x + 0.5 - jag.x, y + 0.5 - jag.z);
-      if (d < bast) {
-        bast = d;
-        narmast = m;
-      }
-    }
-    if (!narmast) {
-      this.teckenSkylt?.remove();
-      this.teckenSkylt = null;
-      this.teckenStalle = null;
-      return;
-    }
-    if (!this.teckenSkylt) {
-      this.teckenSkylt = document.createElement("div");
-      this.teckenSkylt.className = "skylt tecken";
-      this.skyltar.append(this.teckenSkylt);
-    }
-    this.teckenSkylt.textContent = narmast.userData.text;
-    this.teckenStalle = narmast.position.clone();
-  }
-
-  // teckenMaterial är ett ristat tecken: tecknet mörkt i en ljus ring, som
-  // en ristning i sten. Pilen vrids åt hållet.
-  private teckenMaterial(glyf: string, vinkel: number, vrid: boolean): THREE.Material {
-    const k = "tecken" + glyf + (vrid ? vinkel.toFixed(2) : "");
-    let m = this.material.get(k);
-    if (m) return m;
-    const c = document.createElement("canvas");
-    c.width = c.height = 128;
-    const g = c.getContext("2d")!;
-    g.translate(64, 64);
-    g.strokeStyle = "rgba(240, 222, 180, .55)";
-    g.lineWidth = 6;
-    g.beginPath();
-    g.arc(0, 0, 54, 0, Math.PI * 2);
-    g.stroke();
-    if (vrid) g.rotate(vinkel);
-    g.fillStyle = "rgba(30, 20, 12, .9)";
-    g.font = "bold 72px Georgia, serif";
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.fillText(glyf, 0, 4);
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
-    this.material.set(k, m);
-    return m;
-  }
-
   // ritaUppsatta ritar facklorna vandrarna har satt upp, tända eller
   // utbrunna, när de har ändrats. De tända lyser som väggfacklorna.
   private ritaUppsatta(l: Kartlage) {
@@ -1311,33 +1180,6 @@ export class Karta3d implements Kartvy {
       f.visible = l.minne.harSett(u.x, u.y);
       this.uppsattGrupp.add(f);
       if (u.tand) this.uppsattaLjus.push({ p, x: u.x, y: u.y, hall: u.hall });
-    }
-  }
-
-  // ritaEldar ritar lågorna i eldstäderna som brinner, när de har ändrats.
-  // De lyser som en fackla.
-  private ritaEldar(l: Kartlage) {
-    const lista = l.eldar ?? [];
-    const nyckel = lista.map(([x, y]) => x + "," + y).join(";");
-    if (nyckel === this.eldNyckel) return;
-    this.eldNyckel = nyckel;
-    this.eldGrupp.clear();
-    this.eldLjus = [];
-    for (const [x, y] of lista) {
-      const g = new THREE.Group();
-      g.position.set(x + 0.5, 0, y + 0.5);
-      for (const [dx, dz, h] of [[0, 0, 0.42], [0.1, 0.06, 0.3], [-0.09, 0.05, 0.28], [0.02, -0.1, 0.26]]) {
-        const laga = new THREE.Mesh(geo("eldlåga" + h, () => new THREE.ConeGeometry(0.09, h, 6)), this.flamma);
-        laga.position.set(dx, 0.08 + h / 2, dz);
-        laga.userData.laga = true;
-        g.add(laga);
-      }
-      const s = new THREE.Sprite(this.skenMaterial);
-      s.scale.set(2.2, 2.2, 1);
-      s.position.set(0, 0.35, 0);
-      g.add(s);
-      this.eldGrupp.add(g);
-      this.eldLjus.push({ p: new THREE.Vector3(x + 0.5, 0.6, y + 0.5), x, y });
     }
   }
 
@@ -1425,29 +1267,6 @@ export class Karta3d implements Kartvy {
     if (a.skylt.textContent !== namn) a.skylt.textContent = namn;
   }
 
-  // ritaIrrbloss ritar irrblosset: ett blåvitt ljus som svävar och glider
-  // mellan rutorna. Svarar med var det är.
-  private ritaIrrbloss(nr: number, irr: NonNullable<Vandrarvy["irr"]>, takt: number, tps: number, t: number): THREE.Vector3 {
-    let g = this.irrbloss.get(nr);
-    if (!g) {
-      g = new THREE.Group();
-      const karna = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), this.lysande("#dff4ff"));
-      const holje = new THREE.Mesh(
-        new THREE.SphereGeometry(0.26, 12, 10),
-        new THREE.MeshBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.25, depthWrite: false }),
-      );
-      const sken = new THREE.PointLight(0x9fd8ff, 1.4, 3.5, 1.6);
-      g.add(karna, holje, sken);
-      this.scene.add(g);
-      this.irrbloss.set(nr, g);
-    }
-    const f = Math.max(0, Math.min(1, (takt - irr.steg) / tps));
-    const p = new THREE.Vector3(irr.franX + (irr.x - irr.franX) * f + 0.5, 0, irr.franY + (irr.y - irr.franY) * f + 0.5);
-    g.position.set(p.x, 0.7 + Math.sin(t / 400 + nr) * 0.08, p.z);
-    g.rotation.y = t / 900;
-    return p;
-  }
-
   private flyttaSkyltar() {
     const r = this.canvas.getBoundingClientRect();
     if (this.teckenSkylt && this.teckenStalle) {
@@ -1530,37 +1349,28 @@ function gallret(x: number, z: number, langsZ: boolean): THREE.BufferGeometry[] 
   return ut;
 }
 
-// tungaGallret är det tunga gallret (tva.go): tjocka stänger, nästan ända
-// ner, och två tvärslåar, tvärs över rutan längs z när langsZ är sant.
-function tungaGallret(x: number, z: number, langsZ: boolean): THREE.BufferGeometry[] {
-  const ut: THREE.BufferGeometry[] = [];
+// trappaNer är en trappa ner till nästa nivå (nivaer.go): ett mörkt hål i
+// golvet, med steg som går ner i det, bort från kameran.
+function trappaNer(x: number, z: number, sten: THREE.Material): THREE.Group {
+  const g = new THREE.Group();
+  const hal = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.86), new THREE.MeshBasicMaterial({ color: 0x050405 }));
+  hal.rotation.x = -Math.PI / 2;
+  hal.position.set(x + 0.5, 0.012, z + 0.5);
+  g.add(hal);
   for (let i = 0; i < 4; i++) {
-    const g = new THREE.BoxGeometry(0.11, H * 1.15, 0.11);
-    const t = 0.14 + i * 0.24;
-    g.translate(langsZ ? x + 0.5 : x + t, (H * 1.15) / 2, langsZ ? z + t : z + 0.5);
-    ut.push(g);
+    const steg = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.06, 0.18), sten);
+    steg.position.set(x + 0.5, -0.04 - i * 0.12, z + 0.82 - i * 0.2);
+    steg.receiveShadow = true;
+    g.add(steg);
   }
-  for (const h of [0.35, 0.9]) {
-    const tvar = new THREE.BoxGeometry(langsZ ? 0.14 : 1, 0.1, langsZ ? 1 : 0.14);
-    tvar.translate(x + 0.5, H * h, z + 0.5);
-    ut.push(tvar);
+  // En låg kant runt hålet, så att det syns mot golvet.
+  for (const [dx, dz, bx, bz] of [[0.5, 0.05, 0.96, 0.08], [0.5, 0.95, 0.96, 0.08], [0.05, 0.5, 0.08, 0.96], [0.95, 0.5, 0.08, 0.96]]) {
+    const k = new THREE.Mesh(new THREE.BoxGeometry(bx, 0.06, bz), sten);
+    k.position.set(x + dx, 0.03, z + dz);
+    k.castShadow = k.receiveShadow = true;
+    g.add(k);
   }
-  return ut;
-}
-
-// regeln är bommen och låset på ett galler (tva.go), på den sida som kan
-// öppna det: sida 0 är norr eller väster. vast är sant för ett galler i en
-// kant i väster, där sidorna är väster och öster.
-function regeln(x: number, z: number, vast: boolean, sida: number): THREE.BufferGeometry[] {
-  const ut: THREE.BufferGeometry[] = [];
-  const ut0 = sida === 0 ? -0.08 : 1.08;
-  const bom = new THREE.BoxGeometry(vast ? 0.06 : 0.9, 0.08, vast ? 0.9 : 0.06);
-  bom.translate(vast ? x + ut0 : x + 0.5, H * 0.5, vast ? z + 0.5 : z + ut0);
-  ut.push(bom);
-  const las = new THREE.BoxGeometry(0.16, 0.18, 0.16);
-  las.translate(vast ? x + ut0 : x + 0.5, H * 0.5, vast ? z + 0.5 : z + ut0);
-  ut.push(las);
-  return ut;
+  return g;
 }
 
 // trappa är trappan upp vid ingången: steg som stiger bort från kameran,

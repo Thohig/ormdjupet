@@ -42,13 +42,10 @@
       "legoknekt",
       "tjuv",
       "magiker",
-      "fotspar",
       "uppsatt",
       "tecken",
       "ljud",
-      "viskning",
       "motet",
-      "fick_fackla",
       "laderhuva",
       "jarnhjalm",
       "benamulett",
@@ -70,40 +67,22 @@
       "fackelskold",
       "ugglemask",
       "klatterkrok",
-      "kristallsplitter",
       "manstenen",
       "djupjarn",
       "sovande_ringen",
       "viskande_kronan",
       "blyhandsken",
-      "halva_medaljongen",
-      "tvillinglyktan",
       "lakedryck",
       "ugglebrygd",
       "tystnaden",
       "svampbrygd",
       "fackelolja",
       "bitter_rot",
-      "skalen",
-      "spak",
-      "sluss",
-      "eldskal",
-      "brunn",
       "spegel",
       "laga",
-      "lagbararen",
-      "irrbloss",
-      "vackt",
       "danet",
       "schaktet",
-      "gryningen",
-      "tunga_gallret",
-      "dubbla_spakar",
-      "skattkammare",
-      "tvillingkista",
-      "regel",
-      "lakning",
-      "lagerelden"
+      "gryningen"
     ],
     "kort": {
       "fackla_tagen": {
@@ -122,10 +101,6 @@
         "slag": "facklan",
         "bild": "slocknad"
       },
-      "laga": { "slag": "doden", "bild": "lagbararen" },
-      "laga_dod": { "slag": "doden", "bild": "irrbloss" },
-      "laga_slocknar": { "slag": "doden", "bild": "laga" },
-      "vackt": { "slag": "doden", "bild": "vackt", "stor": true },
       "doden": {
         "slag": "doden",
         "bild": "dod",
@@ -143,10 +118,6 @@
         "slag": "guldet",
         "bild": "packning"
       },
-      "fick_fackla": {
-        "slag": "facklan",
-        "bild": "fick_fackla"
-      },
       "uppe": {
         "slag": "uppe",
         "bild": "ut",
@@ -160,81 +131,19 @@
         "slag": "uppe",
         "bild": "ut"
       },
-      "motet": {
-        "slag": "motet",
-        "bild": "motet",
-        "stor": true
-      },
-      "fotspar": {
-        "slag": "sparen",
-        "bild": "fotspar"
-      },
       "uppsatt": {
         "slag": "facklan",
         "bild": "uppsatt"
-      },
-      "tecken": {
-        "slag": "sparen",
-        "bild": "tecken"
-      },
-      "ljud": {
-        "slag": "sparen",
-        "bild": "ljud"
-      },
-      "viskning": {
-        "slag": "sparen",
-        "bild": "viskning"
       },
       "danet": {
         "slag": "natten",
         "bild": "danet",
         "stor": true
       },
-      "tillsammans": {
-        "slag": "motet",
-        "bild": "schaktet",
-        "stor": true
-      },
       "gryningen": {
         "slag": "natten",
         "bild": "gryningen",
         "stor": true
-      },
-      "tunga_gallret": {
-        "slag": "guldet",
-        "bild": "tunga_gallret"
-      },
-      "spaken": {
-        "slag": "sparen",
-        "bild": "dubbla_spakar"
-      },
-      "skattkammaren": {
-        "slag": "guldet",
-        "bild": "skattkammare"
-      },
-      "tvillingkistan": {
-        "slag": "guldet",
-        "bild": "tvillingkista"
-      },
-      "regeln": {
-        "slag": "sparen",
-        "bild": "regel"
-      },
-      "lakte": {
-        "slag": "gavan",
-        "bild": "lakning"
-      },
-      "lakt": {
-        "slag": "gavan",
-        "bild": "lakning"
-      },
-      "lagerelden": {
-        "slag": "motet",
-        "bild": "lagerelden"
-      },
-      "varmen": {
-        "slag": "motet",
-        "bild": "motet"
       }
     }
   }

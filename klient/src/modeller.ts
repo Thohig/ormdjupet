@@ -521,7 +521,6 @@ function fastPa(kropp: THREE.Group, id: string, bredd = 0): void {
   }
 }
 
-
 // ---- Varelserna ----
 
 // ut ger ett mjukt slut på en rörelse: f från 0 till 1.
@@ -543,52 +542,8 @@ export function varelse(typ: string, farg?: string): Figur | null {
       return gallgast(farg);
     case "benvaktare":
       return benvaktare(farg);
-    case "lagbararen":
-      return lagbararen(farg);
   }
   return null;
-}
-
-// Lågbäraren (docs/vackelsen.md): något krumt och mörkt som bär en låga
-// som inte är dess egen, framför sig i båda händerna.
-function lagbararen(farg?: string): Figur {
-  const g = new THREE.Group();
-  const kropp = new THREE.Group();
-  g.add(kropp);
-  const mork = lam(farg || 0x2a2420);
-  const rygg = del(geo("bararrygg", () => new THREE.SphereGeometry(0.34, 9, 7)), mork, 0, 0.55, -0.05);
-  rygg.scale.set(0.9, 1.1, 0.8);
-  kropp.add(rygg);
-  kropp.add(del(geo("bararhuvud", () => new THREE.SphereGeometry(0.16, 8, 6)), mork, 0, 0.78, 0.22));
-  [-1, 1].forEach((s) => kropp.add(new THREE.Mesh(geo("bararoga", () => new THREE.SphereGeometry(0.03, 6, 4)), lysande(0xe8a83a)).translateX(s * 0.06).translateY(0.8).translateZ(0.36)));
-  const armar = [-1, 1].map((s) => {
-    const a = del(hangande("bararm", 0.05, 0.035, 0.45, 5), mork, s * 0.18, 0.62, 0.15);
-    a.rotation.x = -1.1;
-    kropp.add(a);
-    return a;
-  });
-  [-1, 1].forEach((s) => kropp.add(del(hangande("bararben", 0.06, 0.045, 0.4, 5), mork, s * 0.14, 0.4, 0)));
-  const laga = new THREE.Group();
-  laga.add(new THREE.Mesh(geo("bararlaga", () => new THREE.ConeGeometry(0.09, 0.26, 7)), lysande(0xffc060)));
-  laga.add(new THREE.PointLight(0xffb050, 0.9, 2.5, 1.6));
-  laga.position.set(0, 0.62, 0.5);
-  kropp.add(laga);
-  return {
-    grupp: g,
-    steg(t, gar) {
-      const fart = gar ? 90 : 300;
-      kropp.position.y = Math.abs(Math.sin(t / fart)) * 0.04;
-      armar.forEach((a, i) => (a.rotation.x = -1.1 + Math.sin(t / fart + i) * 0.08));
-      laga.scale.setScalar(0.9 + Math.sin(t / 120) * 0.12);
-    },
-    // Den faller ihop, och lågan blir kvar en stund.
-    dor(f) {
-      const e = ut(f);
-      kropp.rotation.x = e * 1.3;
-      kropp.position.y = -e * 0.25;
-      laga.visible = e < 0.6;
-    },
-  };
 }
 
 // Blekkryparen: något blekt och mångbent, utan ögon.

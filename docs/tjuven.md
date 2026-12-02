@@ -45,7 +45,8 @@ eftersom klasskortets text ändras.
 
 ## Byggt
 
-Båda är byggda (`undanflykt` 3 sekunder och `ryggstot` 2 liv), eftersom
+Båda är byggda (`undanflykt` 3 sekunder och `ryggstot` 2 liv, 3 sedan
+2026-12-03, [ensam.md](ensam.md)), eftersom
 bara de tillsammans gjorde att Tjuven dog ungefär lika ofta som Magikern
 med båda fröna. Andelen som dog, med `-simulera 120 -ai 2` (Sällan,
 Ibland, Ofta):

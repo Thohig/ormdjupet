@@ -576,26 +576,18 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	return slut
 }
 
+// Handelse tar hand om det som händer med platsen. Spelet är för en
+// (docs/ensam.md): att sidan försvinner och kommer tillbaka, som vid en
+// omladdning, står inte i journalen, eftersom det bara gäller en själv.
 func (l *lobby) Handelse(_ *grund.Kvall, h grund.Handelse) {
-	namn := h.Plats.Namn
 	switch h.Typ {
-	case grund.HandelseNy:
-		l.logga("logg_ny", "namn", namn)
 	case grund.HandelseBort:
 		delete(l.redo, h.Plats.Nr)
 		delete(l.klass, h.Plats.Nr)
-		l.logga("logg_bort", "namn", namn)
 	case grund.HandelseBorta:
 		delete(l.redo, h.Plats.Nr)
-		l.logga("logg_borta", "namn", namn)
-	case grund.HandelseTillbaka:
-		l.logga("logg_tillbaka", "namn", namn)
-	case grund.HandelseOvertagen:
-		l.logga("logg_overtagen", "namn", namn)
-	case grund.HandelseAterfick:
-		l.logga("logg_aterfick", "namn", namn)
 	case grund.HandelseAnnanFlik:
-		l.logga("logg_annanflik", "namn", namn)
+		l.logga("logg_annanflik", "namn", h.Plats.Namn)
 	}
 }
 

@@ -28,6 +28,7 @@ func main() {
 	kontrollera := flag.Bool("kontrollera", false, "kontrollera datafilerna och avsluta")
 	oppna := flag.Bool("oppna", false, "öppna spelet i webbläsaren när servern har startat")
 	karta := flag.String("karta", "", "rita djupet runt ingångarna för fröet (-fro) som en PNG i filen och avsluta")
+	strid := flag.Int("strid", 0, "låt varje klass möta varje varelse så många gånger och skriv hur det gick, och avsluta")
 	sim := flag.Int("simulera", 0, "bygg djupet för så många frön från -fro och skriv hur det blev")
 	mote := flag.String("mote", "ibland", "mötesläget för -karta och -simulera: sallan, ibland eller ofta")
 	rader := flag.Int("rader", 6, "chunkrader åt varje håll från ingångarna för -karta och -simulera")
@@ -51,6 +52,10 @@ func main() {
 		return
 	}
 
+	if *strid > 0 {
+		simuleraStrid(d, *strid, max(1, *fro), os.Stdout)
+		return
+	}
 	if *karta != "" || *sim > 0 {
 		if !slices.Contains(moteslagen, *mote) {
 			log.Fatalf("mötesläget ska vara ett av %v", moteslagen)
@@ -61,6 +66,7 @@ func main() {
 		}
 		if *sim > 0 {
 			simuleraDjupet(&d.Djupet, &d.Platser, &d.Rummen, *mote, *sim, f, *rader, os.Stdout)
+			simuleraNivaer(d, *sim, f, os.Stdout)
 			return
 		}
 		fil, err := os.Create(*karta)

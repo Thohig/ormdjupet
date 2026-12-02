@@ -34,7 +34,7 @@ func TestTrapporna(t *testing.T) {
 			t.Fatalf("frö %d: chunken under trappan ner är ingen trappa upp", fro)
 		}
 		ner, upp := dj.mitten(c[0], c[1]), dj.mitten(under[0], under[1])
-		if dj.Ruta(ner[0], ner[1]) != rutaTrappa || dj.Ruta(upp[0], upp[1]) != rutaTrappa {
+		if dj.Ruta(ner[0], ner[1]) != rutaNer || dj.Ruta(upp[0], upp[1]) != rutaTrappa {
 			t.Fatalf("frö %d: trapporna står inte mitt i rummen", fro)
 		}
 		if !dj.nerVid(ner[0], ner[1]) || dj.uppgangVid(upp[0], upp[1]) != uppgangNiva || dj.uppgangVid(ner[0], ner[1]) != "" {

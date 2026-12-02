@@ -22,7 +22,7 @@ const PPR = 8;
 
 // golv är det öppna, där murarnas streck slutar: golvet, vattnet och
 // klyftorna.
-const golv = (t: string) => t === "." || t === "<" || t === "~" || t === "w" || t === "_";
+const golv = (t: string) => t === "." || t === "<" || t === ">" || t === "~" || t === "w" || t === "_";
 
 // hash ger ett tal 0–1 från läget, så att samma mur darrar likadant varje
 // gång.
@@ -244,7 +244,7 @@ export class Pergamentet {
     const har = this.bilder.get(k);
     if (har && har.version === version) return har.canvas;
     const canvas = har?.canvas ?? document.createElement("canvas");
-    ritaBlack(canvas, c, n, l.minne, l.andra !== undefined ? platsfarg(l.andra) : F.black);
+    ritaBlack(canvas, c, n, l.minne);
     this.bilder.set(k, { canvas, version });
     return canvas;
   }
@@ -378,26 +378,6 @@ export class Pergamentet {
       c.fill();
     }
 
-    // Var man senast såg den andra, med hur länge sedan.
-    const s = l.senast;
-    if (s && !l.vandrare.some((v) => v.nr === s.nr && v.nr !== l.du && !v.uppe && !v.dod)) {
-      const [sx, sy] = skarm(s.x + 0.5, s.y + 0.5);
-      c.strokeStyle = platsfarg(s.nr);
-      c.lineWidth = 2;
-      c.setLineDash([3, 3]);
-      c.beginPath();
-      c.arc(sx, sy, Math.max(5, r * 0.45), 0, Math.PI * 2);
-      c.stroke();
-      c.setLineDash([]);
-      const sek = Math.max(0, Math.round(((l.takt - s.takt) * l.taktMs) / 1000));
-      const namn = l.namn.get(s.nr) ?? "";
-      const text = sek < 60 ? t("senast_sekunder", { namn, n: sek }) : t("senast_minuter", { namn, n: Math.floor(sek / 60) });
-      c.font = "italic 13px Georgia, serif";
-      c.textAlign = "center";
-      c.textBaseline = "top";
-      c.fillStyle = F.black;
-      c.fillText(text, sx, sy + Math.max(7, r * 0.6));
-    }
 
     // Nålarna.
     for (const n of l.nalar ?? []) {
@@ -462,34 +442,27 @@ export function ritaPapper(w: number, h: number): HTMLCanvasElement {
 }
 
 
-// Bläckminne är det ritaBlack behöver av ett minne: det man har sett, det
-// man har ritat av och rutorna.
+// Bläckminne är det ritaBlack behöver av ett minne: det man har sett och
+// rutorna.
 export type Blackminne = {
   harSett(x: number, y: number): boolean;
-  harAvritat(x: number, y: number): boolean;
   ruta(x: number, y: number): string;
 };
 
 // ritaBlack ritar chunkens bläck i canvasen: golvet som en svag lavering,
-// murarna som darriga streck (i bläck där man har sett, i andra-färgen där
-// man har ritat av), de stängda portarna och trapporna. Pergamentet och
-// krönikan ritar med den.
-export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: Blackminne, andra: string) {
+// murarna som darriga streck, de stängda portarna och trapporna.
+// Pergamentet och krönikan ritar med den.
+export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: Blackminne) {
   canvas.width = canvas.height = n * PPR;
   const g = canvas.getContext("2d")!;
   g.clearRect(0, 0, canvas.width, canvas.height);
   const ox = c.cx * n, oy = c.cy * n;
-  // Golvet som en svag lavering, och det man har ritat av från den andra
-  // blekare.
-  const avritat = (x: number, y: number) => !m.harSett(x, y) && m.harAvritat(x, y);
+  // Golvet som en svag lavering.
   g.fillStyle = F.golv;
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {
-      const sett = m.harSett(ox + x, oy + y);
-      if (!sett && !m.harAvritat(ox + x, oy + y)) continue;
-      const t = c.rutor[y * n + x];
-      g.globalAlpha = sett ? 1 : 0.55;
-      if (golv(t)) g.fillRect(x * PPR, y * PPR, PPR, PPR);
+      if (!m.harSett(ox + x, oy + y)) continue;
+      if (golv(c.rutor[y * n + x])) g.fillRect(x * PPR, y * PPR, PPR, PPR);
     }
   }
   // Vattnet som en blå lavering ovanpå, tätare där det är djupt.
@@ -498,9 +471,8 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
     for (let x = 0; x < n; x++) {
       const t = c.rutor[y * n + x];
       if (t !== "~" && t !== "w") continue;
-      const sett = m.harSett(ox + x, oy + y);
-      if (!sett && !m.harAvritat(ox + x, oy + y)) continue;
-      g.globalAlpha = (t === "w" ? 0.9 : 0.55) * (sett ? 1 : 0.55);
+      if (!m.harSett(ox + x, oy + y)) continue;
+      g.globalAlpha = t === "w" ? 0.9 : 0.55;
       g.fillRect(x * PPR, y * PPR, PPR, PPR);
     }
   }
@@ -511,7 +483,7 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
   g.beginPath();
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {
-      if (c.rutor[y * n + x] !== "_" || (!m.harSett(ox + x, oy + y) && !m.harAvritat(ox + x, oy + y))) continue;
+      if (c.rutor[y * n + x] !== "_" || !m.harSett(ox + x, oy + y)) continue;
       const px = x * PPR, py = y * PPR;
       for (let i = 0; i <= PPR; i += 2) {
         g.moveTo(px + i, py);
@@ -522,12 +494,11 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
     }
   }
   g.stroke();
-  // Murarna som darriga streck där golv möter något annat, i bläck där
-  // man har sett och i den andras färg där man har ritat av.
+  // Murarna som darriga streck där golv möter något annat.
   g.lineWidth = 1.3;
   g.lineCap = "round";
-  for (const egen of [true, false]) {
-    g.strokeStyle = egen ? F.black : andra;
+  {
+    g.strokeStyle = F.black;
     g.beginPath();
     const streck = (x0: number, y0: number, x1: number, y1: number) => {
       const d = P.darr * PPR;
@@ -539,7 +510,7 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
     for (let y = 0; y < n; y++) {
       for (let x = 0; x < n; x++) {
         const gx = ox + x, gy = oy + y;
-        if ((egen ? !m.harSett(gx, gy) : !avritat(gx, gy)) || !golv(c.rutor[y * n + x])) continue;
+        if (!m.harSett(gx, gy) || !golv(c.rutor[y * n + x])) continue;
         const px = x * PPR, py = y * PPR;
         if (!golv(m.ruta(gx, gy - 1))) streck(px, py, px + PPR, py);
         if (!golv(m.ruta(gx, gy + 1))) streck(px, py + PPR, px + PPR, py + PPR);
@@ -564,7 +535,7 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
           g.lineTo(px + i * 3 + 3, py);
         }
         g.stroke();
-      } else if (t === "=" || t === "+") {
+      } else if (t === "=") {
         g.strokeStyle = F.galler;
         g.lineWidth = 1.2;
         g.beginPath();
@@ -573,6 +544,10 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
           g.lineTo(px + i * 2, py + PPR - 1);
         }
         g.stroke();
+      } else if (t === ">") {
+        // En trappa ner (nivaer.go): en fylld ruta med en pil nedåt.
+        g.fillStyle = F.black;
+        g.fillRect(px + 1, py + 1, PPR - 2, PPR - 2);
       } else if (t === "<") {
         g.strokeStyle = F.black;
         g.lineWidth = 1;
@@ -585,14 +560,14 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
       }
     }
   }
-  // Platsens namn i bläck, när man har sett någon del av den eller ritat
-  // av den från den andra (docs/miljoerna-c.md).
+  // Platsens namn i bläck, när man har sett någon del av den
+  // (docs/miljoerna-c.md).
   const p = c.plats;
   if (p) {
     let sedd = false;
     for (let y = p.y; y < p.y + p.h && !sedd; y++) {
       for (let x = p.x; x < p.x + p.w && !sedd; x++) {
-        sedd = m.harSett(ox + x, oy + y) || m.harAvritat(ox + x, oy + y);
+        sedd = m.harSett(ox + x, oy + y);
       }
     }
     if (sedd) {

@@ -28,14 +28,6 @@ const I: Record<string, string> = {
   tand: `${skaft(42, 42, 46)}<path d="M42 36q-8 -8 0 -16"/><path d="M68 18l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="${LAGA}" stroke="none"/>`,
   // Lägga en fackla på golvet.
   lagg: `<path d="M12 84h76"/><path d="M24 72l44 -10" /><path d="M66 56l12 -2 2 8 -12 2z" fill="currentColor"/>${laga(84, 58, 18)}`,
-  // Läka den andra: två händer, och ett hjärta som går från den ena till
-  // den andra.
-  laka: `<path d="M10 84l16 -16q6 -6 14 -2l12 6"/><path d="M90 84l-16 -16q-6 -6 -14 -2l-12 6"/>` +
-    `<path d="M50 50q-14 -10 -14 -20q0 -10 9 -10q5 0 5 6q0 -6 5 -6q9 0 9 10q0 10 -14 20z" fill="#c0392b" stroke="none"/>`,
-  // Lägga en fackla i eldstaden: en ring av stenar och en låga.
-  elda: `<ellipse cx="50" cy="74" rx="34" ry="12"/><path d="M30 70l40 -6M34 62l34 8" stroke-width="5"/>${laga(50, 60, 34)}`,
-  // Rista ett tecken: en mejsel och ett ristat tecken.
-  rista: `<path d="M18 82l14 -30 14 30"/><path d="M22 72h20"/><path d="M58 64l26 -40"/><path d="M52 74l8 -12 6 4 -8 12z" fill="currentColor"/>`,
   // Gå upp: en trappa och en pil uppåt.
   upp: `<path d="M14 86h18v-16h18v-16h18v-16h18"/><path d="M30 46V14M20 24l10 -10 10 10"/>`,
   // En trappa ner, med en pil ner.

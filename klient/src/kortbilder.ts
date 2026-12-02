@@ -220,12 +220,6 @@ B.magiker = () => `${ljus}
 <path d="M14 70q28 -8 56 0q-28 10 -56 0z" fill="#2e2e58" stroke="${BLAECK}" stroke-width="1.2"/>
 ${[[34, 48], [44, 36], [48, 58]].map(([x, y]: number[]) => `<path d="M${x} ${y - 3}l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1z" fill="${GULD}"/>`).join("")}`;
 
-// Fotspår: avtryck i den andras färg som går över golvet och bleknar.
-const fot = (x: number, y: number, v: number, o: number) =>
-  `<ellipse cx="${x}" cy="${y}" rx="4" ry="7" fill="#3a5a8a" opacity="${o}" transform="rotate(${v} ${x} ${y})"/>`;
-B.fotspar = () => `${golv(60)}
-${[0, 1, 2, 3, 4, 5].map((i: number) => fot(18 + i * 13, 82 - i * 9 + (i % 2) * 6, 55, 0.25 + i * 0.13)).join("")}`;
-
 // En fackla på muren, som någon har satt upp: lågan, och ljuset på golvet.
 B.uppsatt = () => `${vagg(6, 70)}
 <ellipse cx="50" cy="82" rx="40" ry="10" fill="#e8a83a" opacity="0.25"/>
@@ -245,13 +239,6 @@ B.ljud = () => `${vagg()}
 <path d="M44 6h12v88H44z" fill="${MORK_STEN}" opacity="0.6"/>
 ${[8, 16, 24, 32].map((r: number, i: number) => `<path d="M${30 - r * 0.2} ${50 - r}q${-r * 0.8} ${r} 0 ${r * 2}" fill="none" stroke="${BRUN}" stroke-width="${2.4 - i * 0.4}" opacity="${0.9 - i * 0.18}"/>`).join("")}
 ${[8, 16, 24].map((r: number, i: number) => `<path d="M${70 + r * 0.2} ${50 - r}q${r * 0.8} ${r} 0 ${r * 2}" fill="none" stroke="${BRUN}" stroke-width="${2 - i * 0.4}" opacity="${0.5 - i * 0.12}"/>`).join("")}`;
-
-// Viskningen: en död vandrares packning, och ord som stiger som rök.
-B.viskning = () => `${golv(82)}
-<path d="M28 80q-2 -16 4 -22h36q6 6 4 22z" fill="${BRUN}" stroke="${BLAECK}" stroke-width="1.2"/>
-<path d="M34 58q16 -12 32 0" fill="none" stroke="${BLAECK}" stroke-width="2"/>
-<path d="M50 50q-8 -8 0 -16t0 -16M58 46q6 -6 0 -12" fill="none" stroke="#b8b0a0" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
-${[[38, 24], [64, 20], [46, 12]].map(([x, y]: number[]) => `<path d="M${x} ${y}h6" stroke="#b8b0a0" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>`).join("")}`;
 
 // Mötet: två facklor som möts, och ljuset mellan dem.
 B.motet = () => `${golv(84)}
@@ -280,12 +267,6 @@ B.gryningen = () => `<rect x="4" y="4" width="92" height="92" rx="6" fill="#120d
 <circle cx="50" cy="16" r="20" fill="#f2c4a0" opacity="0.18"/>
 ${[0, 1, 2, 3, 4].map((i: number) => `<rect x="${30 + i * 4}" y="${84 - i * 10}" width="${40 - i * 8}" height="6" fill="${MORK_STEN}" opacity="${0.9 - i * 0.15}"/>`).join("")}
 <path d="M47 94v-8h6v8" fill="#2a2018"/>`;
-
-// Att få en fackla: en hand som räcker fram en fackla.
-B.fick_fackla = () => `${ljus}
-<path d="M22 70l40 -30" stroke="${BRUN}" stroke-width="5" stroke-linecap="round"/>
-${laga(64, 40, 18)}
-<path d="M10 76q10 -4 18 -10l8 -2q4 0 4 4l-6 4 8 0q4 2 0 6l-14 4q-10 2 -18 0z" fill="#c8a07a" stroke="${BLAECK}" stroke-width="1"/>`;
 
 // Föremålen (docs/foremalen.md): var och ett på en fläck ljus, som på ett
 // bord, så att de syns också i ryggsäcken.
@@ -398,11 +379,6 @@ B.klatterkrok = () => `${ljus}
 <path d="M50 46q-16 0 -16 -14M50 46q16 0 16 -14M50 46v8" stroke="${JARN}" stroke-width="4" fill="none" stroke-linecap="round"/>
 <path d="M50 54q-14 10 0 18t0 18" stroke="#a08a5a" stroke-width="3" fill="none"/>`;
 
-B.kristallsplitter = () => `${ljus}
-<path d="M50 22l12 26 -12 34 -12 -34z" fill="#8fd0ff" stroke="#4d5a6e" stroke-width="1.6"/>
-<path d="M50 22l4 26 -4 34" stroke="#e8f6ff" stroke-width="1.4" fill="none"/>
-<path d="M70 38q6 6 0 12M76 34q10 10 0 20" stroke="#8fd0ff" stroke-width="2" fill="none" opacity="0.8"/>`;
-
 B.manstenen = () => `${ljus}
 <ellipse cx="50" cy="62" rx="18" ry="12" fill="none" stroke="#9a958c" stroke-width="6"/>
 <circle cx="50" cy="46" r="11" fill="#dfe6f0" stroke="#7a8494" stroke-width="2"/>
@@ -427,17 +403,6 @@ B.blyhandsken = () => `${ljus}
 <path d="M34 80V46q0 -6 5 -6v-12q0 -4 4 -4t4 4v-4q0 -4 4 -4t4 4v4q0 -4 4 -4t4 4v28q4 -6 8 -2l-8 16v10z" fill="#6c7078" stroke="${BLAECK}" stroke-width="1.6"/>
 <path d="M34 80h32" stroke="${BLAECK}" stroke-width="3"/>`;
 
-B.halva_medaljongen = () => `${ljus}
-<path d="M50 30a20 20 0 0 0 0 40l4 -8 -6 -6 6 -6 -6 -6 6 -6z" fill="#c8ccd4" stroke="${BLAECK}" stroke-width="1.6"/>
-<path d="M50 30q-6 -10 0 -12" stroke="#9a958c" stroke-width="2" fill="none"/>
-<path d="M42 44q-4 6 0 12" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.7"/>`;
-
-B.tvillinglyktan = () => `${ljus}
-<path d="M42 22q8 -8 16 0" fill="none" stroke="${JARN}" stroke-width="2"/>
-<rect x="36" y="30" width="28" height="40" rx="3" fill="#f0d080" opacity="0.5" stroke="${JARN}" stroke-width="2"/>
-${laga(44, 62, 16)}${laga(56, 62, 16)}
-<path d="M34 70h32v8H34z" fill="${JARN}" stroke="${BLAECK}" stroke-width="1"/>`;
-
 // En flaska med en färg, för dryckerna.
 const flaska = (farg: string, extra = "") => `${ljus}
 <path d="M44 22h12v14q14 8 14 26q0 20 -20 20t-20 -20q0 -18 14 -26z" fill="${farg}" opacity="0.85" stroke="${BLAECK}" stroke-width="1.6"/>
@@ -456,35 +421,7 @@ ${laga(50, 22, 10)}`;
 B.bitter_rot = () => `${ljus}
 <path d="M50 22q-8 20 0 34t-6 30M50 40q12 6 18 20M50 50q-14 4 -20 16" stroke="#6a4a2a" stroke-width="5" fill="none" stroke-linecap="round"/>
 <path d="M46 22q4 -8 10 -4" stroke="${GRON}" stroke-width="4" fill="none"/>`;
-B.skalen = () => `${ljus}
-<path d="M46 18h8v12q10 6 10 20v30H36V50q0 -14 10 -20z" fill="#4a1a2a" stroke="${BLAECK}" stroke-width="1.6"/>
-${[22, 70].map((x: number) => `<path d="M${x} 58h12l-2 12h-8z" fill="#b8a890" stroke="${BLAECK}" stroke-width="1.2"/><path d="M${x + 6} 70v8M${x + 2} 80h8" stroke="#b8a890" stroke-width="2"/>`).join("")}`;
-
 // --- Delade händelser (docs/delade.md) och väckelsen (docs/vackelsen.md) ---
-
-B.spak = () => `${vagg()}${golv()}
-<rect x="34" y="66" width="32" height="12" rx="2" fill="${JARN}" stroke="${BLAECK}" stroke-width="1.4"/>
-<path d="M50 70L66 30" stroke="${BRUN}" stroke-width="5" stroke-linecap="round"/>
-<circle cx="67" cy="28" r="5" fill="${JARN}"/>
-<path d="M20 40h8M20 48h8M20 56h8" stroke="${JARN}" stroke-width="2" opacity="0.6"/>`;
-
-B.sluss = () => `${vagg(6, 50)}
-<path d="M6 58h88v36H6z" fill="#3a5a6a" opacity="0.7"/>
-<rect x="38" y="20" width="24" height="44" fill="${BRUN}" stroke="${BLAECK}" stroke-width="1.6"/>
-<path d="M50 20V8M42 8h16" stroke="${JARN}" stroke-width="3"/>
-<path d="M16 72q10 -6 20 0t20 0t20 0" stroke="#8fc0d0" stroke-width="2" fill="none"/>`;
-
-B.eldskal = () => `${vagg()}${golv()}
-<path d="M30 58h40l-6 14H36z" fill="${JARN}" stroke="${BLAECK}" stroke-width="1.4"/>
-<path d="M44 72l-4 12M56 72l4 12" stroke="${JARN}" stroke-width="3"/>
-<circle cx="50" cy="40" r="22" fill="#e8a83a" opacity="0.18"/>
-${laga(42, 58, 22)}${laga(56, 58, 26)}`;
-
-B.brunn = () => `${golv(70)}
-<ellipse cx="50" cy="44" rx="28" ry="10" fill="#140e09" stroke="${STEN}" stroke-width="5"/>
-<path d="M22 44v26q28 14 56 0V44" fill="${MORK_STEN}" opacity="0.8"/>
-<path d="M28 44V14h44v30" stroke="${BRUN}" stroke-width="4" fill="none"/>
-<path d="M50 14v22" stroke="#a08a5a" stroke-width="1.6"/>`;
 
 B.spegel = () => `${vagg()}
 <ellipse cx="50" cy="48" rx="20" ry="28" fill="#c8d8e0" stroke="#7a5a2a" stroke-width="5"/>
@@ -497,78 +434,7 @@ B.laga = () => `<rect x="0" y="0" width="100" height="100" fill="#1a120c" opacit
 ${laga(50, 70, 40)}
 <path d="M50 30q-6 10 0 16" stroke="#8fd0ff" stroke-width="2" fill="none" opacity="0.8"/>`;
 
-B.lagbararen = () => `${golv()}
-<path d="M30 80q-4 -30 20 -46q24 16 20 46z" fill="#2a2420" stroke="${BLAECK}" stroke-width="1.6"/>
-<circle cx="44" cy="46" r="3" fill="#e8a83a"/><circle cx="56" cy="46" r="3" fill="#e8a83a"/>
-<path d="M68 56l10 -10" stroke="${BLAECK}" stroke-width="3"/>
-${laga(80, 46, 16)}`;
-
-B.irrbloss = () => `<circle cx="50" cy="50" r="34" fill="#8fd0ff" opacity="0.12"/>
-<circle cx="50" cy="50" r="18" fill="#bfe6ff" opacity="0.35"/>
-<circle cx="50" cy="50" r="8" fill="#ffffff" opacity="0.9"/>
-<path d="M50 58q-10 14 -4 26M50 58q8 12 14 20" stroke="#bfe6ff" stroke-width="2" fill="none" opacity="0.6"/>`;
-
-B.vackt = () => `${golv()}
-<path d="M34 80l8 -34h16l8 34" fill="${BRUN}" opacity="0.5"/>
-<circle cx="50" cy="38" r="9" fill="${BRUN}" opacity="0.6"/>
-<circle cx="50" cy="44" r="30" fill="#e8a83a" opacity="0.15"/>
-${laga(64, 58, 20)}`;
-
 // --- Det som kräver två (tva.go, docs/motet.md) ---
-
-// Ett tungt galler i ett valv, lyft, och en platta i golvet framför.
-B.tunga_gallret = () => `${vagg()}
-<path d="M26 84V36a24 24 0 0 1 48 0v48z" fill="#1e1610"/>
-${[33, 43, 53, 63].map((x: number) => `<rect x="${x}" y="10" width="5" height="40" fill="${JARN}" stroke="${BLAECK}" stroke-width="0.8"/>`).join("")}
-<rect x="28" y="22" width="44" height="5" fill="${JARN}" stroke="${BLAECK}" stroke-width="0.8"/><rect x="28" y="42" width="44" height="5" fill="${JARN}" stroke="${BLAECK}" stroke-width="0.8"/>
-<path d="M30 92l8 -8h24l8 8z" fill="${MORK_STEN}" stroke="${BLAECK}" stroke-width="1.2"/>
-<path d="M76 30q8 20 -6 60" stroke="${BLAECK}" stroke-width="1.6" stroke-dasharray="3 2" fill="none"/>`;
-
-// Två spakar på var sin sida av en vägg, med kedjor in i den.
-B.dubbla_spakar = () => `${golv()}
-<rect x="44" y="10" width="12" height="78" fill="${STEN}" stroke="${BLAECK}" stroke-width="1.2"/>
-${[18, 66].map((x: number) => `<rect x="${x}" y="68" width="16" height="10" rx="2" fill="${JARN}" stroke="${BLAECK}" stroke-width="1.2"/>`).join("")}
-<path d="M26 70L18 40M74 70L82 40" stroke="${BRUN}" stroke-width="4" stroke-linecap="round"/>
-<circle cx="18" cy="38" r="4" fill="${ROD}"/><circle cx="82" cy="38" r="4" fill="${ROD}"/>
-<path d="M34 72h10M56 72h10" stroke="${JARN}" stroke-width="2" stroke-dasharray="3 2"/>`;
-
-// En kammare med två kistor och guld.
-B.skattkammare = () => `${vagg()}${golv(80)}
-${[22, 56].map((x: number) => `<rect x="${x}" y="52" width="24" height="18" rx="2" fill="${BRUN}" stroke="${BLAECK}" stroke-width="1.4"/><path d="M${x} 52q12 -12 24 0" fill="#7a5a2a" stroke="${BLAECK}" stroke-width="1.4"/><rect x="${x + 10}" y="56" width="4" height="6" fill="${GULD}"/>`).join("")}
-${[30, 44, 50, 62, 70].map((x: number, i: number) => `<circle cx="${x}" cy="${80 + (i % 2) * 4}" r="3.5" fill="${GULD}" stroke="${BLAECK}" stroke-width="0.6"/>`).join("")}`;
-
-// En lång kista med ett lås i var ände, och två händer.
-B.tvillingkista = () => `${golv()}
-<rect x="16" y="46" width="68" height="28" rx="3" fill="${BRUN}" stroke="${BLAECK}" stroke-width="1.6"/>
-<path d="M16 46q34 -18 68 0" fill="#7a5a2a" stroke="${BLAECK}" stroke-width="1.6"/>
-<path d="M36 40v34M64 40v34" stroke="${JARN}" stroke-width="3"/>
-<rect x="18" y="54" width="7" height="10" fill="${GULD}" stroke="${BLAECK}" stroke-width="0.8"/><rect x="75" y="54" width="7" height="10" fill="${GULD}" stroke="${BLAECK}" stroke-width="0.8"/>
-<path d="M10 64q4 -6 10 -4M90 64q-4 -6 -10 -4" stroke="#c89a6a" stroke-width="5" stroke-linecap="round" fill="none"/>`;
-
-// Ett galler med en regel som dras åt sidan.
-B.regel = () => `${vagg()}
-${[28, 40, 52, 64].map((x: number) => `<rect x="${x}" y="14" width="4" height="72" fill="${JARN}" stroke="${BLAECK}" stroke-width="0.6"/>`).join("")}
-<rect x="20" y="46" width="56" height="8" rx="2" fill="#8a6a3a" stroke="${BLAECK}" stroke-width="1.2"/>
-<rect x="76" y="42" width="10" height="16" rx="2" fill="${JARN}" stroke="${BLAECK}" stroke-width="1.2"/>
-<path d="M14 50h-6l4 -4M8 50l4 4" stroke="${BLAECK}" stroke-width="1.6" fill="none"/>`;
-
-// Läkningen (nara.go, docs/motet.md): två händer som möts, och ett hjärta
-// som går från den ena till den andra i ett varmt sken.
-B.lakning = () => `${golv(86)}
-<circle cx="50" cy="44" r="26" fill="#e8a83a" opacity="0.2"/>
-<path d="M8 82l18 -20q6 -6 14 -2l10 6" fill="none" stroke="${BRUN}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M92 82l-18 -20q-6 -6 -14 -2l-10 6" fill="none" stroke="${BRUN}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M50 56q-18 -12 -18 -24q0 -12 11 -12q7 0 7 8q0 -8 7 -8q11 0 11 12q0 12 -18 24z" fill="${ROD}" stroke="${BLAECK}" stroke-width="1.6"/>
-<path d="M40 30q2 -4 6 -4" stroke="#f0c0b0" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-
-// Lägerelden: en ring av stenar, elden och två facklor lutade mot den.
-B.lagerelden = () => `${golv(76)}
-<circle cx="50" cy="48" r="34" fill="#e8a83a" opacity="0.16"/>
-${[[22, 76], [32, 82], [46, 84], [60, 84], [72, 80], [80, 74], [26, 68], [76, 66]].map(([x, y]: number[]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="4" fill="${MORK_STEN}" stroke="${BLAECK}" stroke-width="1"/>`).join("")}
-<path d="M30 74l40 -10M32 64l38 10" stroke="${BRUN}" stroke-width="5" stroke-linecap="round"/>
-${laga(42, 66, 26)}${laga(56, 66, 34)}${laga(50, 70, 18)}
-<path d="M14 84l14 -40M86 84l-14 -40" stroke="${BRUN}" stroke-width="4" stroke-linecap="round"/>
-${laga(28, 46, 10)}${laga(72, 46, 10)}`;
 
 // motiv är motiven som finns.
 export const motiv = Object.keys(B);

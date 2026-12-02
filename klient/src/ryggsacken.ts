@@ -30,8 +30,6 @@ export type Sackvy = {
   facklor: number;
   nere: boolean; // vandraren är nere och kan ta och släppa
   sprak: string;
-  kanGe?: string; // den andras namn när hen står bredvid (gavor.go)
-  bredvidDod?: string; // den dödas namn när packningen ligger bredvid
 };
 
 // En tyngd med högst en decimal, som kvällen skriver den: med komma på
@@ -56,7 +54,6 @@ export class Ryggsacken {
     private kistan: HTMLElement, // kistans fönster
     private kistYta: HTMLElement,
     private kistRubrik: HTMLElement,
-    private geFalt: HTMLElement, // där man drar det man ger
     private onska: (o: string) => void,
     private visaKort: (k: Kortvy) => void,
     private overDockan: (x: number, y: number) => boolean, // släpps det på dockan tas det på
@@ -101,8 +98,6 @@ export class Ryggsacken {
     this.rot.classList.toggle("tung", over);
     this.yta.title = t("tyngd", { bar: tal(v.tyngd), grans: tal(v.grans) });
     this.info.replaceChildren();
-    this.geFalt.hidden = !v.kanGe;
-    if (v.kanGe) this.geFalt.textContent = t("ge_till", { namn: v.kanGe }) + ". " + t("ge_hjalp");
 
     // Facklorna och guldet ligger också i säcken, som små facklor och en
     // hög guld (docs/kolumnen.md).
@@ -153,10 +148,6 @@ export class Ryggsacken {
           flyttaHog(i, x, y, skift, this.yta.getBoundingClientRect());
           this.ritaOm();
         },
-        ge: (skift) => {
-          const n = skift && h.n > 1 ? Math.floor(h.n / 2) : h.n;
-          this.onska("gg:" + n);
-        },
       });
       ut.push(b);
     });
@@ -176,14 +167,13 @@ export class Ryggsacken {
   // klick utan att dra är klick.
   private dra(
     b: HTMLElement,
-    s: { dit: (x: number, y: number, skift: boolean) => void; ut?: () => void; dockan?: () => void; ge?: (skift: boolean) => void; klick?: () => void },
+    s: { dit: (x: number, y: number, skift: boolean) => void; ut?: () => void; dockan?: () => void; klick?: () => void },
   ) {
     let start: { x: number; y: number; left: string; top: string; skift: boolean } | null = null;
     let flyttad = false;
     const slut = () => {
       start = null;
       this.drar = null;
-      this.geFalt.classList.remove("over");
       b.classList.remove("ut");
     };
     b.onpointerdown = (e) => {
@@ -202,7 +192,6 @@ export class Ryggsacken {
       b.style.left = ((e.clientX - r.left) / r.width) * 100 + "%";
       b.style.top = ((e.clientY - r.top) / r.height) * 100 + "%";
       b.classList.toggle("ut", !inom(this.rot.getBoundingClientRect(), e.clientX, e.clientY) && !this.overDockan(e.clientX, e.clientY));
-      this.geFalt.classList.toggle("over", !!s.ge && inom(this.geFalt.getBoundingClientRect(), e.clientX, e.clientY));
     };
     b.onpointerup = (e) => {
       if (!start) return;
@@ -221,10 +210,6 @@ export class Ryggsacken {
         b.style.left = fore.left;
         b.style.top = fore.top;
       };
-      if (s.ge && this.vy?.kanGe && !this.geFalt.hidden && inom(this.geFalt.getBoundingClientRect(), e.clientX, e.clientY)) {
-        s.ge(fore.skift);
-        return;
-      }
       if (this.overDockan(e.clientX, e.clientY)) {
         if (s.dockan) s.dockan();
         else tillbaka();
@@ -265,7 +250,6 @@ export class Ryggsacken {
       dit: (x, y) => this.onska(`p:${f.id},${x.toFixed(3)},${y.toFixed(3)}`),
       ut: () => this.onska("s:" + f.id),
       dockan: () => this.onska("pa:" + f.id),
-      ge: () => this.onska("ge:" + f.id),
       klick: () => {
         clearTimeout(this.kortTimer);
         this.kortTimer = window.setTimeout(() => this.visaKort(this.kort(f, -1 - i)), 250);
@@ -288,7 +272,7 @@ export class Ryggsacken {
     const syns = v.nere && v.bredvid.length > 0;
     this.kistan.hidden = !syns;
     if (!syns) return;
-    this.kistRubrik.textContent = v.bredvidDod ? t("packningen_av", { namn: v.bredvidDod }) : t("bredvid");
+    this.kistRubrik.textContent = t("bredvid");
     const nyckel = JSON.stringify(v.bredvid);
     if (this.kistan.dataset.nyckel === nyckel) return;
     this.kistan.dataset.nyckel = nyckel;

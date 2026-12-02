@@ -203,7 +203,6 @@ details[open] > summary { margin-bottom: 8px; }
   position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 4px; padding: 8px;
   border-radius: 8px; background: rgba(58, 38, 20, .92); color: #f3e6c4; font-size: 13px;
 }
-.teckenval { left: 50%; bottom: 80px; transform: translateX(-50%); z-index: 5; }
 .skylt.tecken { color: #f3e6c4; font-style: italic; }
 .nalval button { background: rgba(243, 230, 196, .12); color: #f3e6c4; padding: 4px 10px; text-align: left; }
 .pergamentet .stang {
@@ -265,7 +264,7 @@ details[open] > summary { margin-bottom: 8px; }
 body.slut #loggen,
 body.slut .facklan, body.slut .status, body.slut .kartrad, body.slut .styrning,
 body.slut .zoomknappar, body.slut .zoomniva, body.slut .minikartan,
-body.slut .spelkort, body.slut .storkort, body.slut .teckenval,
+body.slut .spelkort, body.slut .storkort,
 body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
 /* Ryggsäcken, dockan och kistans fönster (src/ryggsacken.ts, src/dockan.ts):
    mörka, så att de hör till kolumnen (docs/kolumnen.md). Ryggsäcken är
@@ -362,8 +361,6 @@ body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
 .rs-guld { width: 60px; height: 60px; }
 .rs-sak svg, .rs-ikon svg { width: 100%; height: 100%; display: block; }
 .rs-sak.ut { opacity: .5; }
-.rs-ge { margin-top: 8px; padding: 10px; border: 2px dashed var(--som); border-radius: 8px; text-align: center; font-size: 13px; color: var(--guld2); }
-.rs-ge.over { background: rgba(240, 213, 142, .12); }
 .rs-tal { width: 70px; padding: 3px 6px; border: 1px solid var(--linje); border-radius: 6px; background: #14111a; color: var(--text); font: inherit; }
 .rs-info button.liten { background: #6b4a24; color: #f3e6c4; }
 .rs-info { margin-top: 8px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
@@ -433,7 +430,6 @@ body.nere.pergamentet-oppen #loggen { visibility: hidden; }
 
 .logg { list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--svag); }
 .logg li { padding: 2px 0; }
-.loggfor { font-size: 12px; letter-spacing: 0.04em; margin-bottom: 2px; }
 .logg li:last-child { color: var(--text); }
 
 .stor { font-size: 18px; }

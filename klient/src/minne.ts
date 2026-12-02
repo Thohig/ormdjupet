@@ -20,7 +20,6 @@ function avkoda(s: string, antal: number): Uint8Array {
 
 export class Minne {
   private sett = new Map<string, Uint8Array>(); // "cx,cy" → en byte per ruta
-  private avritat = new Map<string, Uint8Array>(); // det man har ritat av från den andra vid mötena
   private chunkar = new Map<string, Chunkvy>(); // "cx,cy" → chunken
   private versioner = new Map<string, number>(); // "cx,cy" → ökar när chunken eller det man har sett i den ändras
   private ser: Siktvy | null = null;
@@ -30,7 +29,6 @@ export class Minne {
 
   glom() {
     this.sett.clear();
-    this.avritat.clear();
     this.chunkar.clear();
     this.versioner.clear();
     this.ser = null;
@@ -43,7 +41,6 @@ export class Minne {
     const b = avkoda(c.sett, n * n);
     const k = c.cx + "," + c.cy;
     this.chunkar.set(k, c);
-    if (c.avritat) this.avritat.set(k, avkoda(c.avritat, n * n));
     this.versioner.set(k, (this.versioner.get(k) ?? 0) + 1);
     const har = this.sett.get(k);
     if (har) for (let i = 0; i < b.length; i++) har[i] |= b[i];
@@ -76,24 +73,6 @@ export class Minne {
     if (b[i]) return;
     b[i] = 1;
     this.versioner.set(k, (this.versioner.get(k) ?? 0) + 1);
-  }
-
-  // nyttAvritat tar emot det man har ritat av vid ett möte.
-  nyttAvritat(lista: { cx: number; cy: number; bitar: string }[], n: number) {
-    for (const a of lista) {
-      const k = a.cx + "," + a.cy;
-      this.avritat.set(k, avkoda(a.bitar, n * n));
-      this.versioner.set(k, (this.versioner.get(k) ?? 0) + 1);
-    }
-    this.version++;
-  }
-
-  // harAvritat är sant när man har ritat av rutan från den andra.
-  harAvritat(x: number, y: number): boolean {
-    const n = this.n;
-    const cx = Math.floor(x / n), cy = Math.floor(y / n);
-    const b = this.avritat.get(cx + "," + cy);
-    return !!b && b[(y - cy * n) * n + (x - cx * n)] === 1;
   }
 
   // ruta ger rutan på läget (djupet.go), eller "" när sidan inte har

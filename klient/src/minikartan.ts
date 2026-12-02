@@ -14,7 +14,7 @@ const M = kartan.kartan.minikartan;
 const F = M.farger;
 
 // golv är sant för en ruta man kan stå på.
-const golv = (t: string) => t === "." || t === "<" || t === "~";
+const golv = (t: string) => t === "." || t === "<" || t === ">" || t === "~";
 // oppen är golv, djupt vatten och klyftor, som murarna inte går mot.
 const oppen = (t: string) => golv(t) || t === "w" || t === "_";
 
@@ -122,17 +122,7 @@ export class Minikartan {
       for (let x = jag.x - R; x <= jag.x + R; x++) {
         const t = m.ruta(x, y);
         if (!t) continue;
-        if (!m.harSett(x, y)) {
-          // Det man har ritat av från den andra, svagt i hens färg.
-          if (golv(t) && l.andra !== undefined && m.harAvritat(x, y)) {
-            const [sx, sy] = skarm(x - 0.5, y - 0.5);
-            c.globalAlpha = 0.45;
-            c.fillStyle = platsfarg(l.andra);
-            c.fillRect(sx, sy, r + 0.4, r + 0.4);
-            c.globalAlpha = 1;
-          }
-          continue;
-        }
+        if (!m.harSett(x, y)) continue;
         let f = "";
         if (t === "_") f = F.klyfta;
         else if (t === "~" || t === "w") f = m.serNu(x, y) ? (t === "w" ? F.djupt : F.vatten) : F.minne;
@@ -151,6 +141,17 @@ export class Minikartan {
     const n = l.chunkSida;
     for (let cy = Math.floor((jag.y - R) / n); cy <= Math.floor((jag.y + R) / n); cy++) {
       for (let cx = Math.floor((jag.x - R) / n); cx <= Math.floor((jag.x + R) / n); cx++) {
+        // En trappa ner (nivaer.go), som ett svart hål med en ljus kant.
+        const mx = cx * n + Math.floor(n / 2), my = cy * n + Math.floor(n / 2);
+        if (m.ruta(mx, my) === ">" && m.harSett(mx, my)) {
+          const [sx, sy] = skarm(mx, my);
+          const b = Math.max(2, r * 0.9);
+          c.fillStyle = "#000";
+          c.fillRect(sx - b, sy - b, b * 2, b * 2);
+          c.strokeStyle = F.uppgang;
+          c.lineWidth = 1;
+          c.strokeRect(sx - b, sy - b, b * 2, b * 2);
+        }
         // Vägen upp, som en liten trappa i dagsljusets färg.
         const u = m.chunken(cx, cy)?.uppgang;
         if (u && m.harSett(cx * n + u.x, cy * n + u.y)) {
@@ -204,19 +205,6 @@ export class Minikartan {
     c.strokeStyle = platsfarg(jag.nr);
     c.lineWidth = 1.5;
     c.strokeRect(isx - r, isy - r, r * 2, r * 2);
-
-    // Skenet från den andras fackla, vid kanten om det är längre bort.
-    for (const [x, y] of l.sken) {
-      let [sx, sy] = skarm(x, y);
-      const dx = sx - mitt, dy = sy - mitt;
-      const a = Math.hypot(dx, dy);
-      if (a > mitt - 8) [sx, sy] = [mitt + (dx / a) * (mitt - 8), mitt + (dy / a) * (mitt - 8)];
-      const g = c.createRadialGradient(sx, sy, 0, sx, sy, 8);
-      g.addColorStop(0, "rgba(255, 176, 74, .8)");
-      g.addColorStop(1, "rgba(255, 176, 74, 0)");
-      c.fillStyle = g;
-      c.fillRect(sx - 8, sy - 8, 16, 16);
-    }
 
     // Den andra, när hen syns.
     for (const v of l.vandrare) {
@@ -288,16 +276,6 @@ export class Minikartan {
       c.restore();
     }
 
-    // Mötets värme (nara.go): en varm ring utanför bågen, som bleknar.
-    if ((l.varme ?? 0) > 0 && !jag.uppe) {
-      c.beginPath();
-      c.arc(mitt, mitt, mitt - 1.5, 0, Math.PI * 2);
-      c.globalAlpha = 0.25 + 0.6 * (l.varme ?? 0);
-      c.strokeStyle = F.varme;
-      c.lineWidth = 2.5;
-      c.stroke();
-      c.globalAlpha = 1;
-    }
     // Det som återstår av natten, som en tunn båge i kanten som krymper
     // medsols mot toppen, utan siffror (docs/natten.md).
     if (l.natt && !jag.uppe) {

@@ -17,6 +17,7 @@ import (
 var kartfarger = map[byte]color.RGBA{
 	rutaVagg:   {28, 24, 34, 255},
 	rutaTrappa: {240, 213, 142, 255},
+	rutaNer:    {150, 90, 40, 255},
 	rutaRas:    {150, 100, 60, 255},
 	rutaGaller: {90, 150, 220, 255},
 	rutaDold:   {120, 70, 140, 255},

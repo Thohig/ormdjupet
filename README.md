@@ -82,7 +82,9 @@ varning och kan spela ändå.
 - `-karta karta.png` ritar djupet runt ingångarna för fröet (`-fro`) som
   en bild och avslutar; `-rader` säger hur många chunkrader åt varje håll
 - `-simulera 500` bygger djupet för så många frön från `-fro` och skriver
-  hur det blev (se Simulera)
+  hur det blev, och nivåerna (se Simulera)
+- `-strid 2000` låter varje klass möta varje varelse så många gånger och
+  skriver hur ofta den vinner och hur många liv det kostar
 
 ## Sidan på GitHub Pages
 
@@ -121,7 +123,16 @@ trapporna är gula, en rasad, låst och gömd port brun, blå och lila,
 facklorna gula kors, vägarna upp vita rutor med en ram, och rummen med en
 roll har en ram i rollens färg. Simuleringen skriver hur stor del av
 chunkarna som är av varje tema, och hur många rum av varje roll och
-chunks av varje variant det blir per frö.
+chunks av varje variant det blir per frö, och för nivåerna hur långt
+det är till en trappa ner och hur många varelser och hur mycket guld det
+finns, nivå för nivå.
+
+```bash
+go run . -strid 2000
+```
+
+ställer varje klass mot varje varelse, en mot en, med samma regler som i
+spelet, och skriver hur ofta klassen vinner och hur många liv det kostar.
 
 ### Kontrollerna
 

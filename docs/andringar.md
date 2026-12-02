@@ -2,6 +2,15 @@
 
 Nyast först.
 
+## 2026-12-03, lösa trådar
+
+- **Trappan ner** ser ut som ett mörkt hål med steg nedåt, och syns på
+  minikartan och pergamentet.
+- **Trapporna ner** är glesare, ungefär tre chunks bort, och varje nivå
+  längre ner blir farligare i en mjukare takt.
+- **Tjuvens hugg i ryggen** tar tre liv i stället för två.
+- **Journalen** säger inte längre när du själv laddar om sidan.
+
 ## 2026-12-03, ett spel för en
 
 - **Ormdjupet är för en spelare.** Ingen länk, ingen värdsida, ingen

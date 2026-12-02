@@ -408,8 +408,7 @@ await vantaPa("journalen med raderna", sida, () => !document.getElementById("jou
 await granska(dator, sida(), "fönstren");
 await bild("fonstren");
 
-// En trappa ner nära ingången: ett ingångsrum med en trappa mitt i, som
-// inte är ens egen ingång (nivaer.go).
+// En trappa ner nära ingången (`>` mitt i ett ingångsrum, nivaer.go).
 logga("spelaren letar efter en trappa ner");
 const trappa = await spel((s) => {
   const d = window.djupet;
@@ -418,7 +417,7 @@ const trappa = await spel((s) => {
     for (let x = s.x - 64; x <= s.x + 64; x++) {
       if (((x % 32) + 32) % 32 !== 16 || ((y % 32) + 32) % 32 !== 16) continue;
       if (x === s.x && y === s.y) continue;
-      if (d.ruta(x, y) === "<" && (!bast || Math.abs(x - s.x) + Math.abs(y - s.y) < Math.abs(bast[0] - s.x) + Math.abs(bast[1] - s.y))) bast = [x, y];
+      if (d.ruta(x, y) === ">" && (!bast || Math.abs(x - s.x) + Math.abs(y - s.y) < Math.abs(bast[0] - s.x) + Math.abs(bast[1] - s.y))) bast = [x, y];
     }
   }
   return bast;
@@ -428,6 +427,7 @@ if (!trappa) {
 } else {
   await spel((t) => window.djupet.onska(`m:${t[0]},${t[1]}`), trappa);
   if (await vantaPa("vid trappan ner", sida, () => !!window.djupet.spel()?.paNer && !document.getElementById("gaNerTrappa").disabled, null, 60)) {
+    await bild("trappan-ner");
     await dator.page.keyboard.press("n");
     if (await vantaPa("nivå 2", sida, () => window.djupet.spel()?.niva === 2, null, 10)) {
       logga("spelaren gick ner till nivå 2");
