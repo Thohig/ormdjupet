@@ -356,6 +356,30 @@
     "logg_lobbyn": "Back in the lobby.",
     "logg_bort": "{namn} is no longer in the game.",
     "logg_annanflik": "{namn} is now playing in another tab.",
-    "logg_stanger": "The evening is closing."
-  }
+    "logg_stanger": "The evening is closing.",
+    "logg_tungt_platta": "The grate is too heavy to lift. A chain runs from it down into the floor, towards a plate a little way off.",
+    "logg_tungt_spakar": "The grate is too heavy to lift. Its chains run into the walls, in two directions.",
+    "logg_platta": "The plate sinks under your feet, and a heavy grate rises.",
+    "logg_spak_dragen": "The lever drops with a clunk. Behind the wall to the {hall} a chain rattles, and waits.",
+    "logg_spak_andra": "A chain rattles to the {hall}. Someone pulled a lever.",
+    "logg_spak_samma": "The chain tightens, then slips. It takes two hands, one on each lever.",
+    "logg_spak_nere": "The lever is already down. The other lever has to be pulled now.",
+    "logg_spak_upp": "The lever slides back up.",
+    "logg_skattkammaren": "Both levers go down, and a treasure chamber opens.",
+    "logg_tvilling_ensam": "The chest has two locks, too far apart for one. Someone has to stand at the other side.",
+    "logg_tvillingkistan": "You turn the locks together, and the twin chest opens.",
+    "logg_tvilling_foremal": "In your half of the chest lay {sak}.",
+    "logg_regel_last": "The grate is bolted from the other side. The bolt is to the {hall}.",
+    "logg_regel_upp": "You slide the bolt aside, and the grate goes up.",
+    "kort_tunga_gallret": "The heavy grate",
+    "kort_tunga_gallret_text": "It stays open as long as someone stands on the plate.",
+    "kort_spaken": "A lever",
+    "kort_spaken_text": "Somewhere behind the wall there is another.",
+    "kort_skattkammaren": "The treasure chamber",
+    "kort_skattkammaren_text": "Two levers, two hands, a chest for each of you.",
+    "kort_tvillingkistan": "The twin chest",
+    "kort_tvillingkistan_text": "Each of you got your own half.",
+    "kort_regeln": "The bolt",
+    "kort_regeln_text": "The grate is open now, for you both."
+}
 }

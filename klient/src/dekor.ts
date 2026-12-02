@@ -438,6 +438,35 @@ const typer: Record<string, (d: Delar, s: () => number) => void> = {
     knopp.translate(0.28, 0.64, 0);
     lagg(d, 0, knopp);
   },
+  // Det som kräver två (tva.go, docs/motet.md): plattan framför det tunga
+  // gallret, spakarna som drar kedjor in i väggen, och tvillingkistan med
+  // ett lås i var ände.
+  platta(d) {
+    const sten = new THREE.BoxGeometry(0.7, 0.05, 0.7);
+    sten.translate(0, 0.025, 0);
+    lagg(d, 0, sten);
+    for (const [x, z] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) {
+      const nit = new THREE.CylinderGeometry(0.035, 0.035, 0.03, 6);
+      nit.translate(x, 0.06, z);
+      lagg(d, 1, nit);
+    }
+    const ring = new THREE.TorusGeometry(0.09, 0.02, 5, 10);
+    ring.rotateX(Math.PI / 2);
+    ring.translate(0, 0.06, 0);
+    lagg(d, 1, ring);
+  },
+  dubbelspak(d) {
+    spakMedKedja(d, 0.6);
+  },
+  dubbelspak_nere(d) {
+    spakMedKedja(d, -0.9);
+  },
+  tvillingkista(d) {
+    tvillingkistan(d, false);
+  },
+  tvillingkista_oppen(d) {
+    tvillingkistan(d, true);
+  },
   klocka(d) {
     for (const x of [-0.25, 0.25]) {
       const stolpe = new THREE.BoxGeometry(0.06, 0.8, 0.06);
@@ -504,6 +533,60 @@ const typer: Record<string, (d: Delar, s: () => number) => void> = {
     lagg(d, 0, fot);
   },
 };
+
+// spakMedKedja är en spak på en fot med en kedja bakåt mot väggen, med
+// armen lutad vinkel radianer (positiv uppåt, negativ nere).
+function spakMedKedja(d: Delar, vinkel: number) {
+  const fot = new THREE.BoxGeometry(0.3, 0.16, 0.3);
+  fot.translate(0, 0.08, 0);
+  lagg(d, 0, fot);
+  const arm = new THREE.CylinderGeometry(0.03, 0.035, 0.55, 6);
+  arm.translate(0, 0.275, 0);
+  arm.rotateX(-vinkel * 0.6);
+  arm.translate(0, 0.16, 0);
+  lagg(d, 1, arm);
+  const knopp = new THREE.SphereGeometry(0.06, 7, 5);
+  knopp.translate(0, 0.43, 0);
+  knopp.rotateX(-vinkel * 0.6);
+  knopp.translate(0, 0.16, 0);
+  lagg(d, 2, knopp);
+  for (let i = 0; i < 4; i++) {
+    const lank = new THREE.TorusGeometry(0.035, 0.012, 4, 8);
+    if (i % 2) lank.rotateY(Math.PI / 2);
+    lank.rotateX(Math.PI / 2);
+    lank.translate(0, 0.05, -0.18 - i * 0.07);
+    lagg(d, 0, lank);
+  }
+}
+
+// tvillingkistan är en lång kista med ett lås i var ände, öppen med guld i
+// när oppen är sant.
+function tvillingkistan(d: Delar, oppen: boolean) {
+  const lada = new THREE.BoxGeometry(0.9, 0.3, 0.46);
+  lada.translate(0, 0.15, 0);
+  lagg(d, 0, lada);
+  for (const x of [-0.25, 0.25]) {
+    const band = new THREE.BoxGeometry(0.05, 0.32, 0.48);
+    band.translate(x, 0.16, 0);
+    lagg(d, 1, band);
+  }
+  for (const x of [-0.42, 0.42]) {
+    const las = new THREE.BoxGeometry(0.06, 0.1, 0.1);
+    las.translate(x * 1.05, 0.2, 0.18);
+    lagg(d, 2, las);
+  }
+  const lock = new THREE.BoxGeometry(0.94, 0.08, 0.5);
+  if (oppen) {
+    lock.rotateX(-1.2);
+    lock.translate(0, 0.5, -0.3);
+    const guld = new THREE.BoxGeometry(0.8, 0.04, 0.38);
+    guld.translate(0, 0.29, 0);
+    lagg(d, 2, guld);
+  } else {
+    lock.translate(0, 0.34, 0);
+  }
+  lagg(d, 0, lock);
+}
 
 // dekorDelar bygger saken d i chunken med origo (ox, oz) och lägger formerna
 // efter färg i delar.

@@ -263,8 +263,11 @@ type vandring struct {
 	Mitt []kronhandelse `json:"mitt,omitempty"`
 	// Torrlagda är chunkarna där en sluss har sänkt vattnet (delade.go).
 	Torrlagda [][2]int `json:"torrlagda,omitempty"`
-	nastaID   int
-	djup      *Djup
+	// Tva är det som har hänt vid det som kräver två, efter gallrets eller
+	// kistans ruta (tva.go).
+	Tva     map[string]*tvalage `json:"tva,omitempty"`
+	nastaID int
+	djup    *Djup
 	// utanSpar stänger av att AI:n följer spår, för simuleringen.
 	utanSpar bool
 }
@@ -307,6 +310,7 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup.platser = &d.Platser
 	w.djup.rummen = &d.Rummen
 	w.djup.handelser = &d.Handelser
+	w.djup.tva = &d.Tva
 	for _, q := range w.Oppnade {
 		w.djup.oppna(q)
 	}
@@ -484,6 +488,7 @@ const (
 	slumpNatt
 	slumpDryck
 	slumpVackelse
+	slumpTva
 )
 
 // lotta ger ett tal mellan de två, med slumpen r.

@@ -62,7 +62,9 @@
         "verktyg": ["#5e4128", "#7a7670"],
         "mogel": ["#5c6a3a", "#8a9a5a"],
         "puffboll": ["#c8c0a0", "#8a8468"],
-        "jatterot": ["#4e3a28"], "spak": ["#4a4844", "#6b4a2c"], "klocka": ["#a8822a", "#5e4128"], "sluss": ["#6b4a2c", "#4a4844"], "eldskal": ["#4a4844", "#e8a83a"], "brunn": ["#8a8378", "#5e4128"], "spegel": ["#7a5a2a", "#c8d8e0"]
+        "jatterot": ["#4e3a28"], "spak": ["#4a4844", "#6b4a2c"], "klocka": ["#a8822a", "#5e4128"], "sluss": ["#6b4a2c", "#4a4844"], "eldskal": ["#4a4844", "#e8a83a"], "brunn": ["#8a8378", "#5e4128"], "spegel": ["#7a5a2a", "#c8d8e0"],
+        "platta": ["#6e665a", "#4a4844"], "dubbelspak": ["#4a4844", "#6b4a2c", "#8a2a18"], "dubbelspak_nere": ["#4a4844", "#6b4a2c", "#8a2a18"],
+        "tvillingkista": ["#5e4128", "#4a4844", "#d9a63a"], "tvillingkista_oppen": ["#5e4128", "#4a4844", "#d9a63a"]
       },
       "sken": { "jattesvamp": "#5ad4b0", "kristall": "#7cc4ff" },
       "uppgang": { "ljus": "#dfe8f4", "rep": "#9a7a50", "hink": "#5a4a3a", "rot": "#5c4430" },
@@ -70,6 +72,8 @@
       "klyfta": { "kant": "#3a332d", "botten": "#050407" },
       "ras": "#6e5e4c",
       "galler": "#2e2a27",
+      "tunga_gallret": "#55504a",
+      "regel": "#8a6a3a",
       "flamma": "#ffb04a"
     },
     "_lobbyn": "Lobbyn som trappans topp (klient/src/lobbyscen.ts, docs/lobbyn.md): dagern uppifrån bakom vandrarna och hur stark den är, mörkret nedanför trappan, var dimman börjar och slutar i rutor från kameran, och hur starkt en tänd fackla lyser.",

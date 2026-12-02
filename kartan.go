@@ -35,7 +35,11 @@ type Kartdata struct {
 		Uppgang  map[string]string            `json:"uppgang"`
 		Ras      string                       `json:"ras"`
 		Galler   string                       `json:"galler"`
-		Flamma   string                       `json:"flamma"`
+		// TungaGallret och Regel är det tunga gallret och regeln på en port
+		// med galler (tva.go).
+		TungaGallret string `json:"tunga_gallret"`
+		Regel        string `json:"regel"`
+		Flamma       string `json:"flamma"`
 	} `json:"farger"`
 	// Lobbyn är trappans topp i lobbyn (klient/src/lobbyscen.ts).
 	Lobbyn struct {
@@ -112,7 +116,7 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 	if d.Murhojd < 0.1 || d.Murhojd > 2 {
 		k.Fel(fil, "murhojd ska vara 0,1–2 (%g)", d.Murhojd)
 	}
-	farger := map[string]string{"bakgrund": d.Farger.Bakgrund, "ras": d.Farger.Ras, "galler": d.Farger.Galler, "flamma": d.Farger.Flamma, "vatten.grunt": d.Farger.Vatten["grunt"], "vatten.djupt": d.Farger.Vatten["djupt"], "klyfta.kant": d.Farger.Klyfta["kant"], "klyfta.botten": d.Farger.Klyfta["botten"]}
+	farger := map[string]string{"bakgrund": d.Farger.Bakgrund, "ras": d.Farger.Ras, "galler": d.Farger.Galler, "tunga_gallret": d.Farger.TungaGallret, "regel": d.Farger.Regel, "flamma": d.Farger.Flamma, "vatten.grunt": d.Farger.Vatten["grunt"], "vatten.djupt": d.Farger.Vatten["djupt"], "klyfta.kant": d.Farger.Klyfta["kant"], "klyfta.botten": d.Farger.Klyfta["botten"]}
 	for namn, t := range d.Farger.Teman {
 		for _, del := range []string{"golv", "mur", "murtopp", "berg"} {
 			farger["teman."+namn+"."+del] = t[del]

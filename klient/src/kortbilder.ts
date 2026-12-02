@@ -514,6 +514,44 @@ B.vackt = () => `${golv()}
 <circle cx="50" cy="44" r="30" fill="#e8a83a" opacity="0.15"/>
 ${laga(64, 58, 20)}`;
 
+// --- Det som kräver två (tva.go, docs/motet.md) ---
+
+// Ett tungt galler i ett valv, lyft, och en platta i golvet framför.
+B.tunga_gallret = () => `${vagg()}
+<path d="M26 84V36a24 24 0 0 1 48 0v48z" fill="#1e1610"/>
+${[33, 43, 53, 63].map((x: number) => `<rect x="${x}" y="10" width="5" height="40" fill="${JARN}" stroke="${BLAECK}" stroke-width="0.8"/>`).join("")}
+<rect x="28" y="22" width="44" height="5" fill="${JARN}" stroke="${BLAECK}" stroke-width="0.8"/><rect x="28" y="42" width="44" height="5" fill="${JARN}" stroke="${BLAECK}" stroke-width="0.8"/>
+<path d="M30 92l8 -8h24l8 8z" fill="${MORK_STEN}" stroke="${BLAECK}" stroke-width="1.2"/>
+<path d="M76 30q8 20 -6 60" stroke="${BLAECK}" stroke-width="1.6" stroke-dasharray="3 2" fill="none"/>`;
+
+// Två spakar på var sin sida av en vägg, med kedjor in i den.
+B.dubbla_spakar = () => `${golv()}
+<rect x="44" y="10" width="12" height="78" fill="${STEN}" stroke="${BLAECK}" stroke-width="1.2"/>
+${[18, 66].map((x: number) => `<rect x="${x}" y="68" width="16" height="10" rx="2" fill="${JARN}" stroke="${BLAECK}" stroke-width="1.2"/>`).join("")}
+<path d="M26 70L18 40M74 70L82 40" stroke="${BRUN}" stroke-width="4" stroke-linecap="round"/>
+<circle cx="18" cy="38" r="4" fill="${ROD}"/><circle cx="82" cy="38" r="4" fill="${ROD}"/>
+<path d="M34 72h10M56 72h10" stroke="${JARN}" stroke-width="2" stroke-dasharray="3 2"/>`;
+
+// En kammare med två kistor och guld.
+B.skattkammare = () => `${vagg()}${golv(80)}
+${[22, 56].map((x: number) => `<rect x="${x}" y="52" width="24" height="18" rx="2" fill="${BRUN}" stroke="${BLAECK}" stroke-width="1.4"/><path d="M${x} 52q12 -12 24 0" fill="#7a5a2a" stroke="${BLAECK}" stroke-width="1.4"/><rect x="${x + 10}" y="56" width="4" height="6" fill="${GULD}"/>`).join("")}
+${[30, 44, 50, 62, 70].map((x: number, i: number) => `<circle cx="${x}" cy="${80 + (i % 2) * 4}" r="3.5" fill="${GULD}" stroke="${BLAECK}" stroke-width="0.6"/>`).join("")}`;
+
+// En lång kista med ett lås i var ände, och två händer.
+B.tvillingkista = () => `${golv()}
+<rect x="16" y="46" width="68" height="28" rx="3" fill="${BRUN}" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M16 46q34 -18 68 0" fill="#7a5a2a" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M36 40v34M64 40v34" stroke="${JARN}" stroke-width="3"/>
+<rect x="18" y="54" width="7" height="10" fill="${GULD}" stroke="${BLAECK}" stroke-width="0.8"/><rect x="75" y="54" width="7" height="10" fill="${GULD}" stroke="${BLAECK}" stroke-width="0.8"/>
+<path d="M10 64q4 -6 10 -4M90 64q-4 -6 -10 -4" stroke="#c89a6a" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+
+// Ett galler med en regel som dras åt sidan.
+B.regel = () => `${vagg()}
+${[28, 40, 52, 64].map((x: number) => `<rect x="${x}" y="14" width="4" height="72" fill="${JARN}" stroke="${BLAECK}" stroke-width="0.6"/>`).join("")}
+<rect x="20" y="46" width="56" height="8" rx="2" fill="#8a6a3a" stroke="${BLAECK}" stroke-width="1.2"/>
+<rect x="76" y="42" width="10" height="16" rx="2" fill="${JARN}" stroke="${BLAECK}" stroke-width="1.2"/>
+<path d="M14 50h-6l4 -4M8 50l4 4" stroke="${BLAECK}" stroke-width="1.6" fill="none"/>`;
+
 // motiv är motiven som finns.
 export const motiv = Object.keys(B);
 

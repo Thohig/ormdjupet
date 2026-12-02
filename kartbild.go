@@ -11,6 +11,7 @@ import (
 	"image/color"
 	"image/png"
 	"io"
+	"slices"
 )
 
 // kartfarger är rutornas färger på kartbilden.
@@ -23,7 +24,12 @@ var kartfarger = map[byte]color.RGBA{
 	rutaGrunt:  {72, 112, 132, 255},
 	rutaDjupt:  {36, 62, 92, 255},
 	rutaKlyfta: {200, 70, 60, 255},
+	rutaTungt:  {250, 120, 200, 255},
 }
+
+// tvaFarg är det som kräver två på bilden: plattan, spakarna och
+// tvillingkistan, som en ram i kammaren och en prick (tva.go).
+var tvaFarg = color.RGBA{250, 120, 200, 255}
 
 var (
 	golvAnnars   = color.RGBA{120, 112, 100, 255}
@@ -122,6 +128,44 @@ func ritaKarta(dj *Djup, w io.Writer, rader, punkter int, golvfarg map[string]co
 				for y := y0; y <= y1; y++ {
 					bild.SetRGBA(x0, y, f)
 					bild.SetRGBA(x1, y, f)
+				}
+			}
+		}
+	}
+	// Det som kräver två: en prick på plattan, spakarna och tvillingkistan,
+	// och en ram runt kammaren (tva.go).
+	for cy := cy0; cy <= cy1; cy++ {
+		for cx := cx0; cx <= cx1; cx++ {
+			t := dj.Chunk(cx, cy).Tva
+			if t == nil {
+				continue
+			}
+			ox, oy := (cx-cx0)*n*punkter, (cy-cy0)*n*punkter
+			prickar := slices.Clone(t.Spakar)
+			switch t.Sort {
+			case tvaPlatta:
+				prickar = append(prickar, t.Platta)
+			case tvaTvilling:
+				prickar = append(prickar, [2]int{t.X, t.Y})
+			}
+			for _, p := range prickar {
+				for dy := -1; dy <= punkter; dy++ {
+					for dx := -1; dx <= punkter; dx++ {
+						bild.SetRGBA(ox+p[0]*punkter+dx, oy+p[1]*punkter+dy, tvaFarg)
+					}
+				}
+			}
+			if t.Sort != tvaTvilling {
+				k := t.Kammare
+				x0, y0 := ox+(k[0]-1)*punkter, oy+(k[1]-1)*punkter
+				x1, y1 := ox+(k[2]+2)*punkter-1, oy+(k[3]+2)*punkter-1
+				for x := x0; x <= x1; x++ {
+					bild.SetRGBA(x, y0, tvaFarg)
+					bild.SetRGBA(x, y1, tvaFarg)
+				}
+				for y := y0; y <= y1; y++ {
+					bild.SetRGBA(x0, y, tvaFarg)
+					bild.SetRGBA(x1, y, tvaFarg)
 				}
 			}
 		}

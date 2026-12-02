@@ -118,6 +118,7 @@ func main() {
 		dj.platser = &d.Platser
 		dj.rummen = &d.Rummen
 		dj.handelser = &d.Handelser
+		dj.tva = &d.Tva
 		if err := ritaKarta(dj, fil, *rader, 3, golvfarger(&d.Kartan)); err != nil {
 			log.Fatal(err)
 		}

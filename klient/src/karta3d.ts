@@ -43,7 +43,7 @@ const golv = (t: string) => t === "." || t === "<" || t === "~";
 const TRYCK_TILLBAKA = 4;
 // oppen är sant för en ruta som inte är mur eller berg: golv, djupt vatten,
 // klyftor och de stängda portarna, som står på golvet.
-const oppen = (t: string) => golv(t) || t === "w" || t === "_" || t === "%" || t === "=";
+const oppen = (t: string) => golv(t) || t === "w" || t === "_" || t === "%" || t === "=" || t === "+";
 // KLYFTA är hur djupt klyftornas kanter går ner.
 const KLYFTA = 1.6;
 
@@ -567,6 +567,7 @@ export class Karta3d implements Kartvy {
     const klyfta = { kant: new Byggare(), botten: new Byggare() };
     const extra: THREE.BufferGeometry[] = []; // ras
     const galler: THREE.BufferGeometry[] = [];
+    const tunga: THREE.BufferGeometry[] = [];
     const grupp = new THREE.Group();
     const synliga: Byggd["synliga"] = [];
     const borta = this.lage!.borta;
@@ -589,6 +590,8 @@ export class Karta3d implements Kartvy {
           if (t === "~" || t === "w") vatten[t].fyr([[x, 0.04, z], [x + 1, 0.04, z], [x + 1, 0.04, z + 1], [x, 0.04, z + 1]], 0, 1, 0);
           if (t === "%") extra.push(...ras(x, z));
           if (t === "=") galler.push(...gallret(x, z, lx === 0 || lx === n - 1));
+          // Det tunga gallret (tva.go) står tvärs över öppningen i muren.
+          if (t === "+") tunga.push(...tungaGallret(x, z, !oppen(this.ruta(x, z - 1)) && !oppen(this.ruta(x, z + 1))));
           if (t === "<") {
             const tr = trappa(x, z, this.lage!.vandrare.find((v) => v.ingang[0] === x && v.ingang[1] === z)?.nr ?? 0, this.mat(tema, "mur"));
             grupp.add(tr);
@@ -646,6 +649,24 @@ export class Karta3d implements Kartvy {
     }
     if (galler.length) {
       const m = new THREE.Mesh(mergeGeometries(galler), this.enkel("galler", K.farger.galler));
+      m.userData.egen = true;
+      m.castShadow = true;
+      grupp.add(m);
+    }
+    if (tunga.length) {
+      const m = new THREE.Mesh(mergeGeometries(tunga), this.enkel("tunga_gallret", K.farger.tunga_gallret));
+      m.userData.egen = true;
+      m.castShadow = true;
+      grupp.add(m);
+    }
+    // Regeln på portarna med galler sitter på den sida som kan öppna dem
+    // (tva.go): en bom och ett lås, så att den på fel sida ser det.
+    const regler: THREE.BufferGeometry[] = [];
+    for (const [gx, gy, sida] of c.galler ?? []) {
+      if (c.rutor[gy * n + gx] === "=") regler.push(...regeln(ox + gx, oz + gy, gx === 0, sida));
+    }
+    if (regler.length) {
+      const m = new THREE.Mesh(mergeGeometries(regler), this.enkel("regel", K.farger.regel));
       m.userData.egen = true;
       m.castShadow = true;
       grupp.add(m);
@@ -1526,6 +1547,39 @@ function gallret(x: number, z: number, langsZ: boolean): THREE.BufferGeometry[] 
   const tvar = new THREE.BoxGeometry(langsZ ? 0.06 : 1, 0.06, langsZ ? 1 : 0.06);
   tvar.translate(x + 0.5, H * 0.95, z + 0.5);
   ut.push(tvar);
+  return ut;
+}
+
+// tungaGallret är det tunga gallret (tva.go): tjocka stänger, nästan ända
+// ner, och två tvärslåar, tvärs över rutan längs z när langsZ är sant.
+function tungaGallret(x: number, z: number, langsZ: boolean): THREE.BufferGeometry[] {
+  const ut: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 4; i++) {
+    const g = new THREE.BoxGeometry(0.11, H * 1.15, 0.11);
+    const t = 0.14 + i * 0.24;
+    g.translate(langsZ ? x + 0.5 : x + t, (H * 1.15) / 2, langsZ ? z + t : z + 0.5);
+    ut.push(g);
+  }
+  for (const h of [0.35, 0.9]) {
+    const tvar = new THREE.BoxGeometry(langsZ ? 0.14 : 1, 0.1, langsZ ? 1 : 0.14);
+    tvar.translate(x + 0.5, H * h, z + 0.5);
+    ut.push(tvar);
+  }
+  return ut;
+}
+
+// regeln är bommen och låset på ett galler (tva.go), på den sida som kan
+// öppna det: sida 0 är norr eller väster. vast är sant för ett galler i en
+// kant i väster, där sidorna är väster och öster.
+function regeln(x: number, z: number, vast: boolean, sida: number): THREE.BufferGeometry[] {
+  const ut: THREE.BufferGeometry[] = [];
+  const ut0 = sida === 0 ? -0.08 : 1.08;
+  const bom = new THREE.BoxGeometry(vast ? 0.06 : 0.9, 0.08, vast ? 0.9 : 0.06);
+  bom.translate(vast ? x + ut0 : x + 0.5, H * 0.5, vast ? z + 0.5 : z + ut0);
+  ut.push(bom);
+  const las = new THREE.BoxGeometry(0.16, 0.18, 0.16);
+  las.translate(vast ? x + ut0 : x + 0.5, H * 0.5, vast ? z + 0.5 : z + ut0);
+  ut.push(las);
   return ut;
 }
 
