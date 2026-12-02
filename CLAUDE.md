@@ -289,7 +289,8 @@ senare steg fylls i när stegen byggs.
   och guldet ligger där som små facklor och en hög guld. **Tyngden** är föremålen, facklorna och
   guldet; över gränsen går man långsammare. Den andra ser aldrig ens
   ryggsäck.
-- **dockan** (`dockan.go`, `klient/src/dockan.ts`): det man **har på sig**
+- **dockan** (`dockan.go`, `klient/src/dockan.ts`): figuren med
+  platserna som **ramar** runt sig, och det man **har på sig**
   (`pa:id`, `av:id`), öppnad med P, på **platserna** huvudet, halsen,
   axlarna (manteln), kroppen, vänster och höger hand (eller båda),
   fingret, bältet och fötterna. Det lägger sina **värden** till klassens

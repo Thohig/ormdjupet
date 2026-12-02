@@ -2,12 +2,14 @@
 // P eller knappen. Figuren står i mitten och vrider sig sakta, och
 // platserna runt om visar vad som sitter där. Man drar ett föremål från
 // ryggsäcken till dockan, eller dubbelklickar på det, för att ta på det, och
-// ett klick på en plats tar av det. På telefonen är dockan ett blad överst.
+// ett klick på en plats tar av det. Platserna är ramar runt figuren, med
+// föremålet eller en siluett av det som kan sitta där (docs/kolumnen.md).
 // Kvällen avgör allt (dockan.go); sidan skickar bara önskemål.
 import * as THREE from "three";
 import { t } from "./grund/texter";
 import { el } from "./grund/vy";
 import { bild } from "./kortbilder";
+import { ikon } from "./ikoner";
 import * as M from "./modeller";
 import type { Foremalvy } from "./ryggsacken";
 
@@ -96,12 +98,13 @@ export class Dockan {
       ...PLATSER.map((p) => {
         // Ett föremål för båda händerna står vid vänster hand och höger.
         const f = v.pa.find((g) => g.plats === p || (g.plats === "bada" && (p === "vanster" || p === "hoger")));
+        // En ram runt figuren: föremålet som det ser ut, eller en svag
+        // siluett av det som kan sitta där (docs/kolumnen.md).
         const b = el("button", "dk-plats" + (f ? " har" : ""));
         b.dataset.plats = p;
-        const ikon = el("span", "rs-ikon");
-        if (f) ikon.innerHTML = bild(f.bild);
-        b.append(ikon, el("span", "dk-namn", f ? f.namn : t("plats_" + p)));
-        b.title = f ? f.namn + ". " + t("ta_av") : t("plats_" + p);
+        b.innerHTML = f ? bild(f.bild, { utanLjus: true }) : ikon("plats_" + p);
+        b.title = f ? t("plats_" + p) + ": " + f.namn + ". " + t("ta_av") : t("plats_" + p);
+        b.setAttribute("aria-label", f ? t("plats_" + p) + ": " + f.namn : t("plats_" + p));
         b.disabled = !f || !v.nere;
         if (f) b.onclick = () => this.onska("av:" + f.id);
         return b;

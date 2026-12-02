@@ -2,6 +2,13 @@
 
 Nyast först.
 
+## 2026-12-02, dockan och remmen (kolumnen, steg 3)
+
+- **Dockan** har platserna som ramar runt figuren, med föremålen eller
+  en siluett av det som kan sitta där.
+- **Tyngden** är en rem som hänger slakt när säcken är lätt och spänns
+  när den blir tung.
+
 ## 2026-12-02, fönstren (kolumnen, steg 2)
 
 - **Fönstren** (`docs/kolumnen.md`): kartan, dockan, ryggsäcken,

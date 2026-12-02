@@ -53,6 +53,17 @@ const I: Record<string, string> = {
   journal: `<path d="M50 28q-16 -8 -36 -4v54q20 -4 36 4q16 -8 36 -4V24q-20 -4 -36 4z"/><path d="M50 28v54"/><path d="M22 38q10 -2 20 2M22 50q10 -2 20 2M22 62q10 -2 20 2M58 40q10 -4 20 -2M58 52q10 -4 20 -2" stroke-width="3"/>`,
   // Ställ tillbaka fönstren: en ram med kolumnen och en pil tillbaka.
   stall: `<path d="M14 22h72v56H14z"/><path d="M62 22v56"/><path d="M48 44H26M34 36l-8 8 8 8"/>`,
+  // Dockans platser när de är tomma (dockan.ts): en siluett av det som
+  // kan sitta där.
+  plats_huvudet: `<path d="M26 64q0 -36 24 -36t24 36z"/><path d="M26 64h48"/><path d="M50 28v-8"/><path d="M40 50h20" stroke-width="4"/>`,
+  plats_halsen: `<path d="M24 26q26 48 52 0" stroke-width="4" stroke-dasharray="2 6"/><path d="M50 50l9 12 -9 14 -9 -14z"/>`,
+  plats_manteln: `<path d="M38 22h24l20 12 4 50H14l4 -50z"/><path d="M38 22q12 10 24 0"/><path d="M50 32v50" stroke-width="3"/>`,
+  plats_kroppen: `<path d="M34 20h32l16 14 -8 10 -6 -4v42H32V40l-6 4 -8 -10z"/><path d="M42 20q8 8 16 0"/>`,
+  plats_vanster: `<path d="M34 84V48l-10 -12 6 -4 10 8V20q0 -4 4 -4t4 4v22V16q0 -4 4 -4t4 4v26V20q0 -4 4 -4t4 4v24V28q0 -4 4 -4t4 4v32q0 24 -16 24z"/>`,
+  plats_hoger: `<g transform="matrix(-1 0 0 1 100 0)"><path d="M34 84V48l-10 -12 6 -4 10 8V20q0 -4 4 -4t4 4v22V16q0 -4 4 -4t4 4v26V20q0 -4 4 -4t4 4v24V28q0 -4 4 -4t4 4v32q0 24 -16 24z"/></g>`,
+  plats_fingret: `<circle cx="50" cy="58" r="20"/><path d="M42 32l8 -12 8 12z" fill="currentColor"/>`,
+  plats_baltet: `<path d="M10 42h80v16H10z"/><path d="M42 38h18v24H42z"/><path d="M51 50h10"/>`,
+  plats_fotterna: `<path d="M30 18h22v44l26 8q8 4 8 12v4H30z"/><path d="M30 74h56"/>`,
   // Kameran närmare och längre bort: ett förstoringsglas med plus och minus.
   narmare: `<circle cx="42" cy="42" r="24"/><path d="M60 60l24 24"/><path d="M30 42h24M42 30v24"/>`,
   langre: `<circle cx="42" cy="42" r="24"/><path d="M60 60l24 24"/><path d="M30 42h24"/>`,

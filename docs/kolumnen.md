@@ -15,8 +15,25 @@ Samma dag svarade användaren på frågorna i förslaget:
   expanderas.
 - Telefonen får jag bestämma själv.
 
-Användaren godkände förslaget samma dag. Steg 1 och 2 är byggda; steg 3
-och 4 väntar.
+Användaren godkände förslaget samma dag. Steg 1–3 är byggda; steg 4,
+finputsen efter att användaren har provat, väntar.
+
+## Hur det blev i steg 3
+
+Den ritade säcken, facklorna och guldet kom redan i steg 1. I steg 3:
+
+- **Dockan** har figuren i mitten och platserna som ramar runt den:
+  huvudet överst, manteln, vänster hand och fingret till vänster, halsen,
+  höger hand och kroppen till höger, och bältet och fötterna under. En
+  tom plats har en svag siluett av det som kan sitta där (`plats_*` i
+  `klient/src/ikoner.ts`), och en fylld har föremålets bild med en ljus
+  kant. Namnet syns när man håller musen över ramen. Expanderad blir
+  dockan och ramarna större.
+- **Tyngden** är en läderrem med söm och spänne under tyngdens rad. Den
+  hänger slakt när säcken är lätt, blir rak med drag i ändarna nära
+  gränsen och röd med glesare söm över den.
+- De små facklorna i säcken fick samma ljusa kant som föremålen, så att
+  de syns mot lädret.
 
 ## Hur det blev i steg 2
 

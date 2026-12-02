@@ -302,15 +302,37 @@ body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
 .kistan { right: 348px; top: 150px; width: 220px; display: flex; flex-direction: column; gap: 8px; }
 /* Dockan till vänster, med figuren och platserna under. */
 .dockan { left: 14px; top: 96px; width: 300px; }
-.dk-figur { display: block; width: 100%; height: 170px; border-radius: 8px; background: radial-gradient(ellipse at 50% 60%, #3a3129, #151215); }
-.dk-platser { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-top: 6px; }
-.dk-plats {
-  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; min-height: 64px;
-  background: #241f27; color: var(--svag); border: 1px dashed #4a4152; border-radius: 6px; font-size: 11px;
+/* Dockan: figuren i mitten och platserna som ramar runt den, med
+   föremålet eller en svag siluett (docs/kolumnen.md). Händerna står mitt
+   på var sin sida, och fötterna och bältet under. */
+.dk-docka {
+  position: relative; height: 300px; border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 55%, #3a3129, #151215 70%);
 }
-.dk-plats.har { border-style: solid; border-color: #6b4a24; background: var(--bricka); color: #2a1e12; }
+.dk-figur { position: absolute; left: 22%; top: 6%; width: 56%; height: 80%; display: block; }
+.dk-platser { position: absolute; inset: 0; pointer-events: none; }
+.dk-plats {
+  position: absolute; width: 50px; height: 50px; padding: 6px; transform: translate(-50%, -50%);
+  pointer-events: auto; border-radius: 10px; background: rgba(0, 0, 0, .35);
+  border: 1px dashed #4a4152; color: rgba(240, 213, 142, .3);
+}
+.dk-plats svg { display: block; width: 100%; height: 100%; }
+.dk-plats.har {
+  border: 1px solid rgba(217, 178, 95, .7); background: rgba(0, 0, 0, .5); color: inherit;
+  box-shadow: 0 0 10px rgba(217, 178, 95, .2);
+}
+.dk-plats.har svg { filter: drop-shadow(0 0 1px rgba(240, 213, 142, .95)) drop-shadow(0 0 1px rgba(240, 213, 142, .6)); }
+.dk-plats.har:hover:not(:disabled) { border-color: var(--guld2); background: rgba(40, 30, 20, .7); }
 .dk-plats:disabled { opacity: 1; cursor: default; }
-.dk-namn { text-align: center; line-height: 1.15; }
+.dk-plats[data-plats="huvudet"] { left: 50%; top: 9%; }
+.dk-plats[data-plats="manteln"] { left: 11%; top: 24%; }
+.dk-plats[data-plats="halsen"] { left: 89%; top: 24%; }
+.dk-plats[data-plats="vanster"] { left: 11%; top: 50%; }
+.dk-plats[data-plats="hoger"] { left: 89%; top: 50%; }
+.dk-plats[data-plats="fingret"] { left: 11%; top: 76%; }
+.dk-plats[data-plats="kroppen"] { left: 89%; top: 76%; }
+.dk-plats[data-plats="baltet"] { left: 36%; top: 91%; }
+.dk-plats[data-plats="fotterna"] { left: 64%; top: 91%; }
 .dockan h3, .ryggsacken h3, .kistan h3 { margin: 0; font-size: 15px; color: var(--guld2); }
 .rs-huvud { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 .rs-huvud button, .kistan button.liten { color: var(--guld2); border-color: var(--linje); background: rgba(0, 0, 0, .25); }
@@ -340,7 +362,10 @@ body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
 }
 .rs-sak:active { cursor: grabbing; }
 .rs-fast { position: absolute; width: 50px; height: 50px; transform: translate(-50%, -50%); pointer-events: auto; }
-.rs-fast svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .7)); }
+.rs-fast svg {
+  width: 100%; height: 100%; display: block;
+  filter: drop-shadow(0 0 1px rgba(240, 213, 142, .9)) drop-shadow(0 0 1px rgba(240, 213, 142, .5)) drop-shadow(0 3px 3px rgba(0, 0, 0, .7));
+}
 .rs-guld { width: 60px; height: 60px; }
 .rs-sak svg, .rs-ikon svg { width: 100%; height: 100%; display: block; }
 .rs-sak.ut { opacity: .5; }
@@ -351,6 +376,10 @@ body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
 .rs-info button.liten { background: #6b4a24; color: #f3e6c4; }
 .rs-info { margin-top: 8px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
 .rs-rad { display: flex; gap: 12px; align-items: center; }
+/* Remmen får en egen rad under tyngden, över hela bredden. */
+.rs-rad:has(.rs-rem) { flex-wrap: wrap; row-gap: 2px; }
+.rs-rem { flex: 1 0 100%; }
+.rs-rem svg { display: block; width: 100%; height: auto; }
 .rs-info .svag, .rs-hjalp, .ryggsacken .svag, .kistan .svag, .dockan .svag { color: var(--svag); }
 .rs-varn { color: var(--varn); }
 .rs-hjalp { font-size: 12px; margin: 6px 0 0; }
@@ -370,7 +399,7 @@ body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
   .ryggsacken { left: 8px; right: 8px; top: auto; bottom: calc(8px + var(--ikonrad, 0px)); width: auto; max-height: 50vh; overflow-y: auto; }
   .kistan { left: 8px; right: 8px; top: 64px; width: auto; }
   .dockan { left: 8px; right: 8px; top: 8px; width: auto; max-height: 46vh; overflow-y: auto; }
-  .dk-figur { height: 110px; }
+  .dk-docka { height: 250px; }
   /* Loggen och knappen uppe till höger ligger över dockan på telefonen. */
   body.dockan-oppen #loggen, body.dockan-oppen main > header { display: none; }
 }
@@ -710,9 +739,10 @@ body.slut .ikonerna, body.slut .kolumnen, body.slut .journalen, body.slut .liste
   .kolumnen > .ikonfot:last-child { position: sticky; bottom: 0; z-index: 2; margin-top: auto; margin-bottom: 10px; }
 
   .kartfonster .minikartan { position: static; z-index: auto; align-self: center; flex: none; display: block; }
-  .kolumnen .dk-figur { height: 140px; }
+  .kolumnen .dk-docka { height: 270px; }
   .ryggsacken.fonster .rs-yta { height: 190px; }
-  .dockan.fonster-stor .dk-figur { height: 320px; }
+  .dockan.fonster-stor .dk-docka { height: 540px; }
+  .dockan.fonster-stor .dk-plats { width: 86px; height: 86px; padding: 10px; }
   .ryggsacken.fonster-stor .rs-yta { height: 400px; }
   .ikonerna, .ikonfot .zoomknappar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .ikonfot .zoomknappar { position: static; align-items: center; }

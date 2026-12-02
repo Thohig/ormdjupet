@@ -98,14 +98,12 @@ export class Ryggsacken {
     this.senast = nyckel;
     this.rot.classList.toggle("smal", smal);
 
-    // Tyngden med en mätare med fast bredd, guldet och facklorna.
+    // Tyngden som en rem som spänns (docs/kolumnen.md), guldet och facklorna.
     const over = v.tyngd > v.grans;
-    const matare = el("span", "matare" + (over ? " lag" : ""));
-    const fylld = el("span");
-    fylld.style.width = Math.min(100, Math.round((v.tyngd / Math.max(1, v.grans)) * 100)) + "%";
-    matare.append(fylld);
+    const rem = el("span", "rs-rem");
+    rem.innerHTML = remmen(v.tyngd / Math.max(1, v.grans));
     const rad = el("div", "rs-rad");
-    rad.append(el("span", "", t("tyngd", { bar: tal(v.tyngd), grans: tal(v.grans) })), matare);
+    rad.append(el("span", "", t("tyngd", { bar: tal(v.tyngd), grans: tal(v.grans) })), rem);
     const stackar = el("div", "rs-rad svag");
     stackar.append(el("span", "", t("sack_guld", { n: v.guld })), el("span", "", t("sack_facklor", { n: v.facklor })));
     this.info.replaceChildren(rad, stackar);
@@ -291,4 +289,33 @@ export class Ryggsacken {
 
 function inom(r: DOMRect, x: number, y: number): boolean {
   return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+}
+
+// remmen ritar ryggsäckens rem för tyngden: slak och hängande när säcken
+// är lätt, rak och spänd när den är nära gränsen, och röd med sömmar som
+// släpper när den är för tung.
+function remmen(andel: number): string {
+  const a = Math.max(0, Math.min(1.3, andel));
+  const over = a > 1;
+  const hang = Math.max(0, (1 - a) * 13); // hur mycket remmen hänger
+  const y = 9;
+  const mitt = y + hang;
+  const lader = over ? "#7a2c18" : "#5a3820";
+  const kant = over ? "#3a0c04" : "#24160c";
+  const som = over ? "rgba(255, 190, 150, .55)" : "rgba(240, 213, 142, .45)";
+  const vag = `M8 ${y}Q120 ${mitt * 2 - y} 232 ${y}`;
+  // Spänn på remmen, där den är på väg upp mot höger.
+  const tt = 0.72;
+  const sx = (1 - tt) * (1 - tt) * 8 + 2 * (1 - tt) * tt * 120 + tt * tt * 232;
+  const sy = (1 - tt) * (1 - tt) * y + 2 * (1 - tt) * tt * (mitt * 2 - y) + tt * tt * y;
+  // Drag i ändarna när den är spänd.
+  const drag = a > 0.8 ? `<path d="M2 ${y - 6}l6 6 -6 6M238 ${y - 6}l-6 6 6 6" stroke="${som}" stroke-width="1.5" fill="none"/>` : "";
+  return `<svg viewBox="0 0 240 ${y + 20}" aria-hidden="true">` +
+    `<path d="${vag}" stroke="${kant}" stroke-width="10" fill="none" stroke-linecap="round"/>` +
+    `<path d="${vag}" stroke="${lader}" stroke-width="7" fill="none" stroke-linecap="round"/>` +
+    `<path d="${vag}" stroke="${som}" stroke-width="1" fill="none" stroke-dasharray="${over ? "2 7" : "4 4"}"/>` +
+    `<rect x="${sx - 7}" y="${sy - 7}" width="14" height="14" rx="2" fill="none" stroke="#c9a24a" stroke-width="2.5"/>` +
+    `<path d="M${sx} ${sy - 6}v12" stroke="#c9a24a" stroke-width="2"/>` +
+    `<circle cx="8" cy="${y}" r="4" fill="#8a7a5a"/><circle cx="232" cy="${y}" r="4" fill="#8a7a5a"/>` +
+    drag + `</svg>`;
 }
