@@ -143,7 +143,7 @@ func tolkaAnfall(o string) (int, bool) {
 func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	d := l.data
 	takt := k.Takt()
-	if e.Jagar < 0 || takt-e.Slag < d.takter(t.SlagSek) {
+	if e.Jagar < 0 || takt-e.Slag < d.takter(t.SlagSek) || l.vand.lugnVid([2]int{e.X, e.Y}, takt, d) {
 		return
 	}
 	v := l.vand.V[e.Jagar]
@@ -154,8 +154,10 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	v.Strid = takt
 	l.hor(k, "strid", v.X, v.Y, e.Jagar)
 	kraft := t.Kraft
-	if v.Fackla <= 0 && !l.vand.djup.iSken(v.X, v.Y) {
-		kraft += d.Strid.MorkerKraft // i ett sken är det inte mörkt
+	// I ett sken, eller nära den andra med tänd fackla, är det inte mörkt
+	// (nara.go).
+	if v.Fackla <= 0 && !l.vand.djup.iSken(v.X, v.Y) && !l.vand.ljusBredvid(v, d) {
+		kraft += d.Strid.MorkerKraft
 	}
 	if !d.traffar(k, 1000+e.ID, kraft, d.klass(v.Klass).Forsvar+int(d.varde(v, "forsvar", 0))) {
 		return
@@ -218,6 +220,8 @@ func (v *vandrare) vila(takt int, d *Data, tillsammans bool) {
 	if tillsammans {
 		sek *= d.Sparen.VilaTillsammans
 	}
+	// Mötets värme (nara.go).
+	sek *= 1 - (1-d.Sparen.VarmeVila)*v.varme
 	if v.Liv < v.MaxLiv && takt-v.Strid >= d.takter(sek) {
 		v.Liv++
 		v.Strid = takt

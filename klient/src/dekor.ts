@@ -519,6 +519,29 @@ const typer: Record<string, (d: Delar, s: () => number) => void> = {
     tak.translate(0, 0.8, 0);
     lagg(d, 1, tak);
   },
+  // Eldstaden (nara.go, docs/motet.md): en ring av stenar runt aska och
+  // några vedträn, mitt på golvet. Lågorna kommer när den brinner
+  // (karta3d.ts).
+  lagereld(d, s) {
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2 + s() * 0.2;
+      const r = 0.07 + s() * 0.03;
+      const sten = new THREE.DodecahedronGeometry(r, 0);
+      sten.scale(1.2, 0.8, 1);
+      sten.translate(Math.cos(a) * 0.34, r * 0.6, Math.sin(a) * 0.34);
+      lagg(d, 0, sten);
+    }
+    const aska = new THREE.CylinderGeometry(0.27, 0.29, 0.03, 12);
+    aska.translate(0, 0.015, 0);
+    lagg(d, 1, aska);
+    for (const [a, y] of [[0.4, 0.06], [2.2, 0.1], [3.9, 0.06]]) {
+      const ved = new THREE.CylinderGeometry(0.035, 0.04, 0.4, 6);
+      ved.rotateZ(Math.PI / 2 - 0.25);
+      ved.rotateY(a);
+      ved.translate(0, y, 0);
+      lagg(d, 2, ved);
+    }
+  },
   spegel(d) {
     const ram = new THREE.TorusGeometry(0.2, 0.04, 6, 16);
     ram.scale(1, 1.4, 1);

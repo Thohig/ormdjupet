@@ -327,6 +327,13 @@ senare steg fylls i när stegen byggs.
 - **de delade händelserna** (`delade.go`, `docs/delade.md`): en
   **spak**, **klocka**, **sluss**, **eldskål**, **brunn** eller **spegel**
   som man trycker F vid, och som hjälper den andra långt bort.
+- **nära varandra** (`nara.go`, `docs/motet.md`): inom tre rutor från
+  den andra. Man kan **läka** henom (H, `lk`) med ett av sina egna liv,
+  bara den ena facklan brinner ner, och mörket ger inte varelserna
+  övertag bredvid någon med tänd fackla. Efter ett möte ger **mötets
+  värme** snabbare vila och en fackla som brinner långsammare en stund.
+  Två som lägger var sin fackla i en **eldstad** tänder **lägerelden**:
+  alla liv tillbaka, och varelserna håller sig borta en stund.
 - **det som kräver två** (`tva.go`, `data/tva.json`, `docs/motet.md`):
   delar nära linjen mellan ingångarna som ingen klarar ensam: det
   **tunga gallret** (`+`) som står öppet medan någon står på **plattan**,
@@ -538,4 +545,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   sedan A, djupet nedåt med nivåer.
 - [docs/motet.md](docs/motet.md): planen för riktning B, i fem steg:
   texterna, nära varandra, det som kräver två, AI:n som samarbetar och
-  krönikan. Godkänd 2026-12-02; steg 0–2 byggs parallellt.
+  krönikan. Godkänd 2026-12-02. Steg 0–2 är på `main`; steg 3 och
+  4 väntar (Läget i planen).

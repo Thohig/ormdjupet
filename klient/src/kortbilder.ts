@@ -552,6 +552,24 @@ ${[28, 40, 52, 64].map((x: number) => `<rect x="${x}" y="14" width="4" height="7
 <rect x="76" y="42" width="10" height="16" rx="2" fill="${JARN}" stroke="${BLAECK}" stroke-width="1.2"/>
 <path d="M14 50h-6l4 -4M8 50l4 4" stroke="${BLAECK}" stroke-width="1.6" fill="none"/>`;
 
+// Läkningen (nara.go, docs/motet.md): två händer som möts, och ett hjärta
+// som går från den ena till den andra i ett varmt sken.
+B.lakning = () => `${golv(86)}
+<circle cx="50" cy="44" r="26" fill="#e8a83a" opacity="0.2"/>
+<path d="M8 82l18 -20q6 -6 14 -2l10 6" fill="none" stroke="${BRUN}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M92 82l-18 -20q-6 -6 -14 -2l-10 6" fill="none" stroke="${BRUN}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M50 56q-18 -12 -18 -24q0 -12 11 -12q7 0 7 8q0 -8 7 -8q11 0 11 12q0 12 -18 24z" fill="${ROD}" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M40 30q2 -4 6 -4" stroke="#f0c0b0" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+
+// Lägerelden: en ring av stenar, elden och två facklor lutade mot den.
+B.lagerelden = () => `${golv(76)}
+<circle cx="50" cy="48" r="34" fill="#e8a83a" opacity="0.16"/>
+${[[22, 76], [32, 82], [46, 84], [60, 84], [72, 80], [80, 74], [26, 68], [76, 66]].map(([x, y]: number[]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="4" fill="${MORK_STEN}" stroke="${BLAECK}" stroke-width="1"/>`).join("")}
+<path d="M30 74l40 -10M32 64l38 10" stroke="${BRUN}" stroke-width="5" stroke-linecap="round"/>
+${laga(42, 66, 26)}${laga(56, 66, 34)}${laga(50, 70, 18)}
+<path d="M14 84l14 -40M86 84l-14 -40" stroke="${BRUN}" stroke-width="4" stroke-linecap="round"/>
+${laga(28, 46, 10)}${laga(72, 46, 10)}`;
+
 // motiv är motiven som finns.
 export const motiv = Object.keys(B);
 

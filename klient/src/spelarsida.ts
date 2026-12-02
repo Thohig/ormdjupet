@@ -84,6 +84,12 @@ type Spelvy = {
   slackt?: boolean;
   kanGe?: string;
   bredvidDod?: string;
+  // Nära varandra (nara.go, docs/motet.md).
+  kanLaka?: boolean; // den andra står bredvid och kan läkas (H)
+  laker?: number; // hur långt läkningen har kommit, 0–1
+  kanElda?: boolean; // F lägger en fackla i eldstaden
+  eldar?: [number, number][]; // eldstäderna som brinner
+  varme?: number; // det som är kvar av mötets värme, 0–1
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -736,6 +742,7 @@ function valjTecken() {
   v.hidden = false;
 }
 $("tandNy").onclick = () => onska("tand");
+$("laka").onclick = () => onska("lk");
 
 // Tangenterna: piltangenterna och WASD går så länge de hålls. Hålls flera
 // gäller den senaste, och släpps den gäller den som hölls innan.
@@ -780,6 +787,8 @@ window.addEventListener("keydown", (e) => {
     onska("ta");
   } else if (e.key === "t" || e.key === "T") {
     onska("tand");
+  } else if (e.key === "h" || e.key === "H") {
+    onska("lk");
   } else if (e.key === "r" || e.key === "R") {
     valjTecken();
   } else if (e.key === "l" || e.key === "L") {
@@ -931,6 +940,8 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     andra: v.platser.find((p) => p.nr !== v.du)?.nr,
     hem: s.hem,
     natt: s.natt,
+    eldar: s.eldar ?? [],
+    varme: s.varme ?? 0,
   };
   karta.uppdatera(lage);
   minikartan.uppdatera(lage);
@@ -947,14 +958,16 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   // Ikonerna står kvar, och en som inte går att använda just nu är grå.
   const nere = !slut && !!jag && !jag.uppe && !jag.dod && vv.du >= 0;
   $("ikonerna").hidden = slut || tittarBara || !jag || !!jag.uppe;
-  const kanF = nere && !!(s.kanTa || s.kanOppna || s.kanSatta) && !s.oppnar;
-  const fNamn = s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : "satt_upp_facklan";
-  ritaIkon($("taFacklan"), s.kanOppna ? "kista" : s.kanTa || !kanF ? "ta" : "satt");
+  const kanF = nere && !!(s.kanTa || s.kanOppna || s.kanElda || s.kanSatta) && !s.oppnar;
+  const fNamn = s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : s.kanElda ? "elda" : "satt_upp_facklan";
+  ritaIkon($("taFacklan"), s.kanOppna ? "kista" : s.kanTa || !kanF ? "ta" : s.kanElda ? "elda" : "satt");
   namnge($("taFacklan"), t(fNamn));
   $<HTMLButtonElement>("taFacklan").disabled = !kanF;
   $<HTMLButtonElement>("gaUpp").disabled = !nere || !paIngangen;
   namnge($("gaUpp"), t("ga_upp"));
   namnge($("tandNy"), t("tand_ny"));
+  namnge($("laka"), t("laka"));
+  $<HTMLButtonElement>("laka").disabled = !nere || !s.kanLaka;
   namnge($("rista"), t("rista"));
   namnge($("laggFackla"), t("lagg_fackla"));
   namnge($("oppnaSacken"), t("ryggsacken_knapp"));
@@ -1009,6 +1022,7 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   else if (jag?.dod && jag.irr) text = t("du_ar_irrbloss");
   else if (jag?.dod) text = t("du_ar_dod");
   else if (s.oppnar) text = t("oppnar") + " " + Math.round(s.oppnar * 100) + " %";
+  else if (s.laker) text = t("laker") + " " + Math.round(s.laker * 100) + " %";
   else if (jag?.uppe) text = t("du_ar_uppe");
   else if (plats?.overtagen) text = t("ai_gar_for_dig");
   else if (paIngangen) text = t("pa_ingangen");

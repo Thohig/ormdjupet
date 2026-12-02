@@ -23,6 +23,10 @@ type Spardata struct {
 	Ljud            map[string]int `json:"ljud"`
 	VilaTillsammans float64        `json:"vila_tillsammans"`
 	LjudVarSek      float64        `json:"ljud_var_sekunder"`
+	// Nara är hur många rutor isär två står nära varandra (nara.go), och
+	// Naradata det som händer då.
+	Nara int `json:"nara"`
+	Naradata
 }
 
 // ljudsorter är ljuden som hörs genom väggarna, med en text ljud_<sort> i
@@ -72,6 +76,10 @@ func (d *Spardata) kontrollera(k *grund.Kontroll) {
 	if d.LjudVarSek < 0 || d.LjudVarSek > 120 {
 		k.Fel(fil, "ljud_var_sekunder ska vara 0–120 (%g)", d.LjudVarSek)
 	}
+	if d.Nara < 1 || d.Nara > 10 {
+		k.Fel(fil, "nara ska vara 1–10 (%d)", d.Nara)
+	}
+	d.Naradata.kontrollera(k)
 }
 
 // fotspar är ett fotspår: takten då det lades och hållet vandraren gick.
@@ -519,6 +527,14 @@ func (l *lobby) kollaMotet(k *grund.Kvall) {
 		}
 	}
 	if ser && !w.MotsNu {
+		// Mötets värme (nara.go): ett litet kort när den kommer tillbaka
+		// efter att ha bleknat, utom vid det första mötet, som har sitt
+		// stora kort.
+		if w.Motet != 0 && w.varme(k.Takt(), l.data) == 0 {
+			for _, v := range w.vandrare() {
+				l.kortUr(v, "varmen")
+			}
+		}
 		if w.Motet == 0 {
 			w.Motet = k.Takt()
 			l.logga("logg_mote")
@@ -537,6 +553,9 @@ func (l *lobby) kollaMotet(k *grund.Kvall) {
 		}
 	}
 	w.MotsNu = ser
+	if ser {
+		w.Varme = k.Takt()
+	}
 }
 
 // avrita låter var och en rita av det den andra har utforskat.
@@ -593,10 +612,10 @@ func (v *vandrare) allaAvritade(n int) []avritatvy {
 	return ut
 }
 
-// tillsammans är sant när någon annan som lever står inom tre rutor.
-func (w *vandring) tillsammans(v *vandrare) bool {
+// tillsammans är sant när någon annan som lever står nära (sparen.nara).
+func (w *vandring) tillsammans(v *vandrare, d *Data) bool {
 	for _, a := range w.vandrare() {
-		if a != v && !a.Uppe && !a.Dod && avstand([2]int{a.X, a.Y}, [2]int{v.X, v.Y}) <= 3 {
+		if a != v && !a.Uppe && !a.Dod && d.nara(v, a) {
 			return true
 		}
 	}

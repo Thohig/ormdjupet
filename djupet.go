@@ -65,6 +65,7 @@ const (
 	// Det som kräver två och sidan på portarna med galler (tva.go).
 	delTva
 	delGaller
+	delEldstad
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -86,6 +87,8 @@ type Djupdata struct {
 	Trakt      int                 `json:"trakt"`
 	Teman      []Temadata          `json:"teman"`
 	Dekortyper map[string]Dekortyp `json:"dekortyper"`
+	// Eldstader är var eldstäderna ligger (nara.go).
+	Eldstader Eldstadsdata `json:"eldstader"`
 	// StangdPort är chansen att en port är stängd, där kanten har minst
 	// två, och Stangda hur ofta varje sort lottas.
 	StangdPort float64            `json:"stangd_port"`
@@ -157,6 +160,8 @@ type Chunk struct {
 	Uppgang *ChunkUppgang
 	// Tva är det som kräver två i chunken, nil för inget (tva.go).
 	Tva *ChunkTva
+	// Eldstad är chunkens eldstad, nil för ingen (nara.go).
+	Eldstad *[2]int
 }
 
 // Hållen en fackla vetter åt. Kameran tittar från sydost, så facklorna
@@ -567,6 +572,10 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	dj.tvaForemal(c, tvaKistor)
 	c.Handelser = dj.lottaHandelse(b, t.ID)
 	c.Dekor = append(c.Dekor, dj.handelsensDekor(c.Handelser)...)
+	if e := dj.lagEldstad(b, c); e != nil {
+		c.Eldstad = e
+		c.Dekor = append(c.Dekor, ChunkDekor{X: e[0], Y: e[1], Typ: "lagereld"})
+	}
 	return c
 }
 

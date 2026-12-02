@@ -14,6 +14,11 @@ Simuleringen och en vandring i webbläsaren med samma frö är jämförda
 takt för takt och ger samma vandring ([samma-fro.md](samma-fro.md),
 2026-12-01).
 
+1. **Telefonen efter omladdningen av skalet** (2026-12-02): steg 2 och
+   steg 0 såg att telefonen inte kom tillbaka i webbläsarprovet, men
+   medan tre sessioner provade samtidigt. Utan last gick webbläsarprovet
+   igenom tre gånger efter ihopslagningen; kom det tillbaka, jämför med
+   `main`.
 1. **Den egna omladdningen i journalen.** När man laddar om sidan står
    ”… har gått” och ”… är tillbaka” om en själv i journalen, och efter
    några omladdningar är det bara det som syns. Raderna behövs för den

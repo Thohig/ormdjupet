@@ -504,7 +504,9 @@ if (!fackla) {
   observera("telefonen", "ingen väggfackla i sikte med det här fröet");
 } else {
   await telefon.page.evaluate((f) => window.djupet.onska(`m:${f[0]},${f[1]}`), fackla);
-  const framme = await vantaPa("telefonen framför facklan", () => telefon.page.mainFrame(), () => !document.getElementById("taFacklan").disabled, null, 40);
+  // Vänta på kanTa, inte bara att F går: F går också vid en eldstad
+  // (nara.go), och då lägger trycket facklan där i stället.
+  const framme = await vantaPa("telefonen framför facklan", () => telefon.page.mainFrame(), () => !!window.djupet.spel()?.kanTa && !document.getElementById("taFacklan").disabled, null, 40);
   if (framme) {
     const fore = await telefon.page.evaluate(() => window.djupet.spel().borta?.length ?? 0);
     await telefon.page.click("#taFacklan");

@@ -127,6 +127,8 @@ export type Kartlage = {
   andra?: number; // den andras plats, för färgen på det avritade
   hem?: [number, number]; // den närmaste väg upp man känner till, dit pilen hem pekar
   natt?: Nattvy; // natten, med bågen runt minikartan och ljusschaktet
+  eldar?: [number, number][]; // eldstäderna som brinner (nara.go)
+  varme?: number; // det som är kvar av mötets värme, 0–1, som en varm båge runt minikartan
 };
 
 // Rutornas färger (rutorna i djupet.go). En gömd port kommer som vägg.

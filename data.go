@@ -78,7 +78,9 @@ type Striddata struct {
 	} `json:"traff"`
 	MorkerKraft int     `json:"morker_kraft"`
 	VilaSek     float64 `json:"vila_sekunder"`
-	FallSek     float64 `json:"fall_sekunder"`
+	// LakaSek är hur länge det tar att läka den andra (nara.go).
+	LakaSek float64 `json:"laka_sekunder"`
+	FallSek float64 `json:"fall_sekunder"`
 }
 
 // Taktdata är takten och rörelsen (vandring.go).
@@ -111,7 +113,7 @@ type Namndata struct {
 // oversattning säger vilka fält som inte är texter att översätta.
 var oversattning = grund.Oversattningsregler{
 	Kod: func(s string) bool {
-		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") || strings.HasPrefix(s, ".djupet.uppgangar.") ||
+		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") || strings.HasPrefix(s, ".djupet.uppgangar.") || strings.HasPrefix(s, ".djupet.eldstader.") ||
 			strings.HasPrefix(s, ".handelser.typer[") && !strings.HasSuffix(s, "].text") && !strings.HasSuffix(s, "].text_sen") && !strings.HasSuffix(s, "].text_andra") ||
 			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden")) ||
 			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id") ||
@@ -301,6 +303,9 @@ func (d *Data) kontrollera() error {
 	}
 	if d.Strid.VilaSek < 1 || d.Strid.FallSek < 0 || d.Strid.MorkerKraft < 0 {
 		k.Fel("strid.json", "vila_sekunder minst 1, fall_sekunder och morker_kraft 0 eller mer")
+	}
+	if d.Strid.LakaSek < 0.5 || d.Strid.LakaSek > 60 {
+		k.Fel("strid.json", "laka_sekunder ska vara 0,5–60 (%g)", d.Strid.LakaSek)
 	}
 	for _, c := range d.Klasser {
 		if d.Strid.Liv+c.Liv < 1 {

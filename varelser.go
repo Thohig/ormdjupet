@@ -209,7 +209,8 @@ func (w *vandring) vakna(d *Data) {
 		for y := cy - chunkRadie; y <= cy+chunkRadie; y++ {
 			for x := cx - chunkRadie; x <= cx+chunkRadie; x++ {
 				k := chunkNyckel(x, y)
-				if w.Vakna[k] {
+				// Nära en eldstad som brinner vaknar inget än (nara.go).
+				if w.Vakna[k] || w.lugnChunk(x, y, w.nu, d) {
 					continue
 				}
 				w.Vakna[k] = true
@@ -285,7 +286,7 @@ func (dj *Djup) fritt(a, b [2]int) bool {
 func (w *vandring) serVandrare(e *varelse, t *Varelsetyp, d *Data) int {
 	bast, bastAvst := -1, 1<<30
 	for nr, v := range w.vandrare() {
-		if v.Uppe || v.Dod {
+		if v.Uppe || v.Dod || w.lugnVid([2]int{v.X, v.Y}, w.nu, d) {
 			continue
 		}
 		syn := max(1, t.Syn+int(d.varde(v, "syn_mot", 0)))
@@ -309,6 +310,16 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 		}
 		t := d.varelsetyp(e.Typ)
 		if t == nil {
+			continue
+		}
+		// Nära en eldstad som brinner jagar den inte, och går därifrån
+		// (nara.go).
+		if w.lugnVid([2]int{e.X, e.Y}, takt, d) || e.Mal != nil && w.lugnVid(*e.Mal, takt, d) {
+			e.Jagar, e.Mal = -1, nil
+			if !w.lugnVid(e.Hem, takt, d) {
+				e.Mal = &[2]int{e.Hem[0], e.Hem[1]}
+			}
+			w.stegaVarelse(e, t, takt, d)
 			continue
 		}
 		// Långt hemifrån ger den upp jakten och går tillbaka.
@@ -370,6 +381,11 @@ func (w *vandring) stegaVarelse(e *varelse, t *Varelsetyp, takt int, d *Data) {
 	}
 	x, y := vag[0][0], vag[0][1]
 	if w.upptagen(-1, x, y) || w.varelseVid(x, y) != nil {
+		return
+	}
+	// In mot en eldstad som brinner går den inte (nara.go).
+	if w.lugnVid([2]int{x, y}, takt, d) && !w.lugnVid(har, takt, d) {
+		e.Mal = nil
 		return
 	}
 	e.FranX, e.FranY = e.X, e.Y

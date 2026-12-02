@@ -181,8 +181,16 @@ type vandrare struct {
 	BredvidSedan int       `json:"bredvidSedan,omitempty"`
 	KlingTakt    int       `json:"klingTakt,omitempty"`
 	Dyrkar       *dyrkning `json:"dyrkar,omitempty"`
+	// Laker är den vandraren håller på att läka, och Lakte hur många gånger
+	// hen har läkt den andra (nara.go).
+	Laker *lakning `json:"laker,omitempty"`
+	Lakte int      `json:"lakte,omitempty"`
 	// nu är takten just nu, för det som verkar en stund.
 	nu int
+	// facklaVilar är sant när den andras fackla brinner för båda den här
+	// takten, och varme det som är kvar av mötets värme (nara.go).
+	facklaVilar bool
+	varme       float64
 
 	// vag är vägen till målet, som söks en gång och följs steg för steg,
 	// och sikt det vandraren ser. De sparas inte i bilden; de räknas igen
@@ -265,7 +273,13 @@ type vandring struct {
 	Torrlagda [][2]int `json:"torrlagda,omitempty"`
 	// Tva är det som har hänt vid det som kräver två, efter gallrets eller
 	// kistans ruta (tva.go).
-	Tva     map[string]*tvalage `json:"tva,omitempty"`
+	Tva map[string]*tvalage `json:"tva,omitempty"`
+	// Eldstader är eldstäderna där någon har lagt en fackla, och Varme
+	// takten då vandrarna senast såg varandra, för mötets värme (nara.go).
+	Eldstader map[string]*eldstad `json:"eldstader,omitempty"`
+	Varme     int                 `json:"varme,omitempty"`
+	// nu är takten just nu, för varelserna nära en eldstad.
+	nu      int
 	nastaID int
 	djup    *Djup
 	// utanSpar stänger av att AI:n följer spår, för simuleringen.
@@ -345,9 +359,11 @@ func (d *Data) takter(s float64) int { return int(s*float64(d.Takt.TakterISekund
 // branna låter facklan brinna en takt. När den slocknar tänds nästa ur
 // packningen.
 func (v *vandrare) branna(d *Data) {
-	if v.Fackla > 0 {
+	// Bredvid den andra brinner bara den ena facklan, och mötets värme
+	// gör att den brinner långsammare (nara.go).
+	if v.Fackla > 0 && !v.facklaVilar {
 		// En lykta brinner långsammare (brinntid i foremal.json).
-		v.Brann += 1 / max(0.1, d.varde(v, "brinntid", 1))
+		v.Brann += (1 - (1-d.Sparen.VarmeFackla)*v.varme) / max(0.1, d.varde(v, "brinntid", 1))
 		for v.Brann >= 1 && v.Fackla > 0 {
 			v.Fackla--
 			v.Brann--
@@ -500,7 +516,7 @@ func lotta(r *rand.Rand, mellan [2]float64) float64 {
 // vilken: g (gå åt hall), m (gå till rutan), sta eller upp.
 func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	switch {
-	case o == "sta" || o == "upp" || o == "ta" || o == "tand" || o == "l":
+	case o == "sta" || o == "upp" || o == "ta" || o == "tand" || o == "l" || o == "lk":
 		return o, "", ruta, true
 	case strings.HasPrefix(o, "r:"):
 		_, ok := tolkaRista(o)
@@ -759,6 +775,16 @@ func (w *vandring) aiOnskan(k *grund.Kvall, p *grund.Plats, d *Data) string {
 	// Lågan till den döda, och lågbäraren (vackelsen.go).
 	if o := w.aiVackelse(p.Nr, v, d); o != "" {
 		return o
+	}
+	// Den läker den andra som har ett liv kvar, och lägger sin fackla i en
+	// eldstad med henom (nara.go).
+	if w.aiMotstandare(p.Nr, v, d, v.AIHem) == 0 {
+		if o, ok := w.aiLaka(p.Nr, v, d); ok {
+			return o
+		}
+		if o := w.aiElda(p.Nr, v, d); o != "" {
+			return o
+		}
 	}
 	if o := w.aiSpar(k, p.Nr, v, d, lag); o != "" {
 		return o

@@ -204,6 +204,10 @@ export class Karta3d implements Kartvy {
   private uppsattGrupp = new THREE.Group();
   private uppsattNyckel = "";
   private uppsattaLjus: { p: THREE.Vector3; x: number; y: number; hall: number }[] = [];
+  // Eldstäderna som brinner (nara.go): lågorna, och deras ljus.
+  private eldGrupp = new THREE.Group();
+  private eldNyckel = "";
+  private eldLjus: { p: THREE.Vector3; x: number; y: number }[] = [];
   // De ristade tecknen, och texten för det närmaste.
   private teckenGrupp = new THREE.Group();
   private teckenNyckel = "";
@@ -255,7 +259,7 @@ export class Karta3d implements Kartvy {
 
     this.sol.castShadow = true;
     this.sol.shadow.mapSize.set(1024, 1024);
-    this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp, this.hogGrupp, this.fallGrupp, this.uppsattGrupp, this.teckenGrupp);
+    this.scene.add(this.man, this.sol, this.sol.target, this.skenGrupp, this.hogGrupp, this.fallGrupp, this.uppsattGrupp, this.eldGrupp, this.teckenGrupp);
     // Fotspåren: två avlånga avtryck, som pekar mot −z innan de vrids.
     const fot = (x: number, z: number) => {
       const g = new THREE.CircleGeometry(0.075, 8);
@@ -1021,6 +1025,7 @@ export class Karta3d implements Kartvy {
     this.ritaFallor(l);
     this.ritaSpar(l, takt);
     this.ritaUppsatta(l);
+    this.ritaEldar(l);
     this.ritaTecken(l, jag);
     for (const [nr, a] of this.aktorer) {
       if (sedda.has(nr)) continue;
@@ -1077,6 +1082,7 @@ export class Karta3d implements Kartvy {
       for (const s of b.sken) if (l.minne.harSett(s.x, s.y)) alla.push({ p: s.p, sken: s });
     }
     for (const u of this.uppsattaLjus) if (l.minne.harSett(u.x, u.y)) alla.push({ p: u.p });
+    for (const e of this.eldLjus) alla.push({ p: e.p });
     alla.sort((a, b) => a.p.distanceToSquared(mitt) - b.p.distanceToSquared(mitt));
     this.ljus.forEach((ljus, i) => {
       const a = alla[i];
@@ -1327,6 +1333,33 @@ export class Karta3d implements Kartvy {
       f.visible = l.minne.harSett(u.x, u.y);
       this.uppsattGrupp.add(f);
       if (u.tand) this.uppsattaLjus.push({ p, x: u.x, y: u.y, hall: u.hall });
+    }
+  }
+
+  // ritaEldar ritar lågorna i eldstäderna som brinner, när de har ändrats.
+  // De lyser som en fackla.
+  private ritaEldar(l: Kartlage) {
+    const lista = l.eldar ?? [];
+    const nyckel = lista.map(([x, y]) => x + "," + y).join(";");
+    if (nyckel === this.eldNyckel) return;
+    this.eldNyckel = nyckel;
+    this.eldGrupp.clear();
+    this.eldLjus = [];
+    for (const [x, y] of lista) {
+      const g = new THREE.Group();
+      g.position.set(x + 0.5, 0, y + 0.5);
+      for (const [dx, dz, h] of [[0, 0, 0.42], [0.1, 0.06, 0.3], [-0.09, 0.05, 0.28], [0.02, -0.1, 0.26]]) {
+        const laga = new THREE.Mesh(geo("eldlåga" + h, () => new THREE.ConeGeometry(0.09, h, 6)), this.flamma);
+        laga.position.set(dx, 0.08 + h / 2, dz);
+        laga.userData.laga = true;
+        g.add(laga);
+      }
+      const s = new THREE.Sprite(this.skenMaterial);
+      s.scale.set(2.2, 2.2, 1);
+      s.position.set(0, 0.35, 0);
+      g.add(s);
+      this.eldGrupp.add(g);
+      this.eldLjus.push({ p: new THREE.Vector3(x + 0.5, 0.6, y + 0.5), x, y });
     }
   }
 

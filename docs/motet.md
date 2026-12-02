@@ -69,6 +69,40 @@ rutor, som vilan tillsammans redan räknar (`tillsammans` i `sparen.go`).
 Siffrorna ligger i `data/sparen.json` och `data/strid.json`. Ett spelkort
 för läkningen, med ett nytt motiv.
 
+### Hur det blev (steg 1)
+
+Steg 1 är byggt (`nara.go`, siffrorna i `data/sparen.json`,
+`data/strid.json` och `data/djupet.json`).
+
+- **Läka** är `lk`, tangenten H och en ny ikon bland handlingarna. Det
+  tar `laka_sekunder` och avbryts när någon av dem går, slår, träffas
+  eller en varelse står bredvid. Den som läker ger ett liv, och vilan
+  börjar om för henom. Båda får ett kort med det nya motivet `lakning`.
+  AI:n går till den andra som har ett liv kvar och läker, och står still
+  när den själv läks.
+- **En fackla för två**: inom `nara` rutor brinner bara den med mest kvar,
+  och vid lika den med lägst plats, så att de brinner varannan takt.
+- **Inget mörker**: `morker_kraft` gäller inte den som står nära någon
+  med tänd fackla.
+- **Lägerelden**: generatorn lägger en eldstad (dekoren `lagereld`, eftersom
+  `eldstad` redan var gruvans kalla eldstad) mitt i ett rum i ungefär var
+  sjunde chunk i salarna och kryptorna, med en egen slump. F inom
+  `eld_radie` lägger en fackla ur packningen, eller den som brinner. När
+  två har lagt var sin och står vid den tänds elden: båda får alla liv,
+  kortet `lagerelden`, och i `lugn_sekunder` vaknar inget inom två chunks
+  och ingen varelse jagar eller går inom `lugn_radie` rutor. Elden syns
+  med lågor och ljus på kartan, och eldstäderna sparas i bilden. AI:n
+  lägger sin fackla när den andra har lagt sin, och lägger den första när
+  den andra står nära och någon av dem saknar liv.
+- **Mötets värme**: medan de ser varandra och `varme_sekunder` efter
+  vilar man fortare och facklan brinner långsammare, och det bleknar. Det
+  syns som en varm ring runt minikartan, och ett litet kort när värmen
+  kommer tillbaka vid ett senare möte.
+
+Provat på sin gren (`791928f`): testerna, `verktyg/kontroll.sh`,
+robotarna på båda språken, webbläsarprovet och provet av samma frö. Hur
+det gick ihop med steg 0 och 2 står i Läget nedan.
+
 ## Steg 2: det som kräver två
 
 Nya delar i generatorn, som läggs ut så att varje natt har några av dem
@@ -177,3 +211,26 @@ session med en egen gren. De slås ihop på `main` när användaren har
 provat, och sedan byggs steg 3 och sist steg 4. Steg 1 och 2 rör samma
 filer (`lobby.go`, texterna, spelkorten, generatorn), så krockarna löses
 när de slås ihop.
+
+## Läget 2026-12-02
+
+Användaren bad om en paus, och det här är gjort:
+
+- **Steg 0** är byggt och ihopslaget på `main` (`fd30690`).
+- **Steg 2** är byggt och ihopslaget på `main` (`d1ae0ed`, sammanslagen i
+  `0718bd7`). Dess webbläsarprov hittade något när telefonen kommer
+  tillbaka efter att skalet har laddats om. Jämförelsen med `main`
+  avbröts för pausen, så det är inte avgjort om det är nytt eller
+  belastningen från tre sessioner som provade samtidigt.
+- **Steg 1** är incheckat på `main`, ihopslaget med steg 2. De sju
+  krockarna (eldstaden och det som kräver två på samma ställen i
+  `djupet.go`, `lobby.go`, `vandring.go`, `kortbilder.ts`, `djupet.json`,
+  `kartan.json` och `spelkort.json`) är lösta så att båda står kvar.
+- **Provat på helheten** (steg 0, 1 och 2 tillsammans): Go-testerna och
+  `verktyg/kontroll.sh`, robotarna (0 fynd), webbläsarprovet på svenska
+  och engelska, mötesprovet (50 sekunder) och provet av samma frö (7, 23
+  och 101, 8,4 minuter) går igenom. Fyndet med facklan på engelska var
+  provet: det väntade bara på att F gick, och F går också vid en
+  eldstad. Nu väntar det på att vandraren står vid facklan.
+
+Efter det kommer steg 3, AI:n som samarbetar.

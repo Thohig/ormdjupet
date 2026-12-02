@@ -289,6 +289,16 @@ export class Minikartan {
       c.restore();
     }
 
+    // Mötets värme (nara.go): en varm ring utanför bågen, som bleknar.
+    if ((l.varme ?? 0) > 0 && !jag.uppe) {
+      c.beginPath();
+      c.arc(mitt, mitt, mitt - 1.5, 0, Math.PI * 2);
+      c.globalAlpha = 0.25 + 0.6 * (l.varme ?? 0);
+      c.strokeStyle = F.varme;
+      c.lineWidth = 2.5;
+      c.stroke();
+      c.globalAlpha = 1;
+    }
     // Det som återstår av natten, som en tunn båge i kanten som krymper
     // medsols mot toppen, utan siffror (docs/natten.md).
     if (l.natt && !jag.uppe) {

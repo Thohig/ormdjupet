@@ -101,7 +101,9 @@
       "dubbla_spakar",
       "skattkammare",
       "tvillingkista",
-      "regel"
+      "regel",
+      "lakning",
+      "lagerelden"
     ],
     "kort": {
       "fackla_tagen": {
@@ -209,6 +211,22 @@
       "regeln": {
         "slag": "sparen",
         "bild": "regel"
+      },
+      "lakte": {
+        "slag": "gavan",
+        "bild": "lakning"
+      },
+      "lakt": {
+        "slag": "gavan",
+        "bild": "lakning"
+      },
+      "lagerelden": {
+        "slag": "motet",
+        "bild": "lagerelden"
+      },
+      "varmen": {
+        "slag": "motet",
+        "bild": "motet"
       }
     }
   }

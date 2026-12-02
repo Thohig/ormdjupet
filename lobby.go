@@ -301,6 +301,15 @@ type spelarvy struct {
 	// bredvid (gavor.go).
 	KanGe      string `json:"kanGe,omitempty"`
 	BredvidDod string `json:"bredvidDod,omitempty"`
+	// Nära varandra (nara.go): KanLaka när den andra står bredvid och kan
+	// läkas, Laker hur långt läkningen har kommit (0–1), KanElda när F
+	// lägger en fackla i en eldstad, Eldar eldstäderna som brinner, och
+	// Varme det som är kvar av mötets värme (0–1).
+	KanLaka bool     `json:"kanLaka,omitempty"`
+	Laker   float64  `json:"laker,omitempty"`
+	KanElda bool     `json:"kanElda,omitempty"`
+	Eldar   [][2]int `json:"eldar,omitempty"`
+	Varme   float64  `json:"varme,omitempty"`
 }
 
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
@@ -568,6 +577,11 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	takt := k.Takt()
 	l.vandTakt = takt
 	slut := true
+	// Det som beror på att vara nära varandra räknas för alla innan någon
+	// rör sig (nara.go).
+	l.vand.nu = takt
+	vilar := l.vand.facklorSomVilar(l.data)
+	varme := l.vand.varme(takt, l.data)
 	for _, p := range k.Platser() {
 		v := l.vandrare(p)
 		if v == nil {
@@ -600,6 +614,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 				if l.vand.borjaOppna(v, takt, l.data) {
 				} else if _, vagg := l.vand.vaggfackla(v); vagg && l.taVaggfackla(v) {
 					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
+				} else if l.elda(k, p, v) {
 				} else if l.delad(k, p, v) {
 				} else if l.tvaTa(k, p, v) {
 				} else if l.regeln(k, p, v) {
@@ -615,6 +630,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 				l.laggFackla(k, p.Nr, v)
 			case "tand":
 				l.tandFacklan(v)
+			case "lk":
+				l.borjaLaka(k, p, v)
 			default:
 				if sort, n, ok := tolkaGava(o); ok {
 					if sort == "ge" {
@@ -674,6 +691,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		if e := l.vand.stega(p.Nr, v, takt, l.data); e != nil {
 			l.anfall(k, p.Nr, v, e, true)
 		}
+		l.laka(k, p.Nr, v)
+		v.facklaVilar, v.varme = vilar[p.Nr], varme
 		forut := v.Fackla
 		v.branna(l.data)
 		if forut > 0 && v.Fackla == 0 {
@@ -681,7 +700,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		} else if forut == 1 && v.Fackla > 1 {
 			l.kortUr(v, "fackla_ny", l.radFacklor(v))
 		}
-		v.vila(takt, l.data, l.vand.tillsammans(v))
+		v.vila(takt, l.data, l.vand.tillsammans(v, l.data))
 		l.oppna(p.Nr, v, takt)
 		if l.vand.plocka(v, l.data) {
 			l.kortUr(v, "fackla_hittad", l.radFacklor(v))
@@ -697,6 +716,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	}
 	l.lyftForbannelser(k)
 	l.tvaTakt(k)
+	l.eldstadernasTakt(k)
 	l.vackelsensTakt(k)
 	l.vand.minnasAndra(takt)
 	l.vand.glomSpar(takt, l.data)
@@ -833,6 +853,7 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 	if !jag.Uppe && !jag.Dod && !v.KanTa && !v.KanOppna && jag.Facklor > 0 {
 		_, v.KanSatta = l.vand.murForFackla(jag)
 	}
+
 	v.Varelser = l.syndaVarelser(jag, takt)
 	v.Guld = jag.Guld
 	// Ryggsäcken och det som ligger bredvid i en hög eller en öppen kista
@@ -850,7 +871,12 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 		if n, _ := l.vand.bredvid(nr, jag); n >= 0 {
 			v.KanGe = platsnamn(k, n)
 		}
+		_, _, v.KanLaka = l.vand.kanLaka(nr, jag)
+		v.Laker = jag.lakningsDel(takt)
+		_, v.KanElda = l.vand.eldstadVid(jag, l.data)
+		v.Varme = l.vand.varme(takt, l.data)
 	}
+	v.Eldar = l.vand.eldar(jag, takt, l.data)
 	v.Fallor = l.kandaFallor(jag)
 	for _, h := range l.vand.Hogar {
 		if jag.ser(h.X, h.Y) {
