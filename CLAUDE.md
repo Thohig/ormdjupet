@@ -515,3 +515,9 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   och fönster som kan dras ut, minimeras och expanderas. Steg 1–3 och
   två omgångar av steg 4 (finputsen) är byggda, med säcken som en säck
   och guldets högar; mer finputs kommer när användaren har provat igen.
+- [docs/riktningar.md](docs/riktningar.md): analysen av spelidén och tre
+  riktningar framåt. Användaren valde 2026-12-02 B, mötet i centrum, och
+  sedan A, djupet nedåt med nivåer.
+- [docs/motet.md](docs/motet.md): planen för riktning B, i fem steg:
+  texterna, nära varandra, det som kräver två, AI:n som samarbetar och
+  krönikan. Godkänd 2026-12-02; steg 0–2 byggs parallellt.
