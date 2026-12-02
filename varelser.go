@@ -111,7 +111,7 @@ type ChunkVarelse struct {
 func (dj *Djup) lottaVarelser(b *bygget, cx, cy int, faktor map[string]float64) []ChunkVarelse {
 	d := dj.varelser
 	a := dj.Avstand(cx, cy)
-	if d == nil || a == 0 {
+	if d == nil || a == 0 || dj.arIngang(cx, cy) {
 		return nil
 	}
 	p := d.PerChunk

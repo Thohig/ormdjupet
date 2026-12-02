@@ -45,18 +45,22 @@ const hojdMax = 400
 
 // kronvandrare är en vandrare i krönikan.
 type kronvandrare struct {
-	Nr         int      `json:"nr"`
-	Namn       string   `json:"namn"`
-	Klass      string   `json:"klass"`
-	Ingang     [2]int   `json:"ingang"`
-	Vag        [][2]int `json:"vag"`
-	Hojd       []hojd   `json:"hojd"`
-	Uppe       bool     `json:"uppe,omitempty"`
-	Dod        bool     `json:"dod,omitempty"`
-	Orsak      string   `json:"orsak,omitempty"` // vad som dödade henom
-	Guld       int      `json:"guld"`
-	LangstBort int      `json:"langstBort"`
-	Takter     int      `json:"takter"` // hur länge hen var nere
+	Nr     int      `json:"nr"`
+	Namn   string   `json:"namn"`
+	Klass  string   `json:"klass"`
+	Ingang [2]int   `json:"ingang"`
+	Vag    [][2]int `json:"vag"`
+	Hojd   []hojd   `json:"hojd"`
+	Uppe   bool     `json:"uppe,omitempty"`
+	Dod    bool     `json:"dod,omitempty"`
+	Orsak  string   `json:"orsak,omitempty"` // vad som dödade henom
+	Guld   int      `json:"guld"`
+	// Djupast är den djupaste nivån, 1 överst, och Niva nivån vägen och
+	// kartan visar: den hen var på sist (nivaer.go).
+	Djupast    int `json:"djupast"`
+	Niva       int `json:"niva"`
+	LangstBort int `json:"langstBort"`
+	Takter     int `json:"takter"` // hur länge hen var nere
 	// Foremal är föremålen hen bar upp, i ryggsäcken och på sig.
 	Foremal []foremalvy `json:"foremal,omitempty"`
 	// UppVid säger var hen gick upp, och UppX och UppY rutan, för kartan
@@ -99,8 +103,13 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 		if p := k.Plats(n); p != nil {
 			kv.Namn = p.Namn
 		}
+		// Vägen på den nivå vandraren var på sist, som kartan visar.
+		niva := w.djup.nivaFor(v.Y)
+		kv.Djupast, kv.Niva = v.Djupast+1, niva+1
 		for _, s := range v.Vag {
-			kv.Vag = append(kv.Vag, [2]int{s[0], s[1]})
+			if w.djup.nivaFor(s[1]) == niva {
+				kv.Vag = append(kv.Vag, [2]int{s[0], s[1]})
+			}
 		}
 		kv.Hojd = l.hojdpunkter(v)
 		switch {
@@ -188,8 +197,16 @@ func (l *lobby) kronikaChunkar() []chunkvy {
 	sett := map[string]bool{}
 	var ut []chunkvy
 	var nycklar []string
+	// Bara nivån vandrarna var på sist (nivaer.go).
+	nivaer := map[int]bool{}
+	for _, v := range w.vandrare() {
+		nivaer[w.djup.nivaFor(v.Y)] = true
+	}
 	for _, v := range w.vandrare() {
 		for k := range v.Sett {
+			if _, cy, ok := tolkaChunkNyckel(k); !ok || !nivaer[w.djup.niva(cy)] {
+				continue
+			}
 			if !sett[k] {
 				sett[k] = true
 				nycklar = append(nycklar, k)

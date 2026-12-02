@@ -154,7 +154,7 @@ func (dj *Djup) rollensFacklor(b *bygget, losa [][2]int) [][2]int {
 // rollensVarelser flyttar en av chunkens varelser in i rummen med en
 // till, så att de inte blir fler i djupet, och tar bort dem i rummen utan.
 func (dj *Djup) rollensVarelser(b *bygget, varelser []ChunkVarelse) []ChunkVarelse {
-	if dj.varelser == nil || dj.Avstand(b.cx, b.cy) == 0 {
+	if dj.varelser == nil || dj.arIngang(b.cx, b.cy) {
 		return varelser
 	}
 	iRoll := func(v ChunkVarelse) bool {

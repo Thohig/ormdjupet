@@ -213,14 +213,20 @@ type spelarvy struct {
 	KanTa         bool        `json:"kanTa,omitempty"`     // den egna vandraren står framför en väggfackla
 	KanOppna      bool        `json:"kanOppna,omitempty"`  // den egna vandraren står vid en kista
 	PaUppgang     bool        `json:"paUppgang,omitempty"` // den egna vandraren står på en väg upp (uppgangar.go)
-	Hem           *[2]int     `json:"hem,omitempty"`       // den närmaste väg upp den egna vandraren känner till
-	Natt          *nattvy     `json:"natt,omitempty"`      // natten, nil utan gräns (natten.go)
-	Oppnar        float64     `json:"oppnar,omitempty"`    // hur långt den har kommit med kistan, 0–1
-	Nalar         []nal       `json:"nalar,omitempty"`     // nålarna man har satt på pergamentet
-	Uppsatta      []uppsattvy `json:"uppsatta,omitempty"`  // facklorna vandrarna har satt upp, nära
-	KanSatta      bool        `json:"kanSatta,omitempty"`  // F sätter upp en fackla på muren
-	Kort          []spelkort  `json:"kort,omitempty"`      // de senaste spelkorten (spelkort.go)
-	Ljud          []ljudvy    `json:"ljud,omitempty"`      // de senaste ljuden från händelserna
+	// PaNer är sant när vandraren står på en trappa ner, Niva nivån hen är
+	// på (1 överst), och NivaBand hur många chunkrader isär nivåerna ligger
+	// (nivaer.go).
+	PaNer    bool        `json:"paNer,omitempty"`
+	Niva     int         `json:"niva,omitempty"`
+	NivaBand int         `json:"nivaBand,omitempty"`
+	Hem      *[2]int     `json:"hem,omitempty"`      // den närmaste väg upp den egna vandraren känner till
+	Natt     *nattvy     `json:"natt,omitempty"`     // natten, nil utan gräns (natten.go)
+	Oppnar   float64     `json:"oppnar,omitempty"`   // hur långt den har kommit med kistan, 0–1
+	Nalar    []nal       `json:"nalar,omitempty"`    // nålarna man har satt på pergamentet
+	Uppsatta []uppsattvy `json:"uppsatta,omitempty"` // facklorna vandrarna har satt upp, nära
+	KanSatta bool        `json:"kanSatta,omitempty"` // F sätter upp en fackla på muren
+	Kort     []spelkort  `json:"kort,omitempty"`     // de senaste spelkorten (spelkort.go)
+	Ljud     []ljudvy    `json:"ljud,omitempty"`     // de senaste ljuden från händelserna
 	// Kronika är krönikan när vandringen är slut, och KronikaChunkar det
 	// som är utforskat; båda skickas en gång (kronika.go).
 	Kronika        *kronika    `json:"kronika,omitempty"`
@@ -458,7 +464,16 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 			case "tand":
 				l.tandFacklan(v)
 			default:
-				if sort, id, ok := tolkaDockan(o); ok {
+				if o == "ner" {
+					// En trappa ner tar en till nästa nivå (nivaer.go).
+					if l.vand.paNer(v) {
+						l.bytNiva(p, v, 1, takt)
+					} else {
+						l.svara(p, v, takt, "logg_inte_ner")
+					}
+				} else if o == "upp" && l.vand.djup.nivatrappaVid(v.X, v.Y) {
+					l.bytNiva(p, v, -1, takt)
+				} else if sort, id, ok := tolkaDockan(o); ok {
 					switch {
 					case sort == "pa" && l.arDryck(v, id):
 						l.drick(k, p, v, id)
@@ -541,6 +556,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	l.loggaTeman()
 	l.loggaPlatser()
 	l.loggaUppgangar()
+	l.loggaNertrappor()
 	l.handelserna(k)
 	l.nattensTakt(k)
 	slut = slut || l.vand.Natt != nil && l.vand.Natt.Grytt
@@ -656,6 +672,8 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 	v.Facklor, v.FacklorMax, v.Radie = jag.Facklor, l.data.Sikten.FacklorMax, jag.radie(l.data)
 	_, v.KanTa = l.vand.vaggfackla(jag)
 	v.PaUppgang = !jag.Uppe && !jag.Dod && l.vand.paUppgang(jag)
+	v.PaNer = !jag.Uppe && !jag.Dod && l.vand.paNer(jag)
+	v.Niva, v.NivaBand = l.vand.djup.nivaFor(jag.Y)+1, l.data.Djupet.Nivaer.Band
 	if !jag.Uppe && !jag.Dod {
 		// Efter dånet pekar pilen mot ljusschaktet (natten.go).
 		hem := jag.hem()

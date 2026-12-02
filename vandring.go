@@ -77,6 +77,10 @@ type vandrare struct {
 	// (uppgangar.go).
 	Uppgangar [][2]int `json:"uppgangar,omitempty"`
 
+	// Djupast är den djupaste nivån vandraren har kommit till, och
+	// Nertrappor trapporna ner hen har sett (nivaer.go).
+	Djupast    int      `json:"djupast,omitempty"`
+	Nertrappor [][2]int `json:"nertrappor,omitempty"`
 	// Det simuleringen räknar: hur långt från ingången vandraren kom som
 	// längst, hur många facklor hen tog, och om hen har gått i mörker.
 	LangstBort int  `json:"langstBort,omitempty"`
@@ -396,7 +400,7 @@ func lotta(r *rand.Rand, mellan [2]float64) float64 {
 // vilken: g (gå åt hall), m (gå till rutan), sta eller upp.
 func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	switch {
-	case o == "sta" || o == "upp" || o == "ta" || o == "tand" || o == "l":
+	case o == "sta" || o == "upp" || o == "ta" || o == "tand" || o == "l" || o == "ner":
 		return o, "", ruta, true
 	case strings.HasPrefix(o, "nal:"):
 		_, ok := tolkaNal(o)

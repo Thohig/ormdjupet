@@ -152,6 +152,14 @@
         "bild": "ut",
         "stor": true
       },
+      "ner": {
+        "slag": "uppe",
+        "bild": "morker"
+      },
+      "upp_niva": {
+        "slag": "uppe",
+        "bild": "ut"
+      },
       "motet": {
         "slag": "motet",
         "bild": "motet",

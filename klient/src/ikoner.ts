@@ -38,6 +38,8 @@ const I: Record<string, string> = {
   rista: `<path d="M18 82l14 -30 14 30"/><path d="M22 72h20"/><path d="M58 64l26 -40"/><path d="M52 74l8 -12 6 4 -8 12z" fill="currentColor"/>`,
   // Gå upp: en trappa och en pil uppåt.
   upp: `<path d="M14 86h18v-16h18v-16h18v-16h18"/><path d="M30 46V14M20 24l10 -10 10 10"/>`,
+  // En trappa ner, med en pil ner.
+  ner: `<path d="M14 38h18v16h18v16h18v16h18"/><path d="M70 14v32M60 36l10 10 10 -10"/>`,
   // Ryggsäcken stängd: en lädersäck, hopsnörd i halsen, med snörets
   // ändar och en söm.
   sack: `<path d="M41 36q-27 13 -25 33q2 19 34 19q32 0 34 -19q2 -20 -25 -33z" fill="${LADER}"/>` +

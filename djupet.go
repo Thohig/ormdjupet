@@ -61,6 +61,8 @@ const (
 	delHandelse
 	// Slumpen under vandringen (taktslump i vandring.go).
 	delTaktslump
+	// Trapporna ner till nästa nivå (nivaer.go).
+	delNer
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -88,6 +90,8 @@ type Djupdata struct {
 	Stangda    map[string]float64 `json:"stangda"`
 	// Uppgangar är vägarna upp i djupet (uppgangar.go).
 	Uppgangar Uppgangsdata `json:"uppgangar"`
+	// Nivaer är nivåerna nedåt (nivaer.go).
+	Nivaer Nivadata `json:"nivaer"`
 }
 
 // Salardata är siffrorna för salar: hur många rum, hur stora, och
@@ -271,18 +275,29 @@ func (dj *Djup) Ingang(nr int) [2]int {
 	return [2]int{dj.ingangX[nr%2]*dj.n + c, dj.ingangY[nr%2]*dj.n + c}
 }
 
-// arIngang är sant för en chunk med en ingång.
-func (dj *Djup) arIngang(cx, cy int) bool {
+// arHuvudingang är sant för en chunk med en av ingångarna på den översta
+// nivån.
+func (dj *Djup) arHuvudingang(cx, cy int) bool {
 	return cx == dj.ingangX[0] && cy == dj.ingangY[0] || cx == dj.ingangX[1] && cy == dj.ingangY[1]
 }
 
-// Avstand är hur många chunks det är till närmaste ingång.
+// arIngang är sant för en chunk med ett ingångsrum: en ingång, en trappa
+// ner eller trappan upp på en nivå längre ner (nivaer.go).
+func (dj *Djup) arIngang(cx, cy int) bool {
+	return dj.arHuvudingang(cx, cy) || dj.arAnkomst(cx, cy) || dj.arNer(cx, cy)
+}
+
+// Avstand är hur många chunks det är till närmaste ingång, räknat på
+// nivån, och för varje nivå längre ner nivaer.avstand chunks till
+// (nivaer.go).
 func (dj *Djup) Avstand(cx, cy int) int {
+	niva := dj.niva(cy)
+	cy -= niva * dj.d.Nivaer.Band
 	b := 1 << 30
 	for i, ix := range dj.ingangX {
 		b = min(b, max(abs(cx-ix), abs(cy-dj.ingangY[i])))
 	}
-	return b
+	return b + max(0, niva)*dj.d.Nivaer.Avstand
 }
 
 // Ruta ger rutan i hela djupet.

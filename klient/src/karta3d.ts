@@ -1013,7 +1013,8 @@ export class Karta3d implements Kartvy {
 
     // Kameran följer den egna vandraren.
     const mal = jag ?? (l.vandrare.length ? new THREE.Vector3(l.vandrare[0].x + 0.5, 0, l.vandrare[0].y + 0.5) : null);
-    if (mal) this.kamera.glid(mal, dt || 1e6, K.folj_ms);
+    // Efter en trappa till en annan nivå (nivaer.go) hoppar den direkt.
+    if (mal) this.kamera.glid(mal, dt || 1e6, mal.distanceTo(this.kamera.mittpunkt()) > 64 ? 0 : K.folj_ms);
     this.kamera.steg(t);
     const mitt = this.kamera.mittpunkt();
 

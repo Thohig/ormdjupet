@@ -50,7 +50,8 @@ type ChunkUppgang struct {
 func (dj *Djup) uppgangsTal(cx, cy int) float64 {
 	u := dj.d.Uppgangar
 	a := dj.Avstand(cx, cy)
-	if len(u.Chans) == 0 || a < 2 {
+	// Repet och rötterna finns bara på den översta nivån (nivaer.go).
+	if len(u.Chans) == 0 || a < 2 || dj.niva(cy) != 0 {
 		return -1
 	}
 	chans := 0.0
@@ -147,6 +148,9 @@ func (dj *Djup) uppgangVid(x, y int) string {
 	if dj.schakt != nil && p == *dj.schakt {
 		return uppgangSchakt
 	}
+	if dj.nivatrappaVid(x, y) {
+		return uppgangNiva
+	}
 	n := dj.n
 	cx, cy := golvdiv(x, n), golvdiv(y, n)
 	if u := dj.Chunk(cx, cy).Uppgang; u != nil && u.X == x-cx*n && u.Y == y-cy*n {
@@ -190,6 +194,13 @@ func (dj *Djup) uppgangarNara(cx, cy, radie int) map[[2]int]string {
 		g := dj.Ingang(nr)
 		if abs(golvdiv(g[0], n)-cx) <= radie && abs(golvdiv(g[1], n)-cy) <= radie {
 			ut[g] = uppgangIngang
+		}
+	}
+	for by := cy - radie; by <= cy+radie; by++ {
+		for bx := cx - radie; bx <= cx+radie; bx++ {
+			if dj.arAnkomst(bx, by) {
+				ut[dj.mitten(bx, by)] = uppgangNiva
+			}
 		}
 	}
 	return ut

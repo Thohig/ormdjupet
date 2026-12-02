@@ -261,6 +261,7 @@ func (d *Data) kontrollera() error {
 		k.Fel("takt.json", "svar_sekunder ska vara 0–60 (%g)", t.SvarSek)
 	}
 	d.Djupet.kontrollera(&k)
+	d.Djupet.Nivaer.kontrollera(&k)
 	d.kontrolleraMiljoerna(&k)
 	d.Stamningen.kontrollera(&k)
 	d.Natten.kontrollera(&k)

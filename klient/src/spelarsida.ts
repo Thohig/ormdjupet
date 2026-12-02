@@ -49,6 +49,9 @@ type Spelvy = {
   kanTa?: boolean;
   kanOppna?: boolean;
   paUppgang?: boolean; // den egna vandraren står på en väg upp
+  paNer?: boolean; // den egna vandraren står på en trappa ner (nivaer.go)
+  niva?: number; // nivån den egna vandraren är på, 1 överst
+  nivaBand?: number; // hur många chunkrader isär nivåerna ligger
   natt?: Nattvy; // natten, utan gräns ingen (natten.go)
   hem?: [number, number]; // den närmaste väg upp man känner till
   kanSatta?: boolean;
@@ -358,7 +361,7 @@ const ikonRakning: Record<string, number> = (() => {
     return {};
   }
 })();
-const forvalOfta = ["taFacklan", "rista", "oppnaSacken", "gaUpp"];
+const forvalOfta = ["taFacklan", "oppnaSacken", "gaUpp", "gaNerTrappa"];
 function markeraOfta() {
   const knappar = [...document.querySelectorAll<HTMLElement>("#ikonerna button.ikon")];
   const topp = knappar
@@ -644,6 +647,7 @@ const onska = (onskan: string) => {
   if (!askadare()) kanal.skicka({ t: "onskan", onskan });
 };
 $("gaUpp").onclick = () => onska("upp");
+$("gaNerTrappa").onclick = () => onska("ner");
 $("taFacklan").onclick = () => onska("ta");
 $("laggFackla").onclick = () => onska("l");
 
@@ -682,6 +686,8 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     hallna = [];
     onska("sta");
+  } else if (e.key === "n" || e.key === "N") {
+    onska("ner");
   } else if (e.key === "u" || e.key === "U") {
     onska("upp");
     const jag = spel?.vandrare?.find((w) => w.nr === vy?.du);
@@ -865,10 +871,10 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   $<HTMLButtonElement>("taFacklan").disabled = !kanF;
   $<HTMLButtonElement>("gaUpp").disabled = !nere || !paIngangen;
   namnge($("gaUpp"), t("ga_upp"));
+  // En trappa ner tar en till nästa nivå (nivaer.go).
+  $<HTMLButtonElement>("gaNerTrappa").disabled = !nere || !s.paNer;
+  namnge($("gaNerTrappa"), t("ga_ner_trappa"));
   namnge($("tandNy"), t("tand_ny"));
-  namnge($("laka"), t("laka"));
-  $<HTMLButtonElement>("laka").disabled = !nere || !s.kanLaka;
-  namnge($("rista"), t("rista"));
   namnge($("laggFackla"), t("lagg_fackla"));
   namnge($("oppnaSacken"), t("ryggsacken_knapp"));
   namnge($("oppnaDockan"), t("dockan_knapp"));
@@ -897,9 +903,8 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   $("hjartan").replaceChildren(
     ...Array.from({ length: jag?.maxLiv ?? 0 }, (_, i) => el("span", i < liv ? "hjarta" : "hjarta tomt", "♥")),
   );
-  skriv($("guldet"), t("guld", { guld: s.guld ?? 0 }));
+  skriv($("guldet"), t("guld", { guld: s.guld ?? 0 }) + (s.niva ? " · " + t("niva", { niva: s.niva }) : ""));
   $<HTMLButtonElement>("tandNy").disabled = !nere || !(s.facklor ?? 0);
-  $<HTMLButtonElement>("rista").disabled = !nere;
   $<HTMLButtonElement>("laggFackla").disabled = !nere || !(s.facklor ?? 0);
   $<HTMLButtonElement>("oppnaSacken").disabled = !nere;
   $<HTMLButtonElement>("oppnaDockan").disabled = !nere;
@@ -914,7 +919,6 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
     ryggsack: s.ryggsack ?? [], bredvid: s.bredvid ?? [], tyngd: s.tyngd ?? 0, grans: s.tyngdGrans ?? 0,
     guld: s.guld ?? 0, facklor: s.facklor ?? 0, nere, sprak: s.sprak, kanGe: s.kanGe, bredvidDod: s.bredvidDod,
   });
-  if (!nere) $("teckenval").hidden = true;
   const plats = v.platser.find((p) => p.nr === v.du);
   let text = "";
   if (slut) text = "";

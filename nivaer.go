@@ -1,0 +1,153 @@
+package main
+
+// Nivåerna (docs/ensam.md, steg 4): djupet går nedåt. Varje nivå är ett
+// eget band av chunks i samma djup, band chunkrader söder om nivån ovanför,
+// så att allt som sparas efter läget i djupet (de tagna facklorna,
+// kistorna, varelserna, fällorna, det man har sett) fungerar som förut.
+//
+// En chunk med en trappa ner byggs som ett ingångsrum med trappan i
+// mitten, och chunken rakt under den, på nästa nivå, blir ett ingångsrum
+// med en trappa upp: dit kommer man när man går ner, och därifrån går man
+// upp igen. Längre ner räknas djupet som längre bort, så att varelserna,
+// skatterna och temana blir som långt ut på nivån ovanför. De lottade
+// vägarna upp, repet och rötterna, finns bara på den översta nivån; längre
+// ner är trappan man kom ner för, och ljusschaktet efter dånet, vägen upp.
+
+import (
+	"slices"
+	"strconv"
+
+	"djupet/grund"
+)
+
+// Nivadata är nivåernas siffror ur data/djupet.json.
+type Nivadata struct {
+	// Band är hur många chunkrader isär nivåerna ligger, NerChans chansen
+	// för en trappa ner i en chunk, Avstand hur många chunks längre bort en
+	// nivå längre ner räknas som, och Max hur många nivåer det finns.
+	Band     int     `json:"band"`
+	NerChans float64 `json:"ner_chans"`
+	Avstand  int     `json:"avstand"`
+	Max      int     `json:"max"`
+}
+
+func (d *Nivadata) kontrollera(k *grund.Kontroll) {
+	if d.Band < 64 || d.Band > 4096 || d.NerChans <= 0 || d.NerChans > 0.5 || d.Avstand < 0 || d.Avstand > 50 || d.Max < 1 || d.Max > 50 {
+		k.Fel("djupet.json", "nivaer: band ska vara 64–4096, ner_chans över 0 och högst 0,5, avstand 0–50 och max 1–50")
+	}
+}
+
+// Sorten för trappan upp på en nivå längre ner, som tar en upp en nivå.
+const uppgangNiva = "nivatrappan"
+
+// niva ger nivån för chunkraden cy, 0 överst.
+func (dj *Djup) niva(cy int) int {
+	b := dj.d.Nivaer.Band
+	if b <= 0 {
+		return 0
+	}
+	return golvdiv(cy+b/2, b)
+}
+
+// nivaFor ger nivån för rutan (x, y).
+func (dj *Djup) nivaFor(y int) int { return dj.niva(golvdiv(y, dj.n)) }
+
+// arNer är sant för en chunk med en trappa ner: lottad ur fröet, aldrig på
+// den nedersta nivån, aldrig nära där man kommer in på nivån och aldrig i
+// ett ingångsrum.
+func (dj *Djup) arNer(cx, cy int) bool {
+	nv := dj.d.Nivaer
+	niva := dj.niva(cy)
+	if nv.Band <= 0 || niva < 0 || niva >= nv.Max-1 || dj.arHuvudingang(cx, cy) || dj.arAnkomst(cx, cy) {
+		return false
+	}
+	if dj.Avstand(cx, cy)-niva*nv.Avstand < 2 {
+		return false
+	}
+	return dj.slump(delNer, int64(cx), int64(cy)).Float64() < nv.NerChans
+}
+
+// arAnkomst är sant för chunken rakt under en trappa ner, där man kommer
+// in på nivån.
+func (dj *Djup) arAnkomst(cx, cy int) bool {
+	b := dj.d.Nivaer.Band
+	return b > 0 && dj.niva(cy) > 0 && dj.arNer(cx, cy-b)
+}
+
+// mitten ger mittrutan i chunken (cx, cy), där trapporna står.
+func (dj *Djup) mitten(cx, cy int) [2]int {
+	return [2]int{cx*dj.n + dj.n/2, cy*dj.n + dj.n/2}
+}
+
+// nerVid är sant när rutan (x, y) är en trappa ner.
+func (dj *Djup) nerVid(x, y int) bool {
+	cx, cy := golvdiv(x, dj.n), golvdiv(y, dj.n)
+	return dj.mitten(cx, cy) == [2]int{x, y} && dj.arNer(cx, cy)
+}
+
+// nivatrappaVid är sant när rutan (x, y) är trappan upp på en nivå längre
+// ner.
+func (dj *Djup) nivatrappaVid(x, y int) bool {
+	cx, cy := golvdiv(x, dj.n), golvdiv(y, dj.n)
+	return dj.mitten(cx, cy) == [2]int{x, y} && dj.arAnkomst(cx, cy)
+}
+
+// paNer är sant när vandraren står på en trappa ner.
+func (w *vandring) paNer(v *vandrare) bool { return w.djup.nerVid(v.X, v.Y) }
+
+// bytNiva tar vandraren en nivå ner (steg 1) eller upp (steg −1), från
+// trappan hen står på till trappan rakt under eller över.
+func (w *vandring) bytNiva(v *vandrare, steg, takt int) {
+	b := w.djup.d.Nivaer.Band
+	cx, cy := golvdiv(v.X, w.djup.n), golvdiv(v.Y, w.djup.n)
+	p := w.djup.mitten(cx, cy+steg*b)
+	v.X, v.Y, v.FranX, v.FranY = p[0], p[1], p[0], p[1]
+	v.Steg = takt
+	v.Hall, v.Mal, v.Minst, v.vag = "", nil, "", nil
+	v.Anfaller = 0
+	v.laggVag(takt)
+	if steg > 0 {
+		// Trappan upp är vägen hem på den nya nivån.
+		v.Uppgangar = append(v.Uppgangar, p)
+	}
+	if n := w.djup.nivaFor(p[1]); n > v.Djupast {
+		v.Djupast = n
+	}
+}
+
+// bytNiva tar vandraren en nivå ner eller upp och säger det i loggen och
+// med ett kort. Anropas med låset taget.
+func (l *lobby) bytNiva(p *grund.Plats, v *vandrare, steg, takt int) {
+	l.vand.bytNiva(v, steg, takt)
+	niva := strconv.Itoa(l.vand.djup.nivaFor(v.Y) + 1)
+	if steg > 0 {
+		l.loggaTill(p.Nr, loggrad{Key: "logg_ner", Vars: []string{"niva", niva}})
+		l.kortUr(v, "ner", kortrad{Text: l.data.Text("rad_niva", "niva", niva)})
+	} else {
+		l.loggaTill(p.Nr, loggrad{Key: "logg_upp_niva", Vars: []string{"niva", niva}})
+		l.kortUr(v, "upp_niva", kortrad{Text: l.data.Text("rad_niva", "niva", niva)})
+	}
+	l.vand.sikten(v, l.data)
+}
+
+// loggaNertrappor säger till i loggen första gången vandraren ser en
+// trappa ner.
+func (l *lobby) loggaNertrappor() {
+	dj := l.vand.djup
+	for nr, v := range l.vand.vandrare() {
+		if v.Uppe || v.Dod || v.sikt == nil {
+			continue
+		}
+		cx, cy := golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)
+		for by := cy - 1; by <= cy+1; by++ {
+			for bx := cx - 1; bx <= cx+1; bx++ {
+				p := dj.mitten(bx, by)
+				if !dj.arNer(bx, by) || slices.Contains(v.Nertrappor, p) || !v.ser(p[0], p[1]) {
+					continue
+				}
+				v.Nertrappor = append(v.Nertrappor, p)
+				l.loggaTill(nr, loggrad{Key: "logg_trappa_ner"})
+			}
+		}
+	}
+}

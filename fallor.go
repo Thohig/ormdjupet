@@ -84,7 +84,7 @@ type ChunkFalla struct {
 func (dj *Djup) lottaFallor(b *bygget, cx, cy int, losa [][2]int) []ChunkFalla {
 	d := dj.fallor
 	a := dj.Avstand(cx, cy)
-	if d == nil || a == 0 {
+	if d == nil || a == 0 || dj.arIngang(cx, cy) {
 		return nil
 	}
 	p := d.PerChunk

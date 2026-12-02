@@ -228,9 +228,10 @@ func (dj *Djup) traktFor(tx, ty int) trakt {
 }
 
 // temaFor ger temat för chunken (cx, cy): det från den närmaste trakternas
-// mittpunkter. Ingångarna har alltid det första.
+// mittpunkter. Ingångarna har alltid det första; trapporna mellan
+// nivåerna har temat runt sig (nivaer.go).
 func (dj *Djup) temaFor(cx, cy int) *tema {
-	if dj.arIngang(cx, cy) {
+	if dj.arHuvudingang(cx, cy) {
 		return &dj.teman[0]
 	}
 	s := dj.d.Trakt
