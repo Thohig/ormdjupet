@@ -79,7 +79,7 @@ if [ -f verktyg/nycklar.mjs ]; then
 fi
 
 if ls verktyg/*.mjs >/dev/null 2>&1; then
-  steg "Robotarnas skript"
+  steg "Verktygens skript"
   for f in verktyg/*.mjs; do node --check "$f"; done
   echo ok
 fi

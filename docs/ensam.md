@@ -132,3 +132,54 @@ Användaren svarade 2026-12-02:
 4. **Tecknen man ristar tas bort.**
 5. **Det som byggdes i dag tas bort:** lägerelden, det som kräver två och
    nära varandra.
+
+## Hur det blev
+
+Användaren sa 2026-12-02 att alla steg skulle byggas utan stopp, och att
+jag skulle lösa problemen själv. Det här är byggt, med en commit per steg:
+
+1. **Ensam i lobbyn** (`93a5d6e`). Skalet visar spelarsidan direkt och
+   öppnar inget rum (`utanRum` i `klient/src/grund/skal.ts`). Värdsidan
+   är borta, och Gå ner går när klassen är vald; Redo finns inte längre.
+2. **och 3. Utan den andra och utan AI:n** (`35926b0`), i en commit,
+   eftersom AI:n läste tecknen, följde spåren och gav gåvor, så att de
+   inte gick att ta bort var för sig. Ungefär 8 500 rader är borta.
+   - Generatorn lägger fortfarande två ingångar och samma portar, så att
+     samma frö ger samma djup; den andra ingången är en väg upp till.
+   - De delade händelserna, spåret och kristallerna är borta ur
+     händelserna, och så är föremålen som hörde ihop med den andra:
+     kristallsplittret, halva medaljongen, tvillinglyktan och skålen.
+   - **Förbannade föremål** sitter kvar tills man är uppe, eftersom ingen
+     annan kan lyfta av dem.
+   - Ljuden från händelserna står kvar.
+   - Go-testerna har kvar två vandrare (`provvandring`, `provregler`),
+     som prövar var sin sak i samma djup, och ett eget prov av samma frö
+     utan AI:n, där vandrarna går åt fasta håll.
+4. **Nivåerna** (`ad14cf5`, `nivaer.go`). Varje nivå är ett band av
+   chunks, `band` (512) chunkrader söder om nivån ovanför, i samma djup,
+   så att allt som sparas efter läget fungerar som förut och bilden inte
+   behöver något nytt. En chunk med en trappa ner lottas med `ner_chans`
+   (0,06) och byggs som ett ingångsrum; chunken rakt under blir
+   ingångsrummet med trappan upp. Avståndet, som avgör varelserna,
+   skatterna och temana, räknas från ingångarna rakt ovanför och ökar med
+   `avstand` (4) chunks per nivå. Det finns `max` (8) nivåer. Repet och
+   rötterna finns bara överst; längre ner är trappan upp och ljusschaktet
+   vägarna upp. Kameran hoppar vid ett nivåbyte, och krönikans karta visar
+   nivån man var på sist.
+   - Trappan ner ser ut som trappan upp. Loggen säger "Här går en trappa
+     ner" första gången man ser en, och knappen Gå ner (N) går bara att
+     trycka på när man står på den.
+5. **Resultatet** (`02c36f4`). Kortet när man kommer upp och krönikan
+   säger den djupaste nivån, och `klient/src/basta.ts` sparar de fem
+   bästa vandringarna i `localStorage` och visar dem i lobbyn.
+
+**Proven.** Mötesprovet, provet av samma frö (`froprov.mjs`), avtrycken
+och robotarna (`provspelare.mjs`) är borta. Webbläsarprovet är omskrivet
+för en spelare (`9f7331d`) och tar ungefär tre minuter: det går ner för
+en trappa när det finns en nära ingången, laddar om skalet, och spelar en
+kort natt till krönikan och de bästa vandringarna. `vilka-prov.sh` säger
+bara om webbläsarprovet behövs.
+
+**Kvar som lösa trådar** står i [todo.md](todo.md): ritkoden för spåren,
+tecknen och irrblosset på sidan som inte får något längre, och texter i
+`data/spelarsidan.json` som inget använder.

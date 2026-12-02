@@ -1,12 +1,12 @@
 #!/bin/sh
 # Startar Ormdjupet med den lokala servern: bygger klienten om källkoden är
-# nyare än bygget, bygger Go-programmet och öppnar värdsidan.
+# nyare än bygget, bygger Go-programmet och öppnar spelet.
 #
 #   ./starta.sh            vanliga inställningar
-#   ./starta.sh -ai 1      med AI-kamraten
+#   ./starta.sh -natt 2    en kort natt
 #
 # Alla flaggor som programmet förstår går att skicka med (README).
-# Stäng kvällen med Ctrl+C eller knappen på värdsidan.
+# Stäng med Ctrl+C.
 set -e
 cd "$(dirname "$0")"
 

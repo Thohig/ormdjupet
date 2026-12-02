@@ -2,6 +2,10 @@
 
 Nov 29, 2026 · @Thohig
 
+> **Spelet blev för en** (användaren 2026-12-02, [ensam.md](ensam.md)): en
+> spelare, ingen AI, och nivåer nedåt. Förslaget nedan beskriver spelet
+> för två, som det var tänkt från början.
+
 ## Sammanfattning
 
 Djupet (arbetsnamn) är en oändlig dungeon crawler för två spelare, eller en spelare och en AI, i webbläsaren. De två går in genom olika ingångar långt ifrån varandra. De kan mötas, men det är inte säkert, och det mesta av spelet handlar om att ana den andra: spår, ljud och saker hen lämnat efter sig.

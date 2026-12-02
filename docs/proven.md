@@ -99,3 +99,11 @@ webbläsarprovet för klienten, grunden, sidornas texter och sidornas Go,
 mötesprovet för mötet, gåvorna, krönikan, spåren, nära varandra och det
 som kräver två, och provet av samma frö för filerna som drar ur
 taktslumpen, takten och fröet. 3, 4, 6 och 7 står kvar som förslag.
+
+## Efter spelet för en
+
+Med spelet för en ([ensam.md](ensam.md), 2026-12-03) är mötesprovet,
+provet av samma frö och robotarna borta, och webbläsarprovet är omskrivet
+för en spelare och tar ungefär tre minuter. `vilka-prov.sh` säger bara om
+webbläsarprovet behövs. Det som återstår av förslagen står i
+[ideer.md](ideer.md).

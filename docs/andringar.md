@@ -2,6 +2,19 @@
 
 Nyast först.
 
+## 2026-12-03, ett spel för en
+
+- **Ormdjupet är för en spelare.** Ingen länk, ingen värdsida, ingen
+  AI-kamrat och inga spår av någon annan. Du väljer klass och går ner.
+- **Nivåer.** En trappa ner (N) tar dig till nästa nivå, där det är
+  farligare och rikare och längre hem. Trappan upp (U) tar dig tillbaka.
+  Nivån står i toppen.
+- **De bästa vandringarna** står i lobbyn: djupast först, och sedan mest
+  guld. Krönikan och kortet när du kommer upp säger hur djupt du kom.
+- **Förbannade föremål** sitter kvar tills du är uppe.
+- **Bara svenska och bara dator.** Engelskan och mobilversionen är borta;
+  den som kommer med en telefon får en varning.
+
 ## 2026-12-02, mötet i centrum (steg 0)
 
 - **Sällskap** på värdsidan har tre val: Två människor, Med AI-kamraten
