@@ -25,6 +25,22 @@ takt för takt och ger samma vandring ([samma-fro.md](samma-fro.md),
    jämförda takt för takt. Provet behöver frön där någon är kvar när det
    gryr, som simuleringen kan leta upp.
 
+2. **Webbläsarprovet hinner inte till ljusschaktet.** Schaktet öppnas
+   mitt på vägen mellan de två, och spelledaren har bara den sista
+   tredjedelen av den korta natten, 40 sekunder, att gå dit. I tre
+   körningar av sex 2026-12-02 dog hen på vägen eller hann inte fram, och
+   provet hittade fem fynd efter det ([provspelet-3.md](provspelet-3.md)).
+   Spelledaren kunde gå mot telefonen redan från början, så att hen står
+   nära mitten när det dånar.
+2. **Tjuven dör oftast.** `-simulera 60 -ai 2` från fröet 1000 2026-12-02:
+   i Sällan dog Tjuven 11 av 45, Magikern 6 av 42 och Legoknekten 2 av 33;
+   i Ibland 6 av 45, 5 av 42 och 0 av 33. Åtta av 120 AI-vandrare bar för
+   mycket i slutet, och skålen dracks aldrig. Det hör ihop med
+   AI-kamraten som dör tidigt ovan.
+2. **Reläet `wss://nos.lol/`** svarade inte i de flesta körningarna av
+   webbläsarprovet 2026-12-02, och en gång kom takten inte igång på
+   telefonen efter att spelledaren laddade om. Det bör bytas i
+   `data/natet.json`.
 2. **Webbläsarprovet vid ljusschaktet.** Ibland stannar
    `verktyg/webbprov.mjs` när spelledaren ska gå upp vid ljusschaktet:
    Gå upp syntes, men var dold igen när provet tryckte (2026-12-01,

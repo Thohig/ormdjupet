@@ -23,7 +23,8 @@
 // - att fönstren går att dra ut, göra större, minimera och ställa tillbaka,
 //   och att de står kvar efter en omladdning, och journalen på telefonen,
 // - att öppna och stänga ryggsäcken och dockan på datorn och telefonen,
-//   och att säcken syns i kolumnen utan att den rullas,
+//   att säcken syns i kolumnen utan att den rullas, och att ett klick på
+//   något i den inte bygger om den,
 //   och att loggen inte ligger över dockan och pergamentet,
 // - hur lång tid en bildruta tar på telefonen,
 // - att skalet kan laddas om mitt i vandringen utan att kvällen stänger,
@@ -132,13 +133,16 @@ async function webblasare(namn, opt) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => fynna(namn, `skriptfel: ${e.message}`));
   page.on("console", (m) => {
-    // three.js skriver shaderfel som fel, och det som kompilatorn bara
-    // varnar för i programmet som en varning. Båda är fynd.
-    if (m.type() === "warning" && m.text().startsWith("THREE.WebGLProgram")) {
+    // three.js skriver shaderfel som fel, och varnar för det som är
+    // borttaget eller används fel. Båda är fynd (docs/provspelet-3.md).
+    if (m.type() === "warning" && m.text().startsWith("THREE.")) {
       fynna(namn, `konsolen: ${m.text()}`);
       return;
     }
     if (m.type() !== "error") return;
+    // Sidorna har ingen ikon, och webbläsaren skriver 404 för den i
+    // konsolen; samma hoppas över bland svaren nedan.
+    if ((m.location().url ?? "").endsWith("favicon.ico")) return;
     // Ett Nostr-relä som inte svarar är andras och inget fel i spelet,
     // men det ska synas så att det kan bytas ut i data/natet.json.
     const rela = m.text().match(/WebSocket connection to '(wss:\/\/[^']+)' failed/);
@@ -622,6 +626,17 @@ else {
 await vanta(300);
 await dator.page.keyboard.press("i");
 await vantaPa("ryggsäcken hos spelledaren", () => ramen(dator), () => window.djupet.ryggsacken() && !document.getElementById("ryggsacken").hidden, null, 5);
+// Ett klick på något i säcken lämnar det kvar: säcken byggs bara om när
+// något har dragits (docs/provspelet-3.md).
+const iSacken = await ramen(dator).$("#sackYta .rs-sak, #sackYta .rs-fast");
+if (!iSacken) observera("spelledaren", "inget i säcken att klicka på med det här fröet");
+else {
+  await iSacken.click();
+  await vanta(500);
+  if (!(await iSacken.evaluate((e) => e.isConnected))) fynna("spelledaren", "ett klick i säcken byggde om den");
+  else logga("ett klick i säcken lämnar den som den är");
+  await dator.page.keyboard.press("Escape");
+}
 await telefon.page.click("#oppnaSacken");
 await vantaPa("ryggsäcken hos telefonen", () => telefon.page.mainFrame(), () => window.djupet.ryggsacken() && !document.getElementById("ryggsacken").hidden, null, 5);
 await granska(dator, ramen(dator), "ryggsäcken");

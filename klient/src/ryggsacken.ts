@@ -244,11 +244,14 @@ export class Ryggsacken {
       const fore = start;
       const varFlyttad = flyttad;
       slut();
-      this.senast = "";
+      // Ett klick lämnar säcken som den är: byts knappen mitt i ett
+      // dubbelklick kan Safari släppa det (docs/provspelet-3.md). Efter ett
+      // drag ritas den om, så att allt ligger där kvällen säger.
       if (!varFlyttad) {
         s.klick?.();
         return;
       }
+      this.senast = "";
       const tillbaka = () => {
         b.style.left = fore.left;
         b.style.top = fore.top;
@@ -279,8 +282,9 @@ export class Ryggsacken {
         b.style.left = start.left;
         b.style.top = start.top;
       }
+      const varFlyttad = flyttad;
       slut();
-      this.senast = "";
+      if (varFlyttad) this.senast = "";
     };
   }
 

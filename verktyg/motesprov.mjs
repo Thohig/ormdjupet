@@ -116,7 +116,9 @@ async function webblasare(namn, opt) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => fynna(namn, `skriptfel: ${e.message}`));
   page.on("console", (m) => {
-    if (m.type() === "error" || (m.type() === "warning" && m.text().startsWith("THREE.WebGLProgram"))) fynna(namn, `konsolen: ${m.text()}`);
+    // Webbläsaren skriver 404 för ikonen, som sidorna inte har, i konsolen.
+    if ((m.location().url ?? "").endsWith("favicon.ico")) return;
+    if (m.type() === "error" || (m.type() === "warning" && m.text().startsWith("THREE."))) fynna(namn, `konsolen: ${m.text()}`);
   });
   page.on("response", (r) => {
     if (r.status() >= 400 && !r.url().endsWith("favicon.ico")) fynna(namn, `${r.status()} ${r.url()}`);

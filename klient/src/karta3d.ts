@@ -232,7 +232,7 @@ export class Karta3d implements Kartvy {
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.scene.background = new THREE.Color(K.farger.bakgrund);
 
     this.kamera = new Kamera(this.canvas);
@@ -1508,7 +1508,7 @@ function ras(x: number, z: number): THREE.BufferGeometry[] {
     const g = new THREE.DodecahedronGeometry(r, 0);
     g.rotateY(slump() * 6);
     g.translate(x + 0.2 + slump() * 0.6, r * 0.6 + (i > 4 ? 0.2 : 0), z + 0.2 + slump() * 0.6);
-    ut.push(g.toNonIndexed());
+    ut.push(g.index ? g.toNonIndexed() : g);
   }
   return ut;
 }

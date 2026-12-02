@@ -6,7 +6,27 @@ engelska, `-simulera 60 -ai 2` i Sällan och Ibland, och en egen robot i
 Chromium som spelade ensam med AI-kamraten, slogs, tog föremål och
 provade säcken. Kontrollen och robotarna hittade inget. Det här är de tre
 fel jag hittade och hur jag tänker rätta dem. Det som inte är fel, eller
-som jag inte förstår än, står sist och läggs i `todo.md`.
+som jag inte förstår än, står sist och läggs i `todo.md`. Användaren sa
+ja till planen samma dag, och allt är byggt.
+
+## Hur det blev
+
+- **1:** som planen sa. Sidorna fick ingen ikon, eftersom användaren inte
+  bad om det.
+- **2:** som planen sa. Inga fler varningar från three.js kom fram när
+  provet började räkna dem alla.
+- **3:** som planen sa. Spelledaren har oftast inget i säcken när provet
+  kommer dit, så provet klickar bara om något ligger där och skriver
+  annars en rad med `OBS`. Min egen robot tog ett par stövlar och såg att
+  knappen stod kvar efter klicket (förut var den utbytt direkt), och
+  dubbelklicket tog på dem 12 gånger av 12.
+- **Dånet och ljusschaktet:** fyra körningar till med läget utskrivet
+  visade vad som händer. Anslutningarna var uppe och natten gick hela
+  tiden. Ljusschaktet hamnar mitt på vägen mellan de två, och spelledaren
+  har bara den sista tredjedelen av den korta natten, 40 sekunder, att gå
+  dit. En gång dödades hen av ett ormyngel på vägen, och en gång gick hen
+  102 rutor utan att hinna fram. Det är provet, inte spelet, och det står
+  i `todo.md`.
 
 ## 1. Webbläsarprovet underkänner varje körning på favicon
 

@@ -509,7 +509,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   byggt.
 - [docs/provspelet-3.md](docs/provspelet-3.md): det tredje provspelet:
   favicon i webbläsarprovet, varningarna från three.js och säcken som
-  byggs om efter ett klick. Väntar på att användaren godkänner planen.
+  byggs om efter ett klick. Allt är byggt.
 - [docs/kolumnen.md](docs/kolumnen.md): förslaget om en kolumn till
   höger med minikartan, dockan, ryggsäcken och ritade ikoner, journalen,
   och fönster som kan dras ut, minimeras och expanderas. Steg 1–3 och

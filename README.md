@@ -498,7 +498,8 @@ observation när ingen gör det, som oftast vid ingången), minikartan,
 att öppna pergamentet med K och ett tryck på minikartan, sätta en nål med
 ett högerklick och stänga det med K och krysset, att öppna ryggsäcken med I
 och dockan med P och knapparna och stänga dem, att säcken syns i
-kolumnen utan att den rullas, att dra ut ryggsäcken ur kolumnen, knyta
+kolumnen utan att den rullas och att ett klick på något i den inte
+bygger om den, att dra ut ryggsäcken ur kolumnen, knyta
 ihop den till en liten säck med ett dubbelklick och öppna den igen, minimera
 journalen, att det står kvar efter en omladdning och att Ställ tillbaka
 ställer tillbaka det, journalen som ett ark på telefonen, att rista ett tecken med
@@ -515,8 +516,8 @@ kortet, skakningen och ljusschaktet, spelledaren går upp vid schaktet och
 telefonen blir kvar när det gryr, att `dekorbilder.html` ritar varje
 sorts dekor, och Stäng kvällen. Det letar efter
 
-- fel i skripten och i konsolen, varningar från three.js om
-  shaderprogrammen, och filer som inte går att hämta,
+- fel i skripten och i konsolen, alla varningar från three.js, och
+  filer som inte går att hämta (utom ikonen, som sidorna inte har),
 - trasiga texter på sidan (samma regler som robotarna) och `[nycklar]`
   som saknar text,
 - delar av spelarsidan som ligger på varandra under vandringen (loggen,
