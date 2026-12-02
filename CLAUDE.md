@@ -69,7 +69,7 @@ man startar, provar och bygger.
   sitt eget djup. Mötet ska vara en lättnad och spåren av den andra
   hoppfulla, inte hotfulla.
 - **Spelfönstret och kolumnen** (användaren 2026-12-02, i stället för
-  att kartan fyller hela fönstret som i Ormtornet, 2026-11-29): kameran
+  att kartan fyller hela fönstret, 2026-11-29): kameran
   är nära vandraren, och kartan fyller spelfönstret med korten ovanpå.
   Till höger står alltid en kolumn med minikartan, dockan, ryggsäcken
   och knapparna som ritade ikoner. Loggen blir en journal. Allt kan dras
@@ -199,7 +199,8 @@ senare steg fylls i när stegen byggs.
   en för att **pilen hem** ska peka dit.
 - **natten** (`natten.go`, `data/natten.json`, `docs/natten.md`):
   vandringens längd, vald på värdsidan, räknad i takter så att den står
-  still i pausen. **Bågen** runt minikartan visar vad som är kvar. En
+  still i pausen. Natten är klockan, och facklan resursen. Ingen gräns
+  finns bara för simuleringen och proven (`-natt 0`). **Bågen** runt minikartan visar vad som är kvar. En
   stund före slutet **dånar** djupet, och **ljusschaktet**, **den sista
   vägen upp**, öppnas mitt emellan de två. Går båda upp där nära varandra
   gick de upp **tillsammans**. **Gryningen** är när natten är slut: den som
@@ -224,29 +225,37 @@ senare steg fylls i när stegen byggs.
   är öppet; **rämnan** som delade det är borttagen
   ([docs/oppet-djup.md](docs/oppet-djup.md)).
 - **kartan** (`klient/src/karta3d.ts`, `data/kartan.json`): djupet snett
-  ovanifrån i three.js i hela fönstret, med **murar**, **berget** bakom
+  ovanifrån i three.js i spelfönstret, med **murar**, **berget** bakom
   dem, **facklorna** (lagda av generatorn) och **figurerna**
   (`klient/src/modeller.ts`). **Ljusbilden** har facklornas sken för
   området runt kameran; de närmaste facklorna och vandrarnas egna facklor
   är riktiga ljus, och **månljuset** gör att allt syns tills mörkret kommer.
   **Kameran** följer den egna vandraren med **nivåerna** Rummet, Nära,
   Mellan och Långt. Sidan får chunkarna två chunks runt den egna
-  vandraren, var och en en gång.
+  vandraren, var och en en gång. ”Kartan” är bara den här; de andra
+  heter **minikartan**, **pergamentet** och **krönikans karta**.
 - **sikten** (`sikt.go`, `klient/src/minne.ts`, `data/sikten.json`): man
   **ser** det man har fri sikt till (skuggkastning) inom den egna
   facklans radie eller i en väggfacklas ljus, högst `sikt_max` rutor bort.
   Det man har sett är **minnet**, mörkt och avfärgat; resten är **det
-  okända**, svart. Den andra skickas bara när hen syns; annars kanske
-  **skenet** från hens fackla. Den som har gått upp ser den andra. Ett
-  **möte** är när båda ser varandra.
+  okända**, svart. Den andra skickas bara när hen syns. Ett **möte** är
+  när båda ser varandra.
+- **att ana den andra** (`docs/forslag.md`): man ser den andra bara i
+  det man själv ser, men man får veta att hen finns på andra sätt, och
+  vart och ett är valt: **spåren** hen lämnar (fotspåren, facklorna,
+  tecknen, det som blir kvar), **ljuden genom väggarna**, **skenet** från
+  hens fackla bakom en vägg, **kristallerna** som klingar mot hen,
+  **klyftorna**, där hen syns på andra sidan, och den som **har gått
+  upp**, som ser den andra. Den dödas **viskning** hör också hit.
 - **facklan**: brinner i sex minuter och **slocknar** sakta. Man **tar** en
   **väggfackla** (F), **hittar** släckta facklor på golvet och bär dem i
   **packningen** (högst tre), och **tänder** en ny (T). Tagna facklor är
   borta för båda och sparas i bilden.
 - **sällskapet** (Sällskap på värdsidan, `docs/sallskapet.md`): **Två
-  människor**, **Med AI-kamraten**, **Ensam** (en redo människa räcker,
-  ingen AI) eller **Två AI-vandrare**. Det gäller direkt i lobbyn och
-  mitt i en vandring från nästa.
+  människor**, **Med AI-kamraten** eller **Två AI-vandrare**. Det gäller
+  direkt i lobbyn och mitt i en vandring från nästa. Ensam är borttaget
+  (`docs/motet.md`), och ett sparat Ensam blir Med AI-kamraten; att gå
+  ner ensam går bara med `-min 1` på den lokala servern.
 - **provläget** (Två AI-vandrare, eller `-ai 2`): båda platserna är
   AI-vandrare (`Regler.BaraAI`, `Kvall.SattBaraAI`), och värdsidans
   **Titta** öppnar spelarsidan som **åskådare** (`?titta=0`) med den
@@ -331,7 +340,7 @@ senare steg fylls i när stegen byggs.
   minikartan, ryggsäcken, dockan och **ikonerna** (`klient/src/ikoner.ts`),
   ritade knappar som står kvar och är grå när de inte går att använda. På
   en smal skärm finns ingen kolumn, och ikonerna står i en rad i botten.
-- **fönstren** (`klient/src/grund/fonster.ts`): kartan, dockan,
+- **fönstren** (`klient/src/grund/fonster.ts`): minikartan, dockan,
   ryggsäcken, journalen och ikonerna (**handlingarna**), som står i
   kolumnen, i **listen** under spelfönstret eller **flyter**. Man drar dem
   i **huvudet**, **minimerar** dem och **expanderar** dem med ett
@@ -345,9 +354,11 @@ senare steg fylls i när stegen byggs.
   **nummer** (`loggN`) och sekund (`loggSek`), och sidan samlar dem och
   sparar dem i fliken.
 - **minikartan** (`klient/src/minikartan.ts`): det runda fältet i
-  kolumnen, eller nere till höger på en smal skärm, med det man har sett runt vandraren, norr uppåt, **pilen hem**
-  i kanten mot den närmaste väg upp man har sett, och **bågen** som visar
-  vad som är kvar av natten. M döljer och visar den.
+  kolumnen, eller nere till höger på en smal skärm, med det man har sett
+  runt vandraren, norr uppåt, **pilen hem** i kanten mot den närmaste väg
+  upp man har sett, och **bågen** som visar vad som är kvar av natten. M
+  döljer och visar minikartan i sitt fönster; fönstret och kolumnen står
+  kvar. Fönstret heter `kartan` i koden.
 - **pergamentet** (`klient/src/pergamentet.ts`, `pergamentet.go`): allt
   man har utforskat under vandringen med bläck på papper, öppnat med K
   eller ett tryck på minikartan. Det visar också var man **senast såg**
@@ -377,7 +388,7 @@ senare steg fylls i när stegen byggs.
   stund vid mötet.
 - **krönikan** (`kronika.go`, `klient/src/kronikan.ts`,
   `data/kronikan.json`): det som står över spelarsidan när vandringen är
-  slut: **kartan** med båda **vägarna**, **höjdpunkterna** i var sin spalt
+  slut: **krönikans karta** med båda **vägarna**, **höjdpunkterna** i var sin spalt
   med minikort, mötet, **korsningen** och **närmast** mitt emellan, och
   hur det slutade. Den byggs en gång och sparas i bilden.
 - **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
@@ -444,7 +455,7 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   genom väggarna, viskningen och mötet med kartorna som ritas av. Allt är
   byggt.
 - [docs/spelkorten.md](docs/spelkorten.md): steg 7 i förslaget,
-  spelkorten: ett kort när något ändrar dig, i realtid, med Ormtornets ram
+  spelkorten: ett kort när något ändrar dig, i realtid, med ramen
   och motiv i TypeScript och nya motiv för spåren och mötet. Allt är
   byggt.
 - [docs/ai.md](docs/ai.md): steg 8 i förslaget, AI-kamraten med
@@ -492,8 +503,8 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   tiden för en chunk, portarna, en ruta, provet som inte gick uppåt och
   inredningen. Allt är byggt.
 - [docs/sallskapet.md](docs/sallskapet.md): Sällskap på värdsidan, med
-  två människor, AI-kamraten, ensam eller två AI-vandrare att titta på.
-  Allt är byggt.
+  två människor, AI-kamraten eller två AI-vandrare att titta på.
+  Allt är byggt; Ensam togs bort i steg 0 i motet.md.
 - [docs/fler-foremal.md](docs/fler-foremal.md): fler föremål och
   drycker, med vändningar, förbannelser och gåvans värde. Allt är byggt.
 - [docs/delade.md](docs/delade.md): delade händelser som hjälper den

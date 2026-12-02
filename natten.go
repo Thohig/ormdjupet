@@ -21,7 +21,9 @@ const uppgangSchakt = "schaktet"
 
 // Nattdata är nattens siffror ur data/natten.json.
 type Nattdata struct {
-	Langder []int `json:"langder"` // minuter, 0 för ingen gräns
+	// Langder är valen på värdsidan i minuter. Ingen gräns finns bara för
+	// simuleringen och proven, med -natt 0 (docs/motet.md).
+	Langder []int `json:"langder"`
 	// ProvMinuter är en längd för webbläsarprovet, som skalet tar emot men
 	// värdsidan inte visar (docs/losa-tradar-2.md).
 	ProvMinuter    int     `json:"prov_minuter"`
@@ -44,8 +46,8 @@ func (d *Nattdata) kontrollera(k *grund.Kontroll) {
 		k.Fel(fil, "prov_minuter ska vara 1–10 och inte en av längderna (%d)", d.ProvMinuter)
 	}
 	for _, l := range d.Langder {
-		if l < 0 || l > 600 {
-			k.Fel(fil, "langder ska vara 0–600 minuter (%d)", l)
+		if l < 1 || l > 600 {
+			k.Fel(fil, "langder ska vara 1–600 minuter (%d)", l)
 		}
 	}
 	if d.DanetMinuter < 0.5 || d.DanetMinuter > 60 || d.DanetFart < 1 || d.DanetFart > 3 || d.DanetOro < 1 || d.DanetOro > 20 {
@@ -77,7 +79,7 @@ type natt struct {
 }
 
 // nattMinuter ger nattens längd för valet på värdsidan: ett av valen i
-// datan, annars förvalet.
+// datan, annars förvalet. Ingen gräns (0) går inte att välja där.
 func (d *Data) nattMinuter(val int) float64 {
 	if !slices.Contains(d.Natten.Langder, val) && (val == 0 || val != d.Natten.ProvMinuter) {
 		val = d.Natten.Forval

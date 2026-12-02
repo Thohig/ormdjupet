@@ -33,9 +33,8 @@ type Vardvy = {
   motet?: number; // sekunder in i vandringen då de först möttes
   radNr?: number; // numret på den senaste raden från djupet
   raden?: string; // den raden
-  // Natten (natten.go): längderna att välja mellan i minuter, 0 för ingen
-  // gräns, raderna under natten som har kommit, när djupet dånade och om
-  // det har grytt.
+  // Natten (natten.go): längderna att välja mellan i minuter, raderna
+  // under natten som har kommit, när djupet dånade och om det har grytt.
   nattval?: number[];
   nattrader?: { tid: number; text: string }[];
   danat?: number;
@@ -81,7 +80,7 @@ let rorFro = false; // spelledaren skriver i fältet för nästa frö
 function fyllVal() {
   const sallskap = $<HTMLSelectElement>("sallskap");
   const valt = sallskap.value;
-  sallskap.replaceChildren(...["tva", "ai", "ensam", "tvaai"].map((s) => new Option(t("sallskap_" + s), s)));
+  sallskap.replaceChildren(...["tva", "ai", "tvaai"].map((s) => new Option(t("sallskap_" + s), s)));
   sallskap.value = valt || "tva";
   const s = $<HTMLSelectElement>("franvaro");
   const vald = s.value;
@@ -377,7 +376,7 @@ function rita() {
     const natt = $<HTMLSelectElement>("natt");
     const nattval = v.nattval ?? [];
     if (natt.options.length !== nattval.length || [...natt.options].some((o, i) => o.value !== String(nattval[i]))) {
-      natt.replaceChildren(...nattval.map((n) => new Option(n === 0 ? t("natt_0") : t("natt_n", { n }), String(n))));
+      natt.replaceChildren(...nattval.map((n) => new Option(t("natt_n", { n }), String(n))));
     }
     natt.value = String(inst.natt);
     // AI-kamratens personlighet, eller slumpen.

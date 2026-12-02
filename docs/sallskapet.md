@@ -1,5 +1,12 @@
 # Sällskapet: ensam, med AI-kamraten eller två AI-vandrare
 
+> **Ensam är borttaget** (steg 0 i [motet.md](motet.md), 2026-12-02):
+> Ensam tog bort den andra, och med det spelets kärna. Sällskapen är nu
+> Två människor, Med AI-kamraten och Två AI-vandrare, och en sparad
+> inställning med `ensam` blir `ai`. Att gå ner ensam går bara med
+> `-min 1` på den lokala servern, som förut, och lobbyn och krönikan
+> klarar det. Planen nedan står kvar som den byggdes.
+
 Användaren bad 2026-12-01 om två saker från värdsidan:
 
 1. att låta två AI-vandrare spela, utan att starta om med `-ai 2`,

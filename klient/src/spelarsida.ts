@@ -1084,7 +1084,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   const jagRedo = redo.has(v.du);
   skriv($("redo"), t(jagRedo ? "inte_redo" : "redo"));
   $("redo").classList.toggle("andra", jagRedo);
-  // Ensam (docs/sallskapet.md): en plats, och en redo räcker.
+  // Ensam med -min 1 (docs/sallskapet.md): en plats, och en redo räcker.
   const ensam = s.minst === 1 && v.platser.length === 1;
   skriv($("lobbyText"), t(ensam ? "lobby_text_ensam" : "lobby_text"));
   const har = v.platser.filter((p) => p.ansluten).length;

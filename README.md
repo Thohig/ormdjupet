@@ -87,8 +87,7 @@ Stäng kvällen med Ctrl+C eller knappen på värdsidan.
 Varje flik är en egen spelare, så två flikar räcker för att prova. Den som
 laddar om, eller stänger fliken och öppnar adressen igen i samma
 webbläsare, får tillbaka sin plats. **Sällskap** på värdsidan säger vilka
-som går ner: två människor, en med AI-kamraten, en ensam, eller två
-AI-vandrare.
+som går ner: två människor, en med AI-kamraten, eller två AI-vandrare.
 
 När båda är redo trycker spelledaren Gå ner, i lobbyn eller på värdsidan.
 Var och en börjar i sitt ingångsrum, 3–7 chunks från den andra (närmare i
@@ -107,7 +106,7 @@ Frånvarande vandrare och låter vandraren stå kvar; är ingen människa
 ansluten står allt still. Möten på värdsidan (Sällan, Ibland, Ofta) säger
 hur långt isär era ingångar ligger.
 
-Natten på värdsidan (30, 60 eller 90 minuter, eller Ingen gräns) säger hur
+Natten på värdsidan (30, 60 eller 90 minuter) säger hur
 lång vandringen är. Den står still medan ingen är ansluten. En tunn båge
 runt minikartan visar hur mycket som är kvar, utan siffror, och rader från
 djupet kommer i loggen. En stund före slutet dånar djupet: ett stort kort,
@@ -315,7 +314,7 @@ servern och med länken ([docs/sallskapet.md](docs/sallskapet.md)).
 - `-klient klient/dist` mapp med den byggda klienten
 - `-fro 0` frö för första vandringen (`0` är slumpat)
 - `-min 2` så många som behövs för att båda ska vara redo, AI-kamraten
-  inräknad; Ensam under Sällskap gör det till ett
+  inräknad; `-min 1` låter en människa gå ner ensam
 - `-ai 0` så många AI-vandrare den här gången: `0`, `1` eller `2`, som
   Två människor, Med AI-kamraten och Två AI-vandrare under Sällskap
 - `-sprak sv` språket: `sv` eller `en`
@@ -336,7 +335,8 @@ servern och med länken ([docs/sallskapet.md](docs/sallskapet.md)).
 - `-provmote mote` eller `nara` ställer den andra vandraren nära den
   första när ni går ner, för mötesprovet (`provmote.go`)
 - `-natt 2` nattens längd i minuter, för att prova dånet, ljusschaktet
-  och gryningen (`0` för ingen gräns); med `-simulera` och `-ai 2` går
+  och gryningen (`0` för ingen gräns, som bara finns här och inte på
+  värdsidan); med `-simulera` och `-ai 2` går
   vandringarna med en natt (`docs/natten.md`)
 
 Sällskapet (`-ai`) och språket gäller bara den här gången när de anges som
@@ -348,8 +348,8 @@ Ormdjupet spelas från <https://thohig.github.io/ormdjupet/>. Spelledaren
 öppnar adressen på en dator, kopierar inbjudan under Bjud in och skickar
 den till den andra, som öppnar länken på en dator, telefon eller platta.
 Kvällen körs i spelledarens flik, **skalet**, i stället för på en server,
-och den andra ansluter med WebRTC var hen än är. Med AI-kamraten, eller
-Ensam under Sällskap, räcker det att spelledaren går in själv, och med
+och den andra ansluter med WebRTC var hen än är. Med AI-kamraten under
+Sällskap räcker det att spelledaren går in själv, och med
 Två AI-vandrare tittar alla på.
 
 Sidan byggs och läggs ut av GitHub Actions vid varje push till `main`

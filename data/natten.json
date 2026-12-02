@@ -1,7 +1,7 @@
 {
-  "_om": "Natten (natten.go, docs/natten.md): vandringens längd, som spelledaren väljer på värdsidan. langder är valen i minuter, 0 för ingen gräns, och forval valet en ny spelledare får. prov_minuter är en längd för webbläsarprovet, som skalet tar emot men värdsidan inte visar (docs/losa-tradar-2.md). danet_minuter före slutet dånar djupet (högst en tredjedel av natten): varelserna går danet_fart gånger fortare och vandrar danet_oro gånger oftare, kameran skakar skaka_sekunder, och ljusschaktet öppnas mitt på vägen mellan de två, eller schakt_ensam rutor från den som är kvar ensam. Dagsljuset ner genom schaktet lyser upp schakt_sken rutor. Går båda upp vid schaktet inom tillsammans_sekunder från varandra gick de upp tillsammans. Raderna under natten står i stamningen.json (natten).",
+  "_om": "Natten (natten.go, docs/natten.md): vandringens längd, som spelledaren väljer på värdsidan. langder är valen i minuter, och forval valet en ny spelledare får. prov_minuter är en längd för webbläsarprovet, som skalet tar emot men värdsidan inte visar (docs/losa-tradar-2.md). Ingen gräns finns bara för simuleringen och proven, med -natt 0 (docs/motet.md). danet_minuter före slutet dånar djupet (högst en tredjedel av natten): varelserna går danet_fart gånger fortare och vandrar danet_oro gånger oftare, kameran skakar skaka_sekunder, och ljusschaktet öppnas mitt på vägen mellan de två, eller schakt_ensam rutor från den som är kvar ensam. Dagsljuset ner genom schaktet lyser upp schakt_sken rutor. Går båda upp vid schaktet inom tillsammans_sekunder från varandra gick de upp tillsammans. Raderna under natten står i stamningen.json (natten).",
   "natten": {
-    "langder": [30, 60, 90, 0],
+    "langder": [30, 60, 90],
     "forval": 60,
     "prov_minuter": 2,
     "danet_minuter": 10,

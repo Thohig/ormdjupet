@@ -8,6 +8,36 @@ Djupet (arbetsnamn) är en oändlig dungeon crawler för två spelare, eller en 
 
 Spelet går i realtid på ett rutnät. Världen genereras i chunks från fröet, så att båda ser samma dungeon utan att den skickas över nätet. Det körs i spelledarens flik utan server, med Balens grund för nätet, och ser ut och känns som Ormtornet: samma murar, facklor, figurer, kamera och spelkort.
 
+## Hur det blev
+
+Förslaget står kvar som det skrevs den 29 november. Det här är det som
+blev annorlunda när spelet byggdes, enligt [riktningar.md](riktningar.md)
+och steg 0 i [motet.md](motet.md) (2026-12-02):
+
+- **Natten är klockan, och facklan resursen.** Förslaget säger att ingen
+  klocka slutar vandringen, bara facklan. Nu har vandringen en natt som
+  spelledaren väljer (30, 60 eller 90 minuter), med dånet, ljusschaktet
+  och gryningen ([natten.md](natten.md)). Facklan brinner fortfarande
+  ner, och den är resursen man behöver den andra för: en fackla hen ger
+  en, eller en hen satte upp på väggen. Natten utan gräns
+  finns bara för simuleringen och proven.
+- **Tre klasser med Magikern**, inte fyra med Lyktbäraren och Lyssnaren:
+  Legoknekten håller fronten, Tjuven hittar guld och fällor, Magikern slår
+  på avstånd ([varelserna.md](varelserna.md), [tjuven.md](tjuven.md)).
+- **Mötesläget ger bara avståndet mellan ingångarna.** Rämnan och
+  korsningarna är borttagna, och djupet är öppet
+  ([oppet-djup.md](oppet-djup.md)); Sällan, Ibland och Ofta lägger
+  ingångarna längre isär eller närmare.
+- **En nivå tills riktning A.** Djupet växer utåt men inte nedåt än, och
+  ”djupt” betyder i dag långt från ingången. Nivåerna kommer med
+  riktning A, efter mötet i centrum.
+- **Ett steg tar tre takter**, ungefär 3,3 rutor i sekunden, inte fyra
+  (`data/takt.json`).
+- **Att ana den andra** är en regel i stället för att ingen ser den andra
+  på avstånd; se Två ingångar och mötet.
+- **Sällskapet Ensam** är borttaget: den som vill spela själv spelar med
+  AI-kamraten, eftersom spelet handlar om den andra.
+
 ## Bilden och målet
 
 Under jorden finns ett djup som aldrig tar slut. Två vandrare går ner samma natt, var och en genom sin egen ingång, och vet bara att den andra finns där nere någonstans.
@@ -34,7 +64,14 @@ Ingångarna läggs långt isär, till exempel 6–10 chunks, och generatorn best
 - **Korsningarna:** mellan de två områdena lägger generatorn ett antal förbindelser, var och en med en sannolikhet att vara öppen. En kan vara rasad, låst från andra sidan eller gömd.
 - **Mötesläget ställs på värdsidan:** Sällan, Ibland eller Ofta, som ändrar hur många och hur öppna förbindelserna är.
 - **Djupet drar ihop vägarna.** På de djupare nivåerna ligger ingångarnas områden närmare, så att den som går djupt förr eller senare hamnar nära den andra.
-- **Ingen ser den andra på avstånd,** som i Ormtornet sedan 2026-11-21: den andra syns bara i det man själv ser med facklan.
+- **Att ana den andra** (i stället för ”ingen ser den andra på avstånd”, 2026-12-02): man ser den andra bara i det man själv ser, men man får veta att hen finns på några utvalda sätt, och inga andra:
+  - **spåren** hen lämnar: fotspåren, facklorna på väggen, tecknen och det som blir kvar,
+  - **ljuden genom väggarna**, svaga och med en riktning,
+  - **skenet** från hens fackla bakom en vägg,
+  - **kristallerna** som klingar mot hen,
+  - **klyftorna**, där hen syns på andra sidan och det räknas som ett möte,
+  - den som **har gått upp**, som ser den andra,
+  - och den dödas **viskning**.
 - **När ni möts** får båda ett stort kort. Ni kan ge varandra föremål, läka varandra och öppna det som kräver två (tunga gallergrindar, dubbla spakar, skattkammare med två lås).
 - **Ni kan skiljas igen.** Det är inte meningen att man ska gå ihop resten av vandringen; ett lås kan kräva att den ena håller och den andra går.
 

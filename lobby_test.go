@@ -321,7 +321,8 @@ func TestSallskapFranGamlaAI(t *testing.T) {
 	}{
 		{Installningar{AI: 1}, "ai"},
 		{Installningar{AI: 0}, "tva"},
-		{Installningar{Sallskap: "ensam", AI: 1}, "ensam"},
+		{Installningar{Sallskap: "ensam"}, "ai"},
+		{Installningar{Sallskap: "ensam", AI: 1}, "ai"},
 		{Installningar{Sallskap: "okant"}, "tva"},
 	} {
 		if s := f.in.normalisera(); s.Sallskap != f.vill || s.AI != 0 {
@@ -330,11 +331,12 @@ func TestSallskapFranGamlaAI(t *testing.T) {
 	}
 }
 
-// Ensam: en redo människa räcker, och ingen AI-kamrat kommer.
+// Ensam med -min 1: en redo människa räcker, och ingen AI-kamrat kommer.
+// Sällskapet Ensam på värdsidan är borttaget (docs/motet.md).
 func TestEnsam(t *testing.T) {
-	l := nyLobby(provdata(t, "sv"), 2)
+	l := nyLobby(provdata(t, "sv"), 1)
 	k := grund.NyKvall(l, l.regler(30), 1)
-	k.Gor(func() { l.sattSallskap(k, Installningar{Sallskap: "ensam"}) })
+	k.Gor(func() { l.sattSallskap(k, Installningar{Sallskap: "tva"}) })
 	a := nyAnslutning()
 	go k.Betjana(a, false)
 	a.skicka(`{"t":"anslut"}`)

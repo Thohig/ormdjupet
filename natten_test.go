@@ -1,6 +1,7 @@
 package main
 
 import (
+	"slices"
 	"testing"
 
 	"djupet/grund"
@@ -138,14 +139,21 @@ func TestNattenIBilden(t *testing.T) {
 	})
 }
 
-// TestIngenGrans: utan gräns finns ingen natt.
+// TestIngenGrans: utan gräns finns ingen natt, men värdsidan kan inte
+// välja den (docs/motet.md).
 func TestIngenGrans(t *testing.T) {
 	d := provdata(t, "sv")
 	if d.nattMinuter(d.Natten.ProvMinuter) != float64(d.Natten.ProvMinuter) {
 		t.Fatal("provlängden blev förvalet")
 	}
-	if d.nyNatt(0) != nil || d.nattMinuter(0) != 0 || d.nattMinuter(7) != float64(d.Natten.Forval) {
+	if d.nyNatt(0) != nil || d.nattMinuter(7) != float64(d.Natten.Forval) {
 		t.Fatal("ingen gräns ger en natt, eller ett okänt val blir inte förvalet")
+	}
+	if slices.Contains(d.Natten.Langder, 0) || d.nattMinuter(0) != float64(d.Natten.Forval) {
+		t.Fatal("ingen gräns går att välja på värdsidan")
+	}
+	if s := (Installningar{Natt: 0}).normalisera(); s.Natt != standard.Natt {
+		t.Fatalf("en sparad natt utan gräns blev %d", s.Natt)
 	}
 }
 

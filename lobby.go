@@ -55,16 +55,14 @@ type lobby struct {
 	avritatSkickad map[*grund.Klient]int
 	serSkickad     map[*grund.Klient][4]int
 
-	// ensam är sant när en redo människa räcker för att gå ner
-	// (docs/sallskapet.md), och tittar är vandraren varje åskådare följer
-	// när båda platserna är AI-vandrare.
-	ensam bool
 	// provmote är provet av mötet (-provmote mote eller nara, provmote.go),
 	// tomt annars.
 	provmote string
 	// avtryck är den senaste vandringens avtryck (avtryck.go).
 	avtryck *avtryck
-	tittar  map[*grund.Klient]int
+	// tittar är vandraren varje åskådare följer när båda platserna är
+	// AI-vandrare (docs/sallskapet.md).
+	tittar map[*grund.Klient]int
 }
 
 // loggrad är en rad i loggen: nyckeln och värdena, så att raden skrivs
@@ -217,12 +215,8 @@ func (l *lobby) allaRedo(k *grund.Kvall) bool {
 	return (manniskor > 0 || k.BaraAI()) && antal >= l.minst()
 }
 
-// minst är så många som behövs för att gå ner: en när spelledaren har
-// valt Ensam.
+// minst är så många som behövs för att gå ner: två, eller en med -min 1.
 func (l *lobby) minst() int {
-	if l.ensam {
-		return 1
-	}
 	return l.min
 }
 

@@ -17,8 +17,9 @@ const maxPlatser = 2
 var franvaroval = []int{15, 30, 60, 0}
 
 // sallskapen är valen för Sällskap (docs/sallskapet.md): två människor,
-// en människa med AI-kamraten, en människa ensam, eller två AI-vandrare.
-var sallskapen = []string{"tva", "ai", "ensam", "tvaai"}
+// en människa med AI-kamraten, eller två AI-vandrare. Ensam är borttaget
+// (docs/motet.md) och blir AI-kamraten.
+var sallskapen = []string{"tva", "ai", "tvaai"}
 
 // Installningar är det spelledaren väljer under Inför nästa vandring.
 type Installningar struct {
@@ -32,7 +33,8 @@ type Installningar struct {
 	Mote     string `json:"mote"`     // mötesläget: sallan, ibland eller ofta
 	// Personlighet är AI-kamratens personlighet, eller slump (ai.go).
 	Personlighet string `json:"personlighet"`
-	// Natt är nattens längd i minuter, 0 för ingen gräns (natten.go).
+	// Natt är nattens längd i minuter (natten.go). Ingen gräns finns bara
+	// för simuleringen och proven, med -natt 0.
 	Natt int `json:"natt"`
 }
 
@@ -40,6 +42,9 @@ var standard = Installningar{Sallskap: "tva", Franvaro: 30, Sprak: grund.Grundsp
 
 // normalisera håller värdena inom det spelet klarar av.
 func (s Installningar) normalisera() Installningar {
+	if s.Sallskap == "ensam" {
+		s.Sallskap = "ai"
+	}
 	if !slices.Contains(sallskapen, s.Sallskap) {
 		s.Sallskap = standard.Sallskap
 		if s.AI > 0 {
@@ -61,7 +66,7 @@ func (s Installningar) normalisera() Installningar {
 	if s.Personlighet == "" {
 		s.Personlighet = standard.Personlighet
 	}
-	if s.Natt < 0 || s.Natt > 600 {
+	if s.Natt <= 0 || s.Natt > 600 {
 		s.Natt = standard.Natt
 	}
 	return s
@@ -92,7 +97,6 @@ func (s Installningar) aiAntal() int {
 // sattSallskap låter kvällen och lobbyn följa sällskapet. Anropas med
 // låset taget.
 func (l *lobby) sattSallskap(k *grund.Kvall, s Installningar) {
-	l.ensam = s.Sallskap == "ensam"
 	k.SattBaraAI(s.Sallskap == "tvaai")
 	k.SattAI(s.aiAntal())
 }

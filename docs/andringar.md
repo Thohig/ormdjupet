@@ -2,6 +2,15 @@
 
 Nyast först.
 
+## 2026-12-02, mötet i centrum (steg 0)
+
+- **Sällskap** på värdsidan har tre val: Två människor, Med AI-kamraten
+  och Två AI-vandrare. Ensam är borttaget, och den som hade valt det får
+  AI-kamraten.
+- **Natten** går att välja till 30, 60 eller 90 minuter. Ingen gräns finns
+  bara för simuleringen och proven.
+- **Förslaget** säger hur det blev, och hur man anar den andra.
+
 ## 2026-12-02, säcken som en säck (kolumnen, steg 4)
 
 - **Säcken** har en säcks form, utan text och knappar. Ett dubbelklick
