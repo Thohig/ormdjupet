@@ -772,3 +772,9 @@ body:not(.med-list) .delare-listen { bottom: 0; height: 12px; }
   padding: 8px 12px; background: #2a2218; color: var(--guld2);
   border-bottom: 1px solid var(--guld); font-size: 14px; text-align: center;
 }
+
+/* De bästa vandringarna i lobbyn (basta.ts). */
+.basta { margin-top: 18px; }
+.basta h2 { font-size: 16px; }
+.basta ol { margin: 6px 0 0; padding-left: 22px; color: var(--text); }
+.basta li { margin: 2px 0; }

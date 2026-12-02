@@ -34,6 +34,7 @@ type KronVandrare = {
   dod?: boolean;
   orsak?: string;
   guld: number;
+  djupast?: number; // den djupaste nivån, 1 överst (nivaer.go)
   langstBort: number;
   takter: number;
   foremal?: { namn: string; bild: string; kort: string; rader?: { text: string; ton?: string }[] }[]; // det hen bar upp
@@ -136,6 +137,7 @@ export class Kronikan {
       const hur = v.uppe ? t("kronika_uppe", { guld: v.guld }) : v.dod ? (v.orsak ? t("kronika_dog", { orsak: v.orsak }) : t("kronika_dog_tyst")) : v.kvar ? t("kronika_kvar_djupet") : t("kronika_kvar");
       d.append(el("div", "", hur));
       if (v.uppVid) d.append(el("div", "svag", v.uppVid));
+      if (v.djupast) d.append(el("div", "", t("kronika_djupast", { niva: v.djupast })));
       d.append(el("div", "svag", t("kronika_langst", { n: v.langstBort, tid: tid(v.takter) })));
       // Det hen bar upp, som små motiv som visar kortet.
       if (v.foremal?.length) {

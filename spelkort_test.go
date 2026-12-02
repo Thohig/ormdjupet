@@ -79,7 +79,7 @@ func TestKortForGuldOchUppe(t *testing.T) {
 	takter(k, 1)
 	kort = kortAv(k, l, 0)
 	sista := kort[len(kort)-1]
-	if !sista.Stor || sista.Slag != "uppe" || sista.Rader[0].Text != l.data.Text("rad_uppe", "guld", "20") {
+	if !sista.Stor || sista.Slag != "uppe" || sista.Rader[0].Text != l.data.Text("rad_uppe", "guld", "20", "niva", "1") {
 		t.Fatalf("kortet uppe blev %+v", sista)
 	}
 }

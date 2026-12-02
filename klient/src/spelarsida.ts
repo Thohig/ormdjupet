@@ -10,6 +10,7 @@ import { byttSprak, forval, laddade, laddaTexter, t } from "./grund/texter";
 import { el, skriv, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
 import { visaDatorvarning } from "./datorvarning";
+import { sparaVandring, visaBasta } from "./basta";
 import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Nattvy, type Senast, type Sparvy, type Uppsattvy, type Teckenvy, type Teckentyp, type Vandrarvy, type Varelsevy } from "./platt";
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
@@ -493,7 +494,18 @@ const kanal = oppnaKanal({
           karta.nyaChunks(spel.chunks);
         }
         if (spel.ser) minne.nyttSer(spel.ser, spel.chunkSida ?? 32);
-        if (spel.kronika) kronika = { k: spel.kronika, chunkar: spel.kronikaChunkar ?? [] };
+        if (spel.kronika) {
+          kronika = { k: spel.kronika, chunkar: spel.kronikaChunkar ?? [] };
+          // Vandringen sparas bland de bästa, en gång (basta.ts). Bara
+          // guldet man bar upp räknas.
+          const jag = spel.kronika.vandrare.find((w) => w.nr === vy?.du);
+          if (jag) {
+            sparaVandring({
+              id: [spel.kronika.takter, jag.namn, jag.ingang.join(",")].join(":"), niva: jag.djupast ?? 1,
+              guld: jag.uppe ? jag.guld : 0, hur: jag.uppe ? "uppe" : jag.dod ? "dod" : "kvar", tid: Date.now(),
+            });
+          }
+        }
         if (vy.fas === "lobby" && tittar < 0 && spel.intro?.length && !introVisat()) beratta(spel.intro, spel.introMsPerRad ?? 2400);
         // Korten som kom i vandringens sista takt, som gryningen och den
         // sista som går upp, visas också när den just har slutat, men inte
@@ -1002,6 +1014,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   // ner tar en ner när den är vald. Redo finns inte längre.
   $("redo").hidden = true;
   skriv($("lobbyText"), t("lobby_text_ensam"));
+  visaBasta($("basta"), $("bastaLista"), t);
   let text = "";
   if (!min) text = t("valj_forst");
   else if (s.allaRedo) text = t("alla_redo_ensam");

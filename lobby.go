@@ -504,8 +504,9 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 					}
 					if v.onska(o, kanUpp) {
 						v.UppeTakt = takt
-						l.logga("logg_upp", "namn", p.Namn, "guld", strconv.Itoa(v.Guld))
-						l.kortUr(v, "uppe", kortrad{l.data.Text("rad_uppe", "guld", strconv.Itoa(v.Guld)), "gold"})
+						guld, niva := strconv.Itoa(v.Guld), strconv.Itoa(v.Djupast+1)
+						l.logga("logg_upp", "namn", p.Namn, "guld", guld, "niva", niva)
+						l.kortUr(v, "uppe", kortrad{l.data.Text("rad_uppe", "guld", guld, "niva", niva), "gold"})
 					}
 				}
 			}
