@@ -439,6 +439,17 @@ Vite-bygget, textkontrollen och att alla textnycklar finns. Textkontrollen
 prövar också varje text med `{n}` med n = 1, så att det
 aldrig står ”1 rutor”. Kör det innan varje commit.
 
+De långa proven nedan körs före en push, ett i taget. Vilka som behövs
+säger
+
+```bash
+verktyg/vilka-prov.sh
+```
+
+som läser vad som har ändrats sedan `origin/main`, eller sedan en annan
+bas som `verktyg/vilka-prov.sh HEAD~3`, och skriver ett prov per rad med
+filen som gör att det behövs (`docs/proven.md`).
+
 ### Provspela med robotar
 
 En robot ansluter som en människa över websocketen och trycker Redo, och

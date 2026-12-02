@@ -37,13 +37,18 @@ man startar, provar och bygger.
 - Kör `verktyg/kontroll.sh` innan varje commit. Den kör gofmt, go vet,
   testerna, kontrollen av datafilerna, tsc, Vite-bygget och
   textkontrollen, och kontrollerar att grunden inte vet något om spelet.
-  Kör också robotarna (`verktyg/provspelare.mjs`) och webbläsarprovet
-  (`verktyg/webbprov.mjs`) efter en ändring i texterna,
-  på sidorna eller i grunden. Mötesprovet (`verktyg/motesprov.mjs`) tar
-  en minut och körs efter en ändring i mötet, gåvorna eller krönikan.
-  Provet av samma frö (`verktyg/froprov.mjs`) tar en kvart och körs
-  efter en ändring i AI:n, varelserna, striden eller slumpen.
-  README säger hur.
+  De långa proven körs **före en push**, inte efter varje steg
+  (användaren 2026-12-02, [docs/proven.md](docs/proven.md)):
+  `verktyg/vilka-prov.sh` säger vilka det som inte är pushat behöver.
+  Robotarna (`verktyg/provspelare.mjs`) och webbläsarprovet
+  (`verktyg/webbprov.mjs`, 4 minuter) hör till texterna, sidorna och
+  grunden, mötesprovet (`verktyg/motesprov.mjs`, en minut) till mötet,
+  gåvorna och krönikan, och provet av samma frö (`verktyg/froprov.mjs`,
+  8 minuter) till AI:n, varelserna, striden och slumpen. Under ett steg
+  räcker `kontroll.sh` och det prov som hör till det man ändrar, när det
+  behövs för att se att det fungerar. Kör proven **ett i taget**, aldrig
+  samtidigt i flera sessioner: datorn blir för långsam, och fynden blir
+  fel. README säger hur.
 - Allt innehåll (texter, namn, siffror, reläerna och senare djupet,
   varelserna, fällorna, klasserna och föremålen) ligger i `data/` och ska
   kunna ändras utan att röra koden. Ingenting i spelet får bygga på att
@@ -550,3 +555,9 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   texterna, nära varandra, det som kräver två, AI:n som samarbetar och
   krönikan. Godkänd 2026-12-02. Steg 0–2 är på `main`; steg 3 och
   4 väntar (Läget i planen).
+- [docs/bara-svenska.md](docs/bara-svenska.md): engelskan och
+  mobilversionen tas bort, med en varning för den som ansluter med en
+  telefon. Allt är byggt.
+- [docs/proven.md](docs/proven.md): hur lång tid proven tar och förslag
+  på färre. De långa proven före en push, `verktyg/vilka-prov.sh` och
+  inga prov samtidigt är byggda.
