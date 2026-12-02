@@ -151,6 +151,9 @@ ska fortfarande gå utan den.
   dör med processen hanteras.
 - **Körningar över natten**: simuleringen, robotarna och mötesprovet
   regelbundet, med resultaten sparade.
+- **Krönikor att dela** med en länk, och **spår från andra nätter** i
+  samma frö, som ett tecken eller en viskning från någon som gick där
+  förra veckan. Båda behöver lagring.
 
 ## Proven
 
@@ -163,6 +166,3 @@ Förslag ur [proven.md](proven.md) som inte är valda än (2026-12-02):
   fynd.
 - **Ett kort och ett långt webbläsarprov**: vägen genom skalet och
   länken på 1–2 minuter, och resten före en push.
-- **Krönikor att dela** med en länk, och **spår från andra nätter** i
-  samma frö, som ett tecken eller en viskning från någon som gick där
-  förra veckan. Båda behöver lagring.
