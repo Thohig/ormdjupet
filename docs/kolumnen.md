@@ -15,8 +15,45 @@ Samma dag svarade användaren på frågorna i förslaget:
   expanderas.
 - Telefonen får jag bestämma själv.
 
-Användaren godkände förslaget samma dag. Steg 1–3 är byggda; steg 4,
-finputsen efter att användaren har provat, väntar.
+Användaren godkände förslaget samma dag. Steg 1–3 är byggda, och den
+första omgången av steg 4, finputsen, kom ur ett provspel samma dag
+(Hur det blev i steg 4). Resten av steg 4 väntar på att användaren har
+provat.
+
+## Hur det blev i steg 4, första omgången
+
+Ett provspel på en laptopskärm (1440 × 900 och 1300 × 780) och en
+telefon hittade det här, och användaren bad att allt skulle rättas
+(2026-12-02):
+
+- **Säcken syntes inte.** Kartan, dockan, säcken och handlingarna var
+  1291 bildpunkter höga, så på 900 låg säcken helt bakom handlingarna,
+  som står kvar nederst. Nu delar dockan och säcken på höjden i kolumnen
+  och listen: figuren och säckens botten krymper, dockan först, ner till
+  ett minsta mått, och ramarna runt figuren krymper med den (`cqh`).
+  Guldet och facklorna står på tyngdens rad, ikonerna står så många i
+  bredd som får plats, minikartan är lite mindre på en skärm under 960,
+  och hjälpraderna under dockan och säcken står där bara på en skärm över
+  1000; annars när man håller musen över. Säcken står före dockan, så att
+  det är dockan som hamnar under handlingarna när inte ens det räcker.
+  Webbläsarprovet kollar nu att säcken syns, inte bara att den är öppen.
+- **Facklorna och guldet i säcken gick inte att dra,** och den som
+  försökte markerade texten på hela sidan. Nu dras de som föremålen: inne
+  i säcken flyttas de (läget sparas i fliken), en fackla som dras ut läggs
+  på golvet som med L, och en som dras till dockan tänds som med T. Guldet
+  glider tillbaka om det dras ut. Säcken markerar aldrig text.
+- **Journalen låg över hjälptexten** nere till vänster. Den börjar nu uppe
+  till vänster under facklan och hjärtana. Ett fritt fönster flyttades
+  också till hörnet om ytan var dold när läget räknades; nu hålls läget
+  inom ytan bara när den syns.
+- **Dockan i listen** klipptes av när listen var lägre än dockan; nu
+  krymper den.
+- **Telefonen**: den tomma säcken har ingen text längre, dockans
+  hjälprad säger inte dra och dubbelklicka, och arken går ända ner till
+  ikonerna utan en glipa där hjälptexten och minikartan syntes.
+- **Hjälptexten** kom tillbaka efter en omladdning mitt i vandringen; nu
+  sparas stegen i fliken.
+- **Zoomknapparna** är grå när det inte finns någon nivå åt det hållet.
 
 ## Hur det blev i steg 3
 

@@ -143,6 +143,7 @@ let efterNerfard: (() => void) | null = null; // nedstigningen, som väntar på 
 if (harWebGL()) {
   $("karta").hidden = true;
   karta3d = new Karta3d($("spelfonstret"), tryck, (namn) => visaNiva(namn));
+  zoomGranser();
   karta = karta3d;
 } else {
   karta = new PlattKarta($<HTMLCanvasElement>("karta"), tryck);
@@ -194,10 +195,12 @@ const kronikan = new Kronikan($("kronikan"), (k) => spelkort.visaStort(k));
 let kronika: { k: Kronika; chunkar: Chunkvy[] } | null = null;
 const minikartan = new Minikartan($<HTMLCanvasElement>("minikartan"), () => pergamentet.oppna());
 
-// Fönstren (grund/fonster.ts, docs/kolumnen.md): kartan, dockan,
-// ryggsäcken, journalen och ikonerna kan stå i kolumnen eller listen
+// Fönstren (grund/fonster.ts, docs/kolumnen.md): kartan, ryggsäcken,
+// dockan, journalen och ikonerna kan stå i kolumnen eller listen
 // under spelfönstret, eller flyta, och minimeras och göras större. På en
-// smal skärm är dockan, ryggsäcken och journalen ark från botten.
+// smal skärm är dockan, ryggsäcken och journalen ark från botten. Säcken
+// står före dockan, så att det är dockan som hamnar under ikonerna när
+// kolumnen inte räcker på en låg skärm.
 const fonstren = new Fonstren(
   $("vandringen"), $("kolumnen"), $("listen"), document.body, "djupet-fonster", () => medKolumn.matches,
   () => ({ minimera: t("fonster_minimera"), visa: t("fonster_visa"), dra: t("fonster_dra"), delare: t("fonster_delare") }),
@@ -206,17 +209,24 @@ const borjan = (plats: Fonsterlage["plats"], ordning: number, x = 0, y = 0): Fon
 const huvudI = (id: string) => $(id).querySelector<HTMLElement>(".rs-huvud")!;
 fonstren.lagg({
   id: "kartan", el: $("kartfonster"), huvud: $("kartHuvud"), bredd: 190, start: borjan("kolumnen", 0),
-  vidAndring: () => {
-    minikartan.skala = fonstren.lage("kartan")?.stor ? 2 : 1;
-    minikartan.rita();
-  },
+  vidAndring: () => kartansSkala(),
 });
-fonstren.lagg({ id: "dockan", el: $("dockan"), huvud: huvudI("dockan"), bredd: 300, start: borjan("kolumnen", 1), ark: true, stang: () => dockan.stang() });
+// kartansSkala gör minikartan dubbelt så stor när fönstret är större, och
+// lite mindre i kolumnen på en låg skärm, så att säcken får plats.
+const lagSkarm = matchMedia("(max-height: 960px)");
+function kartansSkala() {
+  const l = fonstren.lage("kartan");
+  minikartan.skala = l?.stor ? 2 : l?.plats === "kolumnen" && lagSkarm.matches ? 0.8 : 1;
+  minikartan.rita();
+}
+lagSkarm.addEventListener("change", kartansSkala);
+kartansSkala();
+fonstren.lagg({ id: "dockan", el: $("dockan"), huvud: huvudI("dockan"), bredd: 300, start: borjan("kolumnen", 2), ark: true, stang: () => dockan.stang() });
 fonstren.lagg({
-  id: "ryggsacken", el: $("ryggsacken"), huvud: huvudI("ryggsacken"), bredd: 300, start: borjan("kolumnen", 2),
+  id: "ryggsacken", el: $("ryggsacken"), huvud: huvudI("ryggsacken"), bredd: 300, start: borjan("kolumnen", 1),
   dubbelklick: $("sackYta"), ark: true, stang: () => ryggsacken.stang(),
 });
-fonstren.lagg({ id: "journalen", el: $("journalen"), huvud: $("journalHuvud"), bredd: 380, start: borjan("fri", 3, 14, -1), ark: true, stang: () => stangJournalen() });
+fonstren.lagg({ id: "journalen", el: $("journalen"), huvud: $("journalHuvud"), bredd: 380, start: borjan("fri", 3, 14, 84), ark: true, stang: () => stangJournalen() });
 fonstren.lagg({ id: "ikonerna", el: $("ikonfot"), huvud: $("ikonHuvud"), bredd: 300, start: borjan("kolumnen", 9) });
 fonstren.delare($("delareKolumn"), "kolumn");
 fonstren.delare($("delareListen"), "listen");
@@ -373,9 +383,15 @@ function visaNiva(namn: string) {
   el.classList.add("syns");
   clearTimeout(nivaTimer);
   nivaTimer = window.setTimeout(() => el.classList.remove("syns"), 1400);
+  zoomGranser();
 }
 $("zoomIn").onclick = () => karta3d?.byt(-1);
 $("zoomUt").onclick = () => karta3d?.byt(1);
+// Knapparna är grå när det inte finns någon nivå åt det hållet.
+function zoomGranser() {
+  $<HTMLButtonElement>("zoomIn").disabled = !!karta3d && !karta3d.kan(-1);
+  $<HTMLButtonElement>("zoomUt").disabled = !!karta3d && !karta3d.kan(1);
+}
 
 // Toppens, bottens, knappradens och loggens höjd blir --toppen, --botten,
 // --kartrad och --loggen, som loggen, minikartan, spelkorten och kistans
@@ -396,13 +412,29 @@ const fingret = matchMedia("(pointer: coarse)");
 // Hjälptexten står tills vandraren har tagit hjalpSteg steg, och tonar
 // sedan bort. ? visar den igen, eller döljer den.
 const hjalpSteg = 10;
+// Stegen sparas i fliken, så att hjälpen inte kommer tillbaka efter en
+// omladdning mitt i vandringen.
+const HJALPEN = "djupet-hjalpen";
 let hjalpen = { steg: 0, ruta: "", visad: false };
+try {
+  hjalpen.steg = Number(sessionStorage.getItem(HJALPEN)) || 0;
+} catch {
+  // ingen lagring
+}
+function sparaHjalpen() {
+  try {
+    sessionStorage.setItem(HJALPEN, String(hjalpen.steg));
+  } catch {
+    // ingen lagring
+  }
+}
 let hjalpLage: "syns" | "tonar" | "borta" = "syns";
 let hjalpTimer = 0;
 $("hjalpen").onclick = () => {
   const syns = hjalpen.visad || hjalpen.steg < hjalpSteg;
   hjalpen.visad = !syns;
   if (syns) hjalpen.steg = hjalpSteg;
+  sparaHjalpen();
   rita();
 };
 
@@ -867,7 +899,10 @@ function rita() {
   if (!vy || !spel || !harPlats) return;
 
   if (vy.fas === "lobby") {
-    hjalpen = { steg: 0, ruta: "", visad: false }; // varje vandring börjar med hjälpen
+    if (hjalpen.steg) {
+      hjalpen = { steg: 0, ruta: "", visad: false }; // varje vandring börjar med hjälpen
+      sparaHjalpen();
+    }
     ritaLobbyn(vy, spel);
   }
   else if (iVandring) ritaVandringen(vy, spel);
@@ -983,7 +1018,10 @@ function ritaVandringen(vv: Vy, s: Spelvy) {
   // Hjälptexten räknar stegen den här vandringen.
   if (jag && !jag.uppe) {
     const ruta = jag.x + "," + jag.y;
-    if (hjalpen.ruta && ruta !== hjalpen.ruta) hjalpen.steg++;
+    if (hjalpen.ruta && ruta !== hjalpen.ruta && hjalpen.steg < hjalpSteg) {
+      hjalpen.steg++;
+      sparaHjalpen();
+    }
     hjalpen.ruta = ruta;
   }
   const styrning = $("styrning");

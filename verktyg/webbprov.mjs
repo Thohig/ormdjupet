@@ -23,6 +23,7 @@
 // - att fönstren går att dra ut, göra större, minimera och ställa tillbaka,
 //   och att de står kvar efter en omladdning, och journalen på telefonen,
 // - att öppna och stänga ryggsäcken och dockan på datorn och telefonen,
+//   och att säcken syns i kolumnen utan att den rullas,
 //   och att loggen inte ligger över dockan och pergamentet,
 // - hur lång tid en bildruta tar på telefonen,
 // - att skalet kan laddas om mitt i vandringen utan att kvällen stänger,
@@ -600,7 +601,23 @@ if (await telefon.page.evaluate(() => window.djupet.pergamentet())) fynna("telef
 logga("spelledaren och telefonen öppnar ryggsäcken");
 // På datorn står ryggsäcken och dockan redan öppna i kolumnen.
 if (!(await ramen(dator).evaluate(() => window.djupet.ryggsacken()))) fynna("spelledaren", "ryggsäcken stod inte öppen i kolumnen");
-else await ramen(dator).click("#stangSacken");
+else {
+  // Säcken ska synas utan att kolumnen rullas: mitt på säckens botten och
+  // på tyngden ligger säcken själv, inte ikonerna eller något annat.
+  const skymd = await ramen(dator).evaluate(() => {
+    const sack = document.getElementById("ryggsacken");
+    for (const id of ["sackYta", "sackInfo"]) {
+      const r = document.getElementById(id).getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (y > innerHeight) return id + " står under fönstrets kant";
+      const har = document.elementFromPoint(x, y);
+      if (!har || !sack.contains(har)) return id + " skyms av " + (har ? har.id || har.className || har.tagName : "inget");
+    }
+    return "";
+  });
+  if (skymd) fynna("spelledaren", "ryggsäcken syns inte i kolumnen: " + skymd);
+  await ramen(dator).click("#stangSacken");
+}
 await vanta(300);
 await dator.page.keyboard.press("i");
 await vantaPa("ryggsäcken hos spelledaren", () => ramen(dator), () => window.djupet.ryggsacken() && !document.getElementById("ryggsacken").hidden, null, 5);

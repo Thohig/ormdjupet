@@ -2,6 +2,17 @@
 
 Nyast först.
 
+## 2026-12-02, säcken syns och facklorna dras (kolumnen, steg 4)
+
+- **Säcken** syns i kolumnen också på en laptop: dockan och säcken delar
+  på höjden och krymper när den inte räcker, och säcken står före dockan.
+- **Facklorna och guldet** i säcken dras som föremålen. En fackla som
+  dras ut läggs på golvet, och en som dras till dockan tänds.
+- **Journalen** börjar uppe till vänster, där den inte ligger över
+  hjälptexten. Dockan får plats i listen, zoomknapparna är grå vid
+  ändarna och hjälptexten kommer inte tillbaka efter en omladdning.
+- På **telefonen** har den tomma säcken ingen text och arken ingen glipa.
+
 ## 2026-12-02, dockan och remmen (kolumnen, steg 3)
 
 - **Dockan** har platserna som ramar runt figuren, med föremålen eller

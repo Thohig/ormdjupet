@@ -12,6 +12,13 @@ Simuleringen och en vandring i webbläsaren med samma frö är jämförda
 takt för takt och ger samma vandring ([samma-fro.md](samma-fro.md),
 2026-12-01).
 
+1. **Den egna omladdningen i journalen.** När man laddar om sidan står
+   ”… har gått” och ”… är tillbaka” om en själv i journalen, och efter
+   några omladdningar är det bara det som syns. Raderna behövs för den
+   andra, men kanske inte för en själv (provspelet 2026-12-02).
+1. **AI-kamraten som dör tidigt.** I ett provspel ensam dog Magikern, den
+   nyfikna, redan efter fyra minuter. Det kan vara fröet, men det är värt
+   att mäta med `-simulera` hur tidigt AI:n dör med varje klass.
 1. **Dånet och gryningen i provet av samma frö.** Vandringarna i
    `verktyg/froprov.mjs` var korta, eftersom AI-vandrarna gick upp
    innan natten tog slut, så dånet, ljusschaktet och gryningen är inte

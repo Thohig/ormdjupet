@@ -320,6 +320,12 @@ export class Karta3d implements Kartvy {
     this.vidNiva(nv[this.niva].namn);
   }
 
+  // kan säger om det finns en nivå närmare (d < 0) eller längre ut (d > 0).
+  kan(d: number): boolean {
+    const i = this.niva + d;
+    return i >= 0 && i < this.nivaer().length;
+  }
+
   nivaNamn(): string {
     return this.nivaer()[this.niva].namn;
   }

@@ -286,8 +286,10 @@ senare steg fylls i när stegen byggs.
   ryggsäcken, en säck av mörkbrunt läder där man tittar ner i den öppna
   säcken. Föremålen ligger fritt på botten (`p:id,x,y`), som sina egna
   bilder, och dras ut för att **släppas** på golvet (`s:id`); facklorna
-  och guldet ligger där som små facklor och en hög guld. **Tyngden** är föremålen, facklorna och
-  guldet; över gränsen går man långsammare. Den andra ser aldrig ens
+  och guldet ligger där som små facklor och en hög guld, som också dras:
+  en fackla ut läggs på golvet (`l`), till dockan tänds den (`tand`).
+  **Tyngden** är föremålen, facklorna och guldet; över gränsen går man
+  långsammare. Den andra ser aldrig ens
   ryggsäck.
 - **dockan** (`dockan.go`, `klient/src/dockan.ts`): figuren med
   platserna som **ramar** runt sig, och det man **har på sig**
@@ -503,5 +505,6 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
   byggt.
 - [docs/kolumnen.md](docs/kolumnen.md): förslaget om en kolumn till
   höger med minikartan, dockan, ryggsäcken och ritade ikoner, journalen,
-  och fönster som kan dras ut, minimeras och expanderas. Väntar på
-  godkännande.
+  och fönster som kan dras ut, minimeras och expanderas. Steg 1–3 och
+  den första omgången av steg 4 är byggda; resten av finputsen väntar på
+  att användaren har provat.

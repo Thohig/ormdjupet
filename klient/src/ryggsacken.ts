@@ -102,11 +102,16 @@ export class Ryggsacken {
     const over = v.tyngd > v.grans;
     const rem = el("span", "rs-rem");
     rem.innerHTML = remmen(v.tyngd / Math.max(1, v.grans));
+    // Guldet och facklorna står på samma rad som tyngden, så att säcken tar
+    // lite höjd i kolumnen.
     const rad = el("div", "rs-rad");
-    rad.append(el("span", "", t("tyngd", { bar: tal(v.tyngd), grans: tal(v.grans) })), rem);
-    const stackar = el("div", "rs-rad svag");
-    stackar.append(el("span", "", t("sack_guld", { n: v.guld })), el("span", "", t("sack_facklor", { n: v.facklor })));
-    this.info.replaceChildren(rad, stackar);
+    rad.append(
+      el("span", "", t("tyngd", { bar: tal(v.tyngd), grans: tal(v.grans) })),
+      el("span", "svag", t("sack_guld", { n: v.guld })),
+      el("span", "svag", t("sack_facklor", { n: v.facklor })),
+      rem,
+    );
+    this.info.replaceChildren(rad);
     if (over) this.info.append(el("div", "rs-varn", t("tyngd_tung")));
     // Ge guld till den andra bredvid.
     if (v.kanGe && v.guld > 0) {
@@ -130,53 +135,69 @@ export class Ryggsacken {
     if (v.kanGe) this.geFalt.textContent = t("ge_till", { namn: v.kanGe }) + ". " + t("ge_hjalp");
 
     // Facklorna och guldet ligger också i säcken, som små facklor och en
-    // hög guld (docs/kolumnen.md). De flyttas inte; det gör föremålen.
+    // hög guld (docs/kolumnen.md).
     const fasta = smal ? [] : this.fasta(v);
-    // En tom säck är bara tom, utan text; i telefonens lista står det
-    // att den är tom.
+    // En tom säck är bara tom, utan text, också i telefonens lista.
     if (!v.ryggsack.length && !fasta.length) {
-      this.yta.replaceChildren(...(smal ? [el("p", "svag rs-tom", t("ryggsacken_tom"))] : []));
+      this.yta.replaceChildren();
       return;
     }
     this.yta.replaceChildren(...fasta, ...v.ryggsack.map((f, i) => (smal ? this.listrad(f, i, v.nere) : this.sak(f, i, v.nere))));
   }
 
   // fasta ger facklorna i packningen, en liten fackla för var och en, och
-  // guldet som en hög som växer med beloppet.
+  // guldet som en hög som växer med beloppet. De dras som föremålen: inne
+  // i säcken flyttas de (bara på den här sidan, sessionStorage), en fackla
+  // som dras ut läggs på golvet (L) och en som dras till dockan tänds (T).
   private fasta(v: Sackvy): HTMLElement[] {
     const ut: HTMLElement[] = [];
     for (let i = 0; i < v.facklor; i++) {
       const b = el("span", "rs-fast rs-fackla");
       b.innerHTML = sackbild("fackla");
       b.title = t("sack_facklor", { n: v.facklor });
-      b.style.left = 14 + i * 7 + "%";
-      b.style.top = 80 - i * 3 + "%";
+      const lage = fastaLage["fackla" + i] ?? { x: 0.14 + i * 0.07, y: 0.8 - i * 0.03 };
+      b.style.left = lage.x * 100 + "%";
+      b.style.top = lage.y * 100 + "%";
+      this.dra(b, {
+        dit: (x, y) => sparaFast("fackla" + i, x, y),
+        ut: () => this.onska("l"),
+        dockan: () => this.onska("tand"),
+      });
       ut.push(b);
     }
     if (v.guld > 0) {
       const b = el("span", "rs-fast rs-guld");
       b.innerHTML = sackbild(v.guld >= 100 ? "guld_stor" : v.guld >= 25 ? "guld" : "guld_lite");
       b.title = t("sack_guld", { n: v.guld });
-      b.style.left = "82%";
-      b.style.top = "80%";
+      const lage = fastaLage.guld ?? { x: 0.82, y: 0.8 };
+      b.style.left = lage.x * 100 + "%";
+      b.style.top = lage.y * 100 + "%";
+      this.dra(b, { dit: (x, y) => sparaFast("guld", x, y) });
       ut.push(b);
     }
     return ut;
   }
 
-  // sak är ett föremål som ligger fritt i säcken och kan dras.
-  private sak(f: Foremalvy, i: number, nere: boolean): HTMLElement {
-    const b = el("button", "rs-sak");
-    b.title = f.dryck ? f.namn + " (" + t("drick") + ")" : f.namn;
-    b.setAttribute("aria-label", f.namn);
-    b.innerHTML = bild(f.bild, { utanLjus: true });
-    b.style.left = (f.x ?? 0.5) * 100 + "%";
-    b.style.top = (f.y ?? 0.5) * 100 + "%";
-    let start: { x: number; y: number } | null = null;
+  // dra gör att b går att dra i säcken. dit får läget när det släpps inne
+  // i säcken, ut när det släpps utanför, dockan när det släpps på dockan och
+  // ge på fältet Ge till; utan ut eller dockan glider det tillbaka. Ett
+  // klick utan att dra är klick.
+  private dra(
+    b: HTMLElement,
+    s: { dit: (x: number, y: number) => void; ut?: () => void; dockan?: () => void; ge?: () => void; klick?: () => void },
+  ) {
+    let start: { x: number; y: number; left: string; top: string } | null = null;
     let flyttad = false;
+    const slut = () => {
+      start = null;
+      this.drar = null;
+      this.geFalt.classList.remove("over");
+      b.classList.remove("ut");
+    };
     b.onpointerdown = (e) => {
-      if (!nere) return;
-      start = { x: e.clientX, y: e.clientY };
+      if (!this.vy?.nere) return;
+      e.preventDefault(); // inte markera text på sidan
+      start = { x: e.clientX, y: e.clientY, left: b.style.left, top: b.style.top };
       flyttad = false;
       this.drar = b;
       b.setPointerCapture(e.pointerId);
@@ -189,43 +210,71 @@ export class Ryggsacken {
       b.style.left = ((e.clientX - r.left) / r.width) * 100 + "%";
       b.style.top = ((e.clientY - r.top) / r.height) * 100 + "%";
       b.classList.toggle("ut", !inom(this.rot.getBoundingClientRect(), e.clientX, e.clientY) && !this.overDockan(e.clientX, e.clientY));
-      this.geFalt.classList.toggle("over", inom(this.geFalt.getBoundingClientRect(), e.clientX, e.clientY));
+      this.geFalt.classList.toggle("over", !!s.ge && inom(this.geFalt.getBoundingClientRect(), e.clientX, e.clientY));
     };
-    const slapp = (e: PointerEvent) => {
+    b.onpointerup = (e) => {
       if (!start) return;
-      this.geFalt.classList.remove("over");
-      start = null;
-      this.drar = null;
+      const fore = start;
+      const varFlyttad = flyttad;
+      slut();
       this.senast = "";
-      if (!flyttad) {
-        clearTimeout(this.kortTimer);
-        this.kortTimer = window.setTimeout(() => this.visaKort(this.kort(f, -1 - i)), 250);
+      if (!varFlyttad) {
+        s.klick?.();
         return;
       }
-      if (this.vy?.kanGe && !this.geFalt.hidden && inom(this.geFalt.getBoundingClientRect(), e.clientX, e.clientY)) {
-        this.onska("ge:" + f.id);
+      const tillbaka = () => {
+        b.style.left = fore.left;
+        b.style.top = fore.top;
+      };
+      if (s.ge && this.vy?.kanGe && !this.geFalt.hidden && inom(this.geFalt.getBoundingClientRect(), e.clientX, e.clientY)) {
+        s.ge();
         return;
       }
       if (this.overDockan(e.clientX, e.clientY)) {
-        b.classList.remove("ut");
-        this.onska("pa:" + f.id);
+        if (s.dockan) s.dockan();
+        else tillbaka();
         return;
       }
       if (!inom(this.rot.getBoundingClientRect(), e.clientX, e.clientY)) {
-        this.onska("s:" + f.id);
+        if (s.ut) s.ut();
+        else tillbaka();
         return;
       }
       const r = this.yta.getBoundingClientRect();
       const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
       const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-      this.onska(`p:${f.id},${x.toFixed(3)},${y.toFixed(3)}`);
+      b.style.left = x * 100 + "%";
+      b.style.top = y * 100 + "%";
+      s.dit(x, y);
     };
-    b.onpointerup = slapp;
     b.onpointercancel = () => {
-      start = null;
-      this.drar = null;
+      if (start) {
+        b.style.left = start.left;
+        b.style.top = start.top;
+      }
+      slut();
       this.senast = "";
     };
+  }
+
+  // sak är ett föremål som ligger fritt i säcken och kan dras.
+  private sak(f: Foremalvy, i: number, nere: boolean): HTMLElement {
+    const b = el("button", "rs-sak");
+    b.title = f.dryck ? f.namn + " (" + t("drick") + ")" : f.namn;
+    b.setAttribute("aria-label", f.namn);
+    b.innerHTML = bild(f.bild, { utanLjus: true });
+    b.style.left = (f.x ?? 0.5) * 100 + "%";
+    b.style.top = (f.y ?? 0.5) * 100 + "%";
+    this.dra(b, {
+      dit: (x, y) => this.onska(`p:${f.id},${x.toFixed(3)},${y.toFixed(3)}`),
+      ut: () => this.onska("s:" + f.id),
+      dockan: () => this.onska("pa:" + f.id),
+      ge: () => this.onska("ge:" + f.id),
+      klick: () => {
+        clearTimeout(this.kortTimer);
+        this.kortTimer = window.setTimeout(() => this.visaKort(this.kort(f, -1 - i)), 250);
+      },
+    });
     // Utan pekare (tangentbordet) visar Enter kortet, och ett dubbelklick
     // tar på det.
     b.onclick = (e) => {
@@ -284,6 +333,24 @@ export class Ryggsacken {
         return b;
       }),
     );
+  }
+}
+
+// Var facklorna och guldet ligger i säcken. Kvällen vet inget om det, så
+// det sparas i fliken.
+const FASTA = "djupet-sacken";
+let fastaLage: Record<string, { x: number; y: number }> = {};
+try {
+  fastaLage = JSON.parse(sessionStorage.getItem(FASTA) ?? "{}");
+} catch {
+  fastaLage = {};
+}
+function sparaFast(namn: string, x: number, y: number) {
+  fastaLage[namn] = { x, y };
+  try {
+    sessionStorage.setItem(FASTA, JSON.stringify(fastaLage));
+  } catch {
+    // läget gäller bara tills sidan laddas om
   }
 }
 

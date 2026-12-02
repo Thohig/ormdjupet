@@ -200,8 +200,12 @@ export class Fonstren {
         // Nere till vänster räknas ut först när både ytan och fönstret
         // syns; till dess står det där ändå, med bottom.
         if (l.y < 0 && yta.height > 0 && el.offsetHeight > 0) l.y = Math.max(0, yta.height - el.offsetHeight - 90);
-        l.x = Math.max(0, Math.min(l.x, yta.width - Math.min(b, yta.width)));
-        if (l.y >= 0) l.y = Math.max(0, Math.min(l.y, yta.height - 36));
+        // Läget hålls inom ytan, men bara när den syns: en dold yta har
+        // inga mått och skulle flytta fönstret till hörnet.
+        if (yta.width > 0 && yta.height > 0) {
+          l.x = Math.max(0, Math.min(l.x, yta.width - Math.min(b, yta.width)));
+          if (l.y >= 0) l.y = Math.max(0, Math.min(l.y, yta.height - 36));
+        }
         el.style.left = l.x + "px";
         el.style.top = l.y >= 0 ? l.y + "px" : "";
         el.style.bottom = l.y >= 0 ? "" : "90px";
