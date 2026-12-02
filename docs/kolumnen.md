@@ -20,6 +20,36 @@ första omgången av steg 4, finputsen, kom ur ett provspel samma dag
 (Hur det blev i steg 4). Resten av steg 4 väntar på att användaren har
 provat.
 
+## Hur det blev i steg 4, andra omgången
+
+Användaren provade och bad om det här samma dag (2026-12-02):
+
+- **Spelfönstrets nederkant** gick inte att ta tag i när det inte fanns
+  någon list, eftersom delaren låg mot webbläsarens kant. Nu ligger den i
+  spelfönstrets nederkant med ett grepp mitt på, och listen syns medan
+  man drar, också under sin minsta höjd. Släpps den under 30 punkter är
+  den borta; annars blir den minst 90.
+- **Säcken har en säcks form**: en rynkad kant överst, en hals som snöret
+  drar ihop och en buk som är bredast nedtill, som en mask, med sömmen och
+  snöret ritade ovanpå.
+- **Ingen text på säcken.** Rubriken, tyngden, remmen, guldet, facklorna
+  och hjälpraden är borta på datorn; säckens botten fyller hela säcken.
+  Tyngden står när man håller musen över säcken, botten glöder rött när
+  den är för tung, och journalen säger när packningen blir för tung och
+  när den blir lagom igen (`kannaTyngden` i `foremal.go`). På telefonen
+  står allt kvar under listan.
+- **Inga knappar på säcken.** Ett dubbelklick knyter ihop den till en
+  liten stängd säck (ikonen `sack`), som dras dit man vill, och ett
+  dubbelklick på den öppnar den igen (`dubbelMinimerar` i
+  `grund/fonster.ts`). Säcken blir alltså inte större av ett dubbelklick
+  längre. På datorn stängs den med I eller ikonen.
+- **Guldet ligger i högar av mynt**, fler mynt ju mer guld. Håller man
+  musen över en hög står hur mycket den är. En hög dras med skift för att
+  delas, och halva följer med; en hög som släpps på en annan slås ihop med
+  den, och en som dras till Ge till ges bort. Högarna finns bara på sidan
+  (sessionStorage): kommer det guld till läggs det i den största, och går
+  det åt tas det från de sista.
+
 ## Hur det blev i steg 4, första omgången
 
 Ett provspel på en laptopskärm (1440 × 900 och 1300 × 780) och en

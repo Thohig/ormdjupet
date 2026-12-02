@@ -132,6 +132,9 @@ type vandrare struct {
 	// SvarTakt är takten då vandraren senast fick veta att ett önskemål
 	// inte gjorde något (lobby.svara).
 	SvarTakt int `json:"svarTakt,omitempty"`
+	// ForTung är om packningen var för tung förra takten, så att journalen
+	// säger det när det ändras (kannaTyngden i foremal.go).
+	ForTung bool `json:"forTung,omitempty"`
 	// Spar är vandrarens fotspår, ett per ruta (sparen.go).
 	Spar map[string]fotspar `json:"spar,omitempty"`
 	// KandaTecken är tecknen vandraren har ristat eller sett (sparen.go).

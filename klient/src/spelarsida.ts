@@ -224,8 +224,17 @@ kartansSkala();
 fonstren.lagg({ id: "dockan", el: $("dockan"), huvud: huvudI("dockan"), bredd: 300, start: borjan("kolumnen", 2), ark: true, stang: () => dockan.stang() });
 fonstren.lagg({
   id: "ryggsacken", el: $("ryggsacken"), huvud: huvudI("ryggsacken"), bredd: 300, start: borjan("kolumnen", 1),
-  dubbelklick: $("sackYta"), ark: true, stang: () => ryggsacken.stang(),
+  // Ett dubbelklick på säcken knyter ihop den till en liten säck, och ett
+  // på den lilla öppnar den igen (docs/kolumnen.md).
+  dubbelklick: $("ryggsacken"), dubbelMinimerar: true, ark: true, stang: () => ryggsacken.stang(),
 });
+// Den lilla stängda säcken, som syns när säcken är minimerad på datorn.
+{
+  const knuten = document.createElement("span");
+  knuten.className = "rs-knuten";
+  knuten.innerHTML = ikon("sack");
+  huvudI("ryggsacken").append(knuten);
+}
 fonstren.lagg({ id: "journalen", el: $("journalen"), huvud: $("journalHuvud"), bredd: 380, start: borjan("fri", 3, 14, 84), ark: true, stang: () => stangJournalen() });
 fonstren.lagg({ id: "ikonerna", el: $("ikonfot"), huvud: $("ikonHuvud"), bredd: 300, start: borjan("kolumnen", 9) });
 fonstren.delare($("delareKolumn"), "kolumn");

@@ -312,6 +312,25 @@ func (v *vandrare) extraTakter(d *Data) int {
 	return int(math.Ceil(over*d.Foremal.Langsammare - 1e-9))
 }
 
+// kannaTyngden säger i den egnas journal när packningen blir för tung och
+// när den blir lagom igen, eftersom säcken inte har någon text
+// (docs/kolumnen.md). AI:n får inga sådana rader.
+func (l *lobby) kannaTyngden(p *grund.Plats, v *vandrare) {
+	tung := v.tyngd(l.data) > l.data.Foremal.TyngdGrans
+	if tung == v.ForTung {
+		return
+	}
+	v.ForTung = tung
+	if p.AIStyr() {
+		return
+	}
+	if tung {
+		l.loggaTill(p.Nr, loggrad{Key: "logg_for_tung"})
+	} else {
+		l.loggaTill(p.Nr, loggrad{Key: "logg_lagom_tung"})
+	}
+}
+
 // tolkaForemal läser önskemålen för ryggsäcken: k:id och k:alla tar ur en
 // hög bredvid, p:id,x,y flyttar i ryggsäcken och s:id släpper. Svarar med
 // sorten, numret (0 för alla) och läget.

@@ -283,14 +283,17 @@ senare steg fylls i när stegen byggs.
   `klient/src/ryggsacken.ts`): det man hittar i kistorna, hos varelserna
   och i högarna. **Kistans fönster** visar det som ligger i en öppen kista
   eller en hög bredvid; man **tar** det (`k:id`, `k:alla`). I öppnar
-  ryggsäcken, en säck av mörkbrunt läder där man tittar ner i den öppna
-  säcken. Föremålen ligger fritt på botten (`p:id,x,y`), som sina egna
-  bilder, och dras ut för att **släppas** på golvet (`s:id`); facklorna
-  och guldet ligger där som små facklor och en hög guld, som också dras:
-  en fackla ut läggs på golvet (`l`), till dockan tänds den (`tand`).
-  **Tyngden** är föremålen, facklorna och guldet; över gränsen går man
-  långsammare. Den andra ser aldrig ens
-  ryggsäck.
+  ryggsäcken, en säck av mörkbrunt läder med en säcks form, utan text,
+  där man tittar ner i den öppna säcken. Ett dubbelklick knyter ihop den
+  till en **liten säck** som kan flyttas, och ett till öppnar den.
+  Föremålen ligger fritt på botten (`p:id,x,y`), som sina egna bilder,
+  och dras ut för att **släppas** på golvet (`s:id`); facklorna ligger
+  där som små facklor och guldet som **högar** av mynt, som också dras:
+  en fackla ut läggs på golvet (`l`), till dockan tänds den (`tand`), och
+  en hög delas med skift och ges bort på Ge till (`gg:n`). Högarna finns
+  bara på sidan. **Tyngden** är föremålen, facklorna och guldet; den står
+  när man håller musen över säcken, och över gränsen går man långsammare
+  och journalen säger det. Den andra ser aldrig ens ryggsäck.
 - **dockan** (`dockan.go`, `klient/src/dockan.ts`): figuren med
   platserna som **ramar** runt sig, och det man **har på sig**
   (`pa:id`, `av:id`), öppnad med P, på **platserna** huvudet, halsen,
@@ -332,8 +335,9 @@ senare steg fylls i när stegen byggs.
   ryggsäcken, journalen och ikonerna (**handlingarna**), som står i
   kolumnen, i **listen** under spelfönstret eller **flyter**. Man drar dem
   i **huvudet**, **minimerar** dem och **expanderar** dem med ett
-  dubbelklick, och drar i **delarna** (kanterna) för att ändra kolumnens
-  bredd och listens höjd. Allt sparas i webbläsaren; **Ställ tillbaka**
+  dubbelklick (säcken minimeras av ett dubbelklick), och drar i
+  **delarna** (kanterna) för att ändra kolumnens bredd och listens höjd;
+  utan list ligger delaren med ett grepp i spelfönstrets nederkant. Allt sparas i webbläsaren; **Ställ tillbaka**
   ställer tillbaka det. På en smal skärm är dockan, ryggsäcken och
   journalen **ark** från botten.
 - **journalen**: allt som har hänt under vandringen, med tiden, i stället

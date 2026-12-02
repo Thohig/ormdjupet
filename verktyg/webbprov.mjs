@@ -597,16 +597,17 @@ if (await ramen(dator).evaluate(() => window.djupet.pergamentet())) fynna("spell
 if (await telefon.page.evaluate(() => window.djupet.pergamentet())) fynna("telefonen", "krysset stängde inte pergamentet");
 
 // Ryggsäcken: I öppnar den på datorn och knappen på telefonen, och I
-// respektive krysset stänger den (docs/foremalen.md).
+// respektive krysset stänger den (docs/foremalen.md). På datorn har säcken
+// inget kryss; ikonen stänger den.
 logga("spelledaren och telefonen öppnar ryggsäcken");
 // På datorn står ryggsäcken och dockan redan öppna i kolumnen.
 if (!(await ramen(dator).evaluate(() => window.djupet.ryggsacken()))) fynna("spelledaren", "ryggsäcken stod inte öppen i kolumnen");
 else {
-  // Säcken ska synas utan att kolumnen rullas: mitt på säckens botten och
-  // på tyngden ligger säcken själv, inte ikonerna eller något annat.
+  // Säcken ska synas utan att kolumnen rullas: mitt på säckens botten
+  // ligger säcken själv, inte ikonerna eller något annat.
   const skymd = await ramen(dator).evaluate(() => {
     const sack = document.getElementById("ryggsacken");
-    for (const id of ["sackYta", "sackInfo"]) {
+    for (const id of ["sackYta"]) {
       const r = document.getElementById(id).getBoundingClientRect();
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
       if (y > innerHeight) return id + " står under fönstrets kant";
@@ -616,7 +617,7 @@ else {
     return "";
   });
   if (skymd) fynna("spelledaren", "ryggsäcken syns inte i kolumnen: " + skymd);
-  await ramen(dator).click("#stangSacken");
+  await ramen(dator).click("#oppnaSacken");
 }
 await vanta(300);
 await dator.page.keyboard.press("i");
@@ -665,7 +666,8 @@ if (await ramen(dator).evaluate(() => window.djupet.dockan())) fynna("spelledare
 if (await telefon.page.evaluate(() => window.djupet.dockan())) fynna("telefonen", "krysset stängde inte dockan");
 
 // Fönstren (docs/kolumnen.md): spelledaren drar ut ryggsäcken ur kolumnen,
-// gör den större med ett dubbelklick och mindre igen, minimerar journalen
+// knyter ihop den till en liten säck med ett dubbelklick och öppnar den
+// igen med ett till på den lilla säcken, minimerar journalen
 // och laddar om, och ställer tillbaka allt. Telefonen öppnar journalen som
 // ett ark.
 logga("spelledaren flyttar fönstren och telefonen öppnar journalen");
@@ -673,13 +675,14 @@ logga("spelledaren flyttar fönstren och telefonen öppnar journalen");
   const f = ramen(dator);
   if (!(await f.evaluate(() => window.djupet.ryggsacken()))) await dator.page.keyboard.press("i");
   await vanta(300);
-  const huvud = await f.$("#ryggsacken .fonster-huvud h3");
+  // Säcken har ingen text; halsen överst är handtaget.
+  const huvud = await f.$("#ryggsacken .fonster-huvud");
   const b = huvud ? await huvud.boundingBox() : null;
   if (!b) fynna("spelledaren", "ryggsäcken har inget huvud att dra i");
   else {
-    await dator.page.mouse.move(b.x + 10, b.y + b.height / 2);
+    await dator.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await dator.page.mouse.down();
-    for (let i = 1; i <= 10; i++) await dator.page.mouse.move(b.x + 10 - i * 60, b.y + b.height / 2 + i * 10);
+    for (let i = 1; i <= 10; i++) await dator.page.mouse.move(b.x + b.width / 2 - i * 60, b.y + b.height / 2 + i * 10);
     await dator.page.mouse.up();
     await vanta(300);
     const ute = await f.evaluate(() => {
@@ -687,17 +690,19 @@ logga("spelledaren flyttar fönstren och telefonen öppnar journalen");
       return r.classList.contains("fonster-fri") && r.parentElement?.id === "vandringen";
     });
     if (!ute) fynna("spelledaren", "ryggsäcken gick inte att dra ut ur kolumnen");
-    const smal = await f.evaluate(() => document.getElementById("ryggsacken").getBoundingClientRect().width);
     // Mitt på vänster sida: säcken är rund, och föremålen ligger mest i mitten.
     const yta = await f.evaluate(() => document.getElementById("sackYta").getBoundingClientRect().height);
     await f.dblclick("#sackYta", { position: { x: 24, y: Math.round(yta / 2) } });
     await vanta(300);
-    const stor = await f.evaluate(() => document.getElementById("ryggsacken").getBoundingClientRect().width);
-    if (!(stor > smal * 1.5)) fynna("spelledaren", `ett dubbelklick gjorde inte ryggsäcken större (${Math.round(smal)} och ${Math.round(stor)})`);
-    await f.dblclick("#ryggsacken .fonster-huvud h3");
+    const liten = await f.evaluate(() => {
+      const r = document.getElementById("ryggsacken");
+      return r.classList.contains("fonster-min") ? r.getBoundingClientRect().width : 0;
+    });
+    if (!liten || liten > 120) fynna("spelledaren", `ett dubbelklick knöt inte ihop ryggsäcken till en liten säck (${Math.round(liten)})`);
+    await f.dblclick("#ryggsacken .fonster-huvud");
     await vanta(300);
-    const igen = await f.evaluate(() => document.getElementById("ryggsacken").getBoundingClientRect().width);
-    if (!(igen < stor)) fynna("spelledaren", "ett nytt dubbelklick gjorde inte ryggsäcken mindre");
+    const oppen = await f.evaluate(() => !document.getElementById("ryggsacken").classList.contains("fonster-min"));
+    if (!oppen) fynna("spelledaren", "ett dubbelklick på den lilla säcken öppnade den inte");
   }
   if (await f.evaluate(() => document.getElementById("journalen").hidden)) await dator.page.keyboard.press("j");
   await f.click("#journalen .fonster-min-knapp");
@@ -864,7 +869,9 @@ else logga(`bågen krymper: ${nattFore.toFixed(3)} och sedan ${nattEfter.toFixed
 // Dånet: det stora kortet, skakningen och ljusschaktet, hos båda.
 const kortet = (t) => !!document.getElementById("storkort") && !document.getElementById("storkort").hidden && document.getElementById("storkort").innerText.toLowerCase().includes(t);
 const danet = spelartext.kort_danet.toLowerCase();
-for (const [w, fran] of [[telefon, () => telefon.page.mainFrame()], [dator, () => ramen(dator)]]) {
+// Spelledaren först, så att hen kan börja gå mot ljusschaktet direkt: det
+// öppnas bara en tredjedel av den korta natten före gryningen.
+for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.page.mainFrame()]]) {
   const sag = await vantaPa(`dånet hos ${w.namn}`, fran, (t) => {
     const n = window.djupet.spel()?.natt;
     const storkort = document.getElementById("storkort");
@@ -873,6 +880,7 @@ for (const [w, fran] of [[telefon, () => telefon.page.mainFrame()], [dator, () =
   }, danet, provMinuter * 60);
   if (!sag) fynna(w.namn, "djupet dånade inte, eller inget stort kort eller ljusschakt");
   else {
+    if (w === dator) await ramen(dator).evaluate(([x, y]) => window.djupet.onska(`m:${x},${y}`), sag.schakt);
     logga(`${w.namn} ser dånet och ljusschaktet vid ${sag.schakt.join(",")}`);
     if (!sag.skakar) fynna(w.namn, "kartan skakade inte när djupet dånade");
   }
@@ -884,7 +892,14 @@ if (schakt) {
   await ramen(dator).evaluate(([x, y]) => window.djupet.onska(`m:${x},${y}`), schakt);
   const vid = await vantaPa("spelledaren vid ljusschaktet", () => ramen(dator), () => !document.getElementById("gaUpp").disabled && !!window.djupet.spel()?.paUppgang, null, provMinuter * 60);
   if (vid) {
-    await ramen(dator).click("#gaUpp");
+    // Knappen kan hinna bli grå mellan kollen och klicket, om vandraren
+    // flyttas en takt; då önskar provet upp direkt.
+    try {
+      await ramen(dator).click("#gaUpp", { timeout: 5000 });
+    } catch {
+      logga("OBS spelledaren: Gå upp hann bli grå, provet önskar upp direkt");
+      await ramen(dator).evaluate(() => window.djupet.onska("upp"));
+    }
     logga("spelledaren gick upp vid ljusschaktet");
   } else fynna("spelledaren", "kom inte fram till ljusschaktet före gryningen");
 }

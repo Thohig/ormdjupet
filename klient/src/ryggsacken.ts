@@ -9,7 +9,7 @@
 import { t } from "./grund/texter";
 import { el } from "./grund/vy";
 import { bild } from "./kortbilder";
-import { sackbild } from "./ikoner";
+import { myntbild, sackbild } from "./ikoner";
 import type { Kortvy } from "./spelkort";
 
 // Foremalvy är ett föremål som kvällen skickar (foremalvy i foremal.go).
@@ -98,38 +98,43 @@ export class Ryggsacken {
     this.senast = nyckel;
     this.rot.classList.toggle("smal", smal);
 
-    // Tyngden som en rem som spänns (docs/kolumnen.md), guldet och facklorna.
+    // På datorn har säcken ingen text (docs/kolumnen.md): tyngden står när
+    // man håller musen över den, och journalen säger när den är för tung.
+    // På telefonen står tyngden, remmen, guldet och facklorna under listan.
     const over = v.tyngd > v.grans;
-    const rem = el("span", "rs-rem");
-    rem.innerHTML = remmen(v.tyngd / Math.max(1, v.grans));
-    // Guldet och facklorna står på samma rad som tyngden, så att säcken tar
-    // lite höjd i kolumnen.
-    const rad = el("div", "rs-rad");
-    rad.append(
-      el("span", "", t("tyngd", { bar: tal(v.tyngd), grans: tal(v.grans) })),
-      el("span", "svag", t("sack_guld", { n: v.guld })),
-      el("span", "svag", t("sack_facklor", { n: v.facklor })),
-      rem,
-    );
-    this.info.replaceChildren(rad);
-    if (over) this.info.append(el("div", "rs-varn", t("tyngd_tung")));
-    // Ge guld till den andra bredvid.
-    if (v.kanGe && v.guld > 0) {
-      const ge = el("div", "rs-rad");
-      const tal = document.createElement("input");
-      tal.type = "number";
-      tal.min = "1";
-      tal.max = String(v.guld);
-      tal.value = String(Math.min(10, v.guld));
-      tal.className = "rs-tal";
-      tal.setAttribute("aria-label", t("ge_guld"));
-      const knapp = el("button", "liten", t("ge_guld"));
-      knapp.onclick = () => {
-        const n = Math.floor(Number(tal.value));
-        if (n > 0) this.onska("gg:" + Math.min(n, v.guld));
-      };
-      ge.append(tal, knapp);
-      this.info.append(ge);
+    this.rot.classList.toggle("tung", over);
+    this.yta.title = smal ? "" : t("tyngd", { bar: tal(v.tyngd), grans: tal(v.grans) });
+    this.info.replaceChildren();
+    if (smal) {
+      const rem = el("span", "rs-rem");
+      rem.innerHTML = remmen(v.tyngd / Math.max(1, v.grans));
+      const rad = el("div", "rs-rad");
+      rad.append(
+        el("span", "", t("tyngd", { bar: tal(v.tyngd), grans: tal(v.grans) })),
+        el("span", "svag", t("sack_guld", { n: v.guld })),
+        el("span", "svag", t("sack_facklor", { n: v.facklor })),
+        rem,
+      );
+      this.info.append(rad);
+      if (over) this.info.append(el("div", "rs-varn", t("tyngd_tung")));
+      // Ge guld till den andra bredvid.
+      if (v.kanGe && v.guld > 0) {
+        const ge = el("div", "rs-rad");
+        const tal = document.createElement("input");
+        tal.type = "number";
+        tal.min = "1";
+        tal.max = String(v.guld);
+        tal.value = String(Math.min(10, v.guld));
+        tal.className = "rs-tal";
+        tal.setAttribute("aria-label", t("ge_guld"));
+        const knapp = el("button", "liten", t("ge_guld"));
+        knapp.onclick = () => {
+          const n = Math.floor(Number(tal.value));
+          if (n > 0) this.onska("gg:" + Math.min(n, v.guld));
+        };
+        ge.append(tal, knapp);
+        this.info.append(ge);
+      }
     }
     this.geFalt.hidden = !v.kanGe || smal;
     if (v.kanGe) this.geFalt.textContent = t("ge_till", { namn: v.kanGe }) + ". " + t("ge_hjalp");
@@ -153,6 +158,7 @@ export class Ryggsacken {
     const ut: HTMLElement[] = [];
     for (let i = 0; i < v.facklor; i++) {
       const b = el("span", "rs-fast rs-fackla");
+      b.dataset.egen = "";
       b.innerHTML = sackbild("fackla");
       b.title = t("sack_facklor", { n: v.facklor });
       const lage = fastaLage["fackla" + i] ?? { x: 0.14 + i * 0.07, y: 0.8 - i * 0.03 };
@@ -165,17 +171,38 @@ export class Ryggsacken {
       });
       ut.push(b);
     }
-    if (v.guld > 0) {
+    // Guldet ligger i en eller flera högar av mynt. En hög flyttas genom
+    // att dras; med skift delas den, och halva högen följer med. En hög som
+    // släpps på en annan slås ihop med den, och en som dras till Ge till
+    // ges bort. Hur mycket en hög är syns när man håller musen över den.
+    const hogar = guldhogar(v.guld);
+    hogar.forEach((h, i) => {
       const b = el("span", "rs-fast rs-guld");
-      b.innerHTML = sackbild(v.guld >= 100 ? "guld_stor" : v.guld >= 25 ? "guld" : "guld_lite");
-      b.title = t("sack_guld", { n: v.guld });
-      const lage = fastaLage.guld ?? { x: 0.82, y: 0.8 };
-      b.style.left = lage.x * 100 + "%";
-      b.style.top = lage.y * 100 + "%";
-      this.dra(b, { dit: (x, y) => sparaFast("guld", x, y) });
+      b.dataset.egen = "";
+      b.innerHTML = myntbild(h.n);
+      b.title = t("sack_guld", { n: h.n }) + (h.n > 1 ? "\n" + t("sack_dela") : "");
+      b.style.left = h.x * 100 + "%";
+      b.style.top = h.y * 100 + "%";
+      this.dra(b, {
+        dit: (x, y, skift) => {
+          flyttaHog(i, x, y, skift, this.yta.getBoundingClientRect());
+          this.ritaOm();
+        },
+        ge: (skift) => {
+          const n = skift && h.n > 1 ? Math.floor(h.n / 2) : h.n;
+          this.onska("gg:" + n);
+        },
+      });
       ut.push(b);
-    }
+    });
     return ut;
+  }
+
+  // ritaOm ritar säcken igen när något bara sidan vet om har ändrats, som
+  // guldets högar.
+  private ritaOm() {
+    this.senast = "";
+    if (this.vy) this.uppdatera(this.vy);
   }
 
   // dra gör att b går att dra i säcken. dit får läget när det släpps inne
@@ -184,9 +211,9 @@ export class Ryggsacken {
   // klick utan att dra är klick.
   private dra(
     b: HTMLElement,
-    s: { dit: (x: number, y: number) => void; ut?: () => void; dockan?: () => void; ge?: () => void; klick?: () => void },
+    s: { dit: (x: number, y: number, skift: boolean) => void; ut?: () => void; dockan?: () => void; ge?: (skift: boolean) => void; klick?: () => void },
   ) {
-    let start: { x: number; y: number; left: string; top: string } | null = null;
+    let start: { x: number; y: number; left: string; top: string; skift: boolean } | null = null;
     let flyttad = false;
     const slut = () => {
       start = null;
@@ -197,7 +224,7 @@ export class Ryggsacken {
     b.onpointerdown = (e) => {
       if (!this.vy?.nere) return;
       e.preventDefault(); // inte markera text på sidan
-      start = { x: e.clientX, y: e.clientY, left: b.style.left, top: b.style.top };
+      start = { x: e.clientX, y: e.clientY, left: b.style.left, top: b.style.top, skift: e.shiftKey };
       flyttad = false;
       this.drar = b;
       b.setPointerCapture(e.pointerId);
@@ -227,7 +254,7 @@ export class Ryggsacken {
         b.style.top = fore.top;
       };
       if (s.ge && this.vy?.kanGe && !this.geFalt.hidden && inom(this.geFalt.getBoundingClientRect(), e.clientX, e.clientY)) {
-        s.ge();
+        s.ge(fore.skift);
         return;
       }
       if (this.overDockan(e.clientX, e.clientY)) {
@@ -245,7 +272,7 @@ export class Ryggsacken {
       const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
       b.style.left = x * 100 + "%";
       b.style.top = y * 100 + "%";
-      s.dit(x, y);
+      s.dit(x, y, fore.skift);
     };
     b.onpointercancel = () => {
       if (start) {
@@ -339,19 +366,69 @@ export class Ryggsacken {
 // Var facklorna och guldet ligger i säcken. Kvällen vet inget om det, så
 // det sparas i fliken.
 const FASTA = "djupet-sacken";
-let fastaLage: Record<string, { x: number; y: number }> = {};
+type Hog = { x: number; y: number; n: number };
+let fastaLage: Record<string, { x: number; y: number }> & { hogar?: Hog[] } = {};
 try {
   fastaLage = JSON.parse(sessionStorage.getItem(FASTA) ?? "{}");
 } catch {
   fastaLage = {};
 }
-function sparaFast(namn: string, x: number, y: number) {
-  fastaLage[namn] = { x, y };
+function sparaFasta() {
   try {
     sessionStorage.setItem(FASTA, JSON.stringify(fastaLage));
   } catch {
     // läget gäller bara tills sidan laddas om
   }
+}
+function sparaFast(namn: string, x: number, y: number) {
+  fastaLage[namn] = { x, y };
+  sparaFasta();
+}
+
+// guldhogar ger högarna så att de tillsammans är allt guld: det som har
+// kommit till läggs i den största högen, och det som har gått åt tas från
+// de sista högarna först.
+function guldhogar(guld: number): Hog[] {
+  let hogar = (fastaLage.hogar ?? []).filter((h) => h.n > 0);
+  let summa = hogar.reduce((a, h) => a + h.n, 0);
+  if (guld > summa) {
+    if (!hogar.length) hogar.push({ x: 0.8, y: 0.78, n: 0 });
+    const storst = hogar.reduce((a, h) => (h.n > a.n ? h : a), hogar[0]);
+    storst.n += guld - summa;
+  }
+  for (let i = hogar.length - 1; guld < summa && i >= 0; i--) {
+    const ta = Math.min(hogar[i].n, summa - guld);
+    hogar[i].n -= ta;
+    summa -= ta;
+  }
+  hogar = hogar.filter((h) => h.n > 0);
+  fastaLage.hogar = hogar;
+  sparaFasta();
+  return hogar;
+}
+
+// flyttaHog flyttar hög i till x, y, eller delar den med skift. Hamnar den
+// på en annan hög slås de ihop.
+function flyttaHog(i: number, x: number, y: number, skift: boolean, yta: DOMRect) {
+  const hogar = fastaLage.hogar ?? [];
+  const h = hogar[i];
+  if (!h) return;
+  let flytt: Hog = h;
+  if (skift && h.n > 1) {
+    flytt = { x, y, n: Math.floor(h.n / 2) };
+    h.n -= flytt.n;
+    hogar.push(flytt);
+  }
+  flytt.x = x;
+  flytt.y = y;
+  // Närmare än 34 punkter från en annan hög: ihop med den.
+  const nara = hogar.find((a) => a !== flytt && Math.hypot((a.x - x) * yta.width, (a.y - y) * yta.height) < 34);
+  if (nara) {
+    nara.n += flytt.n;
+    flytt.n = 0;
+  }
+  fastaLage.hogar = hogar.filter((a) => a.n > 0);
+  sparaFasta();
 }
 
 function inom(r: DOMRect, x: number, y: number): boolean {

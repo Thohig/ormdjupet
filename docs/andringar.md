@@ -2,6 +2,16 @@
 
 Nyast först.
 
+## 2026-12-02, säcken som en säck (kolumnen, steg 4)
+
+- **Säcken** har en säcks form, utan text och knappar. Ett dubbelklick
+  knyter ihop den till en liten säck som kan flyttas, och ett till öppnar
+  den. Tyngden står när man håller musen över den, och journalen säger
+  när packningen blir för tung.
+- **Guldet** ligger i högar av mynt som kan delas med skift, slås ihop och
+  ges bort.
+- **Spelfönstrets nederkant** har ett grepp att dra listen upp med.
+
 ## 2026-12-02, säcken syns och facklorna dras (kolumnen, steg 4)
 
 - **Säcken** syns i kolumnen också på en laptop: dockan och säcken delar

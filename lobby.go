@@ -695,6 +695,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		l.vand.sikten(v, l.data)
 		l.vand.upptacka(v, l.data, l)
 		l.utlos(k, p.Nr, v)
+		l.kannaTyngden(p, v)
 	}
 	l.lyftForbannelser(k)
 	l.vackelsensTakt(k)

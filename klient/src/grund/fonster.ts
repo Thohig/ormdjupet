@@ -27,6 +27,7 @@ export type Fonsteropt = {
   bredd: number; // bredden när det flyter, i punkter
   start: Fonsterlage;
   dubbelklick?: HTMLElement; // en yta till som gör det större
+  dubbelMinimerar?: boolean; // ett dubbelklick minimerar och visar i stället för att göra större
   ark?: boolean; // ett ark på en smal skärm
   stang?: () => void; // stänger arket när man drar det neråt
   vidAndring?: () => void; // när det har blivit större, mindre eller flyttat
@@ -38,8 +39,10 @@ type Sparat = { f: Record<string, Fonsterlage>; kolumn?: number; listen?: number
 
 const KOLUMN_MIN = 220;
 const LISTEN_MIN = 90; // lägre än så blir listen borta
+const LISTEN_BORT = 30; // släpps den lägre än så är den borta, annars minst LISTEN_MIN
 
 export class Fonstren {
+  private drarListen = false; // listen syns medan den dras, också under LISTEN_MIN
   private fonster = new Map<string, Fonsteropt>();
   private lagen: Record<string, Fonsterlage> = {};
   private ursprung = new Map<string, { far: HTMLElement; fore: Node | null }>();
@@ -84,13 +87,15 @@ export class Fonstren {
     const dubbel = (e: MouseEvent) => {
       if ((e.target as HTMLElement).closest("button, input") && e.currentTarget === o.huvud) return;
       if (!this.aktiv()) return;
-      this.expandera(o.id, !this.lagen[o.id].stor);
+      if (o.dubbelMinimerar) this.minimera(o.id, !this.lagen[o.id].min);
+      else this.expandera(o.id, !this.lagen[o.id].stor);
     };
     o.huvud.addEventListener("dblclick", dubbel);
     o.dubbelklick?.addEventListener("dblclick", (e) => {
       // Ett dubbelklick på något som har en egen betydelse, som ett
       // föremål, gör inte fönstret större.
-      if ((e.target as HTMLElement).closest("button, input")) return;
+      if ((e.target as HTMLElement).closest("button, input, [data-egen]")) return;
+      if (o.huvud.contains(e.target as Node)) return; // huvudet har redan tagit det
       dubbel(e);
     });
     this.ordna();
@@ -161,7 +166,7 @@ export class Fonstren {
     // Kolumnens bredd och listens höjd, inom gränserna: spelfönstret är
     // minst hälften av ytan åt båda hållen.
     const kol = this.kolumn ? Math.round(Math.min(Math.max(this.kolumn, KOLUMN_MIN), yta.width / 2)) : 0;
-    const lis = this.listen >= LISTEN_MIN ? Math.round(Math.min(this.listen, yta.height / 2)) : 0;
+    const lis = this.listen >= LISTEN_MIN || (this.drarListen && this.listen > 0) ? Math.round(Math.min(this.listen, yta.height / 2)) : 0;
     if (aktiv && kol) this.vars.style.setProperty("--kolumn", kol + "px");
     else this.vars.style.removeProperty("--kolumn");
     if (aktiv && lis) this.vars.style.setProperty("--listen", lis + "px");
@@ -342,6 +347,7 @@ export class Fonstren {
       e.preventDefault();
       el.setPointerCapture(e.pointerId);
       el.classList.add("drar");
+      this.drarListen = sort === "listen";
       const flytta = (ev: PointerEvent) => {
         const y = this.yta.getBoundingClientRect();
         if (sort === "kolumn") this.kolumn = Math.max(KOLUMN_MIN, Math.min(y.right - ev.clientX, y.width / 2));
@@ -353,7 +359,9 @@ export class Fonstren {
         el.removeEventListener("pointerup", slapp);
         el.removeEventListener("pointercancel", slapp);
         el.classList.remove("drar");
-        if (this.listen < LISTEN_MIN) this.listen = 0;
+        this.drarListen = false;
+        if (this.listen < LISTEN_BORT) this.listen = 0;
+        else if (this.listen < LISTEN_MIN) this.listen = LISTEN_MIN;
         this.spara();
         this.ordna();
         for (const o of this.fonster.values()) o.vidAndring?.();

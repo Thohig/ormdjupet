@@ -251,3 +251,38 @@ func TestOnskemalForRyggsacken(t *testing.T) {
 		t.Errorf("läget hölls inte inom säcken: %g,%g", x, y)
 	}
 }
+
+// Journalen säger en gång när packningen blir för tung och en gång när den
+// blir lagom igen, eftersom säcken inte har någon text.
+func TestJournalenSagerNarPackningenArForTung(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	rader := func(nyckel string) int {
+		return gor(k, func() int {
+			n := 0
+			for _, r := range l.logg {
+				if r.Key == nyckel && r.Till == 1 {
+					n++
+				}
+			}
+			return n
+		})
+	}
+	k.Gor(func() {
+		lugn(l)
+		for range 4 {
+			l.vand.V[0].Ryggsack = append(l.vand.V[0].Ryggsack, l.vand.nyttForemal("ringbrynja"))
+		}
+	})
+	takter(k, 3)
+	if n := rader("logg_for_tung"); n != 1 {
+		t.Fatalf("för tung packning gav %d rader", n)
+	}
+	k.Gor(func() { l.vand.V[0].Ryggsack = nil })
+	takter(k, 3)
+	if n := rader("logg_lagom_tung"); n != 1 {
+		t.Fatalf("lagom packning igen gav %d rader", n)
+	}
+	if n := rader("logg_for_tung"); n != 1 {
+		t.Fatalf("för tung packning gav %d rader efteråt", n)
+	}
+}

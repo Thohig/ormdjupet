@@ -93,6 +93,18 @@ const S: Record<string, string> = {
   guld_stor: mynt(22, 80) + mynt(42, 82) + mynt(62, 82) + mynt(80, 78) + mynt(32, 70) + mynt(52, 70) + mynt(70, 68) + mynt(42, 58) + mynt(60, 56) + mynt(50, 44) + mynt(36, 46),
 };
 
+// Mynten i en hög, nerifrån och upp, så att en liten hög är några mynt
+// på botten och en stor ett berg.
+const MYNT: [number, number][] = [
+  [42, 82], [62, 82], [52, 72], [22, 80], [80, 78], [32, 70], [70, 68], [42, 60], [60, 58], [50, 48], [36, 48], [64, 46], [50, 36],
+];
+
+// myntbild ger en hög av mynt som är större ju mer guld den är.
+export function myntbild(n: number): string {
+  const k = n <= 1 ? 1 : n < 5 ? 2 : n < 10 ? 3 : n < 20 ? 5 : n < 40 ? 7 : n < 80 ? 9 : n < 150 ? 11 : MYNT.length;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${MYNT.slice(0, k).map(([x, y]) => mynt(x, y)).join("")}</svg>`;
+}
+
 // sackbild ger en bild av det som ligger i säcken.
 export function sackbild(namn: string): string {
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${S[namn] ?? S.fackla}</svg>`;
