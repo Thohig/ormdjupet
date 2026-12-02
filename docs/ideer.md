@@ -5,15 +5,31 @@ stegen i [forslag.md](forslag.md) är byggda (2026-11-29). Inget här är
 bestämt; varje idé får en egen plan i `docs/` innan den byggs, som stegen.
 Det som är fel eller oklart i det som redan finns står i [todo.md](todo.md).
 
+## Det som är planerat men inte byggt
+
+Användaren valde 2026-12-02 riktning B och sedan A i
+[riktningar.md](riktningar.md). Det här är godkänt men inte byggt:
+
+- **Steg 3 i mötet: AI:n som samarbetar** ([motet.md](motet.md)): ett nytt
+  tecken, ”hjälp mig här”, som AI:n ristar och följer efter sin
+  personlighet, och AI:n som tar den roll som är kvar vid det som kräver
+  två. Mötesprovet mäter hur ofta det blir öppnat.
+- **Steg 4 i mötet: krönikan och det som räknas** ([motet.md](motet.md)):
+  det var och en gav, läkte och öppnade tillsammans, något mer i
+  ljusschaktet för den som går upp tillsammans, och den dödas packning som
+  en gåva i krönikan.
+- **Riktning A: djupet nedåt** ([riktningar.md](riktningar.md)): trappor
+  ner till nivåer med egna chunks, temana per nivå, ingångarna som kommer
+  närmare varandra längre ner, hemligheten längst ner och djupaste nivån i
+  krönikan. Får en egen plan när B är byggt och provat.
+
 ## Mötet och samarbetet
 
-- **Det som kräver två** ([sparen.md](sparen.md), fråga 6): tunga galler
-  som den ena håller medan den andra går igenom, dubbla spakar, och
-  skattkammare med två lås. Behöver nya delar i generatorn och en plan
-  för hur de låses. Dit hör också **tvillingkistan**, som bara öppnas när
-  båda står vid den och ger var och en sitt eget innehåll, och **lyftet**,
-  där den ena hjälper den andra upp på en avsats eller över en smal
-  klyfta utan klätterkrok (2026-12-01).
+- **Det som kräver två** ([sparen.md](sparen.md), fråga 6): det tunga
+  gallret med plattan, de dubbla spakarna med skattkammaren och
+  tvillingkistan är byggda 2026-12-02 ([motet.md](motet.md), steg 2). Kvar
+  är **lyftet**, där den ena hjälper den andra upp på en avsats eller över
+  en smal klyfta utan klätterkrok (2026-12-01).
 - **Spår som hänger ihop** ([forslag.md](forslag.md)): en spak på din sida
   som öppnar ett galler på hens sida, eller en bro du sänker utan att veta
   vem som behöver den. Spaken och de andra delade händelserna är byggda
@@ -26,27 +42,32 @@ Förslag från 2026-12-01 på fler fördelar med att vara nära varandra. De
 flesta bör göra det lönt att mötas en stund och sedan gå isär, inte att
 följas åt hela natten, så att var och en har sitt eget djup.
 
-- **En fackla för två**: inom tre rutor brinner bara den främres fackla
-  ner, så att facklorna räcker längre tillsammans.
-- **Inget mörker bredvid den andra**: den som har släckt fackla bredvid
-  någon med tänd slipper mörkrets övertag i striden (`morker_kraft`).
-- **Två ljus skrämmer**: vissa varelser börjar mer sällan jaga två som
-  går tillsammans.
+- **En fackla för två** (byggt 2026-12-02, [motet.md](motet.md)): inom tre
+  rutor brinner bara den främres fackla ner, så att facklorna räcker
+  längre tillsammans.
+- **Inget mörker bredvid den andra** (byggt 2026-12-02): den som har
+  släckt fackla bredvid någon med tänd slipper mörkrets övertag i striden
+  (`morker_kraft`).
+- **Två ljus skrämmer**: vissa varelser börjar mer sällan jaga två som går
+  tillsammans.
 - **Flanken**: en varelse som står bredvid båda får lägre försvar.
 - **Ta smällen**: Legoknekten bredvid den andra tar ibland slaget i hens
   ställe.
-- **Lägerelden**: två som lägger var sin fackla i en eldstad får alla liv
-  tillbaka och en stunds vila där inga varelser vaknar.
+- **Lägerelden** (byggt 2026-12-02): två som lägger var sin fackla i en
+  eldstad får alla liv tillbaka och en stunds vila där inga varelser
+  vaknar.
 - **Kartan ritas av hela tiden** medan de är inom några rutor, inte bara
   vid mötet.
-- **Mötets värme**: några minuter efter ett möte vilar man fortare och
-  facklan brinner längre, och det bleknar när man har gått isär.
-- **Stämningen för två**: raderna från djupet blir mindre hotfulla för
-  två tillsammans, och några syns bara då.
+- **Mötets värme** (byggt 2026-12-02): några minuter efter ett möte vilar
+  man fortare och facklan brinner längre, och det bleknar när man har gått
+  isär.
+- **Stämningen för två**: raderna från djupet blir mindre hotfulla för två
+  tillsammans, och några syns bara då.
 - **Tillsammans i gryningen**: den som står nära den andra när det gryr
   dras upp med henom i stället för att bli kvar.
-- **Ljusschaktet ger något**: den som går upp tillsammans med den andra
-  får något mer, som en del av guldet eller ett föremål.
+- **Ljusschaktet ger något** (planerat i steg 4 i [motet.md](motet.md)):
+  den som går upp tillsammans med den andra får något mer, som en del av
+  guldet eller ett föremål.
 
 ## Djupet
 
@@ -100,6 +121,11 @@ följas åt hela natten, så att var och en har sitt eget djup.
   `grund/rtc.ts` tar redan en lista med ICE-servrar.
 - **Fler än två spelare** ([forslag.md](forslag.md), fråga 7): grunden
   klarar 2–8, men spelet är byggt för två ingångar och ett möte.
+- **Engelskan och mobilversionen** togs bort 2026-12-02
+  ([bara-svenska.md](bara-svenska.md)), så att varje ändring bara
+  behöver provas på ett språk och en sorts skärm. Grunden kan fler språk,
+  och översättningarna finns i Git-historiken, men de skulle behöva skrivas
+  ikapp. En mobilversion skulle behöva sin egen plan.
 - **Minikort framför loggens rader** under vandringen
   ([spelkorten.md](spelkorten.md), fråga 5); i dag står de bara i
   krönikan.
@@ -117,14 +143,26 @@ ska fortfarande gå utan den.
   `data/natet.json`, med två eller tre publika kvar som reserv. Det ser
   bara krypterade adressuppgifter, som de andra.
 - **En provmiljö**, som `prov.<domän>`, där Actions bygger varje gren, så
-  att en ändring går att prova med en telefon på mobilnätet innan den
-  hamnar på `main`.
+  att en ändring går att prova på en annan dator och ett annat nät innan
+  den hamnar på `main`.
 - **En server som håller kvällen**: Go-programmet med `-addr` på
   servern, så att ingen flik behöver vara öppen. Det bryter mot förslagets
   idé om ingen server och kräver flera rum, nycklar och att en kväll som
   dör med processen hanteras.
 - **Körningar över natten**: simuleringen, robotarna och mötesprovet
   regelbundet, med resultaten sparade.
+
+## Proven
+
+Förslag ur [proven.md](proven.md) som inte är valda än (2026-12-02):
+
+- **Ett frö i provet av samma frö** under arbetet, och tre före en push.
+- **Robotarna ur de vanliga proven**, eftersom webbläsarprovet ser det de
+  ser.
+- **De tunga proven i GitHub Actions varje natt**, med ett ärende vid ett
+  fynd.
+- **Ett kort och ett långt webbläsarprov**: vägen genom skalet och
+  länken på 1–2 minuter, och resten före en push.
 - **Krönikor att dela** med en länk, och **spår från andra nätter** i
   samma frö, som ett tecken eller en viskning från någon som gick där
   förra veckan. Båda behöver lagring.
