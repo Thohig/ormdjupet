@@ -1,5 +1,9 @@
 # Plan: mötet i centrum
 
+> **Ersatt** 2026-12-02 av [ensam.md](ensam.md). Steg 0–2 byggdes, och
+> steg 1 och 2 togs bort igen när spelet blev för en; steg 3 och 4
+> byggdes aldrig. Planen står kvar som historia.
+
 Användaren valde 2026-12-02 riktning B och sedan A i
 [riktningar.md](riktningar.md): först ska mötet bära spelet, och sedan
 kommer djupet nedåt med nivåer. Den här planen gäller B. A får en egen

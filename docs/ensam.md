@@ -8,6 +8,31 @@ innan facklan slocknar.** Den här planen ersätter riktning B och A i
 [motet.md](motet.md). Inget här är byggt än. Användaren svarade på frågorna
 samma dag (Avgjort, sist).
 
+## Vägen hit
+
+Allt hände 2026-12-02 och natten mot 2026-12-03, i samma session:
+
+1. **Analysen.** Användaren bad om en analys av spelidén. Den hittade
+   femton oklarheter och motsägelser; den största var varför man ska
+   mötas, när mötet var det spelet skulle handla om.
+2. **Tre riktningar** ([riktningar.md](riktningar.md)). Användaren valde B,
+   mötet i centrum, och sedan A, nivåerna. Planen för B blev
+   [motet.md](motet.md).
+3. **Tre sessioner samtidigt.** Steg 0, 1 och 2 i motet.md byggdes
+   parallellt och slogs ihop. Proven som kördes samtidigt gav fynd som
+   inte var fel, och användaren tog paus.
+4. **Bara svenska och bara datorn** ([bara-svenska.md](bara-svenska.md)),
+   för att slippa prova två språk och telefonen.
+5. **Färre prov** ([proven.md](proven.md)): de långa proven före en push,
+   `vilka-prov.sh` och inga prov samtidigt.
+6. **Ett nytt helhetsgrepp.** Användaren var inte nöjd med spelet, ville
+   sänka ambitionen och funderade på att radera det. Förslag på att
+   förenkla det, och på ett spel för en (A: den andra är AI:n, B: den som
+   gick före, C: räddningen, D: en vanlig dungeon crawler), ledde till att
+   användaren valde D.
+7. **Den här planen**, med användarens svar (Avgjort), byggdes i alla steg
+   utan stopp, och lades ut på GitHub Pages 2026-12-03.
+
 ## Spelet i en mening
 
 > Du går ner i ett djup som aldrig tar slut, nivå för nivå, tar det du

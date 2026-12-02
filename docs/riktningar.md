@@ -1,5 +1,9 @@
 # Förslag: tre riktningar framåt
 
+> **Ersatt** 2026-12-02: spelet blev för en, en fjärde riktning (D), i
+> [ensam.md](ensam.md). Analysen och punkterna nedan står kvar som
+> historia.
+
 Användaren bad 2026-12-02 om en analys av spelidén, och sedan om tre
 förslag på riktningar som tar hänsyn till de femton punkterna i den.
 Användaren valde samma dag **B och sedan A**. Planen för B står i
