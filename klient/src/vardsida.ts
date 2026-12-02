@@ -10,6 +10,7 @@ import { atgard, fraga } from "./grund/natet";
 import { byttSprak, laddade, laddaTexter, t, tillampa } from "./grund/texter";
 import { el, type Fas, type PlatsVy } from "./grund/vy";
 import { platsfarg } from "./farger";
+import { visaDatorvarning } from "./datorvarning";
 import { bild } from "./kortbilder";
 import { Djupljud, type Facklelage, facklaIkon, fladdra } from "./stamning";
 
@@ -401,6 +402,7 @@ fladdra($<HTMLCanvasElement>("facklan"));
 new Djupljud();
 
 laddaTexter("vardsidan").then(() => {
+  visaDatorvarning(t("datorvarning"), t("datorvarning_stang"));
   fyllVal();
   hamta();
   setInterval(hamta, 1000);

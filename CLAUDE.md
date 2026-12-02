@@ -74,9 +74,13 @@ man startar, provar och bygger.
   är nära vandraren, och kartan fyller spelfönstret med korten ovanpå.
   Till höger står alltid en kolumn med minikartan, dockan, ryggsäcken
   och knapparna som ritade ikoner. Loggen blir en journal. Allt kan dras
-  ut över spelfönstret, minimeras och expanderas; telefonen har en rad
-  med ikoner och ark i stället ([docs/kolumnen.md](docs/kolumnen.md)).
-  Tills kolumnen är byggd är det som förut.
+  ut över spelfönstret, minimeras och expanderas
+  ([docs/kolumnen.md](docs/kolumnen.md)).
+- **Bara datorn** (användaren 2026-12-02,
+  [docs/bara-svenska.md](docs/bara-svenska.md)): det finns ingen
+  mobilversion. Den som ansluter med en telefon får en varning
+  (`klient/src/datorvarning.ts`) och kan spela ändå, men kolumnen står
+  där också på en smal skärm.
 - **Tre genomtänkta klasser hellre än många oklara** (användaren
   2026-11-29): Legoknekten håller fronten, Tjuven hittar guld och fällor,
   Magikern slår på avstånd. Varje klass ska ha en tydlig roll och en
@@ -231,8 +235,8 @@ senare steg fylls i när stegen byggs.
   (`klient/src/modeller.ts`). **Ljusbilden** har facklornas sken för
   området runt kameran; de närmaste facklorna och vandrarnas egna facklor
   är riktiga ljus, och **månljuset** gör att allt syns tills mörkret kommer.
-  **Kameran** följer den egna vandraren med **nivåerna** Rummet, Nära,
-  Mellan och Långt. Sidan får chunkarna två chunks runt den egna
+  **Kameran** följer den egna vandraren med **nivåerna** Nära, Mellan
+  och Långt. Sidan får chunkarna två chunks runt den egna
   vandraren, var och en en gång. ”Kartan” är bara den här; de andra
   heter **minikartan**, **pergamentet** och **krönikans karta**.
 - **sikten** (`sikt.go`, `klient/src/minne.ts`, `data/sikten.json`): man
@@ -350,11 +354,10 @@ senare steg fylls i när stegen byggs.
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång och syns sedan för båda.
 - **spelfönstret** och **kolumnen** (`klient/index.html`, `stil.css`,
-  `docs/kolumnen.md`): på en bred skärm är spelfönstret kartan med
+  `docs/kolumnen.md`): spelfönstret är kartan med
   toppen, botten, korten och kistan, och kolumnen till höger, svart, har
   minikartan, ryggsäcken, dockan och **ikonerna** (`klient/src/ikoner.ts`),
-  ritade knappar som står kvar och är grå när de inte går att använda. På
-  en smal skärm finns ingen kolumn, och ikonerna står i en rad i botten.
+  ritade knappar som står kvar och är grå när de inte går att använda.
 - **fönstren** (`klient/src/grund/fonster.ts`): minikartan, dockan,
   ryggsäcken, journalen och ikonerna (**handlingarna**), som står i
   kolumnen, i **listen** under spelfönstret eller **flyter**. Man drar dem
@@ -362,14 +365,13 @@ senare steg fylls i när stegen byggs.
   dubbelklick (säcken minimeras av ett dubbelklick), och drar i
   **delarna** (kanterna) för att ändra kolumnens bredd och listens höjd;
   utan list ligger delaren med ett grepp i spelfönstrets nederkant. Allt sparas i webbläsaren; **Ställ tillbaka**
-  ställer tillbaka det. På en smal skärm är dockan, ryggsäcken och
-  journalen **ark** från botten.
+  ställer tillbaka det.
 - **journalen**: allt som har hänt under vandringen, med tiden, i stället
   för loggen på datorn (J). Kvällen skickar de senaste raderna med deras
   **nummer** (`loggN`) och sekund (`loggSek`), och sidan samlar dem och
   sparar dem i fliken.
 - **minikartan** (`klient/src/minikartan.ts`): det runda fältet i
-  kolumnen, eller nere till höger på en smal skärm, med det man har sett
+  kolumnen, med det man har sett
   runt vandraren, norr uppåt, **pilen hem** i kanten mot den närmaste väg
   upp man har sett, och **bågen** som visar vad som är kvar av natten. M
   döljer och visar minikartan i sitt fönster; fönstret och kolumnen står

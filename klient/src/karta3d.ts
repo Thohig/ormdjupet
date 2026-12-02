@@ -171,7 +171,6 @@ export class Karta3d implements Kartvy {
   private igang = false;
   private forraBild = 0;
   private niva: number; // index i nivaer
-  private smal = matchMedia("(max-width: 700px)");
 
   // Ljuset.
   private man = new THREE.HemisphereLight(0x9aa6c8, 0x14121a, K.manljus);
@@ -276,8 +275,7 @@ export class Karta3d implements Kartvy {
       this.sparFormer.push(m);
       this.scene.add(m);
     }
-    const antal = this.smal.matches ? Math.ceil(K.ljuskallor / 2) : K.ljuskallor;
-    for (let i = 0; i < antal; i++) {
+    for (let i = 0; i < K.ljuskallor; i++) {
       const l = new THREE.PointLight(0xffa64a, 0, K.fackla_radie, 1.6);
       this.ljus.push(l);
       this.scene.add(l);
@@ -296,7 +294,7 @@ export class Karta3d implements Kartvy {
   // --- Nivåerna -----------------------------------------------------
 
   private nivaer() {
-    return K.nivaer.filter((n) => this.smal.matches || !("bara_smal" in n && n.bara_smal));
+    return K.nivaer;
   }
 
   private lasNiva(): number {
@@ -308,7 +306,7 @@ export class Karta3d implements Kartvy {
     } catch {
       // ingen lagring
     }
-    return this.smal.matches ? 0 : Math.max(0, nv.findIndex((n) => n.namn === K.forval));
+    return Math.max(0, nv.findIndex((n) => n.namn === K.forval));
   }
 
   // byt går närmare (d < 0) eller längre ut (d > 0), eller runt (d = 0).

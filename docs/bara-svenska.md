@@ -92,3 +92,21 @@ textkontrollen är borta. Webbläsarprovet tar fortfarande `sv` som andra
 argument, så att en adress kan stå efter. Grundens stöd för språk står
 kvar. Kontrollen, robotarna (21 sekunder) och webbläsarprovet (4
 minuter) går igenom.
+
+## Hur det blev: mobilversionen
+
+Byggt 2026-12-02. Kolumnen står alltid där (`Fonstren` får `() => true`),
+och det smala läget är borta ur stilen: raden med ikoner, arken,
+minikartan nere till höger och telefonens ryggsäck som en lista. Det som
+stod under `min-width: 900px` gäller nu alltid. Kamerans nivå Rummet,
+`storlek_smal` för minikartan, spelkortens minikort på telefonen och
+dockans hjälprad för telefonen är också borta.
+
+Varningen (`klient/src/datorvarning.ts`) står överst, också över introt, på spelarsidan och
+värdsidan när skärmen är smalare än 900 punkter eller pekaren är ett
+finger (`pointer: coarse`), med knappen Spela ändå. Att den är stängd
+sparas i `localStorage`.
+
+Webbläsarprovet och mötesprovet spelar med två datorer, den andra på
+1280 × 800. Klicket på golvet står kvar i stället för trycket. Proven går
+igenom: webbläsarprovet på 4,5 minuter och mötesprovet på 50 sekunder.

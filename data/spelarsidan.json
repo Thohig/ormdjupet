@@ -1,6 +1,8 @@
 {
   "_om": "Spelarsidans texter (klient/index.html, klient/src/spelarsida.ts) och raderna i loggen som kvällen skickar dit (logg_*), på nyckel. Sidan visar dem med t(\"nyckel\") och data-t=\"nyckel\" (klient/src/grund/texter.ts). {namn} och liknande fylls i.",
   "spelarsidan": {
+    "datorvarning": "Ormdjupet är gjort för att spelas på en dator. Det går att ansluta med telefonen, men allt får inte plats.",
+    "datorvarning_stang": "Spela ändå",
     "kronika_rubrik": "Krönikan",
     "kronika_mote": "Ni möttes.",
     "kronika_gava": "{fran} gav {till} {sak}.",
@@ -233,7 +235,6 @@
     "dockan_knapp": "Docka (P)",
     "dockan": "Det du har på dig",
     "dockan_hjalp": "Dra hit från ryggsäcken, eller dubbelklicka. Ett klick tar av.",
-    "dockan_hjalp_smal": "Ta på något ur ryggsäcken. Ett tryck på en ram tar av det.",
     "ta_pa": "Ta på",
     "ta_av": "Ta av",
     "ge_till": "Ge till {namn}",
@@ -349,7 +350,6 @@
     "slut_text": "Spelledaren tar er tillbaka till lobbyn.",
     "till_lobbyn": "Till lobbyn",
     "_kameran": "Kameran",
-    "zoom_rummet": "Rummet",
     "zoom_nara": "Nära",
     "zoom_mellan": "Mellan",
     "zoom_langt": "Långt",

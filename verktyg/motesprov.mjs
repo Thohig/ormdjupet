@@ -10,10 +10,10 @@
 // - nara: de står nära men bakom en mur och ser aldrig varandra.
 //   Krönikan ska säga hur nära de var, och ingen ska få kortet om mötet.
 //
-// Båda går samtidigt, på var sin server, med en dator och en telefon som
+// Båda går samtidigt, på var sin server, med två datorer som
 // spelar var sin vandrare. Det tar ungefär en minut.
 //
-//   node verktyg/motesprov.mjs [mapp] [sv|en]
+//   node verktyg/motesprov.mjs [mapp] [sv]
 //
 // Mappen (förval motesprov/) får bilderna och rapport.txt. Provet slutar
 // med 1 om något hittades. Kräver Node 22, Go och Playwright med Chromium
@@ -37,7 +37,7 @@ try {
   console.error("Hittar inte Playwright. Kör npm install i klient/ och npx playwright install chromium.");
   process.exit(2);
 }
-const { chromium, devices } = playwright;
+const { chromium } = playwright;
 
 fs.mkdirSync(mapp, { recursive: true });
 const rapport = [];
@@ -166,13 +166,13 @@ const stortKort = () => {
 };
 const kronikanFinns = () => !!document.querySelector("#kronikan .kronika-karta") && document.querySelectorAll("#kronikan .kronika-slut").length === 2;
 
-// prova spelar provet sort med en dator och en telefon och ger det de
+// prova spelar provet sort med två datorer och ger det de
 // såg: om de fick kortet om mötet och raderna mitt i krönikan.
 async function prova(sort) {
   const bas = await starta(sort);
   const sidor = [
     { vem: `${sort} dator`, page: await webblasare(`${sort} dator`, { viewport: { width: 1440, height: 900 } }) },
-    { vem: `${sort} telefon`, page: await webblasare(`${sort} telefon`, { ...devices["iPhone 13"], defaultBrowserType: undefined }) },
+    { vem: `${sort} andra`, page: await webblasare(`${sort} andra`, { viewport: { width: 1280, height: 800 } }) },
   ];
   // Datorn kommer först och får plats 0, den som har något att ge.
   for (const s of sidor) {
@@ -266,14 +266,14 @@ async function prova(sort) {
       return jag.x === jag.ingang[0] && jag.y === jag.ingang[1];
     }, null, 30);
     await sidor[0].page.evaluate((id) => window.djupet.onska("ge:" + id), id);
-    if (await vantaPa(sidor[1].page, (id) => (window.djupet.spel()?.ryggsack ?? []).some((f) => f.id === id), id, 10)) logga(`${sort}: telefonen fick föremålet`);
-    else fynna(sort, "telefonen fick inte föremålet");
+    if (await vantaPa(sidor[1].page, (id) => (window.djupet.spel()?.ryggsack ?? []).some((f) => f.id === id), id, 10)) logga(`${sort}: den andra fick föremålet`);
+    else fynna(sort, "den andra fick inte föremålet");
     await sidor[0].page.evaluate(() => window.djupet.onska("gg:10"));
     await vanta(1500);
     // En fackla med L till den bredvid (docs/losa-tradar-2.md).
     await sidor[0].page.evaluate(() => window.djupet.onska("l"));
-    if (await vantaPa(sidor[1].page, () => (window.djupet.spel()?.facklor ?? 0) >= 1, null, 10)) logga(`${sort}: telefonen fick facklan`);
-    else fynna(sort, "telefonen fick inte facklan");
+    if (await vantaPa(sidor[1].page, () => (window.djupet.spel()?.facklor ?? 0) >= 1, null, 10)) logga(`${sort}: den andra fick facklan`);
+    else fynna(sort, "den andra fick inte facklan");
   } else {
     await vanta(3000);
     for (const [i, s] of sidor.entries()) motet[i] = (await s.page.evaluate(stortKort)).includes(motes);
@@ -295,7 +295,7 @@ async function prova(sort) {
     mitt.push(await s.page.evaluate(() => [...document.querySelectorAll("#kronikan .kronika-mitt")].map((e) => e.innerText.trim())));
   }
   logga(`${sort}: krönikan mitt emellan: ${mitt[0].join(" | ") || "inget"}`);
-  if (JSON.stringify(mitt[0]) !== JSON.stringify(mitt[1])) fynna(sort, "datorn och telefonen har olika mitt i krönikan");
+  if (JSON.stringify(mitt[0]) !== JSON.stringify(mitt[1])) fynna(sort, "båda datorerna har olika mitt i krönikan");
   return { motet, mitt: mitt[0] };
 }
 
@@ -306,7 +306,7 @@ await prova("viskning");
 
 if (mote) {
   for (const [i, m] of mote.motet.entries()) {
-    if (!m) fynna("mote", `${i ? "telefonen" : "datorn"} fick inte det stora kortet ${text.kort_motet}`);
+    if (!m) fynna("mote", `${i ? "den andra" : "den första"} fick inte det stora kortet ${text.kort_motet}`);
   }
   if (!har(mote.mitt, "kronika_mote")) fynna("mote", `krönikan säger inte ${text.kronika_mote}`);
   if (!har(mote.mitt, "kronika_gava")) fynna("mote", "krönikan säger inte vad som gavs");

@@ -88,8 +88,7 @@ export class Minikartan {
     this.ritad = performance.now();
     const l = this.lage;
     if (!l || this.dold) return;
-    const smal = matchMedia("(max-width: 700px)").matches;
-    const sida = (smal ? M.storlek_smal : M.storlek) * (smal ? 1 : this.skala);
+    const sida = M.storlek * this.skala;
     const dpr = window.devicePixelRatio || 1;
     // Både bredden och höjden: 150 punkter gånger 2 är 300, som är den
     // bredd en canvas har från början (docs/provspelet-2.md).

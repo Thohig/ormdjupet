@@ -1,8 +1,8 @@
 // Ryggsäcken (docs/foremalen.md): ett fönster ovanpå kartan, öppnat med I
 // eller knappen, med det vandraren bär. På datorn ligger föremålen fritt
 // där man släppte dem och flyttas genom att dras; drar man ut ett ur
-// säcken släpps det på golvet. På telefonen är säcken ett blad över nedre
-// halvan, med en lista. Ett tryck på ett föremål visar dess spelkort.
+// säcken släpps det på golvet. Ett tryck på ett föremål visar dess
+// spelkort.
 // Kistans fönster visar det som ligger i en öppen kista eller en hög
 // bredvid, och tar det med ett tryck. Kvällen avgör allt (foremal.go);
 // sidan skickar bara önskemål.
@@ -59,7 +59,6 @@ export class Ryggsacken {
     private geFalt: HTMLElement, // där man drar det man ger
     private onska: (o: string) => void,
     private visaKort: (k: Kortvy) => void,
-    private smal: () => boolean, // telefonen
     private overDockan: (x: number, y: number) => boolean, // släpps det på dockan tas det på
   ) {}
 
@@ -92,62 +91,28 @@ export class Ryggsacken {
     sprak = v.sprak;
     this.ritaKistan(v);
     if (!this.oppet || this.drar) return;
-    const smal = this.smal();
-    const nyckel = JSON.stringify([v, smal]);
+    const nyckel = JSON.stringify(v);
     if (nyckel === this.senast) return;
     this.senast = nyckel;
-    this.rot.classList.toggle("smal", smal);
 
-    // På datorn har säcken ingen text (docs/kolumnen.md): tyngden står när
-    // man håller musen över den, och journalen säger när den är för tung.
-    // På telefonen står tyngden, remmen, guldet och facklorna under listan.
+    // Säcken har ingen text (docs/kolumnen.md): tyngden står när man håller
+    // musen över den, och journalen säger när den är för tung.
     const over = v.tyngd > v.grans;
     this.rot.classList.toggle("tung", over);
-    this.yta.title = smal ? "" : t("tyngd", { bar: tal(v.tyngd), grans: tal(v.grans) });
+    this.yta.title = t("tyngd", { bar: tal(v.tyngd), grans: tal(v.grans) });
     this.info.replaceChildren();
-    if (smal) {
-      const rem = el("span", "rs-rem");
-      rem.innerHTML = remmen(v.tyngd / Math.max(1, v.grans));
-      const rad = el("div", "rs-rad");
-      rad.append(
-        el("span", "", t("tyngd", { bar: tal(v.tyngd), grans: tal(v.grans) })),
-        el("span", "svag", t("sack_guld", { n: v.guld })),
-        el("span", "svag", t("sack_facklor", { n: v.facklor })),
-        rem,
-      );
-      this.info.append(rad);
-      if (over) this.info.append(el("div", "rs-varn", t("tyngd_tung")));
-      // Ge guld till den andra bredvid.
-      if (v.kanGe && v.guld > 0) {
-        const ge = el("div", "rs-rad");
-        const tal = document.createElement("input");
-        tal.type = "number";
-        tal.min = "1";
-        tal.max = String(v.guld);
-        tal.value = String(Math.min(10, v.guld));
-        tal.className = "rs-tal";
-        tal.setAttribute("aria-label", t("ge_guld"));
-        const knapp = el("button", "liten", t("ge_guld"));
-        knapp.onclick = () => {
-          const n = Math.floor(Number(tal.value));
-          if (n > 0) this.onska("gg:" + Math.min(n, v.guld));
-        };
-        ge.append(tal, knapp);
-        this.info.append(ge);
-      }
-    }
-    this.geFalt.hidden = !v.kanGe || smal;
+    this.geFalt.hidden = !v.kanGe;
     if (v.kanGe) this.geFalt.textContent = t("ge_till", { namn: v.kanGe }) + ". " + t("ge_hjalp");
 
     // Facklorna och guldet ligger också i säcken, som små facklor och en
     // hög guld (docs/kolumnen.md).
-    const fasta = smal ? [] : this.fasta(v);
-    // En tom säck är bara tom, utan text, också i telefonens lista.
+    const fasta = this.fasta(v);
+    // En tom säck är bara tom, utan text.
     if (!v.ryggsack.length && !fasta.length) {
       this.yta.replaceChildren();
       return;
     }
-    this.yta.replaceChildren(...fasta, ...v.ryggsack.map((f, i) => (smal ? this.listrad(f, i, v.nere) : this.sak(f, i, v.nere))));
+    this.yta.replaceChildren(...fasta, ...v.ryggsack.map((f, i) => this.sak(f, i, v.nere)));
   }
 
   // fasta ger facklorna i packningen, en liten fackla för var och en, och
@@ -318,32 +283,6 @@ export class Ryggsacken {
     return b;
   }
 
-  // listrad är ett föremål i telefonens lista: bilden och namnet visar
-  // kortet, och knappen släpper det.
-  private listrad(f: Foremalvy, i: number, nere: boolean): HTMLElement {
-    const rad = el("div", "rs-listrad");
-    const visa = el("button", "rs-visa");
-    const ikon = el("span", "rs-ikon");
-    ikon.innerHTML = bild(f.bild);
-    visa.append(ikon, el("span", "", f.namn), el("span", "svag", tal(f.tyngd)));
-    visa.onclick = () => this.visaKort(this.kort(f, -1 - i));
-    rad.append(visa);
-    if (nere) {
-      const pa = el("button", "andra liten", t(f.dryck ? "drick" : "ta_pa"));
-      pa.onclick = () => this.onska("pa:" + f.id);
-      const slapp = el("button", "andra liten", t("slapp"));
-      slapp.onclick = () => this.onska("s:" + f.id);
-      rad.append(pa, slapp);
-      if (this.vy?.kanGe) {
-        const ge = el("button", "andra liten", t("ge"));
-        ge.title = t("ge_till", { namn: this.vy.kanGe });
-        ge.onclick = () => this.onska("ge:" + f.id);
-        rad.append(ge);
-      }
-    }
-    return rad;
-  }
-
   // ritaKistan visar det som ligger bredvid, om något gör det.
   private ritaKistan(v: Sackvy) {
     const syns = v.nere && v.bredvid.length > 0;
@@ -437,33 +376,4 @@ function flyttaHog(i: number, x: number, y: number, skift: boolean, yta: DOMRect
 
 function inom(r: DOMRect, x: number, y: number): boolean {
   return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-}
-
-// remmen ritar ryggsäckens rem för tyngden: slak och hängande när säcken
-// är lätt, rak och spänd när den är nära gränsen, och röd med sömmar som
-// släpper när den är för tung.
-function remmen(andel: number): string {
-  const a = Math.max(0, Math.min(1.3, andel));
-  const over = a > 1;
-  const hang = Math.max(0, (1 - a) * 13); // hur mycket remmen hänger
-  const y = 9;
-  const mitt = y + hang;
-  const lader = over ? "#7a2c18" : "#5a3820";
-  const kant = over ? "#3a0c04" : "#24160c";
-  const som = over ? "rgba(255, 190, 150, .55)" : "rgba(240, 213, 142, .45)";
-  const vag = `M8 ${y}Q120 ${mitt * 2 - y} 232 ${y}`;
-  // Spänn på remmen, där den är på väg upp mot höger.
-  const tt = 0.72;
-  const sx = (1 - tt) * (1 - tt) * 8 + 2 * (1 - tt) * tt * 120 + tt * tt * 232;
-  const sy = (1 - tt) * (1 - tt) * y + 2 * (1 - tt) * tt * (mitt * 2 - y) + tt * tt * y;
-  // Drag i ändarna när den är spänd.
-  const drag = a > 0.8 ? `<path d="M2 ${y - 6}l6 6 -6 6M238 ${y - 6}l-6 6 6 6" stroke="${som}" stroke-width="1.5" fill="none"/>` : "";
-  return `<svg viewBox="0 0 240 ${y + 20}" aria-hidden="true">` +
-    `<path d="${vag}" stroke="${kant}" stroke-width="10" fill="none" stroke-linecap="round"/>` +
-    `<path d="${vag}" stroke="${lader}" stroke-width="7" fill="none" stroke-linecap="round"/>` +
-    `<path d="${vag}" stroke="${som}" stroke-width="1" fill="none" stroke-dasharray="${over ? "2 7" : "4 4"}"/>` +
-    `<rect x="${sx - 7}" y="${sy - 7}" width="14" height="14" rx="2" fill="none" stroke="#c9a24a" stroke-width="2.5"/>` +
-    `<path d="M${sx} ${sy - 6}v12" stroke="#c9a24a" stroke-width="2"/>` +
-    `<circle cx="8" cy="${y}" r="4" fill="#8a7a5a"/><circle cx="232" cy="${y}" r="4" fill="#8a7a5a"/>` +
-    drag + `</svg>`;
 }

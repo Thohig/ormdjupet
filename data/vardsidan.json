@@ -1,6 +1,8 @@
 {
   "_om": "Värdsidans texter (klient/vardsida.html, klient/src/vardsida.ts) och de besked och fel som kvällen skickar dit (server_*), på nyckel. Sidan visar dem med t(\"nyckel\") och data-t=\"nyckel\" (klient/src/grund/texter.ts). {namn} och liknande fylls i. Texter med data-t-html får innehålla enkel HTML.",
   "vardsidan": {
+    "datorvarning": "Ormdjupet är gjort för att spelas på en dator. Det går att ansluta med telefonen, men allt får inte plats.",
+    "datorvarning_stang": "Spela ändå",
     "personlighet": "AI-kamratens sätt",
     "personlighet_slump": "Slumpen väljer",
     "forkl_personlighet": "AI-kamratens sätt bestämmer hur långt den går, när den vänder och flyr, hur gärna den går efter guld och hur gärna den letar efter dig. Den försiktiga vänder tidigt, den giriga går långt efter guld, och den nyfikna letar efter dig och följer dina spår.",

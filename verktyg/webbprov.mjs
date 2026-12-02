@@ -1,5 +1,5 @@
 // Webbläsarprovet: bygger Ormdjupet som en sida och provar hela kedjan i
-// Chromium, med spelledaren på en dator och den andra på en telefon som
+// Chromium, med spelledaren på en dator och den andra på en annan dator som
 // kommer med länken över WebRTC. Det letar efter det som
 // robotarna inte ser: fel i skripten och konsolen, filer som inte går att
 // hämta, trasiga texter och [nycklar] på sidan, en sida som är bredare
@@ -14,19 +14,19 @@
 // - Gå in själv, Redo och "Båda är redo",
 // - lobbyn som trappans topp: båda vandrarna i sin klass, med tända
 //   facklor när de är redo, och hur lång tid en bildruta tar där,
-// - Gå ner, att gå med piltangenten på datorn och med ett tryck på
-//   telefonen, och att båda ser samma sak om varandra,
+// - Gå ner, att gå med piltangenten hos spelledaren och med ett klick
+//   på golvet hos den andra, och att båda ser samma sak om varandra,
 // - att det okända är svart och att man ser runt sig,
 // - att ett tryck på en mur går till golvet framför den,
 // - att ta en fackla från väggen,
 // - att minikartan är rund, också med dubbla bildpunkter,
 // - att fönstren går att dra ut, göra större, minimera och ställa tillbaka,
-//   och att de står kvar efter en omladdning, och journalen på telefonen,
-// - att öppna och stänga ryggsäcken och dockan på datorn och telefonen,
+//   och att de står kvar efter en omladdning, och journalen på den andra,
+// - att öppna och stänga ryggsäcken och dockan på datorn och den andra,
 //   att säcken syns i kolumnen utan att den rullas, och att ett klick på
 //   något i den inte bygger om den,
 //   och att loggen inte ligger över dockan och pergamentet,
-// - hur lång tid en bildruta tar på telefonen,
+// - hur lång tid en bildruta tar på den andra,
 // - att skalet kan laddas om mitt i vandringen utan att kvällen stänger,
 //   och att takten fortsätter med båda där de stod,
 // - att båda kan gå till sin ingång och upp, och tillbaka till lobbyn,
@@ -35,7 +35,7 @@
 //
 // Det tar en bild av varje fas i båda webbläsarna.
 //
-//   node verktyg/webbprov.mjs [mapp] [sv|en] [adress]
+//   node verktyg/webbprov.mjs [mapp] [sv] [adress]
 //
 // Mappen (förval webbprov/) får bilderna och rapport.txt. Med en adress,
 // som https://thohig.github.io/ormdjupet/, provas sidan där i stället för
@@ -66,7 +66,7 @@ try {
   console.error("Hittar inte Playwright. Kör npm install i klient/ och npx playwright install chromium.");
   process.exit(2);
 }
-const { chromium, devices } = playwright;
+const { chromium } = playwright;
 
 fs.mkdirSync(mapp, { recursive: true });
 const rapport = [];
@@ -154,10 +154,11 @@ async function webblasare(namn, opt) {
 }
 
 // Spelledarens dator har en skärm med dubbla bildpunkter, som en Mac, och
-// telefonen sin egen; minikartan blev en gång fel bara med 2 och 150
-// punkter (docs/provspelet-2.md).
+// den andra en vanlig laptop; minikartan blev en gång fel bara med 2 och
+// 150 punkter (docs/provspelet-2.md). Det finns ingen mobilversion
+// (docs/bara-svenska.md).
 const dator = await webblasare("spelledaren", { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
-const telefon = await webblasare("telefonen", { ...devices["iPhone 13"], defaultBrowserType: undefined });
+const gast = await webblasare("andra", { viewport: { width: 1280, height: 800 } });
 
 // ramen är sidan i skalets ram.
 const ramen = (w) => w.page.frames().find((f) => f !== w.page.mainFrame()) || w.page.mainFrame();
@@ -255,12 +256,12 @@ async function granska(w, fran, fas) {
 let bildnr = 0;
 async function bild(fas) {
   bildnr++;
-  for (const w of [dator, telefon]) {
+  for (const w of [dator, gast]) {
     await w.page.screenshot({ path: path.join(mapp, `${String(bildnr).padStart(2, "0")}-${fas}-${w.namn}.png`) }).catch(() => {});
   }
   // Minikartan och raden med knapparna får aldrig ligga på varandra
   // (docs/losa-tradar-2.md), i inget av lägena provet kommer till.
-  for (const w of [dator, telefon]) {
+  for (const w of [dator, gast]) {
     const fran = w === dator ? ramen(dator) : w.page.mainFrame();
     const krock = await fran.evaluate(() => {
       const a = document.getElementById("minikartan"), b = document.getElementById("kartrad");
@@ -332,11 +333,11 @@ if (valdes) logga("personligheten sparades");
 
 // --- Den andra kommer med länken --------------------------------------
 
-logga("telefonen öppnar länken");
-await telefon.page.goto(lank);
-const namn = await vantaPa("telefonens plats", () => telefon.page.mainFrame(), () => document.querySelector(".prick.du .namn")?.textContent, null, 60);
+logga("den andra öppnar länken");
+await gast.page.goto(lank);
+const namn = await vantaPa("den andras plats", () => gast.page.mainFrame(), () => document.querySelector(".prick.du .namn")?.textContent, null, 60);
 if (!namn) stang(1);
-logga(`telefonen fick platsen ${namn}`);
+logga(`den andra fick platsen ${namn}`);
 
 // Introt kommer första gången spelarsidan öppnas, och ett tryck går
 // vidare (docs/stamningen.md).
@@ -349,29 +350,29 @@ async function introt(vem, fran, sida) {
   await fran().click("#intro");
   if (await vantaPa(`introt borta hos ${vem}`, fran, () => document.getElementById("intro").hidden, null, 5)) logga(`${vem} såg introt och gick vidare`);
 }
-await introt("telefonen", () => telefon.page.mainFrame(), telefon.page);
+await introt("den andra", () => gast.page.mainFrame(), gast.page);
 await bild("lobbyn");
 
 logga("spelledaren går in själv");
 await ramen(dator).click('a[data-t="ga_in"]');
 await vantaPa("spelledarens plats", () => ramen(dator), () => !!document.querySelector(".prick.du"));
 await introt("spelledaren", () => ramen(dator), dator.page);
-await vantaPa("två prickar", () => telefon.page.mainFrame(), () => document.querySelectorAll("#prickar .prick").length === 2);
-await granska(telefon, telefon.page.mainFrame(), "lobbyn");
+await vantaPa("två prickar", () => gast.page.mainFrame(), () => document.querySelectorAll("#prickar .prick").length === 2);
+await granska(gast, gast.page.mainFrame(), "lobbyn");
 await granska(dator, ramen(dator), "lobbyn");
 
 logga("båda väljer klass och trycker Redo");
-await telefon.page.click('.klasskort[data-klass="tjuv"]');
+await gast.page.click('.klasskort[data-klass="tjuv"]');
 await ramen(dator).click('.klasskort[data-klass="magiker"]');
-await vantaPa("telefonens klass", () => telefon.page.mainFrame(), () => !!document.querySelector(".klasskort.vald"));
+await vantaPa("den andras klass", () => gast.page.mainFrame(), () => !!document.querySelector(".klasskort.vald"));
 await vantaPa("spelledarens klass", () => ramen(dator), () => !!document.querySelector(".klasskort.vald"));
-await telefon.page.click("#redo");
+await gast.page.click("#redo");
 await ramen(dator).click("#redo");
-await vantaPa("Båda är redo", () => telefon.page.mainFrame(), (t) => document.getElementById("redoText").textContent === t, spelartext.alla_redo);
+await vantaPa("Båda är redo", () => gast.page.mainFrame(), (t) => document.getElementById("redoText").textContent === t, spelartext.alla_redo);
 
 // Trappans topp (docs/lobbyn.md): båda vandrarna i sin klass och med tänd
 // fackla, hos båda.
-for (const [vem, fran] of [["telefonen", () => telefon.page.mainFrame()], ["spelledaren", () => ramen(dator)]]) {
+for (const [vem, fran] of [["den andra", () => gast.page.mainFrame()], ["spelledaren", () => ramen(dator)]]) {
   const scen = await vantaPa(`trappans topp hos ${vem}`, fran, () => {
     const l = window.djupet.lobbyscen?.();
     const f = l?.figurer ?? [];
@@ -395,16 +396,16 @@ const vandrarna = (fran) => fran.evaluate(() => {
 
 logga("spelledaren tar båda ner");
 await ramen(dator).click("#gaNer");
-await vantaPa("vandringen på telefonen", () => telefon.page.mainFrame(), () => !document.getElementById("vandringen").hidden);
+await vantaPa("vandringen på den andra", () => gast.page.mainFrame(), () => !document.getElementById("vandringen").hidden);
 await vantaPa("vandringen hos spelledaren", () => ramen(dator), () => !document.getElementById("vandringen").hidden);
 const startDator = (await vandrarna(ramen(dator))).jag;
-const startTelefon = (await vandrarna(telefon.page.mainFrame())).jag;
+const startAndra = (await vandrarna(gast.page.mainFrame())).jag;
 await bild("nere");
 
-// Kartan ritas snett ovanifrån och fyller spelfönstret: hela fönstret på
-// telefonen, och allt utom kolumnen på datorn (docs/kolumnen.md).
+// Kartan ritas snett ovanifrån och fyller spelfönstret, allt utom
+// kolumnen (docs/kolumnen.md).
 const kartyta = () => document.querySelector(".karta3d") || document.getElementById("karta");
-for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.page.mainFrame()]]) {
+for (const [w, fran] of [[dator, () => ramen(dator)], [gast, () => gast.page.mainFrame()]]) {
   if (!(await fran().evaluate(() => window.djupet.karta3d()))) fynna(w.namn, "kartan ritas platt, utan WebGL");
   const m = await fran().evaluate((sel) => {
     const r = (document.querySelector(".karta3d") || document.getElementById("karta")).getBoundingClientRect();
@@ -416,7 +417,7 @@ for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.pa
 
 // Skuggningens krok ska gå att bygga också i ett enkelt material
 // (docs/losa-tradar-2.md); ett shaderfel kommer i konsolen som ett fynd.
-for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.page.mainFrame()]]) {
+for (const [w, fran] of [[dator, () => ramen(dator)], [gast, () => gast.page.mainFrame()]]) {
   if (!(await fran().evaluate(() => window.djupet.provaSkugga()))) fynna(w.namn, "kunde inte prova skuggningen");
 }
 
@@ -442,29 +443,29 @@ if (!(startDator.y - efterTangent.y >= 3)) fynna("spelledaren", `gick inte uppå
 await vanta(600);
 if ((await vandrarna(ramen(dator))).jag.y !== efterTangent.y) fynna("spelledaren", "stannade inte när tangenten släpptes");
 
-logga("telefonen trycker på rutan två steg österut");
+logga("den andra trycker på rutan två steg österut");
 // Kameran måste ha hunnit fram till vandraren innan rutan räknas ut.
 await vanta(800);
-const tryck = await telefon.page.evaluate((p) => window.djupet.skarmpunkt(p.x + 2, p.y), startTelefon);
-await telefon.page.touchscreen.tap(tryck.x, tryck.y);
+const tryck = await gast.page.evaluate((p) => window.djupet.skarmpunkt(p.x + 2, p.y), startAndra);
+await gast.page.mouse.click(tryck.x, tryck.y);
 await vanta(2000);
-const efterTryck = (await vandrarna(telefon.page.mainFrame())).jag;
-if (efterTryck.x !== startTelefon.x + 2 || efterTryck.y !== startTelefon.y) {
-  fynna("telefonen", `gick till ${efterTryck.x},${efterTryck.y} och inte två rutor till höger om ${startTelefon.x},${startTelefon.y}`);
+const efterTryck = (await vandrarna(gast.page.mainFrame())).jag;
+if (efterTryck.x !== startAndra.x + 2 || efterTryck.y !== startAndra.y) {
+  fynna("den andra", `gick till ${efterTryck.x},${efterTryck.y} och inte två rutor till höger om ${startAndra.x},${startAndra.y}`);
 }
 
 // Sikten: det okända är svart, och det man ser runt sig syns.
-const sikt = await telefon.page.evaluate((p) => ({
+const sikt = await gast.page.evaluate((p) => ({
   har: window.djupet.serNu(p.x, p.y),
   langtBort: window.djupet.harSett(p.x + 300, p.y + 300),
 }), efterTryck);
-if (!sikt.har) fynna("telefonen", "ser inte rutan den står på");
-if (sikt.langtBort) fynna("telefonen", "har sett en ruta 600 rutor bort");
+if (!sikt.har) fynna("den andra", "ser inte rutan den står på");
+if (sikt.langtBort) fynna("den andra", "har sett en ruta 600 rutor bort");
 
-logga("telefonen trycker på en mur och går till golvet framför den");
+logga("den andra trycker på en mur och går till golvet framför den");
 // Kameran tittar från sydost, så golvet framför en mur ligger åt öster
 // och söder om den. Ett tryck på muren ska gå dit, inte ingenstans.
-const mur = await telefon.page.evaluate((p) => {
+const mur = await gast.page.evaluate((p) => {
   const d = window.djupet;
   const golv = (x, y) => [".", "<", "~"].includes(d.ruta(x, y));
   for (let r = 2; r <= 6; r++) {
@@ -479,57 +480,57 @@ const mur = await telefon.page.evaluate((p) => {
   return null;
 }, efterTryck);
 if (!mur) {
-  observera("telefonen", "ingen mur att trycka på nära vandraren med det här fröet");
+  observera("den andra", "ingen mur att trycka på nära vandraren med det här fröet");
 } else {
   await vanta(800);
-  const pa = await telefon.page.evaluate((m) => window.djupet.skarmpunkt(m.x, m.y), mur);
-  await telefon.page.touchscreen.tap(pa.x, pa.y);
+  const pa = await gast.page.evaluate((m) => window.djupet.skarmpunkt(m.x, m.y), mur);
+  await gast.page.mouse.click(pa.x, pa.y);
   await vanta(3000);
-  const efterMur = (await vandrarna(telefon.page.mainFrame())).jag;
+  const efterMur = (await vandrarna(gast.page.mainFrame())).jag;
   const avst = Math.max(Math.abs(efterMur.x - mur.x), Math.abs(efterMur.y - mur.y));
-  if (efterMur.x === efterTryck.x && efterMur.y === efterTryck.y) fynna("telefonen", `ett tryck på muren vid ${mur.x},${mur.y} flyttade inte vandraren`);
-  else if (avst > 2) fynna("telefonen", `ett tryck på muren vid ${mur.x},${mur.y} gick till ${efterMur.x},${efterMur.y}, ${avst} rutor från den`);
+  if (efterMur.x === efterTryck.x && efterMur.y === efterTryck.y) fynna("den andra", `ett tryck på muren vid ${mur.x},${mur.y} flyttade inte vandraren`);
+  else if (avst > 2) fynna("den andra", `ett tryck på muren vid ${mur.x},${mur.y} gick till ${efterMur.x},${efterMur.y}, ${avst} rutor från den`);
 }
 
-logga("telefonen tar en fackla från väggen");
-const fackla = await telefon.page.evaluate((p) => window.djupet.narmasteFackla(p.x, p.y), efterTryck);
+logga("den andra tar en fackla från väggen");
+const fackla = await gast.page.evaluate((p) => window.djupet.narmasteFackla(p.x, p.y), efterTryck);
 if (!fackla) {
-  observera("telefonen", "ingen väggfackla i sikte med det här fröet");
+  observera("den andra", "ingen väggfackla i sikte med det här fröet");
 } else {
-  await telefon.page.evaluate((f) => window.djupet.onska(`m:${f[0]},${f[1]}`), fackla);
+  await gast.page.evaluate((f) => window.djupet.onska(`m:${f[0]},${f[1]}`), fackla);
   // Vänta på kanTa, inte bara att F går: F går också vid en eldstad
   // (nara.go), och då lägger trycket facklan där i stället.
-  const framme = await vantaPa("telefonen framför facklan", () => telefon.page.mainFrame(), () => !!window.djupet.spel()?.kanTa && !document.getElementById("taFacklan").disabled, null, 40);
+  const framme = await vantaPa("den andra framför facklan", () => gast.page.mainFrame(), () => !!window.djupet.spel()?.kanTa && !document.getElementById("taFacklan").disabled, null, 40);
   if (framme) {
-    const fore = await telefon.page.evaluate(() => window.djupet.spel().borta?.length ?? 0);
-    await telefon.page.click("#taFacklan");
-    const tagen = await vantaPa("facklan tagen", () => telefon.page.mainFrame(), (n) => (window.djupet.spel().borta?.length ?? 0) > n && window.djupet.spel().fackla > 0.99, fore);
+    const fore = await gast.page.evaluate(() => window.djupet.spel().borta?.length ?? 0);
+    await gast.page.click("#taFacklan");
+    const tagen = await vantaPa("facklan tagen", () => gast.page.mainFrame(), (n) => (window.djupet.spel().borta?.length ?? 0) > n && window.djupet.spel().fackla > 0.99, fore);
     if (tagen) logga("facklan är tagen och den egna är full");
     // Ett spelkort vänds upp, och ett tryck tar bort det.
-    const kortet = await vantaPa("spelkortet för facklan", () => telefon.page.mainFrame(), () => !document.getElementById("spelkort").hidden && !!document.querySelector("#spelkort .okort.vand"), null, 5);
-    if (kortet) logga("telefonen fick ett spelkort");
+    const kortet = await vantaPa("spelkortet för facklan", () => gast.page.mainFrame(), () => !document.getElementById("spelkort").hidden && !!document.querySelector("#spelkort .okort.vand"), null, 5);
+    if (kortet) logga("den andra fick ett spelkort");
   }
   await bild("facklan");
-  if (!(await telefon.page.evaluate(() => document.getElementById("spelkort").hidden))) {
+  if (!(await gast.page.evaluate(() => document.getElementById("spelkort").hidden))) {
     // Kortet glider undan av sig självt efter några sekunder. Hann det gå
     // innan trycket, som på en hårt belastad maskin, är det inget fynd
     // (docs/losa-tradar-2.md).
-    await telefon.page.click("#spelkort .okort", { timeout: 8000 }).catch(async (e) => {
-      const kvar = await telefon.page.evaluate(() => !document.getElementById("spelkort").hidden && !!document.querySelector("#spelkort .okort")).catch(() => false);
-      if (kvar) fynna("telefonen", `spelkortet gick inte att trycka på: ${e.message.split("\n")[0]}`);
-      else observera("telefonen", "spelkortet gled undan innan provet hann trycka på det");
+    await gast.page.click("#spelkort .okort", { timeout: 8000 }).catch(async (e) => {
+      const kvar = await gast.page.evaluate(() => !document.getElementById("spelkort").hidden && !!document.querySelector("#spelkort .okort")).catch(() => false);
+      if (kvar) fynna("den andra", `spelkortet gick inte att trycka på: ${e.message.split("\n")[0]}`);
+      else observera("den andra", "spelkortet gled undan innan provet hann trycka på det");
     });
-    const borta = await vantaPa("spelkortet borta efter ett tryck", () => telefon.page.mainFrame(), () => document.getElementById("spelkort").hidden, null, 3);
+    const borta = await vantaPa("spelkortet borta efter ett tryck", () => gast.page.mainFrame(), () => document.getElementById("spelkort").hidden, null, 3);
     if (borta) logga("ett tryck tog bort spelkortet");
   }
 }
 
 // Hjärtana och guldet syns, och en varelse i närheten anfalls med G.
-const status = await telefon.page.evaluate(() => ({
+const status = await gast.page.evaluate(() => ({
   hjartan: document.querySelectorAll("#hjartan .hjarta").length,
   guld: document.getElementById("guldet").textContent,
 }));
-if (!status.hjartan || !status.guld) fynna("telefonen", `hjärtan eller guld syns inte: ${JSON.stringify(status)}`);
+if (!status.hjartan || !status.guld) fynna("den andra", `hjärtan eller guld syns inte: ${JSON.stringify(status)}`);
 const varelse = await ramen(dator).evaluate(() => (window.djupet.spel().varelser || []).find((e) => e.liv > 0) ?? null);
 if (varelse) {
   logga("spelledaren anfaller en varelse med G");
@@ -558,12 +559,12 @@ logga(`nivåerna: ${nivaFore}, ${nivaZ}, ${nivaIn}`);
 
 // Minikartan syns, K och ett tryck på den öppnar pergamentet, ett
 // högerklick sätter en nål, och K och krysset stänger det.
-logga("spelledaren och telefonen öppnar pergamentet");
+logga("spelledaren och den andra öppnar pergamentet");
 const mini = await ramen(dator).evaluate(() => window.djupet.minikartan() && !document.getElementById("minikartan").hidden);
 if (!mini) fynna("spelledaren", "minikartan syns inte");
 // Minikartan är rund: lika hög som bred, i canvasen och på skärmen.
-for (const w of [dator, telefon]) {
-  const f = w === dator ? ramen(dator) : telefon.page.mainFrame();
+for (const w of [dator, gast]) {
+  const f = w === dator ? ramen(dator) : gast.page.mainFrame();
   const m = await f.evaluate(() => {
     const c = document.getElementById("minikartan"), r = c.getBoundingClientRect();
     return { b: c.width, h: c.height, rb: Math.round(r.width), rh: Math.round(r.height) };
@@ -572,14 +573,14 @@ for (const w of [dator, telefon]) {
 }
 await dator.page.keyboard.press("k");
 await vantaPa("pergamentet hos spelledaren", () => ramen(dator), () => window.djupet.pergamentet(), null, 5);
-await telefon.page.click("#minikartan");
-await vantaPa("pergamentet hos telefonen", () => telefon.page.mainFrame(), () => window.djupet.pergamentet(), null, 5);
+await gast.page.click("#minikartan");
+await vantaPa("pergamentet hos den andra", () => gast.page.mainFrame(), () => window.djupet.pergamentet(), null, 5);
 await ramen(dator).click("#pergamentCanvas", { button: "right", position: { x: 760, y: 420 } });
 await ramen(dator).click("#nalval button");
 const nal = await vantaPa("nålen på pergamentet", () => ramen(dator), () => (window.djupet.spel().nalar || []).length > 0, null, 5);
 if (nal) logga("spelledaren satte en nål");
 // Loggen ligger inte över pergamentet (docs/provspelet-2.md).
-for (const [w, f] of [[dator, ramen(dator)], [telefon, telefon.page.mainFrame()]]) {
+for (const [w, f] of [[dator, ramen(dator)], [gast, gast.page.mainFrame()]]) {
   const syns = await f.evaluate(() => {
     const l = document.getElementById("loggen");
     return !l.hidden && getComputedStyle(l).display !== "none" && getComputedStyle(l).visibility !== "hidden";
@@ -587,18 +588,18 @@ for (const [w, f] of [[dator, ramen(dator)], [telefon, telefon.page.mainFrame()]
   if (syns) fynna(w.namn, "loggen syns ovanpå pergamentet");
 }
 await granska(dator, ramen(dator), "pergamentet");
-await granska(telefon, telefon.page.mainFrame(), "pergamentet");
+await granska(gast, gast.page.mainFrame(), "pergamentet");
 await bild("pergamentet");
 await dator.page.keyboard.press("k");
-await telefon.page.click("#stangPergamentet");
+await gast.page.click("#stangPergamentet");
 await vanta(300);
 if (await ramen(dator).evaluate(() => window.djupet.pergamentet())) fynna("spelledaren", "K stängde inte pergamentet");
-if (await telefon.page.evaluate(() => window.djupet.pergamentet())) fynna("telefonen", "krysset stängde inte pergamentet");
+if (await gast.page.evaluate(() => window.djupet.pergamentet())) fynna("den andra", "krysset stängde inte pergamentet");
 
-// Ryggsäcken: I öppnar den på datorn och knappen på telefonen, och I
+// Ryggsäcken: I öppnar den på datorn och knappen på den andra, och I
 // respektive krysset stänger den (docs/foremalen.md). På datorn har säcken
 // inget kryss; ikonen stänger den.
-logga("spelledaren och telefonen öppnar ryggsäcken");
+logga("spelledaren och den andra öppnar ryggsäcken");
 // På datorn står ryggsäcken och dockan redan öppna i kolumnen.
 if (!(await ramen(dator).evaluate(() => window.djupet.ryggsacken()))) fynna("spelledaren", "ryggsäcken stod inte öppen i kolumnen");
 else {
@@ -632,29 +633,33 @@ else {
   else logga("ett klick i säcken lämnar den som den är");
   await dator.page.keyboard.press("Escape");
 }
-await telefon.page.click("#oppnaSacken");
-await vantaPa("ryggsäcken hos telefonen", () => telefon.page.mainFrame(), () => window.djupet.ryggsacken() && !document.getElementById("ryggsacken").hidden, null, 5);
+if (!(await gast.page.evaluate(() => window.djupet.ryggsacken()))) fynna("den andra", "ryggsäcken stod inte öppen i kolumnen");
+await vantaPa("ryggsäcken hos den andra", () => gast.page.mainFrame(), () => window.djupet.ryggsacken() && !document.getElementById("ryggsacken").hidden, null, 5);
 await granska(dator, ramen(dator), "ryggsäcken");
-await granska(telefon, telefon.page.mainFrame(), "ryggsäcken");
+await granska(gast, gast.page.mainFrame(), "ryggsäcken");
 await bild("ryggsacken");
 await dator.page.keyboard.press("i");
-await telefon.page.click("#stangSacken");
+await gast.page.click("#oppnaSacken"); // ikonen stänger den
 await vanta(300);
 if (await ramen(dator).evaluate(() => window.djupet.ryggsacken())) fynna("spelledaren", "I stängde inte ryggsäcken");
-if (await telefon.page.evaluate(() => window.djupet.ryggsacken())) fynna("telefonen", "krysset stängde inte ryggsäcken");
+if (await gast.page.evaluate(() => window.djupet.ryggsacken())) fynna("den andra", "ikonen stängde inte ryggsäcken");
 
-// Dockan: P öppnar den på datorn och knappen på telefonen.
-logga("spelledaren och telefonen öppnar dockan");
+// Dockan: P öppnar den på datorn och knappen på den andra.
+logga("spelledaren och den andra öppnar dockan");
 if (!(await ramen(dator).evaluate(() => window.djupet.dockan()))) fynna("spelledaren", "dockan stod inte öppen i kolumnen");
 else await ramen(dator).click("#stangDockan");
 await vanta(300);
 await dator.page.keyboard.press("p");
 await vantaPa("dockan hos spelledaren", () => ramen(dator), () => window.djupet.dockan() && !document.getElementById("dockan").hidden, null, 5);
-await telefon.page.click("#oppnaDockan");
-await vantaPa("dockan hos telefonen", () => telefon.page.mainFrame(), () => window.djupet.dockan() && !document.getElementById("dockan").hidden, null, 5);
+if (await gast.page.evaluate(() => window.djupet.dockan())) {
+  await gast.page.click("#stangDockan");
+  await vanta(300);
+}
+await gast.page.click("#oppnaDockan");
+await vantaPa("dockan hos den andra", () => gast.page.mainFrame(), () => window.djupet.dockan() && !document.getElementById("dockan").hidden, null, 5);
 // Loggen ligger inte över dockan (docs/provspelet-2.md): den döljs, eller
 // står någon annanstans, som när dockan är i kolumnen.
-for (const [w, f] of [[dator, ramen(dator)], [telefon, telefon.page.mainFrame()]]) {
+for (const [w, f] of [[dator, ramen(dator)], [gast, gast.page.mainFrame()]]) {
   const over = await f.evaluate(() => {
     const l = document.getElementById("loggen"), d = document.getElementById("dockan");
     if (l.hidden || getComputedStyle(l).display === "none" || getComputedStyle(l).visibility === "hidden") return false;
@@ -667,20 +672,19 @@ for (const [w, f] of [[dator, ramen(dator)], [telefon, telefon.page.mainFrame()]
   if (over) fynna(w.namn, "loggen syns ovanpå dockan");
 }
 await granska(dator, ramen(dator), "dockan");
-await granska(telefon, telefon.page.mainFrame(), "dockan");
+await granska(gast, gast.page.mainFrame(), "dockan");
 await bild("dockan");
 await dator.page.keyboard.press("p");
-await telefon.page.click("#stangDockan");
+await gast.page.click("#stangDockan");
 await vanta(300);
 if (await ramen(dator).evaluate(() => window.djupet.dockan())) fynna("spelledaren", "P stängde inte dockan");
-if (await telefon.page.evaluate(() => window.djupet.dockan())) fynna("telefonen", "krysset stängde inte dockan");
+if (await gast.page.evaluate(() => window.djupet.dockan())) fynna("den andra", "krysset stängde inte dockan");
 
 // Fönstren (docs/kolumnen.md): spelledaren drar ut ryggsäcken ur kolumnen,
 // knyter ihop den till en liten säck med ett dubbelklick och öppnar den
 // igen med ett till på den lilla säcken, minimerar journalen
-// och laddar om, och ställer tillbaka allt. Telefonen öppnar journalen som
-// ett ark.
-logga("spelledaren flyttar fönstren och telefonen öppnar journalen");
+// och laddar om, och ställer tillbaka allt. Den andra öppnar journalen.
+logga("spelledaren flyttar fönstren och den andra öppnar journalen");
 {
   const f = ramen(dator);
   if (!(await f.evaluate(() => window.djupet.ryggsacken()))) await dator.page.keyboard.press("i");
@@ -734,59 +738,58 @@ logga("spelledaren flyttar fönstren och telefonen öppnar journalen");
     const ater = await ramen(dator).evaluate(() => document.getElementById("ryggsacken").parentElement?.id === "kolumnen" && !document.getElementById("journalen").classList.contains("fonster-min"));
     if (!ater) fynna("spelledaren", "Ställ tillbaka satte inte fönstren på sina platser");
   }
-  await telefon.page.click("#oppnaJournalen");
+  if (await gast.page.evaluate(() => document.getElementById("journalen").hidden)) await gast.page.click("#oppnaJournalen");
   await vanta(400);
-  const ark = await telefon.page.evaluate(() => {
+  const oppen = await gast.page.evaluate(() => {
     const j = document.getElementById("journalen");
-    const r = j.getBoundingClientRect();
-    return !j.hidden && r.height > 40 && r.bottom <= window.innerHeight + 1 && j.querySelectorAll("li").length > 0;
+    return !j.hidden && j.getBoundingClientRect().height > 40 && j.querySelectorAll("li").length > 0;
   });
-  if (!ark) fynna("telefonen", "journalen öppnades inte som ett ark med raderna");
-  await granska(telefon, telefon.page.mainFrame(), "journalen");
-  await telefon.page.click("#stangJournalen");
+  if (!oppen) fynna("den andra", "journalen öppnades inte med raderna");
+  await granska(gast, gast.page.mainFrame(), "journalen");
+  await gast.page.click("#stangJournalen");
 }
 
-// Spelledaren ristar ett tecken med R, och telefonen med knappen.
-logga("spelledaren och telefonen ristar ett tecken");
+// Spelledaren ristar ett tecken med R, och den andra med knappen.
+logga("spelledaren och den andra ristar ett tecken");
 await dator.page.keyboard.press("r");
 await ramen(dator).click("#teckenval button");
 const tecknet = await vantaPa("tecknet hos spelledaren", () => ramen(dator), () => (window.djupet.spel().tecken || []).length > 0, null, 5);
-await telefon.page.click("#rista");
-await telefon.page.click("#teckenval button");
-const tecknetT = await vantaPa("tecknet hos telefonen", () => telefon.page.mainFrame(), () => (window.djupet.spel().tecken || []).length > 0, null, 5);
+await gast.page.click("#rista");
+await gast.page.click("#teckenval button");
+const tecknetT = await vantaPa("tecknet hos den andra", () => gast.page.mainFrame(), () => (window.djupet.spel().tecken || []).length > 0, null, 5);
 if (tecknet && tecknetT) logga("båda ristade ett tecken");
 await granska(dator, ramen(dator), "tecknet");
-await granska(telefon, telefon.page.mainFrame(), "tecknet");
+await granska(gast, gast.page.mainFrame(), "tecknet");
 await bild("tecknet");
 
-// De står långt isär, så telefonen får inte spelledaren förrän hen syns.
-const andra = await telefon.page.evaluate(() => {
+// De står långt isär, så den andra får inte spelledaren förrän hen syns.
+const andra = await gast.page.evaluate(() => {
   const d = window.djupet;
   const a = (d.spel()?.vandrare || []).find((w) => w.nr !== d.vy().du && !w.uppe);
   return a ? { x: a.x, y: a.y, syns: d.serNu(a.x, a.y) } : null;
 });
-if (andra && !andra.syns) fynna("telefonen", `får spelledaren på ${andra.x},${andra.y} utan att se hen`);
-else logga(andra ? "telefonen ser spelledaren" : "telefonen ser inte spelledaren, som står långt bort");
+if (andra && !andra.syns) fynna("den andra", `får spelledaren på ${andra.x},${andra.y} utan att se hen`);
+else logga(andra ? "den andra ser spelledaren" : "den andra ser inte spelledaren, som står långt bort");
 
-// Hur lång tid en bildruta tar på telefonen, medan kartan ritas.
-const ms = await telefon.page.evaluate(() => new Promise((klar) => {
+// Hur lång tid en bildruta tar på den andra, medan kartan ritas.
+const ms = await gast.page.evaluate(() => new Promise((klar) => {
   let n = 0;
   const start = performance.now();
   const steg = () => (++n < 60 ? requestAnimationFrame(steg) : klar((performance.now() - start) / n));
   requestAnimationFrame(steg);
 }));
-logga(`en bildruta på telefonen tar ${ms.toFixed(1)} ms`);
-// Chromium ritar WebGL i programvara här, långsammare än en riktig telefon,
+logga(`en bildruta på den andra tar ${ms.toFixed(1)} ms`);
+// Chromium ritar WebGL i programvara här, långsammare än en riktig gast,
 // så en långsam bildruta är en observation och inget fynd.
-if (ms > 40) observera("telefonen", `en bildruta tar ${ms.toFixed(1)} ms`);
-await granska(telefon, telefon.page.mainFrame(), "vandringen");
+if (ms > 40) observera("den andra", `en bildruta tar ${ms.toFixed(1)} ms`);
+await granska(gast, gast.page.mainFrame(), "vandringen");
 await granska(dator, ramen(dator), "vandringen");
 await bild("vandringen");
 
 // --- Omladdningarna ---------------------------------------------------
 
 logga("spelledaren laddar om skalet mitt i vandringen");
-const fore = await vandrarna(telefon.page.mainFrame());
+const fore = await vandrarna(gast.page.mainFrame());
 await dator.page.reload();
 const tillbaka = await vantaPa("spelledaren tillbaka i vandringen", () => ramen(dator),
   () => !!window.djupet?.vy() && !document.getElementById("vandringen").hidden && window.djupet.vy().du >= 0, null, 60);
@@ -796,24 +799,24 @@ if (tillbaka) {
     fynna("spelledaren", `står på ${efter.jag.x},${efter.jag.y} efter omladdningen, stod på ${efterTangent.x},${efterTangent.y}`);
   }
 }
-const gar = await vantaPa("takten går igen hos telefonen", () => telefon.page.mainFrame(),
+const gar = await vantaPa("takten går igen hos den andra", () => gast.page.mainFrame(),
   (t) => document.getElementById("lage").hidden && window.djupet.vy().du >= 0 && !window.djupet.vy().pausad && window.djupet.vy().takt > t + 10, fore.takt, 60);
 if (gar) logga("vandringen fortsätter efter omladdningen");
 if (nal && !(await ramen(dator).evaluate(() => (window.djupet.spel().nalar || []).length))) fynna("spelledaren", "nålen var borta efter omladdningen");
-const efterOmladdning = (await vandrarna(telefon.page.mainFrame())).jag;
+const efterOmladdning = (await vandrarna(gast.page.mainFrame())).jag;
 if (!efterOmladdning || !fore.jag) {
-  fynna("telefonen", `har ingen egen vandrare: före ${JSON.stringify(fore)}, efter ${JSON.stringify(await telefon.page.evaluate(() => ({ vy: window.djupet.vy(), antal: window.djupet.spel()?.vandrare?.length })))}`);
+  fynna("den andra", `har ingen egen vandrare: före ${JSON.stringify(fore)}, efter ${JSON.stringify(await gast.page.evaluate(() => ({ vy: window.djupet.vy(), antal: window.djupet.spel()?.vandrare?.length })))}`);
 } else if (efterOmladdning.x !== fore.jag.x || efterOmladdning.y !== fore.jag.y) {
-  // Telefonen kan ha gått klart till rutan under tiden; den ska inte ha
+  // Den andra kan ha gått klart till rutan under tiden; den ska inte ha
   // flyttats till något annat.
-  logga(`telefonen står på ${efterOmladdning.x},${efterOmladdning.y}, stod på ${fore.jag.x},${fore.jag.y}`);
+  logga(`den andra står på ${efterOmladdning.x},${efterOmladdning.y}, stod på ${fore.jag.x},${fore.jag.y}`);
 }
 await bild("efter-omladdningen");
 
 // --- Upp ----------------------------------------------------------------
 
 logga("båda går till sin ingång och upp");
-for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.page.mainFrame()]]) {
+for (const [w, fran] of [[dator, () => ramen(dator)], [gast, () => gast.page.mainFrame()]]) {
   await fran().evaluate(() => {
     const j = window.djupet.spel().vandrare.find((v) => v.nr === window.djupet.vy().du);
     window.djupet.onska(`m:${j.ingang[0]},${j.ingang[1]}`);
@@ -821,34 +824,34 @@ for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.pa
   const framme = await vantaPa(`${w.namn} vid sin ingång`, fran, () => !document.getElementById("gaUpp").disabled, null, 40);
   if (framme) await fran().click("#gaUpp");
 }
-const slut = await vantaPa("slutet", () => telefon.page.mainFrame(), () => !document.getElementById("slutet").hidden, null, 20);
+const slut = await vantaPa("slutet", () => gast.page.mainFrame(), () => !document.getElementById("slutet").hidden, null, 20);
 if (slut) logga("båda är uppe och vandringen är slut");
 // Krönikan: kartan, en spalt per vandrare och hur det slutade, också
 // efter en omladdning.
 const kronikan = () => !!document.querySelector("#kronikan .kronika-karta") && document.querySelectorAll("#kronikan .kronika-slut").length === 2;
-if (await vantaPa("krönikan hos telefonen", () => telefon.page.mainFrame(), kronikan, null, 10)) logga("telefonen ser krönikan");
+if (await vantaPa("krönikan hos den andra", () => gast.page.mainFrame(), kronikan, null, 10)) logga("den andra ser krönikan");
 if (await vantaPa("krönikan hos spelledaren", () => ramen(dator), kronikan, null, 10)) logga("spelledaren ser krönikan");
-await granska(telefon, telefon.page.mainFrame(), "slutet");
+await granska(gast, gast.page.mainFrame(), "slutet");
 await granska(dator, ramen(dator), "slutet");
 await bild("slutet");
-await telefon.page.reload();
-if (await vantaPa("krönikan efter omladdningen", () => telefon.page.mainFrame(), kronikan, null, 60)) logga("krönikan finns kvar efter en omladdning");
+await gast.page.reload();
+if (await vantaPa("krönikan efter omladdningen", () => gast.page.mainFrame(), kronikan, null, 60)) logga("krönikan finns kvar efter en omladdning");
 await ramen(dator).click("#tillLobbyn");
-await vantaPa("lobbyn igen", () => telefon.page.mainFrame(), () => !document.getElementById("lobbyn").hidden);
-if (!(await telefon.page.evaluate(() => document.getElementById("intro").hidden))) fynna("telefonen", "introt kom igen i lobbyn");
+await vantaPa("lobbyn igen", () => gast.page.mainFrame(), () => !document.getElementById("lobbyn").hidden);
+if (!(await gast.page.evaluate(() => document.getElementById("intro").hidden))) fynna("den andra", "introt kom igen i lobbyn");
 
-logga("telefonen laddar om");
-await telefon.page.reload();
-const namnIgen = await vantaPa("telefonens plats igen", () => telefon.page.mainFrame(), () => document.querySelector(".prick.du .namn")?.textContent, null, 60);
-if (namnIgen !== namn) fynna("telefonen", `har ${namnIgen} efter sin omladdning, hade ${namn}`);
+logga("den andra laddar om");
+await gast.page.reload();
+const namnIgen = await vantaPa("den andras plats igen", () => gast.page.mainFrame(), () => document.querySelector(".prick.du .namn")?.textContent, null, 60);
+if (namnIgen !== namn) fynna("den andra", `har ${namnIgen} efter sin omladdning, hade ${namn}`);
 await new Promise((r) => setTimeout(r, 1000));
-if (!(await telefon.page.evaluate(() => document.getElementById("intro").hidden))) fynna("telefonen", "introt kom igen efter omladdningen");
+if (!(await gast.page.evaluate(() => document.getElementById("intro").hidden))) fynna("den andra", "introt kom igen efter omladdningen");
 
 // --- Natten -----------------------------------------------------------
 
 // En andra vandring med provlängden på natten (data/natten.json,
 // docs/losa-tradar-2.md) och Möten Ofta, så att ljusschaktet ligger nära.
-// Spelledaren går upp vid ljusschaktet efter dånet, och telefonen blir kvar
+// Spelledaren går upp vid ljusschaktet efter dånet, och den andra blir kvar
 // när det gryr.
 logga("spelledaren väljer en kort natt och går ner igen");
 const provMinuter = JSON.parse(fs.readFileSync(path.join(rot, "data", "natten.json"), "utf8")).natten.prov_minuter;
@@ -866,22 +869,22 @@ await ramen(dator).evaluate((n) => {
 await vantaPa("natten sparad", () => ramen(dator), () => document.getElementById("sparat").textContent !== "", null, 5);
 await ramen(dator).click('a[data-t="ga_in"]');
 await vantaPa("spelledarens plats igen", () => ramen(dator), () => !!document.querySelector(".prick.du"));
-await telefon.page.click("#redo");
+await gast.page.click("#redo");
 await ramen(dator).click("#redo");
-await vantaPa("Båda är redo igen", () => telefon.page.mainFrame(), (t) => document.getElementById("redoText").textContent === t, spelartext.alla_redo);
+await vantaPa("Båda är redo igen", () => gast.page.mainFrame(), (t) => document.getElementById("redoText").textContent === t, spelartext.alla_redo);
 await ramen(dator).click("#gaNer");
-await vantaPa("natten på telefonen", () => telefon.page.mainFrame(), () => !!window.djupet.spel()?.natt);
-const nattFore = await telefon.page.evaluate(() => window.djupet.spel()?.natt?.kvar ?? 0);
+await vantaPa("natten på den andra", () => gast.page.mainFrame(), () => !!window.djupet.spel()?.natt);
+const nattFore = await gast.page.evaluate(() => window.djupet.spel()?.natt?.kvar ?? 0);
 await new Promise((r) => setTimeout(r, 3000));
-const nattEfter = await telefon.page.evaluate(() => window.djupet.spel()?.natt?.kvar ?? 0);
-if (!(nattEfter < nattFore && nattFore <= 1)) fynna("telefonen", `bågen krymper inte: ${nattFore} och sedan ${nattEfter}`);
+const nattEfter = await gast.page.evaluate(() => window.djupet.spel()?.natt?.kvar ?? 0);
+if (!(nattEfter < nattFore && nattFore <= 1)) fynna("den andra", `bågen krymper inte: ${nattFore} och sedan ${nattEfter}`);
 else logga(`bågen krymper: ${nattFore.toFixed(3)} och sedan ${nattEfter.toFixed(3)}`);
 // Dånet: det stora kortet, skakningen och ljusschaktet, hos båda.
 const kortet = (t) => !!document.getElementById("storkort") && !document.getElementById("storkort").hidden && document.getElementById("storkort").innerText.toLowerCase().includes(t);
 const danet = spelartext.kort_danet.toLowerCase();
 // Spelledaren först, så att hen kan börja gå mot ljusschaktet direkt: det
 // öppnas bara en tredjedel av den korta natten före gryningen.
-for (const [w, fran] of [[dator, () => ramen(dator)], [telefon, () => telefon.page.mainFrame()]]) {
+for (const [w, fran] of [[dator, () => ramen(dator)], [gast, () => gast.page.mainFrame()]]) {
   const sag = await vantaPa(`dånet hos ${w.namn}`, fran, (t) => {
     const n = window.djupet.spel()?.natt;
     const storkort = document.getElementById("storkort");
@@ -913,17 +916,17 @@ if (schakt) {
     logga("spelledaren gick upp vid ljusschaktet");
   } else fynna("spelledaren", "kom inte fram till ljusschaktet före gryningen");
 }
-// Gryningen: telefonen blir kvar, med det stora kortet, och krönikan säger det.
+// Gryningen: den andra blir kvar, med det stora kortet, och krönikan säger det.
 const gryr = spelartext.kort_gryningen.toLowerCase();
-if (await vantaPa("gryningen hos telefonen", () => telefon.page.mainFrame(), kortet, gryr, provMinuter * 60)) logga("det gryr, och telefonen blir kvar");
-else fynna("telefonen", "fick inte kortet när det grydde");
-if (await vantaPa("krönikan efter natten", () => telefon.page.mainFrame(), kronikan, null, 20)) {
-  const slutet = await telefon.page.evaluate(() => [...document.querySelectorAll("#kronikan .kronika-slut")].map((e) => e.innerText).join(" | "));
+if (await vantaPa("gryningen hos den andra", () => gast.page.mainFrame(), kortet, gryr, provMinuter * 60)) logga("det gryr, och den andra blir kvar");
+else fynna("den andra", "fick inte kortet när det grydde");
+if (await vantaPa("krönikan efter natten", () => gast.page.mainFrame(), kronikan, null, 20)) {
+  const slutet = await gast.page.evaluate(() => [...document.querySelectorAll("#kronikan .kronika-slut")].map((e) => e.innerText).join(" | "));
   const kvarText = spelartext.kronika_kvar_djupet, schaktText = spelartext.kronika_upp_schaktet;
-  if (!slutet.includes(kvarText)) fynna("telefonen", `krönikan säger inte ”${kvarText}”: ${slutet}`);
-  if (schakt && !slutet.includes(schaktText)) fynna("telefonen", `krönikan säger inte ”${schaktText}”: ${slutet}`);
-} else fynna("telefonen", "ingen krönika efter gryningen");
-await granska(telefon, telefon.page.mainFrame(), "gryningen");
+  if (!slutet.includes(kvarText)) fynna("den andra", `krönikan säger inte ”${kvarText}”: ${slutet}`);
+  if (schakt && !slutet.includes(schaktText)) fynna("den andra", `krönikan säger inte ”${schaktText}”: ${slutet}`);
+} else fynna("den andra", "ingen krönika efter gryningen");
+await granska(gast, gast.page.mainFrame(), "gryningen");
 await bild("gryningen");
 
 // --- Stäng kvällen -------------------------------------------------
@@ -932,7 +935,7 @@ logga("spelledaren stänger kvällen");
 await ramen(dator).goto(bas + "/vardsida.html").catch(() => {});
 await vantaPa("värdsidan", () => ramen(dator), () => !!document.getElementById("radText")?.textContent);
 await ramen(dator).click("#stang");
-await vantaPa("beskedet att kvällen stängt", () => telefon.page.mainFrame(), (t) => document.getElementById("beskedText").textContent === t, spelartext.stangt);
+await vantaPa("beskedet att kvällen stängt", () => gast.page.mainFrame(), (t) => document.getElementById("beskedText").textContent === t, spelartext.stangt);
 await vantaPa("skalet stängt", () => dator.page.mainFrame(), () => !document.getElementById("skal").hidden);
 await granska(dator, dator.page.mainFrame(), "skalet stängt");
 const kvar = await dator.page.evaluate(() => Object.keys(sessionStorage).filter((k) => /-(bild|rum)$/.test(k)));

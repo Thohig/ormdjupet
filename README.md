@@ -128,14 +128,13 @@ knyter ihop den till en liten säck som kan flyttas för sig, och ett till
 öppnar den. Kanterna mellan spelfönstret, kolumnen och listen dras för
 att ändra storlekarna; utan list har spelfönstrets nederkant ett grepp
 att dra listen upp med. Allt sparas i webbläsaren, och ikonen Ställ
-tillbaka ställer tillbaka det. På
-telefonen står ikonerna i en rad i botten, och ryggsäcken, dockan och
-journalen (J) glider upp som ark, större när man drar uppåt och stängda
-när man drar neråt.
+tillbaka ställer tillbaka det. Det finns ingen mobilversion: den som
+ansluter med en telefon får en varning om att spelet är gjort för en
+dator, och kan spela ändå.
 
 Kartan följer den egna vandraren. Knapparna + och − uppe till höger,
 tangenterna Z, + och −, hjulet och två fingrar byter hur nära den går:
-Rummet (bara på telefonen), Nära, Mellan och Långt. Valet sparas i
+Nära, Mellan och Långt. Valet sparas i
 webbläsaren. Går kartan trögt slås konturerna och skuggorna av, och utan
 WebGL ritas den platt.
 
@@ -204,8 +203,7 @@ ibland ett. Det ligger kvar i kistan eller på golvet, och ett fönster
 visar det när man står bredvid; ett tryck tar det, eller Ta allt. I, eller
 knappen Ryggsäck, öppnar ryggsäcken med det man bär. På datorn ligger
 föremålen där man lade dem och flyttas genom att dras, och det man drar
-ut ur säcken släpps på golvet, där den andra kan hitta det; på telefonen
-är säcken en lista med Släpp. Ett tryck visar föremålets kort. Facklorna
+ut ur säcken släpps på golvet, där den andra kan hitta det. Ett tryck visar föremålets kort. Facklorna
 ligger i säcken som små facklor: en som dras ut läggs på golvet, och en
 som dras till dockan tänds. Guldet ligger i högar av mynt; håller man
 musen över en hög står hur mycket den är, skift och dra delar den, en hög
@@ -216,16 +214,14 @@ journalen säger när det händer.
 
 P, eller knappen Docka, visar det du har på dig: figuren och platserna
 runt den. Dra ett föremål från ryggsäcken till dockan, eller dubbelklicka
-på det, för att ta på det, och klicka på en plats för att ta av det; på
-telefonen har listan Ta på. Det du har på dig syns på figuren, också för
+på det, för att ta på det, och klicka på en plats för att ta av det. Det du har på dig syns på figuren, också för
 den andra, och ger dig kraft, försvar, liv, längre ljus och annat som
 kortet säger. Ringbrynjan tar Tjuvens smygande, och tung rustning gör att
 Magikern når kortare. Facklan sitter i vänster hand: en sköld eller en
 yxa släcker den, och T tänder den igen och tar av det som satt där.
 
 När den andra står bredvid dig får ryggsäcken ett fält Ge till …: dra
-ett föremål dit för att ge det, eller ge guld med fältet för hur mycket
-och knappen Ge guld; på telefonen har listan en knapp Ge. Gåvan hamnar
+ett föremål dit för att ge det, eller dra en hög guld dit. Gåvan hamnar
 direkt hos den andra, som kan släppa den om hen inte vill ha den.
 AI-kamraten ger dig det du blir bättre av. Dör någon ligger hens
 packning kvar, och fönstret säger vems den är. Krönikan berättar om
@@ -242,8 +238,7 @@ blir hel vid ett möte, och den andra får den andra halvan. Den viskande
 kronan och blyhandsken är **förbannade**: de går inte att ta av själv,
 men den andra lyfter av dem om ni står bredvid varandra en stund.
 
-Drycker dricks som man tar på något: dubbelklicka, dra till dockan eller
-tryck Drick på telefonen. Läkedrycken ger ett liv, fackeloljan låter
+Drycker dricks som man tar på något: dubbelklicka, eller dra till dockan. Läkedrycken ger ett liv, fackeloljan låter
 facklan brinna längre, ugglebrygden låter dig se i mörkret, tystnadens
 dryck gör dig svårare att se och höra, roten skyddar mot sporerna och
 svampbrygden gör något man inte vet förrän man har druckit. Vandrarnas
@@ -284,8 +279,8 @@ Den finns kvar efter en omladdning, tills nästa vandring börjar.
 Loggen berättar vad som hände, och ett spelkort visar vad det gjorde med
 dig: det vänds upp till höger ovanför minikartan med en bild, en rubrik och
 siffrorna, och glider undan efter några sekunder eller vid ett tryck. Kort
-som kommer nära varandra hamnar i samma rad, det viktigaste först; på
-telefonen står de andra som minikort, som visar sig stora vid ett tryck.
+som kommer nära varandra hamnar i samma rad, de tre första bredvid
+varandra och resten som minikort, som visar sig stora vid ett tryck.
 Mötet, döden, att komma upp, dånet, att gå upp tillsammans och gryningen
 står stort mitt på kartan. Alla motiv syns på `kortbilder.html`, och all
 dekor och inredning i 3D på `dekorbilder.html` (bredvid spelarsidan, inte
@@ -484,13 +479,13 @@ node verktyg/webbprov.mjs webbprov sv
 ```
 
 Det bygger sidan, lämnar ut den och spelar i Chromium med spelledaren på
-en dator (1440 × 900, med dubbla bildpunkter) och den andra på en telefon (iPhone 13) som kommer
+en dator (1440 × 900, med dubbla bildpunkter) och den andra på en annan (1280 × 800) som kommer
 med länken över WebRTC. Under vägen provar det att spelledaren kommer
-till skalet och värdsidan, att telefonen får en plats, Gå in själv, Redo
+till skalet och värdsidan, att den andra får en plats, Gå in själv, Redo
 och "Båda är redo", Gå ner, att kartan ritas snett ovanifrån i hela
-spelfönstret, att kolumnen står bredvid och att ikonerna syns, att gå med piltangenten på datorn och med ett tryck på
-telefonen, att ett tryck på en mur går till golvet framför den, att det
-okända är svart och att telefonen inte får
+spelfönstret, att kolumnen står bredvid och att ikonerna syns, att gå med piltangenten hos spelledaren och med ett klick på
+golvet hos den andra, att ett tryck på en mur går till golvet framför den, att det
+okända är svart och att den andra inte får
 spelledaren förrän hen syns, att ta en fackla från väggen, att
 hjärtana och guldet syns och ett slag med G mot en varelse som syns (en
 observation när ingen gör det, som oftast vid ingången), minikartan,
@@ -501,18 +496,17 @@ kolumnen utan att den rullas och att ett klick på något i den inte
 bygger om den, att dra ut ryggsäcken ur kolumnen, knyta
 ihop den till en liten säck med ett dubbelklick och öppna den igen, minimera
 journalen, att det står kvar efter en omladdning och att Ställ tillbaka
-ställer tillbaka det, journalen som ett ark på telefonen, att rista ett tecken med
-R och med knappen, att ett spelkort vänds upp när telefonen tar en fackla
-och försvinner vid ett tryck, krönikan i slutet på datorn och
-telefonen och efter en omladdning, att byta
-nivå med Z och knappen, hur lång tid en bildruta tar på telefonen (en
+ställer tillbaka det, journalen hos den andra, att rista ett tecken med
+R och med knappen, att ett spelkort vänds upp när den andra tar en fackla
+och försvinner vid ett tryck, krönikan i slutet hos båda och efter en omladdning, att byta
+nivå med Z och knappen, hur lång tid en bildruta tar hos den andra (en
 observation, eftersom Chromium ritar WebGL i programvara), att skalet kan laddas om mitt i
 vandringen så att båda är kvar och takten fortsätter, att båda kan gå
-till sin ingång och upp och tillbaka till lobbyn, att telefonen får
+till sin ingång och upp och tillbaka till lobbyn, att den andra får
 tillbaka sin plats när den laddar om, en andra vandring med en kort natt
 (`prov_minuter` i `data/natten.json`) där bågen krymper, djupet dånar med
 kortet, skakningen och ljusschaktet, spelledaren går upp vid schaktet och
-telefonen blir kvar när det gryr, att `dekorbilder.html` ritar varje
+den andra blir kvar när det gryr, att `dekorbilder.html` ritar varje
 sorts dekor, och Stäng kvällen. Det letar efter
 
 - fel i skripten och i konsolen, alla varningar från three.js, och
@@ -550,8 +544,8 @@ grunden.
 
 Webbläsarprovets vandrare kommer aldrig nära varandra. Mötesprovet
 startar i stället servern med `-provmote`, som ställer den andra
-vandraren nära den första, bakom en mur, när de går ner. En dator och en
-telefon spelar var sin vandrare, och inget hänger på slumpen:
+vandraren nära den första, bakom en mur, när de går ner. Två datorer
+spelar var sin vandrare, och inget hänger på slumpen:
 
 - **mote:** den andra går fram till den första, och den första ger ett
   föremål och guld,
@@ -565,7 +559,7 @@ node verktyg/motesprov.mjs motesprov sv
 
 Det provar att båda får det stora kortet vid mötet, att föremålet, guldet
 och en fackla kommer fram, att viskningen kommer, och att krönikan säger att de möttes, vad som gavs och, när de
-inte möttes, hur nära de var, på en dator och en telefon. Det letar
+inte möttes, hur nära de var, på båda datorerna. Det letar
 också efter fel i konsolen och trasiga texter, som webbläsarprovet.
 Bilderna och `rapport.txt` hamnar i mappen. Det tar ungefär en minut.
 

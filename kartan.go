@@ -15,9 +15,8 @@ import (
 // Kartdata är kartans siffror och färger.
 type Kartdata struct {
 	Nivaer []struct {
-		Namn     string  `json:"namn"`
-		Rutor    float64 `json:"rutor"`
-		BaraSmal bool    `json:"bara_smal"`
+		Namn  string  `json:"namn"`
+		Rutor float64 `json:"rutor"`
 	} `json:"nivaer"`
 	Forval     string  `json:"forval"`
 	ZoomMs     float64 `json:"zoom_ms"`
@@ -59,10 +58,9 @@ type Kartdata struct {
 	Manljus    float64 `json:"manljus"`
 	TrogtMs    float64 `json:"trogt_ms"`
 	Minikartan struct {
-		Storlek     float64           `json:"storlek"`
-		StorlekSmal float64           `json:"storlek_smal"`
-		Radie       float64           `json:"radie"`
-		Farger      map[string]string `json:"farger"`
+		Storlek float64           `json:"storlek"`
+		Radie   float64           `json:"radie"`
+		Farger  map[string]string `json:"farger"`
 	} `json:"minikartan"`
 	Pergamentet struct {
 		Rutor    float64           `json:"rutor"`
@@ -100,12 +98,12 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 		if i > 0 && n.Rutor <= d.Nivaer[i-1].Rutor {
 			k.Fel(fil, "nivå %d: nivåerna ska gå från närmast till längst bort", i+1)
 		}
-		if n.Namn == d.Forval && !n.BaraSmal {
+		if n.Namn == d.Forval {
 			forval = true
 		}
 	}
 	if !forval {
-		k.Fel(fil, "forval %q är ingen nivå som finns på alla skärmar", d.Forval)
+		k.Fel(fil, "forval %q är ingen nivå", d.Forval)
 	}
 	if d.ZoomMs < 0 || d.ZoomMs > 5000 || d.FoljMs < 0 || d.FoljMs > 2000 {
 		k.Fel(fil, "zoom_ms ska vara 0–5000 och folj_ms 0–2000")
@@ -164,8 +162,8 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 		k.Fel(fil, "trogt_ms ska vara 10–500 (%g)", d.TrogtMs)
 	}
 	m := d.Minikartan
-	if m.Storlek < 60 || m.Storlek > 400 || m.StorlekSmal < 60 || m.StorlekSmal > m.Storlek {
-		k.Fel(fil, "minikartan: storlek ska vara 60–400 och storlek_smal 60 eller mer, högst storlek")
+	if m.Storlek < 60 || m.Storlek > 400 {
+		k.Fel(fil, "minikartan: storlek ska vara 60–400")
 	}
 	if m.Radie < 5 || m.Radie > 80 {
 		k.Fel(fil, "minikartan: radie ska vara 5–80 (%g)", m.Radie)

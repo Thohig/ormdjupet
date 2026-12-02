@@ -1,9 +1,8 @@
 {
   "_om": "Kartan snett ovanifrån (klient/src/karta3d.ts, docs/kartan.md). Byggs in i spelarsidan, och Go kontrollerar värdena (kartan.go).",
   "kartan": {
-    "_nivaer": "Kamerans nivåer: så många rutor syns tvärs över den smalaste ledden. Allt man har utforskat visar pergamentet (K). Den som har bara_smal finns bara på en smal skärm (en telefon på höjden). forval är nivån en dator börjar på; en smal skärm börjar på den närmaste.",
+    "_nivaer": "Kamerans nivåer: så många rutor syns tvärs över den smalaste ledden. Allt man har utforskat visar pergamentet (K). forval är nivån man börjar på.",
     "nivaer": [
-      { "namn": "zoom_rummet", "rutor": 9, "bara_smal": true },
       { "namn": "zoom_nara", "rutor": 13 },
       { "namn": "zoom_mellan", "rutor": 21 },
       { "namn": "zoom_langt", "rutor": 35 }
@@ -87,10 +86,9 @@
     "manljus": 0.15,
     "_trogt": "Tar en bildruta längre än så många millisekunder (median) slås konturerna och skuggorna av och upplösningen sänks.",
     "trogt_ms": 40,
-    "_minikartan": "Minikartan nere till höger (klient/src/minikartan.ts, docs/pergamentet.md). storlek är sidan i punkter, storlek_smal på en smal skärm, och radie hur många rutor från vandraren den visar. Den ritas från det man har sett: golvet, murarna som gränsar till golv, kistorna (oppnad när den har öppnats), fällorna, den egna ingången, vägarna upp man har sett (uppgang), ljusschaktet efter dånet (schakt), det som återstår av natten som en båge i kanten (natt, och natt_sen efter dånet), mötets värme som en ring som bleknar (varme, docs/motet.md), och en pil hem i kanten när den närmaste vägen upp ligger utanför.",
+    "_minikartan": "Minikartan i kolumnen (klient/src/minikartan.ts, docs/pergamentet.md). storlek är sidan i punkter och radie hur många rutor från vandraren den visar. Den ritas från det man har sett: golvet, murarna som gränsar till golv, kistorna (oppnad när den har öppnats), fällorna, den egna ingången, vägarna upp man har sett (uppgang), ljusschaktet efter dånet (schakt), det som återstår av natten som en båge i kanten (natt, och natt_sen efter dånet), mötets värme som en ring som bleknar (varme, docs/motet.md), och en pil hem i kanten när den närmaste vägen upp ligger utanför.",
     "minikartan": {
       "storlek": 150,
-      "storlek_smal": 104,
       "radie": 20,
       "farger": {
         "bakgrund": "#0d0b11",

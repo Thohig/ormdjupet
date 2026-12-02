@@ -14,8 +14,8 @@ Simuleringen och en vandring i webbläsaren med samma frö är jämförda
 takt för takt och ger samma vandring ([samma-fro.md](samma-fro.md),
 2026-12-01).
 
-1. **Telefonen efter omladdningen av skalet** (2026-12-02): steg 2 och
-   steg 0 såg att telefonen inte kom tillbaka i webbläsarprovet, men
+1. **Den andra efter omladdningen av skalet** (2026-12-02): steg 2 och
+   steg 0 såg att telefonen, nu den andra datorn, inte kom tillbaka i webbläsarprovet, men
    medan tre sessioner provade samtidigt. Utan last gick webbläsarprovet
    igenom tre gånger efter ihopslagningen; kom det tillbaka, jämför med
    `main`.

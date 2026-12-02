@@ -1,8 +1,8 @@
 // Spelkorten (docs/spelkorten.md): ett kort när något ändrar vandraren,
 // med bild, rubrik, text och siffrorna. Det vänds upp till höger på kartan,
 // ovanför minikartan, och glider undan efter en stund eller vid ett tryck.
-// Kort som kommer nära varandra hamnar i samma rad, det viktigaste först:
-// på datorn lika stora bredvid varandra, på telefonen som minikort. De
+// Kort som kommer nära varandra hamnar i samma rad, det viktigaste först,
+// lika stora bredvid varandra och resten som minikort. De
 // stora korten (mötet, döden, att gå upp) står mitt på kartan. Ett tryck på
 // ett minikort visar det stort.
 import spelkortData from "../../data/spelkort.json";
@@ -75,7 +75,6 @@ export class Spelkort {
   constructor(
     private rot: HTMLElement, // raden till höger
     private stor: HTMLElement, // det stora kortet mitt på kartan
-    private smal: () => boolean, // telefonen
   ) {
     rot.addEventListener("click", () => this.dolj());
     stor.addEventListener("click", () => this.doljStort());
@@ -117,12 +116,11 @@ export class Spelkort {
     this.timer = window.setTimeout(() => this.dolj(), (D.visa_sekunder + D.extra_sekunder * (this.rad.length - 1)) * 1000);
   }
 
-  // ritaRaden ritar raden: det viktigaste kortet och de andra bredvid, på
-  // telefonen som minikort under det.
+  // ritaRaden ritar raden: de tre viktigaste korten bredvid varandra och
+  // resten som minikort.
   private ritaRaden() {
-    const [forst, ...resten] = this.rad;
-    const stora = this.smal() ? [forst] : this.rad.slice(0, 3);
-    const mini = this.smal() ? resten : this.rad.slice(3);
+    const stora = this.rad.slice(0, 3);
+    const mini = this.rad.slice(3);
     this.rot.classList.remove("leaving");
     this.rot.replaceChildren(
       ...stora.map((k, i) => {
