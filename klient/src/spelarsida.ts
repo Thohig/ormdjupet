@@ -1085,27 +1085,18 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
       }),
     );
   }
-  $<HTMLButtonElement>("redo").disabled = !min;
-  const jagRedo = redo.has(v.du);
-  skriv($("redo"), t(jagRedo ? "inte_redo" : "redo"));
-  $("redo").classList.toggle("andra", jagRedo);
-  // Ensam med -min 1 (docs/sallskapet.md): en plats, och en redo räcker.
-  const ensam = s.minst === 1 && v.platser.length === 1;
-  skriv($("lobbyText"), t(ensam ? "lobby_text_ensam" : "lobby_text"));
-  const har = v.platser.filter((p) => p.ansluten).length;
-  const vantar = v.platser.filter((p) => p.ansluten && !redo.has(p.nr)).length;
+  // Spelet är för en (docs/ensam.md): klassen är det enda valet, och Gå
+  // ner tar en ner när den är vald. Redo finns inte längre.
+  $("redo").hidden = true;
+  skriv($("lobbyText"), t("lobby_text_ensam"));
   let text = "";
   if (!min) text = t("valj_forst");
-  else if (s.allaRedo) text = t(ensam ? "alla_redo_ensam" : "alla_redo");
-  else if (har < s.minst) text = t("for_fa", { antal: s.minst });
-  else if (vantar === 1) text = t("vantar_pa_en");
-  else text = t("vantar_pa", { antal: vantar });
+  else if (s.allaRedo) text = t("alla_redo_ensam");
   // Åskådaren med två AI-vandrare (docs/sallskapet.md) ser vandrarna vid
   // trappan men väljer inget.
   const askar = v.du < 0;
   $("valjKlass").hidden = askar;
   $("klasser").hidden = askar;
-  $("redo").hidden = askar;
   if (askar) {
     skriv($("lobbyText"), t("tva_ai"));
     text = s.allaRedo && !s.spelledare ? t("alla_redo") : "";

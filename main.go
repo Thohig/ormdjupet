@@ -27,7 +27,6 @@ func main() {
 	fro := flag.Uint64("fro", 0, "frö för första vandringen; samma frö och samma önskemål ger samma vandring (0 = slumpat)")
 	avtryckFil := flag.String("avtryck", "", "med -simulera och -ai 2: spela bara mötesläget -mote och skriv avtrycket av varje takt i filen, för verktyg/froprov.mjs")
 	nattFlagga := flag.Float64("natt", -1, "nattens längd i minuter, som 2 för att prova dånet och gryningen (0 för ingen gräns); gäller också -simulera")
-	minst := flag.Int("min", 2, "så många som behövs för att båda ska vara redo, AI-kamraten inräknad (1 för att prova ensam)")
 	ai := flag.Int("ai", 0, "så många AI-vandrare den här gången: 0, 1, eller 2 för två AI-vandrare (och med -simulera, vandringar); annars gäller Sällskap på värdsidan")
 	instFil := flag.String("installningar", grund.Installningsfil("Ormdjupet"), "fil där spelledarens inställningar sparas (tom för att inte spara)")
 	kontrollera := flag.Bool("kontrollera", false, "kontrollera datafilerna och avsluta")
@@ -114,14 +113,14 @@ func main() {
 		return
 	}
 
-	l := nyLobby(d, *minst)
+	l := nyLobby(d, 1)
 	l.mote, l.personlighet = inst.Mote, inst.Personlighet
 	l.natt = d.nattMinuter(inst.Natt)
 	if *nattFlagga >= 0 {
 		l.natt, l.nattLast = *nattFlagga, true
 	}
 	l.provmote = *provmote
-	k := grund.NyKvall(l, l.regler(inst.Franvaro), *fro)
+	k := grund.NyKvall(l, l.regler(0), *fro)
 	k.Gor(func() { l.sattSallskap(k, inst) })
 
 	srv := grund.NyServer(k, *klient)
@@ -144,17 +143,10 @@ func main() {
 	fmt.Println("Ormdjupet är öppet.")
 	fmt.Println("Texter från:", kalla)
 	fmt.Println()
-	fmt.Println("Den andra öppnar, på samma wifi:")
-	for _, a := range adresser() {
-		fmt.Println(" ", a)
-	}
-	fmt.Println()
-	fmt.Println("Värdsidan (bara på den här datorn):")
-	fmt.Printf("  http://localhost:%s/vardsida.html\n", port)
-	fmt.Println()
-	fmt.Println("Stäng kvällen med Ctrl+C eller knappen på värdsidan.")
+	fmt.Printf("Öppna http://localhost:%s/ för att spela.\n", port)
+	fmt.Println("Stäng kvällen med Ctrl+C.")
 	if *oppna {
-		if err := exec.Command("open", "http://localhost:"+port+"/vardsida.html").Start(); err != nil {
+		if err := exec.Command("open", "http://localhost:"+port+"/").Start(); err != nil {
 			fmt.Println("Kunde inte öppna webbläsaren.")
 		}
 	}

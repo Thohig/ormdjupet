@@ -23,6 +23,9 @@ export type Skalval = {
   wasm: string; // spelet byggt till WebAssembly, bredvid sidorna
   forsta: string; // sidan ramen visar först, till exempel värdsidan
   installningar: string; // nyckeln spelets inställningar sparas under
+  // utanRum öppnar inget rum för spelare med länken: spelet är för en,
+  // och nätet står oanvänt.
+  utanRum?: boolean;
   // texter är skalets egna texter innan kvällen har startat: vaknar,
   // fel ({fel}), redan, stangt och igen.
   texter: Record<string, string>;
@@ -186,7 +189,7 @@ export function startaSkal(val: Skalval): void {
   function kvallenRedo() {
     redo = true;
     kanal.postMessage({ typ: "har" });
-    oppnaRummet();
+    if (!val.utanRum) oppnaRummet();
     // Skalets egna texter på kvällens språk.
     kvallen.fraga("GET", val.textvag, {}, "", (status, _typ, kropp) => {
       if (status !== 200) return;

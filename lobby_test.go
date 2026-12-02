@@ -106,30 +106,6 @@ func (a *provanslutning) vanta(t *testing.T, ok func(grund.Vy, spelarvy) bool) (
 	}
 }
 
-func TestAllaRedo(t *testing.T) {
-	l := nyLobby(provdata(t, "sv"), 2)
-	k := grund.NyKvall(l, l.regler(30), 1)
-	a, b := nyAnslutning(), nyAnslutning()
-	go k.Betjana(a, false)
-	go k.Betjana(b, false)
-	a.skicka(`{"t":"anslut"}`)
-	b.skicka(`{"t":"anslut"}`)
-	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return len(g.Platser) == 2 })
-	a.skicka(`{"t":"klass","klass":"legoknekt"}`)
-	a.skicka(`{"t":"redo"}`)
-	_, s := a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return len(s.Redo) == 1 })
-	if s.AllaRedo {
-		t.Fatal("alla är redo fast en inte har tryckt")
-	}
-	b.skicka(`{"t":"klass","klass":"legoknekt"}`)
-	b.skicka(`{"t":"redo"}`)
-	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.AllaRedo })
-	// Den som går räknas inte, men då är de för få.
-	b.Stang()
-	a.vanta(t, func(g grund.Vy, s spelarvy) bool { return len(s.Redo) == 1 && !s.AllaRedo })
-	a.Stang()
-}
-
 // Med AI-kamraten räcker det att människan är redo.
 func TestRedoMedAIKamraten(t *testing.T) {
 	l := nyLobby(provdata(t, "sv"), 2)
@@ -193,7 +169,7 @@ func TestVardsidan(t *testing.T) {
 	}
 	var vy Vardvy
 	json.Unmarshal(w.Body.Bytes(), &vy)
-	if len(vy.Platser) != 1 || vy.Installningar.Sallskap != "ai" || vy.Installningar.Sprak != "sv" || vy.Installningar.Franvaro != 15 {
+	if vy.Installningar.Sprak != "sv" || vy.Installningar.Franvaro != 15 {
 		t.Fatalf("inställningarna gällde inte: %+v", vy)
 	}
 	if w := fraga(mux, "GET", "/texter/spelarsidan.json", "", "192.0.2.1:1"); !strings.Contains(w.Body.String(), `"sprak":"sv"`) {
@@ -324,51 +300,6 @@ func TestEnsam(t *testing.T) {
 	a.Stang()
 }
 
-// Två AI-vandrare: lobbyn är redo utan människor, och den som var där
-// tittar.
-func TestTvaAIVandrare(t *testing.T) {
-	l := nyLobby(provdata(t, "sv"), 2)
-	k := grund.NyKvall(l, l.regler(30), 1)
-	a := nyAnslutning()
-	go k.Betjana(a, false)
-	a.skicka(`{"t":"anslut"}`)
-	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
-	k.Gor(func() { l.sattSallskap(k, Installningar{Sallskap: "tvaai"}) })
-	g, s := a.vanta(t, func(g grund.Vy, s spelarvy) bool { return s.Provlage && len(g.Platser) == 2 })
-	if g.Du >= 0 || !s.AllaRedo {
-		t.Fatalf("två AI-vandrare: du %d, alla redo %v", g.Du, s.AllaRedo)
-	}
-	var err error
-	k.Gor(func() { err = l.gaNer(k) })
-	if err != nil {
-		t.Fatal(err)
-	}
-	a.skicka(`{"t":"titta","nr":1}`)
-	_, s = a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.Tittar != nil })
-	if *s.Tittar != 1 {
-		t.Fatalf("åskådaren tittar på %d", *s.Tittar)
-	}
-	a.Stang()
-}
-
-// Spelledarens flik som tittar på två AI-vandrare behåller sina knappar,
-// och en annan dators flik får dem inte.
-func TestAskadarenSomArSpelledare(t *testing.T) {
-	l := nyLobby(provdata(t, "sv"), 2)
-	k := grund.NyKvall(l, l.regler(30), 1)
-	k.Gor(func() { l.sattSallskap(k, Installningar{Sallskap: "tvaai"}) })
-	for _, lokal := range []bool{true, false} {
-		a := nyAnslutning()
-		go k.Betjana(a, lokal)
-		a.skicka(`{"t":"anslut"}`)
-		g, s := a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.Provlage })
-		if g.Du >= 0 || s.Spelledare != lokal {
-			t.Fatalf("lokal %v: du %d, spelledare %v", lokal, g.Du, s.Spelledare)
-		}
-		a.Stang()
-	}
-}
-
 // TestLoggradernaHarNummer: varje rad i loggen får ett nummer som växer
 // också när de äldsta glöms, och vyn har ett nummer och en sekund för
 // varje rad, för journalen (docs/kolumnen.md).
@@ -400,4 +331,21 @@ func TestLoggradernaHarNummer(t *testing.T) {
 	if err := l2.Atersta(k, bild); err != nil || l2.loggN != l.loggN {
 		t.Fatalf("efter bilden är numret %d, ville ha %d (%v)", l2.loggN, l.loggN, err)
 	}
+}
+
+// TestAllaRedo: spelet är för en (docs/ensam.md), och den som har valt
+// klass är redo.
+func TestAllaRedo(t *testing.T) {
+	l := nyLobby(provdata(t, "sv"), 1)
+	k := grund.NyKvall(l, l.regler(0), 1)
+	a := nyAnslutning()
+	go k.Betjana(a, false)
+	a.skicka(`{"t":"anslut"}`)
+	_, s := a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return len(g.Platser) == 1 })
+	if s.AllaRedo {
+		t.Fatal("redo utan klass")
+	}
+	a.skicka(`{"t":"klass","klass":"legoknekt"}`)
+	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.AllaRedo })
+	a.Stang()
 }

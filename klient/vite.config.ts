@@ -30,7 +30,6 @@ function banner(p: Paket): string {
 // sidor är HTML-sidorna som byggs. Nya sidor läggs till här.
 const sidor = {
   spelarsidan: "index.html",
-  vardsidan: "vardsida.html",
   skal: "skal.html",
   kortbilder: "kortbilder.html",
   dekorbilder: "dekorbilder.html",

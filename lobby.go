@@ -193,8 +193,10 @@ func (l *lobby) Meddelande(k *grund.Kvall, kl *grund.Klient, typ string, raw []b
 	k.Sand()
 }
 
-// arRedo är sant för AI-kamraten och för en människa som har tryckt Redo.
-func (l *lobby) arRedo(p *grund.Plats) bool { return p.AI || l.redo[p.Nr] }
+// arRedo är sant för AI-kamraten och för en människa som har valt sin
+// klass: spelet är för en, och ingen behöver vänta på någon annan
+// (docs/ensam.md).
+func (l *lobby) arRedo(p *grund.Plats) bool { return p.AI || l.klass[p.Nr] != "" }
 
 // allaRedo är sant när alla anslutna människor har tryckt Redo och de är
 // minst så många som behövs, AI-kamraten inräknad.
@@ -205,7 +207,7 @@ func (l *lobby) allaRedo(k *grund.Kvall) bool {
 		case p.AI:
 			antal++
 		case p.Ansluten():
-			if !l.redo[p.Nr] {
+			if !l.arRedo(p) {
 				return false
 			}
 			antal++

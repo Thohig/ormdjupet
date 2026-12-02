@@ -1,5 +1,6 @@
-// Skalet för Ormdjupet: spelledarens flik när spelet kommer som en sida
-// (grund/skal.ts). Det visar värdsidan först.
+// Skalet för Ormdjupet: fliken när spelet kommer som en sida
+// (grund/skal.ts). Spelet är för en (docs/ensam.md): skalet visar
+// spelarsidan direkt och öppnar inget rum för någon annan.
 import "./stil.css";
 import vardsidan from "../../data/vardsidan.json";
 import { app, relaer } from "./installning";
@@ -12,7 +13,8 @@ startaSkal({
   app,
   relaer,
   wasm: "djupet.wasm",
-  forsta: "vardsida.html",
+  forsta: "index.html",
+  utanRum: true,
   installningar: "djupet-installningar",
   texter: {
     vaknar: t.skal_vaknar,

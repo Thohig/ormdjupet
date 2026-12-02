@@ -19,8 +19,6 @@ const vardsidan = texter("data/vardsidan.json", "vardsidan");
 const filer = [
   ["klient/index.html", spelarsidan],
   ["klient/src/spelarsida.ts", spelarsidan],
-  ["klient/vardsida.html", vardsidan],
-  ["klient/src/vardsida.ts", vardsidan],
   ["lobby.go", spelarsidan],
 ];
 for (const f of fs.readdirSync(rot)) {

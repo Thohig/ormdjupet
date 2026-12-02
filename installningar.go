@@ -9,7 +9,8 @@ import (
 	"djupet/grund"
 )
 
-// maxPlatser är antalet platser en kväll har: två vandrare.
+// maxPlatser är antalet platser en kväll har. Spelet är för en
+// (docs/ensam.md), och den andra platsen tas bort i steg 2.
 const maxPlatser = 2
 
 // franvaroval är valen för Frånvarande vandrare, i sekunder. 0 betyder att
@@ -97,6 +98,6 @@ func (s Installningar) aiAntal() int {
 // sattSallskap låter kvällen och lobbyn följa sällskapet. Anropas med
 // låset taget.
 func (l *lobby) sattSallskap(k *grund.Kvall, s Installningar) {
-	k.SattBaraAI(s.Sallskap == "tvaai")
-	k.SattAI(s.aiAntal())
+	k.SattBaraAI(false)
+	k.SattAI(0)
 }
