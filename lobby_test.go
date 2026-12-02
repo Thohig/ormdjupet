@@ -20,29 +20,10 @@ func provdata(t *testing.T, sprak string) *Data {
 	return d
 }
 
-func TestDatafilernaPaBadaSpraken(t *testing.T) {
-	for _, s := range sprakkoder {
-		d := provdata(t, s)
-		if d.Sprak != s || d.Text("redo") == "" || d.Vardtext("rubrik") == "" {
-			t.Errorf("%s: texterna saknas", s)
-		}
-	}
-}
-
-func TestAlltArOversatt(t *testing.T) {
-	kalla := datakalla("")
-	for _, s := range sprakkoder[1:] {
-		for _, namn := range datafiler {
-			orig, _, _ := kalla.LasFil(namn)
-			tr, _, _ := kalla.LasOversattning(s, namn)
-			rp, err := grund.JamforOversattning(orig, tr, oversattning)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if len(rp.Saknas) > 0 {
-				t.Errorf("%s/%s är inte översatt: %s", s, namn, strings.Join(rp.Saknas, ", "))
-			}
-		}
+func TestDatafilerna(t *testing.T) {
+	d := provdata(t, "sv")
+	if d.Text("redo") == "" || d.Vardtext("rubrik") == "" {
+		t.Error("texterna saknas")
 	}
 }
 
@@ -175,18 +156,6 @@ func TestRedoMedAIKamraten(t *testing.T) {
 	b.Stang()
 }
 
-func TestLoggenFoljerSpraket(t *testing.T) {
-	l := nyLobby(provdata(t, "sv"), 2)
-	k := grund.NyKvall(l, l.regler(30), 1)
-	k.Gor(func() { k.SattAI(1) })
-	l.data = provdata(t, "en")
-	var v spelarvy
-	k.Gor(func() { v = l.Tillstand(k, nil).(spelarvy) })
-	if len(v.Logg) == 0 || !strings.Contains(v.Logg[0], "came in") {
-		t.Fatalf("loggen är inte på engelska: %v", v.Logg)
-	}
-}
-
 // provvard ger värdsidans adresser för en kväll.
 func provvard(t *testing.T) (*vard, *http.ServeMux) {
 	l := nyLobby(provdata(t, "sv"), 2)
@@ -224,11 +193,11 @@ func TestVardsidan(t *testing.T) {
 	}
 	var vy Vardvy
 	json.Unmarshal(w.Body.Bytes(), &vy)
-	if len(vy.Platser) != 1 || vy.Installningar.Sallskap != "ai" || vy.Installningar.Sprak != "en" || vy.Installningar.Franvaro != 15 {
+	if len(vy.Platser) != 1 || vy.Installningar.Sallskap != "ai" || vy.Installningar.Sprak != "sv" || vy.Installningar.Franvaro != 15 {
 		t.Fatalf("inställningarna gällde inte: %+v", vy)
 	}
-	if w := fraga(mux, "GET", "/texter/spelarsidan.json", "", "192.0.2.1:1"); !strings.Contains(w.Body.String(), `"sprak":"en"`) {
-		t.Fatalf("texterna är inte på engelska: %s", w.Body)
+	if w := fraga(mux, "GET", "/texter/spelarsidan.json", "", "192.0.2.1:1"); !strings.Contains(w.Body.String(), `"sprak":"sv"`) {
+		t.Fatalf("engelska blev inte svenska: %s", w.Body)
 	}
 	if w := fraga(mux, "POST", "/spelledare/fro", `{"fro":1000000000}`, "127.0.0.1:1"); w.Code != http.StatusBadRequest {
 		t.Fatalf("ett för stort frö gick igenom: %d", w.Code)

@@ -167,7 +167,7 @@ async function sparaInstallningar() {
   const ny: Installningar = {
     sallskap: $<HTMLSelectElement>("sallskap").value,
     franvaro: Number($<HTMLSelectElement>("franvaro").value),
-    sprak: $<HTMLSelectElement>("sprak").value,
+    sprak: "sv", // spelet är bara på svenska (docs/bara-svenska.md)
     mote: $<HTMLSelectElement>("mote").value,
     personlighet: $<HTMLSelectElement>("personlighet").value,
     natt: Number($<HTMLSelectElement>("natt").value),
@@ -177,7 +177,7 @@ async function sparaInstallningar() {
     setTimeout(() => ($("sparat").textContent = ""), 2000);
   }
 }
-for (const id of ["sallskap", "franvaro", "sprak", "mote", "personlighet", "natt"]) $(id).onchange = sparaInstallningar;
+for (const id of ["sallskap", "franvaro", "mote", "personlighet", "natt"]) $(id).onchange = sparaInstallningar;
 
 const froFalt = $<HTMLInputElement>("frotNasta");
 froFalt.onfocus = () => (rorFro = true);
@@ -370,7 +370,6 @@ function rita() {
   if (document.activeElement?.tagName !== "SELECT") {
     $<HTMLSelectElement>("sallskap").value = inst.sallskap;
     $<HTMLSelectElement>("franvaro").value = String(inst.franvaro);
-    $<HTMLSelectElement>("sprak").value = inst.sprak;
     $<HTMLSelectElement>("mote").value = inst.mote;
     // Nattens längder (data/natten.json).
     const natt = $<HTMLSelectElement>("natt");

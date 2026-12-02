@@ -25,7 +25,7 @@ func TestRadernaFranDjupet(t *testing.T) {
 		}
 	}
 	// Ingen rad säger vad som finns längst ner.
-	for _, sprak := range []string{"sv", "en"} {
+	for _, sprak := range sprakkoder {
 		s := provdata(t, sprak).Stamningen
 		for _, r := range append(append([]Stamningstext{}, s.Intro...), s.Djupet...) {
 			if l := strings.ToLower(r.Text); strings.Contains(l, "orm") || strings.Contains(l, "snake") || strings.Contains(l, "serpent") {

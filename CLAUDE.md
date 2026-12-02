@@ -26,8 +26,9 @@ man startar, provar och bygger.
   Namnen i koden är svenska i både Go och TypeScript, utan å, ä och ö
   (`Plats`, `anslut`, `platsnyckel`). Standardbibliotekets namn står kvar
   som de är.
-- Spelet finns också på engelska. En ny eller ändrad text ska in både i
-  `data/` och i `data/en/`. Ett test kräver att allt är översatt.
+- Spelet är bara på svenska (användaren 2026-12-02,
+  [docs/bara-svenska.md](docs/bara-svenska.md)). Grunden kan fler språk,
+  men spelet har inga översättningar.
 - Bygg i steg. Skriv en plan för varje steg i `docs/` och vänta på att
   användaren godkänner den. Bygg sedan, gör en commit och stanna, så att
   användaren kan prova innan nästa steg.
@@ -37,7 +38,7 @@ man startar, provar och bygger.
   testerna, kontrollen av datafilerna, tsc, Vite-bygget och
   textkontrollen, och kontrollerar att grunden inte vet något om spelet.
   Kör också robotarna (`verktyg/provspelare.mjs`) och webbläsarprovet
-  (`verktyg/webbprov.mjs`, på båda språken) efter en ändring i texterna,
+  (`verktyg/webbprov.mjs`) efter en ändring i texterna,
   på sidorna eller i grunden. Mötesprovet (`verktyg/motesprov.mjs`) tar
   en minut och körs efter en ändring i mötet, gåvorna eller krönikan.
   Provet av samma frö (`verktyg/froprov.mjs`) tar en kvart och körs
@@ -423,10 +424,10 @@ senare steg fylls i när stegen byggs.
   bilden genom `grund.Bildbar`. Nytt i spelets tillstånd ska med i bilden.
 - **reläerna**: de publika Nostr-reläerna som skalet och spelarna hittar
   varandra genom, i `data/natet.json`. De ser aldrig spelet.
-- **språket**: svenska eller engelska, för hela kvällen. Översättningarna
-  ligger i `data/en/` med bara texterna.
+- **språket**: svenska. Engelskan togs bort 2026-12-02; grunden kan
+  fler språk om det kommer tillbaka.
 - **sidornas texter**: spelarsidans och värdsidans egna texter i
-  `data/spelarsidan.json` och `data/vardsidan.json`, och i `data/en/`. En
+  `data/spelarsidan.json` och `data/vardsidan.json`. En
   text med `{n}` har en egen text med `_en` efter nyckeln när den blir fel
   med talet 1, och sidorna och Go tar den då.
 

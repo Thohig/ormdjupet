@@ -29,7 +29,6 @@ func main() {
 	nattFlagga := flag.Float64("natt", -1, "nattens längd i minuter, som 2 för att prova dånet och gryningen (0 för ingen gräns); gäller också -simulera")
 	minst := flag.Int("min", 2, "så många som behövs för att båda ska vara redo, AI-kamraten inräknad (1 för att prova ensam)")
 	ai := flag.Int("ai", 0, "så många AI-vandrare den här gången: 0, 1, eller 2 för två AI-vandrare (och med -simulera, vandringar); annars gäller Sällskap på värdsidan")
-	sprak := flag.String("sprak", standard.Sprak, "språket: sv eller en")
 	instFil := flag.String("installningar", grund.Installningsfil("Ormdjupet"), "fil där spelledarens inställningar sparas (tom för att inte spara)")
 	kontrollera := flag.Bool("kontrollera", false, "kontrollera datafilerna och avsluta")
 	oppna := flag.Bool("oppna", false, "öppna värdsidan i webbläsaren när servern har startat")
@@ -52,8 +51,6 @@ func main() {
 		switch f.Name {
 		case "ai":
 			inst.Sallskap = sallskapMedAI(*ai)
-		case "sprak":
-			inst.Sprak = *sprak
 		}
 	})
 	inst = inst.normalisera()
@@ -64,16 +61,6 @@ func main() {
 	}
 	if *kontrollera {
 		fmt.Println("Datafilerna är i ordning:", kalla)
-		for _, s := range sprakkoder[1:] {
-			if _, _, err := lasData(*mapp, s); err != nil {
-				log.Fatalf("översättningen till %s: %v", s, err)
-			}
-			status, err := oversattningsstatus(*mapp, s)
-			if err != nil {
-				log.Fatal(err)
-			}
-			fmt.Print(status)
-		}
 		return
 	}
 

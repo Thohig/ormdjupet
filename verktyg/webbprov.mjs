@@ -53,7 +53,9 @@ import { kontrollera } from "./textkontroll.mjs";
 
 const rot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mapp = path.resolve(process.argv[2] || "webbprov");
-const sprak = process.argv[3] === "en" ? "en" : "sv";
+// Spelet är bara på svenska (docs/bara-svenska.md); det tredje
+// argumentet, sv, står kvar så att adressen är det fjärde.
+const sprak = "sv";
 const adress = (process.argv[4] || "").replace(/\/$/, "");
 const sidmapp = path.join(mapp, "sida");
 
@@ -88,13 +90,8 @@ const observera = (vem, s) => {
 };
 const vanta = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Texterna på provets språk, för att känna igen dem på sidan.
-const lasTexter = (fil, falt) => {
-  const sv = JSON.parse(fs.readFileSync(path.join(rot, "data", fil), "utf8"))[falt];
-  if (sprak === "sv") return sv;
-  const en = JSON.parse(fs.readFileSync(path.join(rot, "data", "en", fil), "utf8"))[falt];
-  return { ...sv, ...en };
-};
+// Texterna, för att känna igen dem på sidan.
+const lasTexter = (fil, falt) => JSON.parse(fs.readFileSync(path.join(rot, "data", fil), "utf8"))[falt];
 const spelartext = lasTexter("spelarsidan.json", "spelarsidan");
 
 // Sidan byggs och lämnas ut av en liten server här, som Pages gör, om
@@ -321,10 +318,6 @@ await dator.page.goto(bas + "/");
 const tillSkalet = await vantaPa("skalet", () => dator.page.mainFrame(), () => location.pathname.endsWith("skal.html"));
 if (!tillSkalet) stang(1);
 await vantaPa("värdsidan i skalet", () => ramen(dator), () => !!document.getElementById("adresser")?.textContent.includes("#rum="));
-if (sprak === "en") {
-  await ramen(dator).selectOption("#sprak", "en");
-  await vantaPa("värdsidan på engelska", () => ramen(dator), () => document.documentElement.lang === "en");
-}
 const lank = await ramen(dator).evaluate(() => document.getElementById("adresser").textContent.trim());
 if (!/#rum=[a-z0-9]{20}&nyckel=[a-z0-9]{20}$/.test(lank)) fynna("spelledaren", `länken ser fel ut: ${lank}`);
 await granska(dator, ramen(dator), "värdsidan");

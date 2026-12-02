@@ -62,15 +62,13 @@ if (ut.length !== 1 || ut[0] !== "Agnes Askhand kom in.") {
   misslyckade++;
 }
 
-// Varje text med {n} prövas med n = 1 på båda språken. En text som då får
+// Varje text med {n} prövas med n = 1. En text som då får
 // plural behöver en egen text med _en efter nyckeln, som sidorna och Go
 // tar när {n} är 1 (docs/losa-tradar-2.md).
 const rot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 for (const [sprak, fil, falt] of [
   ["sv", "data/spelarsidan.json", "spelarsidan"],
-  ["en", "data/en/spelarsidan.json", "spelarsidan"],
   ["sv", "data/vardsidan.json", "vardsidan"],
-  ["en", "data/en/vardsidan.json", "vardsidan"],
 ]) {
   const texter = JSON.parse(fs.readFileSync(path.join(rot, fil), "utf8"))[falt];
   for (const [key, text] of Object.entries(texter)) {

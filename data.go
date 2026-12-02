@@ -1,12 +1,12 @@
 package main
 
-// Ormdjupets datafiler i data/, med översättningarna i data/en/ (grund/sprak.go).
+// Ormdjupets datafiler i data/. Spelet är bara på svenska; grunden kan
+// fler språk (grund/sprak.go) om det kommer tillbaka.
 // De är inbyggda i programmet och kan också läsas från en mapp med -data,
 // så att en ändring syns utan att bygga om.
 
 import (
 	"embed"
-	"fmt"
 	"io/fs"
 	"strings"
 	"time"
@@ -22,7 +22,7 @@ const langstaNamn = 16
 var inbyggdData embed.FS
 
 // sprakkoder är språken Ormdjupet kan visas på, med grundspråket först.
-var sprakkoder = []string{grund.Grundsprak, "en"}
+var sprakkoder = []string{grund.Grundsprak}
 
 // sprakEllerSvenska ger sprak om Ormdjupet kan visas på det, annars svenska.
 func sprakEllerSvenska(sprak string) string {
@@ -354,30 +354,4 @@ func fyll(s string, vars ...string) string {
 		s = strings.ReplaceAll(s, "{"+vars[i]+"}", vars[i+1])
 	}
 	return s
-}
-
-// oversattningsstatus skriver hur mycket av varje datafil som är översatt
-// till sprak, för -kontrollera.
-func oversattningsstatus(mapp, sprak string) (string, error) {
-	kalla := datakalla(mapp)
-	var b strings.Builder
-	texter, klara := 0, 0
-	for _, namn := range datafiler {
-		orig, _, err := kalla.LasFil(namn)
-		if err != nil {
-			return "", err
-		}
-		tr, _, err := kalla.LasOversattning(sprak, namn)
-		if err != nil {
-			return "", err
-		}
-		rp, err := grund.JamforOversattning(orig, tr, oversattning)
-		if err != nil {
-			return "", fmt.Errorf("%s/%s: %w", sprak, namn, err)
-		}
-		texter += rp.Texter
-		klara += rp.Klara
-		fmt.Fprintf(&b, "  %-18s %4d av %4d\n", namn, rp.Klara, rp.Texter)
-	}
-	return fmt.Sprintf("%s: %d av %d texter är översatta.\n%s", sprak, klara, texter, b.String()), nil
 }

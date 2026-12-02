@@ -317,7 +317,6 @@ servern och med länken ([docs/sallskapet.md](docs/sallskapet.md)).
   inräknad; `-min 1` låter en människa gå ner ensam
 - `-ai 0` så många AI-vandrare den här gången: `0`, `1` eller `2`, som
   Två människor, Med AI-kamraten och Två AI-vandrare under Sällskap
-- `-sprak sv` språket: `sv` eller `en`
 - `-installningar fil` var spelledarens inställningar sparas (standard
   `~/Library/Application Support/Ormdjupet/installningar.json`, tom för att
   inte spara)
@@ -442,7 +441,7 @@ verktyg/kontroll.sh
 Kör formateringen, go vet, testerna med race-detektorn, att grunden inte
 vet något om spelet, att Ormdjupet är fristående, datafilerna, tsc och
 Vite-bygget, textkontrollen och att alla textnycklar finns. Textkontrollen
-prövar också varje text med `{n}` med n = 1 på båda språken, så att det
+prövar också varje text med `{n}` med n = 1, så att det
 aldrig står ”1 rutor”. Kör det innan varje commit.
 
 ### Provspela med robotar
@@ -472,7 +471,7 @@ node verktyg/provspelare.mjs 8096 Alva 25 provlogg.txt & node verktyg/provspelar
 ```
 
 `grep -E 'MISSTÄNKT|FEL|RESULTAT' provlogg.txt` visar vad de hittade.
-Med `-sprak en` provar de de engelska texterna, och med `-ai 1` räcker en
+Med `-ai 1` räcker en
 robot; då går AI-kamraten upp när den själv vill.
 
 ### Webbläsarprovet
@@ -529,7 +528,7 @@ Ett Nostr-relä som inte svarar står på en rad som börjar med `OBS`; det
 räknas inte som ett fynd, men reläet bör bytas ut i `data/natet.json`.
 Provet tar en bild av varje fas i båda webbläsarna och skriver allt till
 `rapport.txt` i mappen (`webbprov/` om ingen anges; den checkas inte in).
-Med `en` spelas det på engelska. Med en adress efter språket provas sidan
+Med en adress efter `sv` provas sidan
 där i stället, till exempel på Pages:
 
 ```bash
@@ -568,8 +567,7 @@ Det provar att båda får det stora kortet vid mötet, att föremålet, guldet
 och en fackla kommer fram, att viskningen kommer, och att krönikan säger att de möttes, vad som gavs och, när de
 inte möttes, hur nära de var, på en dator och en telefon. Det letar
 också efter fel i konsolen och trasiga texter, som webbläsarprovet.
-Bilderna och `rapport.txt` hamnar i mappen, och med `en` provas de
-engelska texterna. Det tar ungefär en minut.
+Bilderna och `rapport.txt` hamnar i mappen. Det tar ungefär en minut.
 
 ### Provet av samma frö
 
@@ -589,11 +587,9 @@ och mötesläget Ofta, så det tar några minuter per frö. Kör det efter en
 
 ## Ändra innehåll
 
-Allt innehåll ligger i `data/`, och översättningen i `data/en/` med samma
-filnamn och bara texterna. Det som inte är översatt visas på svenska.
-Programmet vägrar starta om en fil har ett felstavat fält, ett värde
-utanför det tillåtna eller en översättning med en platshållare som den
-svenska texten saknar.
+Allt innehåll ligger i `data/`, och spelet är bara på svenska
+(`docs/bara-svenska.md`). Programmet vägrar starta om en fil har ett
+felstavat fält eller ett värde utanför det tillåtna.
 
 En text med `{n}` som blir fel när talet är 1 får en egen text med `_en`
 efter nyckeln, som `kronika_langst_en` (”Kom en ruta från ingången …”).

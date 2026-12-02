@@ -81,3 +81,14 @@ mobilversionen i var sin commit, och varningen går att stänga.
 2. Steg 1 först, och sedan engelskan och mobilversionen i var sin
    commit?
 3. Ska varningen gå att stänga, som ovan, eller stå kvar hela tiden?
+
+## Hur det blev: engelskan
+
+Byggt 2026-12-02. `data/en/` är borttagen, `sprakkoder` har bara svenska,
+och en sparad inställning med `en` blir svenska (`TestVardsidan`).
+Flaggan `-sprak`, språkvalet på värdsidan, testerna som krävde
+översättning och engelskan i webbläsarprovet, mötesprovet och
+textkontrollen är borta. Webbläsarprovet tar fortfarande `sv` som andra
+argument, så att en adress kan stå efter. Grundens stöd för språk står
+kvar. Kontrollen, robotarna (21 sekunder) och webbläsarprovet (4
+minuter) går igenom.

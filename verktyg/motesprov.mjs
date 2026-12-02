@@ -28,7 +28,7 @@ import { kontrollera } from "./textkontroll.mjs";
 
 const rot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mapp = path.resolve(process.argv[2] || "motesprov");
-const sprak = process.argv[3] === "en" ? "en" : "sv";
+const sprak = "sv"; // spelet är bara på svenska (docs/bara-svenska.md)
 
 let playwright;
 try {
@@ -54,10 +54,8 @@ const fynna = (vem, s) => {
 };
 const vanta = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Texterna på provets språk, för att känna igen dem på sidan.
-const sv = JSON.parse(fs.readFileSync(path.join(rot, "data", "spelarsidan.json"), "utf8")).spelarsidan;
-const en = sprak === "en" ? JSON.parse(fs.readFileSync(path.join(rot, "data", "en", "spelarsidan.json"), "utf8")).spelarsidan : {};
-const text = { ...sv, ...en };
+// Texterna, för att känna igen dem på sidan.
+const text = JSON.parse(fs.readFileSync(path.join(rot, "data", "spelarsidan.json"), "utf8")).spelarsidan;
 // fast är den längsta biten av texten utan {namn}, för att känna igen en
 // text med namn eller tal i.
 const fast = (nyckel) => text[nyckel].split(/\{[a-z]+\}/).sort((a, b) => b.length - a.length)[0].trim();
@@ -95,7 +93,7 @@ async function starta(sort) {
   const port = await ledigPort();
   const inst = path.join(mapp, `installningar-${sort}.json`);
   fs.writeFileSync(inst, JSON.stringify({ sallskap: "tva", franvaro: 0, sprak, mote: "ibland", personlighet: "slump" }));
-  const s = spawn(program, ["-provmote", sort, "-sprak", sprak, "-addr", `127.0.0.1:${port}`, "-installningar", inst], { cwd: rot });
+  const s = spawn(program, ["-provmote", sort, "-addr", `127.0.0.1:${port}`, "-installningar", inst], { cwd: rot });
   servrar.push(s);
   const logg = fs.createWriteStream(path.join(mapp, `server-${sort}.txt`));
   s.stdout.pipe(logg);
