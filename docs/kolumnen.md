@@ -15,10 +15,15 @@ Samma dag svarade användaren på frågorna i förslaget:
   expanderas.
 - Telefonen får jag bestämma själv.
 
-Användaren godkände förslaget samma dag. Steg 1–3 är byggda, och den
-första omgången av steg 4, finputsen, kom ur ett provspel samma dag
-(Hur det blev i steg 4). Resten av steg 4 väntar på att användaren har
-provat.
+Användaren godkände förslaget samma dag. Steg 1–3 är byggda. Steg 4,
+finputsen, har två omgångar: den första kom ur ett provspel och den andra
+ur det användaren bad om när hen provade, båda samma dag (Hur det blev i
+steg 4). Mer finputs kommer när användaren har provat igen.
+
+Förslaget längre ner står som det godkändes. Det som har ändrats sedan
+står i Hur det blev, nyast först; framför allt är säcken nu en säck utan
+text och knappar som minimeras av ett dubbelklick i stället för att bli
+större, guldet ligger i högar och journalen börjar uppe till vänster.
 
 ## Hur det blev i steg 4, andra omgången
 

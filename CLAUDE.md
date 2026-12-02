@@ -328,7 +328,7 @@ senare steg fylls i när stegen byggs.
 - **spelfönstret** och **kolumnen** (`klient/index.html`, `stil.css`,
   `docs/kolumnen.md`): på en bred skärm är spelfönstret kartan med
   toppen, botten, korten och kistan, och kolumnen till höger, svart, har
-  minikartan, dockan, ryggsäcken och **ikonerna** (`klient/src/ikoner.ts`),
+  minikartan, ryggsäcken, dockan och **ikonerna** (`klient/src/ikoner.ts`),
   ritade knappar som står kvar och är grå när de inte går att använda. På
   en smal skärm finns ingen kolumn, och ikonerna står i en rad i botten.
 - **fönstren** (`klient/src/grund/fonster.ts`): kartan, dockan,
@@ -510,5 +510,5 @@ Spelarna ser ordet "spelledare" i spelets texter, aldrig "värdsidan".
 - [docs/kolumnen.md](docs/kolumnen.md): förslaget om en kolumn till
   höger med minikartan, dockan, ryggsäcken och ritade ikoner, journalen,
   och fönster som kan dras ut, minimeras och expanderas. Steg 1–3 och
-  den första omgången av steg 4 är byggda; resten av finputsen väntar på
-  att användaren har provat.
+  två omgångar av steg 4 (finputsen) är byggda, med säcken som en säck
+  och guldets högar; mer finputs kommer när användaren har provat igen.

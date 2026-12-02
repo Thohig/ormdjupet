@@ -119,14 +119,17 @@ den som fortfarande är nere blir kvar i djupet: hen är inte död, men det
 hen bär räknas inte.
 
 På en bred skärm står kartan i spelfönstret till vänster och en kolumn
-till höger med kartan, dockan, ryggsäcken och ikonerna för allt man gör,
-och journalen med det som har hänt nere till vänster
+till höger med kartan, ryggsäcken, dockan och ikonerna för allt man gör,
+och journalen med det som har hänt uppe till vänster
 ([docs/kolumnen.md](docs/kolumnen.md)). Varje sådant fönster dras i sitt
 huvud dit man vill ha det, i kolumnen, i listen under spelfönstret eller
-fritt, minimeras med − och blir större med ett dubbelklick (ryggsäcken
-också med ett dubbelklick i säcken). Kanterna mellan spelfönstret,
-kolumnen och listen dras för att ändra storlekarna. Allt sparas i
-webbläsaren, och ikonen Ställ tillbaka ställer tillbaka det. På
+fritt, minimeras med − och blir större med ett dubbelklick. Ryggsäcken är
+en säck utan text och knappar: man drar den i halsen, och ett dubbelklick
+knyter ihop den till en liten säck som kan flyttas för sig, och ett till
+öppnar den. Kanterna mellan spelfönstret, kolumnen och listen dras för
+att ändra storlekarna; utan list har spelfönstrets nederkant ett grepp
+att dra listen upp med. Allt sparas i webbläsaren, och ikonen Ställ
+tillbaka ställer tillbaka det. På
 telefonen står ikonerna i en rad i botten, och ryggsäcken, dockan och
 journalen (J) glider upp som ark, större när man drar uppåt och stängda
 när man drar neråt.
@@ -203,9 +206,14 @@ visar det när man står bredvid; ett tryck tar det, eller Ta allt. I, eller
 knappen Ryggsäck, öppnar ryggsäcken med det man bär. På datorn ligger
 föremålen där man lade dem och flyttas genom att dras, och det man drar
 ut ur säcken släpps på golvet, där den andra kan hitta det; på telefonen
-är säcken en lista med Släpp. Ett tryck visar föremålets kort. Föremålen,
-facklorna och guldet väger, och den som bär mer än gränsen går
-långsammare.
+är säcken en lista med Släpp. Ett tryck visar föremålets kort. Facklorna
+ligger i säcken som små facklor: en som dras ut läggs på golvet, och en
+som dras till dockan tänds. Guldet ligger i högar av mynt; håller man
+musen över en hög står hur mycket den är, skift och dra delar den, en hög
+som släpps på en annan slås ihop med den, och en som dras till Ge till
+ges bort. Föremålen, facklorna och guldet väger. Tyngden står när man
+håller musen över säcken, och den som bär mer än gränsen går långsammare;
+journalen säger när det händer.
 
 P, eller knappen Docka, visar det du har på dig: figuren och platserna
 runt den. Dra ett föremål från ryggsäcken till dockan, eller dubbelklicka
@@ -489,8 +497,9 @@ hjärtana och guldet syns och ett slag med G mot en varelse som syns (en
 observation när ingen gör det, som oftast vid ingången), minikartan,
 att öppna pergamentet med K och ett tryck på minikartan, sätta en nål med
 ett högerklick och stänga det med K och krysset, att öppna ryggsäcken med I
-och dockan med P och knapparna och stänga dem, att dra ut ryggsäcken ur
-kolumnen, göra den större och mindre med ett dubbelklick, minimera
+och dockan med P och knapparna och stänga dem, att säcken syns i
+kolumnen utan att den rullas, att dra ut ryggsäcken ur kolumnen, knyta
+ihop den till en liten säck med ett dubbelklick och öppna den igen, minimera
 journalen, att det står kvar efter en omladdning och att Ställ tillbaka
 ställer tillbaka det, journalen som ett ark på telefonen, att rista ett tecken med
 R och med knappen, att ett spelkort vänds upp när telefonen tar en fackla
