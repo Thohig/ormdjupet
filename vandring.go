@@ -81,6 +81,9 @@ type vandrare struct {
 	// Nertrappor trapporna ner hen har sett (nivaer.go).
 	Djupast    int      `json:"djupast,omitempty"`
 	Nertrappor [][2]int `json:"nertrappor,omitempty"`
+	// På en nivå längre ner är NivaStart trappan hen kom ner för, som
+	// avståndet räknas från (nivaer.go).
+	NivaStart *[2]int `json:"nivaStart,omitempty"`
 	// Det simuleringen räknar: hur långt från ingången vandraren kom som
 	// längst, hur många facklor hen tog, och om hen har gått i mörker.
 	LangstBort int  `json:"langstBort,omitempty"`
@@ -582,7 +585,11 @@ func (w *vandring) flytta(v *vandrare, x, y, takt int) {
 	v.X, v.Y = x, y
 	v.Steg = takt
 	v.laggVag(takt)
-	v.LangstBort = max(v.LangstBort, avstand([2]int{x, y}, v.Ingang))
+	fran := v.Ingang
+	if v.NivaStart != nil {
+		fran = *v.NivaStart
+	}
+	v.LangstBort = max(v.LangstBort, avstand([2]int{x, y}, fran))
 	if len(v.vag) > 0 && v.vag[0] == [2]int{x, y} {
 		v.vag = v.vag[1:]
 	}

@@ -110,6 +110,12 @@ func (w *vandring) bytNiva(v *vandrare, steg, takt int) {
 		// Trappan upp är vägen hem på den nya nivån.
 		v.Uppgangar = append(v.Uppgangar, p)
 	}
+	// Avståndet räknas från ingången överst, och längre ner från trappan
+	// man kom in genom.
+	v.NivaStart = nil
+	if w.djup.nivaFor(p[1]) > 0 {
+		v.NivaStart = &p
+	}
 	if n := w.djup.nivaFor(p[1]); n > v.Djupast {
 		v.Djupast = n
 	}

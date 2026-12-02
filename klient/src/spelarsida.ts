@@ -767,7 +767,6 @@ function prickar(rot: HTMLElement, platser: PlatsVy[], du: number, fylld: (p: Pl
       const pers = s?.personligheter?.find((q) => q.id === String(p.nr));
       if (pers) marken.push(pers.namn);
       if (p.ai) marken.push(t("ai"));
-      if (p.spelledare) marken.push(t("spelledare"));
       if (!p.ansluten) marken.push(t("borta"));
       if (fylld(p) && vy?.fas === "lobby") marken.push(t("ar_redo"));
       if (marken.length) text.append(el("div", "marken", marken.join(" · ")));

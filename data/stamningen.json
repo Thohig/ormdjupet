@@ -4,15 +4,15 @@
     "intro": [
       {
         "id": "gruvfolket",
-        "text": "Gruvfolket slutade gräva här för länge sedan.\nDe sa att gångarna inte låg kvar där de lämnat dem,\noch att det som höll dem vakna inte var mörkret,\nutan det som väntade i det.\nI natt går två ner. Ta med facklor."
+        "text": "Gruvfolket slutade gräva här för länge sedan.\nDe sa att gångarna inte låg kvar där de lämnat dem,\noch att det som höll dem vakna inte var mörkret,\nutan det som väntade i det.\nI natt går en ner. Ta med facklor."
       },
       {
         "id": "varmen",
-        "text": "Stenen här nere är varm, fast ingen eld har brunnit på hundra år.\nDen som lägger handen mot väggen känner det:\nett långsamt slag, långt borta.\nI natt går två ner, var och en genom sin trappa."
+        "text": "Stenen här nere är varm, fast ingen eld har brunnit på hundra år.\nDen som lägger handen mot väggen känner det:\nett långsamt slag, långt borta.\nI natt går en ner, genom den gamla trappan."
       },
       {
         "id": "kartorna",
-        "text": "Ingen karta över djupet stämmer två gånger.\nDe som ritade dem skrev samma sak i kanten:\ngå inte längre ner än facklan räcker.\nI natt går två ner. De har var sin fackla."
+        "text": "Ingen karta över djupet stämmer två gånger.\nDe som ritade dem skrev samma sak i kanten:\ngå inte längre ner än facklan räcker.\nI natt går en ner, med en fackla."
       }
     ],
     "djupet": [

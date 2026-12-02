@@ -111,6 +111,11 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 				kv.Vag = append(kv.Vag, [2]int{s[0], s[1]})
 			}
 		}
+		// På en nivå längre ner börjar kartan vid trappan man kom ner för,
+		// inte vid ingången överst.
+		if w.djup.nivaFor(v.Ingang[1]) != niva && len(kv.Vag) > 0 {
+			kv.Ingang = kv.Vag[0]
+		}
 		kv.Hojd = l.hojdpunkter(v)
 		switch {
 		case v.Dod:
