@@ -221,6 +221,7 @@ type nattvy struct {
 	Danat   int     `json:"danat,omitempty"`   // takten då djupet dånade
 	SkakaMs int     `json:"skakaMs,omitempty"` // hur länge kameran skakar
 	Schakt  *[2]int `json:"schakt,omitempty"`  // ljusschaktet
+	Vaknat  bool    `json:"vaknat,omitempty"`  // djupet har vaknat, för ljudet (docs/ljudet.md)
 }
 
 // nattvy ger nattens vy, eller nil utan natt.
@@ -229,7 +230,7 @@ func (l *lobby) nattvy(takt int) *nattvy {
 	if n == nil {
 		return nil
 	}
-	return &nattvy{Kvar: 1 - n.del(takt), Danat: n.Danat, SkakaMs: int(l.data.Natten.SkakaSek * 1000), Schakt: n.Schakt}
+	return &nattvy{Kvar: 1 - n.del(takt), Danat: n.Danat, SkakaMs: int(l.data.Natten.SkakaSek * 1000), Schakt: n.Schakt, Vaknat: l.vand.Vaknat}
 }
 
 // nattRad ger raden under natten med id:t på kvällens språk.

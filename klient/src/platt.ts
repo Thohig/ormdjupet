@@ -34,7 +34,7 @@ export type Uppgangvy = { x: number; y: number; sort: string };
 
 // Nattvy är natten (nattvy i natten.go): hur mycket som är kvar, när
 // djupet dånade, hur länge kameran skakar och ljusschaktet.
-export type Nattvy = { kvar: number; danat?: number; skakaMs?: number; schakt?: [number, number] };
+export type Nattvy = { kvar: number; danat?: number; skakaMs?: number; schakt?: [number, number]; vaknat?: boolean };
 
 // Varelsevy är en varelse man ser (varelsevy i varelser.go).
 export type Varelsevy = {

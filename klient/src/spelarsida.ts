@@ -21,6 +21,7 @@ import { Pergamentet } from "./pergamentet";
 import { type Forsmak, Lobbyscen } from "./lobbyscen";
 import { Ljuden, type Ljudvy } from "./ljuden";
 import { Vandrarljud } from "./vandrarljud";
+import { Badden } from "./badden";
 import { bild } from "./kortbilder";
 import { Spelkort, type Kortvy } from "./spelkort";
 import { Kronikan, type Kronika } from "./kronikan";
@@ -171,6 +172,7 @@ if (harWebGL()) {
 const pergamentet = new Pergamentet($("pergamentet"), $<HTMLCanvasElement>("pergamentCanvas"), $("stangPergamentet"), $("nalval"), (o) => onska(o));
 const ljuden = new Ljuden();
 const vandrarljud = new Vandrarljud(ljuden);
+const badden = new Badden(ljuden);
 // Glimtarna i trappans topp hörs med samma ljud (lobbyglimtar.ts).
 if (lobbyscen) lobbyscen.ljud = (sort, styrka) => ljuden.glimt(sort, styrka);
 const spelkort = new Spelkort($("spelkort"), $("storkort"));
@@ -954,6 +956,7 @@ function rita() {
   $("vandringen").hidden = !iVandring;
   document.body.classList.toggle("nere", iVandring);
   if (!iVandring) {
+    badden.tyst();
     karta.stanna();
     pergamentet.stang();
     ryggsacken.stang();
@@ -1011,6 +1014,12 @@ function ritaVandringen(v: Vy, s: Spelvy) {
     jag, nere, fackla: s.fackla ?? 0, natt: s.natt,
     ruta: (x, y) => minne.ruta(x, y), tema: (x, y) => minne.tema(x, y),
   });
+  if (jag && nere) {
+    badden.uppdatera({
+      nere, niva: s.niva ?? 1, fackla: s.fackla ?? 0, danat: !!s.natt?.danat, vaknat: !!s.natt?.vaknat,
+      tema: minne.plats(jag.x, jag.y) === "hjartat" ? "hjartat" : minne.tema(jag.x, jag.y),
+    });
+  } else badden.tyst();
   namnge($("oppnaSacken"), t("ryggsacken_knapp"));
   namnge($("oppnaDockan"), t("dockan_knapp"));
   namnge($("oppnaPergamentet"), t("pergamentet_knapp"));
@@ -1107,6 +1116,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   narmasteFackla: (x: number, y: number) => karta3d?.narmasteFackla(x, y) ?? null,
   provaSkugga: () => karta3d?.provaSkugga() ?? false,
   ljuden: () => ljuden.spelat.slice(),
+  badden: () => badden.spelar,
 };
 
 laddaTexter("spelarsidan").then(() => {

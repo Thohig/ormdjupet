@@ -83,6 +83,16 @@ export class Minne {
     return this.chunkar.get(Math.floor(x / n) + "," + Math.floor(y / n))?.tema ?? "";
   }
 
+  // plats ger landmärket rutan ligger i, eller "" (platser.go).
+  plats(x: number, y: number): string {
+    const n = this.n;
+    const cx = Math.floor(x / n), cy = Math.floor(y / n);
+    const p = this.chunkar.get(cx + "," + cy)?.plats;
+    if (!p) return "";
+    const lx = x - cx * n, ly = y - cy * n;
+    return lx >= p.x && ly >= p.y && lx < p.x + p.w && ly < p.y + p.h ? p.id : "";
+  }
+
   ruta(x: number, y: number): string {
     const n = this.n;
     const cx = Math.floor(x / n), cy = Math.floor(y / n);

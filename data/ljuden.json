@@ -280,6 +280,25 @@
         {"typ": "ton", "form": "sine", "hz": 523, "vid": 0.15, "langd": 0.4, "styrka": 0.08, "filter": 2000}
       ]},
 
+      "metall": {"grupp": "stamning", "styrka": 0.7, "pan_slump": 0.8, "delar": [
+        {"typ": "klocka", "hz": 180, "styrka": 0.12},
+        {"typ": "brus", "form": "highpass", "hz": 2000, "langd": 0.05, "styrka": 0.2}
+      ]},
+      "skimmer": {"grupp": "stamning", "styrka": 0.6, "pan_slump": 0.7, "delar": [
+        {"typ": "klocka", "hz": 1568, "styrka": 0.06},
+        {"typ": "klocka", "hz": 2093, "vid": 0.3, "styrka": 0.05},
+        {"typ": "klocka", "hz": 2637, "vid": 0.6, "styrka": 0.04}
+      ]},
+      "puls": {"grupp": "stamning", "styrka": 0.6, "delar": [
+        {"typ": "ton", "form": "sine", "hz": 50, "till": 40, "langd": 0.2, "styrka": 0.5, "filter": 150},
+        {"typ": "ton", "form": "sine", "hz": 46, "till": 38, "vid": 0.28, "langd": 0.2, "styrka": 0.35, "filter": 150}
+      ]},
+      "hjarta_djup": {"grupp": "stamning", "delar": [
+        {"typ": "ton", "form": "sine", "hz": 44, "till": 32, "langd": 0.3, "styrka": 0.8, "filter": 140},
+        {"typ": "brus", "form": "lowpass", "hz": 90, "langd": 0.3, "styrka": 0.4},
+        {"typ": "ton", "form": "sine", "hz": 40, "till": 30, "vid": 0.32, "langd": 0.3, "styrka": 0.6, "filter": 140}
+      ]},
+
       "prov_musik": {"grupp": "musik", "delar": [
         {"typ": "klocka", "hz": 392, "styrka": 0.6}
       ]},
@@ -294,6 +313,21 @@
         {"typ": "brus", "form": "bandpass", "hz": 3000, "langd": 0.12, "styrka": 0.5}
       ]}
     },
+    "_baddar": "Bäddarna är stämningen under ljuden, en per tema och en för hjärtat: dron är tonerna i ett drön (Hz) med vågen vag, genom ett lågpassfilter på filter Hz, och dron_styrka; brus är ett brus utan slut med filtrets form, hz och q, och styrka; puls_sek låter ljudet puls slå så ofta; stunder är ljud som kommer då och då, mellan sek[0] och sek[1] sekunder isär. byt_sek är hur länge bädden tonar över när temat byts. djup gör bädden mörkare längre ner: filtret börjar på filter Hz och blir per_niva gånger lägre för varje nivå, men aldrig under min. fackla sluter ljudet runt vandraren när facklan har mindre än under kvar, ner till filter Hz när den har slocknat. efter_danet är mullret som ligger kvar efter dånet. vaknat är hjärtat som slår långt nere när djupet har vaknat, från sek[0] sekunder isär ner till sek[1].",
+    "baddar": {
+      "salarna": {"dron": [55, 82.5], "vag": "triangle", "filter": 300, "dron_styrka": 0.05, "brus": {"form": "bandpass", "hz": 380, "q": 0.7, "styrka": 0.06}, "stunder": [{"ljud": "vind", "sek": [14, 30]}]},
+      "kryptorna": {"dron": [41.2, 61.7, 82.4], "vag": "sine", "filter": 400, "dron_styrka": 0.07, "brus": {"form": "lowpass", "hz": 200, "q": 0.5, "styrka": 0.03}, "stunder": [{"ljud": "eko", "sek": [25, 50]}]},
+      "gruvan": {"dron": [36.7, 73.4], "vag": "sawtooth", "filter": 180, "dron_styrka": 0.03, "brus": {"form": "lowpass", "hz": 120, "q": 1, "styrka": 0.08}, "stunder": [{"ljud": "metall", "sek": [10, 25]}]},
+      "grottorna": {"dron": [49], "vag": "sine", "filter": 200, "dron_styrka": 0.03, "brus": {"form": "bandpass", "hz": 900, "q": 0.4, "styrka": 0.05}, "stunder": [{"ljud": "dropp", "sek": [3, 9]}]},
+      "svampdjupet": {"dron": [392, 587], "vag": "sine", "filter": 1500, "dron_styrka": 0.012, "brus": {"form": "highpass", "hz": 3000, "q": 0.5, "styrka": 0.015}, "stunder": [{"ljud": "skimmer", "sek": [12, 24]}]},
+      "levande": {"dron": [32.7, 49], "vag": "triangle", "filter": 150, "dron_styrka": 0.06, "brus": {"form": "lowpass", "hz": 300, "q": 1, "styrka": 0.05}, "puls_sek": 1.6, "stunder": [{"ljud": "andas", "sek": [20, 40]}]},
+      "hjartat": {"dron": [], "vag": "sine", "filter": 200, "dron_styrka": 0, "brus": {"form": "lowpass", "hz": 250, "q": 0.5, "styrka": 0.03}, "stunder": [{"ljud": "andas", "sek": [6, 10]}]}
+    },
+    "byt_sek": 3,
+    "djup": {"filter": 6000, "per_niva": 0.8, "min": 600},
+    "fackla": {"under": 0.25, "filter": 500},
+    "efter_danet": {"form": "lowpass", "hz": 70, "q": 0.7, "styrka": 0.06},
+    "vaknat": {"ljud": "hjarta_djup", "sek": [4, 1.2]},
     "kort": {
       "fackla_tagen": "fackla_ta",
       "fackla_hittad": "ta",

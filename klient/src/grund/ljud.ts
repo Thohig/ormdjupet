@@ -280,16 +280,17 @@ export class Ljud {
     o.stop(nar + langd + 0.05);
   }
 
-  // tonslinga spelar toner utan slut, lågt filtrerade, till kanalen: ett
-  // drön. Den ger styrkan att ändra, och en funktion som stänger av den.
-  tonslinga(hz: number[], vag: OscillatorType, till: AudioNode): { styrka: GainNode; stopp: () => void } | null {
+  // tonslinga spelar toner utan slut, lågt filtrerade (filter Hz), till
+  // kanalen: ett drön. Den ger styrkan att ändra, och en funktion som
+  // stänger av den.
+  tonslinga(hz: number[], vag: OscillatorType, till: AudioNode, filter = 500): { styrka: GainNode; stopp: () => void } | null {
     if (!this.ctx) return null;
     const c = this.ctx;
     const g = c.createGain();
     g.gain.value = 0;
     const f = c.createBiquadFilter();
     f.type = "lowpass";
-    f.frequency.value = 500;
+    f.frequency.value = filter;
     f.connect(g).connect(till);
     const osc = hz.map((h) => {
       const o = c.createOscillator();
