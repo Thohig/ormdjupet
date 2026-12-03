@@ -2,6 +2,32 @@
 
 Nyast först.
 
+## 2026-12-03, botten, ljudet och vägarna ner
+
+- **Varelserna hör dig** genom väggarna när du tar ett steg i närheten,
+  och går dit de hörde det. Mjuka stövlar hörs knappt, ringbrynjan långt.
+- **Fyra nya föremål:** **lockpipan** lockar varelserna dit du stod,
+  **rökpulvret** får dem som jagar dig att tappa spåret, **spaden** gräver
+  igenom en rasad port, och **kompassen** pekar mot den närmaste trappan
+  ner.
+- **Varje nivå har sin karaktär:** salarna och kryptorna överst, sedan
+  gruvan, grottorna och svampdjupet, och längst ner **det levande**, kött
+  och revben och väggar som andas. Längre ner sitter färre facklor på
+  väggarna.
+- **Längst ner sover något.** På nivå 8 ligger **hjärtat**, med en kista
+  med mycket guld och **hjärtstenen**. Öppnar du den vaknar djupet, och
+  vägen hem är trapporna upp genom alla nivåer.
+- **Ner i en klyfta:** vid en klyfta tar N dig ner. Utan krok hoppar du en
+  eller två nivåer och förlorar ett liv; med kroken klättrar du ner, och
+  repet hänger kvar som en väg upp. Pilen hem pekar på vägar upp på den
+  nivå du är på.
+- **Vandringens tal:** guldet, mer värt ju djupare du var, och dubbelt med
+  hjärtstenen. Det står i krönikan och bland de bästa vandringarna.
+- **Dela en vandring:** krönikan kopierar en länk, och den som öppnar den
+  kan gå ner i samma djup.
+- **Minikort i journalen** framför raderna som kom med ett kort, och ett
+  klick visar kortet.
+
 ## 2026-12-03, djupet och tyngden
 
 - **Det du har på dig väger hälften**, och gränsen är 12. En hel

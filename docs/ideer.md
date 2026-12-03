@@ -9,26 +9,9 @@ gällde två spelare är strukna (användaren 2026-12-03); planerna för
 spelet för två står kvar i `docs/` som historia. Samma dag ströks
 händelserna som stänger vägar och ekot och golvet som vrider sig.
 
-## Djupet
+Idéerna som stod här 2026-12-03, hemligheten längst ner, nivåerna med
+egen karaktär, vägarna ner av fler slag, föremålen som ändrar hur man
+spelar, minikorten i journalen och talet och länken, är byggda samma dag
+([botten.md](botten.md)).
 
-- **En hemlighet längst ner** ([forslag.md](forslag.md)), som djupets
-  egen. Det är något stort som lever längst ner, kanske ett monster, och
-  stämningen antyder det redan ([stamningen.md](stamningen.md)). Med
-  nivåerna finns nu ett längst ner: den sista nivån (`max` i
-  `data/djupet.json`).
-- **Nivåer med egen karaktär**: nu blir de bara som längre bort. Den
-  översta kunde alltid vara salarna, och de nedersta "det som lever", som
-  förslaget sa: kött, revben och väggar som andas.
-- **Vägar ner av fler slag**: ett schakt man hoppar ner i, utan väg
-  tillbaka, eller en spricka man klättrar ner i med kroken.
-
-## Innehållet
-
-- **Föremål som ändrar hur man spelar**, som trollstaven: med en
-  vandrare utan klass ([en-vandrare.md](en-vandrare.md)) är det föremålen
-  som skiljer vandringarna åt. Dyrkarna kunde göra en snabbare på
-  gallren, och mjuka skor tystare.
-- **Minikort framför loggens rader** under vandringen
-  ([spelkorten.md](spelkorten.md), fråga 5).
-- **Ett tal för vandringen**, som djupet gånger guldet, och de bästa
-  vandringarna delade med en länk.
+Inga idéer väntar just nu.

@@ -675,6 +675,8 @@ $("delaVandring").onclick = () => {
     () => skriv($("delaText"), lank),
   );
 };
+// En länk som öppnas i samma flik ändrar bara adressen efter #.
+addEventListener("hashchange", () => rita());
 // Gå ner i samma djup som den delade vandringen: fröet först.
 $("deladNer").onclick = () => {
   const d = lasDelad();

@@ -36,3 +36,17 @@ som går efter vägen), och färre varelser med vilan vid trappan.
    långt från gränsen, så det väntar på fler provspel. Sedan steg 1 i
    [djupet-och-tyngden.md](djupet-och-tyngden.md) väger det man har på
    sig hälften, och gränsen är 12.
+4. **Hjärtat har inget som sover där** ([botten.md](botten.md), steg 4):
+   landmärket säger det med kött och revben, och djupet vaknar när man
+   öppnar kistan, men ingen varelse vaknar. En egen varelse vid hjärtat,
+   som bara rör sig när djupet har vaknat, vore nästa steg.
+5. **Repet är inte sett i webbläsaren.** Hoppet ner i en klyfta är provat
+   där, och klättringen med kroken och repet upp är provade i
+   `TestKlyftan`, men repet som syns i chunken har ingen sett.
+6. **Hörseln märks inte i provspelaren** ([botten.md](botten.md), steg 1):
+   den slåss med allt den ser och smyger aldrig. Om varelserna hör för
+   långt eller för kort vet bara den som spelar; `hor` står i
+   `data/varelser.json`.
+7. **De bästa vandringarna ordnas inte efter talet.** Talet står efter
+   raden, men ordningen är som förut: uppe först, sedan nivån och guldet.
+   Ska talet avgöra ordningen bland dem som kom upp?

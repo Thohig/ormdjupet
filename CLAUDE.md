@@ -156,10 +156,20 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   under, och **U** där tar en tillbaka. Längre ner räknas djupet som längre bort
   (`avstand` chunks per nivå), så att varelserna, skatterna och temana
   blir farligare och rikare. Repet och rötterna finns bara överst. Nivån
-  står i toppen, och den **djupaste** står i krönikan.
+  står i toppen, och den **djupaste** står i krönikan. Varje nivå har sina
+  teman (`nivaer.teman`) och färre väggfacklor längre ner
+  (`nivaer.facklor`). Vid en **klyfta** tar N en ner: utan kroken
+  **hoppar** man en eller två nivåer, med kroken **klättrar** man ner och
+  **repet** blir en väg upp (`docs/botten.md`).
+- **botten** och **hjärtat** (`arBotten` i `nivaer.go`,
+  `data/platser.json`, `docs/botten.md`): på den nedersta nivån har varje
+  kvarter landmärket hjärtat, med en kista med **hjärtstenen**. Öppnar man
+  den **vaknar djupet** (`djupetVaknar` i `natten.go`): dånet kommer
+  genast, men inget ljusschakt.
 - **temana** (`teman.go`, `data/djupet.json`, `docs/miljoerna.md`):
   djupets karaktär i ett område, **de gamla salarna**, **kryptorna**,
-  **gruvan**, **de våta grottorna** eller **svampdjupet**. Djupet delas i
+  **gruvan**, **de våta grottorna**, **svampdjupet** eller **det
+  levande**. Djupet delas i
   **trakter**; varje trakt lottar ett tema efter avståndet, och en chunk
   får det från den närmaste. Ingången har alltid salarna. Temat avgör
   sorten, rummens **former**, **dekoren** (`klient/src/dekor.ts`),
@@ -224,7 +234,9 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
 - **varelserna** (`varelser.go`, `data/varelser.json`): läggs ut per
   chunk, fler och farligare längre bort och längre ner, **vaknar** när
   vandraren kommer inom två chunks, **jagar** den de ser och ger upp
-  `koppel` rutor hemifrån. Aldrig i ett ingångsrum.
+  `koppel` rutor hemifrån. Aldrig i ett ingångsrum. En varelse som inte
+  jagar **hör** vandrarens steg inom `hor` rutor gånger ljudet, genom
+  väggarna, och går dit.
 - **striden** (`strid.go`, `data/strid.json`): man **anfaller** genom att
   gå mot en varelse, med ett klick på den eller G (`a:ID`); med
   trollstaven på avstånd. **Liven** är hjärtan; **vilan** ger tillbaka ett i taget, fortare i
@@ -252,7 +264,9 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   **verka** en stund. Ett föremål kan **vända** (efter dånet, djupt nere
   eller efter en stund på sig) och vara **förbannat**: det sitter kvar
   tills man är uppe. **Dyrkarna** öppnar ett galler och **kroken** blir en
-  bro över en klyfta.
+  bro över en klyfta. **Spaden** gräver igenom ett ras, **kompassen**
+  pekar mot trappan ner, och **lockpipan** och **rökpulvret** är drycker
+  som inte dricks: de lockar varelserna eller får dem att tappa spåret.
 - **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång.
@@ -267,7 +281,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   i **huvudet**, **minimerar** och **expanderar** dem, och drar i
   **delarna** för att ändra kolumnens bredd och listens höjd. Allt sparas
   i webbläsaren; **Ställ tillbaka** ställer tillbaka det.
-- **journalen**: allt som har hänt under vandringen, med tiden (J).
+- **journalen**: allt som har hänt under vandringen, med tiden (J). En
+  rad som kom med ett spelkort har kortets minikort framför sig.
 - **minikartan** (`klient/src/minikartan.ts`): det runda fältet i
   kolumnen, med det man har sett runt vandraren, **pilen hem** och
   **bågen**. M döljer och visar den i sitt fönster.
@@ -287,7 +302,10 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   `data/kronikan.json`): det som står över spelarsidan när vandringen är
   slut: **krönikans karta** med vägen på nivån man var på sist,
   **höjdpunkterna** med minikort, den djupaste nivån och hur det slutade.
-  Den byggs en gång och sparas i bilden.
+  Den byggs en gång och sparas i bilden. Den som kom upp får **talet**
+  (guldet, mer värt längre ner och dubbelt med hjärtstenen), och
+  **länken** (`klient/src/delad.ts`) delar vandringen med fröet, så att
+  den som öppnar den kan gå ner i samma djup.
 - **fröet**: talet som avgör vandringen. Samma frö och samma önskemål ger
   samma vandring. Varelserna, striden och natten drar ur **taktslumpen**
   (`taktslump` i `vandring.go`), en egen per takt och varelse.
@@ -439,6 +457,10 @@ kvar som historia.
 - [docs/provspelet-5.md](docs/provspelet-5.md): det femte provspelet, med
   bilden efter en omladdning och djupet nivå för nivå. Fynd 1, 2, 3 och 5
   är rättade, och fynd 4 och 6 byggdes i djupet-och-tyngden.md.
+- [docs/botten.md](docs/botten.md): idéerna som var kvar: varelserna som
+  hör, fyra föremål, nivåernas teman och det levande, hjärtat längst ner,
+  klyftorna som väg ner, talet och länken, och minikorten i journalen.
+  Allt är byggt.
 - [docs/djupet-och-tyngden.md](docs/djupet-och-tyngden.md): varelserna och
   vilan längre ner, de bästa vandringarna, tyngden av det man har på sig,
   och `-niva` och provspelaren för att pröva djupt. Allt är byggt, och

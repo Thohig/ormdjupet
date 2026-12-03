@@ -4,6 +4,7 @@ Användaren bad 2026-12-03 om förslag på idéerna i [ideer.md](ideer.md),
 utom händelserna som stänger vägar och ekot och golvet som vrider sig,
 som ströks. Sedan bad hen om alla, "testa och lös problem själv". Planen
 skrevs och byggdes i samma steg, ett i taget, med en commit för varje.
+Allt är byggt (Hur det blev, nederst).
 
 ## 1. Varelserna hör vandraren
 

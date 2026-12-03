@@ -146,7 +146,7 @@
     "logg_klattrar_ner": "Du fäster {sak} vid kanten och klättrar ner till nivå {niva}. Repet hänger kvar.",
     "logg_klattrar_upp": "Du klättrar uppför repet till nivå {niva}.",
     "logg_klyftan_botten": "Klyftan tar slut i berget. Längre ner kommer du inte.",
-    "logg_trappa_upp_hall": "Trappan upp ligger någonstans {hall}.",
+    "logg_trappa_upp_hall": "Luft kommer ovanifrån någonstans {hall}: där är trappan upp.",
     "ga_ner_klyfta": "Ner i klyftan (N)",
     "kort_hoppar": "Ett fall",
     "kort_hoppar_text": "Du hoppade ner i klyftan, och berget tog emot dig hårt.",
