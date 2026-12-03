@@ -183,3 +183,55 @@ func TestBotten(t *testing.T) {
 		t.Fatal("ljusschaktet öppnades")
 	}
 }
+
+// TestKlyftan: utan kroken hoppar man ner en eller två nivåer och förlorar
+// ett liv, men inte det sista. Med kroken klättrar man ner en nivå, och
+// repet tar en upp igen (docs/botten.md, steg 5).
+func TestKlyftan(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	k.Gor(func() {
+		lugn(l)
+		w := l.vand
+		dj := w.djup
+		v := w.V[0]
+		p := k.Plats(0)
+		start := [2]int{v.X, v.Y}
+		if l.nerIKlyftan(k, p, v, 10) {
+			t.Fatal("ner i en klyfta som inte finns")
+		}
+		satt(dj, [2]int{v.X + 1, v.Y}, rutaKlyfta)
+		v.Liv = 1
+		if !l.nerIKlyftan(k, p, v, 10) {
+			t.Fatal("hoppade inte ner i klyftan")
+		}
+		if n := dj.nivaFor(v.Y); n < 1 || n > 2 || v.Liv != 1 || !dj.Gangbar(v.X, v.Y) {
+			t.Fatalf("efter hoppet: nivå %d, %d liv", n+1, v.Liv)
+		}
+		if h := v.hem(dj); dj.nivaFor(h[1]) != dj.nivaFor(v.Y) {
+			t.Fatal("pilen hem pekar inte på en väg upp på nivån")
+		}
+
+		// Med kroken, från början igen.
+		v.X, v.Y, v.Uppgangar = start[0], start[1], nil
+		v.Liv = 3
+		paFor(l, v, "klatterkrok")
+		if !l.nerIKlyftan(k, p, v, 20) {
+			t.Fatal("klättrade inte ner")
+		}
+		if dj.nivaFor(v.Y) != 1 || v.Liv != 3 || l.data.varde(v, "klattra", 0) > 0 || len(w.Rep) != 1 {
+			t.Fatalf("efter klättringen: nivå %d, %d liv, %d rep", dj.nivaFor(v.Y)+1, v.Liv, len(w.Rep))
+		}
+		if !w.paUppgang(v) || dj.uppgangVid(v.X, v.Y) != uppgangRep {
+			t.Fatal("repet är ingen väg upp")
+		}
+	})
+	onska(t, a, k, "upp")
+	takter(k, 1)
+	gor(k, func() bool {
+		v := l.vand.V[0]
+		if v.Uppe || l.vand.djup.nivaFor(v.Y) != 0 || avstand([2]int{v.X, v.Y}, l.vand.Rep[0].Upp) != 0 {
+			t.Fatalf("repet tog inte upp till kanten: %d,%d uppe %v", v.X, v.Y, v.Uppe)
+		}
+		return true
+	})
+}

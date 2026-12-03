@@ -113,8 +113,8 @@ func TestGaUppPaEnUppgang(t *testing.T) {
 	}
 	takter(k, 2)
 	w := vandrareNr(k, l, 1)
-	if w.hem() != u {
-		t.Fatalf("vägen hem är %v, ska vara uppgången %v (%v)", w.hem(), u, w.Uppgangar)
+	if w.hem(gor(k, func() *Djup { return l.vand.djup })) != u {
+		t.Fatalf("vägen hem är %v, ska vara uppgången %v (%v)", w.hem(gor(k, func() *Djup { return l.vand.djup })), u, w.Uppgangar)
 	}
 	onska(t, b, k, "upp") // bredvid, inte på
 	takter(k, 1)

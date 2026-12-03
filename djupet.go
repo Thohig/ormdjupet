@@ -224,7 +224,10 @@ type Djup struct {
 	handelser *Handelsedata
 	// schakt är ljusschaktet efter dånet, och schaktSken hur långt det
 	// lyser (natten.go).
-	schakt     *[2]int
+	schakt *[2]int
+	// rep är repen man har klättrat ner längs i klyftorna, från rutan nere
+	// till kanten uppe (nivaer.go).
+	rep        map[[2]int][2]int
 	schaktSken int
 }
 

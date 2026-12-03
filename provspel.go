@@ -272,7 +272,7 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 			if w.paUppgang(v) {
 				return "upp"
 			}
-			return gaTill(v.hem())
+			return gaTill(v.hem(w.djup))
 		}
 		if fiende.Jagar >= 0 || nara <= 3 {
 			if v.Anfaller != fiende.ID {

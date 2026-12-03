@@ -50,6 +50,7 @@ type Spelvy = {
   kanOppna?: boolean;
   paUppgang?: boolean; // den egna vandraren står på en väg upp
   paNer?: boolean; // den egna vandraren står på en trappa ner (nivaer.go)
+  vidKlyfta?: boolean; // den egna vandraren står vid en klyfta (nivaer.go)
   niva?: number; // nivån den egna vandraren är på, 1 överst
   nivaBand?: number; // hur många chunkrader isär nivåerna ligger
   natt?: Nattvy; // natten, utan gräns ingen (natten.go)
@@ -857,8 +858,9 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   $<HTMLButtonElement>("gaUpp").disabled = !nere || !paIngangen;
   namnge($("gaUpp"), t("ga_upp"));
   // En trappa ner tar en till nästa nivå (nivaer.go).
-  $<HTMLButtonElement>("gaNerTrappa").disabled = !nere || !s.paNer;
-  namnge($("gaNerTrappa"), t("ga_ner_trappa"));
+  // Vid en klyfta tar N en ner i den (docs/botten.md, steg 5).
+  $<HTMLButtonElement>("gaNerTrappa").disabled = !nere || !(s.paNer || s.vidKlyfta);
+  namnge($("gaNerTrappa"), t(s.vidKlyfta && !s.paNer ? "ga_ner_klyfta" : "ga_ner_trappa"));
   namnge($("tandNy"), t("tand_ny"));
   namnge($("laggFackla"), t("lagg_fackla"));
   namnge($("oppnaSacken"), t("ryggsacken_knapp"));

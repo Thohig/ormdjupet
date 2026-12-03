@@ -65,7 +65,7 @@ func TestNerOchUpp(t *testing.T) {
 	if n := gor(k, func() int { return l.vand.djup.nivaFor(v.Y) }); n != 1 || v.Djupast != 1 {
 		t.Fatalf("vandraren är på nivå %d, djupast %d", n, v.Djupast)
 	}
-	if v.hem() != [2]int{v.X, v.Y} {
+	if v.hem(gor(k, func() *Djup { return l.vand.djup })) != [2]int{v.X, v.Y} {
 		t.Fatal("trappan upp är inte vägen hem")
 	}
 	onska(t, a, k, "upp")

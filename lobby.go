@@ -225,10 +225,13 @@ type spelarvy struct {
 	// PaNer är sant när vandraren står på en trappa ner, Niva nivån hen är
 	// på (1 överst), och NivaBand hur många chunkrader isär nivåerna ligger
 	// (nivaer.go).
-	PaNer    bool    `json:"paNer,omitempty"`
-	Niva     int     `json:"niva,omitempty"`
-	NivaBand int     `json:"nivaBand,omitempty"`
-	Hem      *[2]int `json:"hem,omitempty"` // den närmaste väg upp den egna vandraren känner till
+	PaNer bool `json:"paNer,omitempty"`
+	// VidKlyfta är sant när vandraren står vid en klyfta, där N tar en ner
+	// (docs/botten.md, steg 5).
+	VidKlyfta bool    `json:"vidKlyfta,omitempty"`
+	Niva      int     `json:"niva,omitempty"`
+	NivaBand  int     `json:"nivaBand,omitempty"`
+	Hem       *[2]int `json:"hem,omitempty"` // den närmaste väg upp den egna vandraren känner till
 	// Ner är den närmaste trappan ner, för den som har kompassen
 	// (docs/botten.md, steg 2).
 	Ner      *[2]int     `json:"ner,omitempty"`
@@ -495,11 +498,19 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 					// En trappa ner tar en till nästa nivå (nivaer.go).
 					if l.vand.paNer(v) {
 						l.bytNiva(p, v, 1, takt)
+					} else if l.nerIKlyftan(k, p, v, takt) {
 					} else {
 						l.svara(p, v, takt, "logg_inte_ner")
 					}
 				} else if o == "upp" && l.vand.djup.nivatrappaVid(v.X, v.Y) {
 					l.bytNiva(p, v, -1, takt)
+				} else if upp, ok := l.vand.djup.rep[[2]int{v.X, v.Y}]; o == "upp" && ok {
+					// Ett rep i en klyfta tar en upp till kanten (nivaer.go).
+					l.vand.flyttaTill(v, upp, takt)
+					niva := strconv.Itoa(l.vand.djup.nivaFor(v.Y) + 1)
+					l.loggaTill(p.Nr, loggrad{Key: "logg_klattrar_upp", Vars: []string{"niva", niva}})
+					l.kortUr(v, "upp_niva", kortrad{Text: l.data.Text("rad_niva", "niva", niva)})
+					l.vand.sikten(v, l.data)
 				} else if sort, id, ok := tolkaDockan(o); ok {
 					switch {
 					case sort == "pa" && l.arDryck(v, id):
@@ -693,10 +704,11 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 	_, v.KanTa = l.vand.vaggfackla(jag)
 	v.PaUppgang = !jag.Uppe && !jag.Dod && l.vand.paUppgang(jag)
 	v.PaNer = !jag.Uppe && !jag.Dod && l.vand.paNer(jag)
+	v.VidKlyfta = !jag.Uppe && !jag.Dod && !v.PaNer && l.vand.vidKlyfta(jag)
 	v.Niva, v.NivaBand = l.vand.djup.nivaFor(jag.Y)+1, l.data.Djupet.Nivaer.Band
 	if !jag.Uppe && !jag.Dod {
 		// Efter dånet pekar pilen mot ljusschaktet (natten.go).
-		hem := jag.hem()
+		hem := jag.hem(l.vand.djup)
 		if n := l.vand.Natt; n != nil && n.Schakt != nil {
 			hem = *n.Schakt
 		}

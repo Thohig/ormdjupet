@@ -153,15 +153,20 @@ func (w *vandring) bytNiva(v *vandrare, steg, takt int) {
 	b := w.djup.d.Nivaer.Band
 	cx, cy := golvdiv(v.X, w.djup.n), golvdiv(v.Y, w.djup.n)
 	p := w.djup.mitten(cx, cy+steg*b)
+	w.flyttaTill(v, p, takt)
+	if steg > 0 {
+		// Trappan upp är vägen hem på den nya nivån.
+		v.Uppgangar = append(v.Uppgangar, p)
+	}
+}
+
+// flyttaTill ställer vandraren på rutan p, på en annan nivå.
+func (w *vandring) flyttaTill(v *vandrare, p [2]int, takt int) {
 	v.X, v.Y, v.FranX, v.FranY = p[0], p[1], p[0], p[1]
 	v.Steg = takt
 	v.Hall, v.Mal, v.Minst, v.vag = "", nil, "", nil
 	v.Anfaller = 0
 	v.laggVag(takt)
-	if steg > 0 {
-		// Trappan upp är vägen hem på den nya nivån.
-		v.Uppgangar = append(v.Uppgangar, p)
-	}
 	// Avståndet räknas från ingången överst, och längre ner från trappan
 	// man kom in genom.
 	v.NivaStart = nil
@@ -349,4 +354,142 @@ func (dj *Djup) arBotten(cx, cy int) bool {
 		}
 	}
 	return false
+}
+
+// Klyftorna (docs/botten.md, steg 5): vid en klyfta tar N en ner. Utan
+// kroken hoppar man en eller två nivåer och förlorar ett liv, men inte
+// det sista. Med kroken klättrar man ner en nivå, och repet sitter kvar
+// som en väg upp till kanten man klättrade från.
+
+// Sorten för ett rep man har klättrat ner längs, som tar en upp en nivå.
+const uppgangRep = "klatterrepet"
+
+// repNer är ett rep ner i en klyfta: rutan där det hänger nere, och kanten
+// det sitter fast i, en nivå upp.
+type repNer struct {
+	Ner [2]int `json:"ner"`
+	Upp [2]int `json:"upp"`
+}
+
+// lagRep hänger repet i djupet, så att det är en väg upp och syns i
+// chunken där det hänger.
+func (dj *Djup) lagRep(r repNer) {
+	if dj.rep == nil {
+		dj.rep = map[[2]int][2]int{}
+	}
+	dj.rep[r.Ner] = r.Upp
+	n := dj.n
+	cx, cy := golvdiv(r.Ner[0], n), golvdiv(r.Ner[1], n)
+	if c := dj.Chunk(cx, cy); c.Uppgang == nil {
+		c.Uppgang = &ChunkUppgang{r.Ner[0] - cx*n, r.Ner[1] - cy*n, "repet"}
+	}
+	dj.ljus = map[[3]int]map[[2]int]bool{}
+	dj.sken = nil
+	dj.ljusversion++
+}
+
+// vidKlyfta är sant när vandraren står bredvid en klyfta.
+func (w *vandring) vidKlyfta(v *vandrare) bool {
+	for dy := -1; dy <= 1; dy++ {
+		for dx := -1; dx <= 1; dx++ {
+			if w.djup.Ruta(v.X+dx, v.Y+dy) == rutaKlyfta {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// landning ger golvrutan närmast rakt under (x, y), steg nivåer ner, i
+// chunken där.
+func (dj *Djup) landning(x, y, steg int) ([2]int, bool) {
+	n := dj.n
+	cx, cy := golvdiv(x, n), golvdiv(y, n)+steg*dj.d.Nivaer.Band
+	lx, ly := x-golvdiv(x, n)*n, y-golvdiv(y, n)*n
+	c := dj.Chunk(cx, cy)
+	harKista := func(px, py int) bool {
+		return slices.ContainsFunc(c.Kistor, func(k [3]int) bool { return k[0] == px && k[1] == py })
+	}
+	for r := 0; r < n; r++ {
+		for py := max(0, ly-r); py <= min(n-1, ly+r); py++ {
+			for px := max(0, lx-r); px <= min(n-1, lx+r); px++ {
+				if max(abs(px-lx), abs(py-ly)) != r || c.Rutor[py*n+px] != rutaGolv || harKista(px, py) {
+					continue
+				}
+				p := [2]int{cx*n + px, cy*n + py}
+				if !dj.nerVid(p[0], p[1]) && !dj.nivatrappaVid(p[0], p[1]) {
+					return p, true
+				}
+			}
+		}
+	}
+	return [2]int{}, false
+}
+
+// nerIKlyftan tar vandraren ner i klyftan bredvid, med kroken eller utan.
+// Svarar falskt när det inte finns någon klyfta bredvid.
+func (l *lobby) nerIKlyftan(k *grund.Kvall, p *grund.Plats, v *vandrare, takt int) bool {
+	w, d := l.vand, l.data
+	if !w.vidKlyfta(v) {
+		return false
+	}
+	dj := w.djup
+	niva, sista := dj.nivaFor(v.Y), d.Djupet.Nivaer.Max-1
+	if niva >= sista {
+		l.svara(p, v, takt, "logg_klyftan_botten")
+		return true
+	}
+	kroken := d.varde(v, "klattra", 0) > 0
+	steg := 1
+	if !kroken && niva+2 <= sista && taktslump(k, slumpKlyfta, int64(p.Nr)).IntN(2) == 0 {
+		steg = 2
+	}
+	mal, ok := dj.landning(v.X, v.Y, steg)
+	if !ok {
+		l.svara(p, v, takt, "logg_klyftan_botten")
+		return true
+	}
+	fran := [2]int{v.X, v.Y}
+	w.flyttaTill(v, mal, takt)
+	ny := strconv.Itoa(dj.nivaFor(v.Y) + 1)
+	if kroken {
+		sak := ""
+		if t := l.tappaKroken(v); t != nil {
+			sak = t.Namn
+		}
+		r := repNer{mal, fran}
+		w.Rep = append(w.Rep, r)
+		dj.lagRep(r)
+		v.Uppgangar = append(v.Uppgangar, mal)
+		l.skickaChunkIgen(mal)
+		l.loggaTill(p.Nr, loggrad{Key: "logg_klattrar_ner", Vars: []string{"niva", ny, "sak", sak}})
+		l.kortUr(v, "klattrar_ner", kortrad{Text: d.Text("rad_niva", "niva", ny)})
+	} else {
+		rader := []kortrad{{Text: d.Text("rad_niva", "niva", ny)}}
+		if v.Liv > 1 {
+			v.Liv--
+			rader = append(rader, kortrad{Text: d.Text("rad_liv", "n", "1", "kvar", strconv.Itoa(v.Liv))})
+		}
+		l.loggaTill(p.Nr, loggrad{Key: "logg_hoppar", Vars: []string{"niva", ny}})
+		l.kortUr(v, "hoppar", rader...)
+	}
+	l.trappaUppHall(p.Nr, v)
+	w.sikten(v, d)
+	return true
+}
+
+// trappaUppHall säger i journalen åt vilket håll den närmaste trappan upp
+// ligger, efter ett hopp eller en klättring, och lägger den bland vägarna
+// hem, så att pilen pekar dit.
+func (l *lobby) trappaUppHall(nr int, v *vandrare) {
+	dj := l.vand.djup
+	u, ok := dj.narmasteChunk(v.X, v.Y, dj.arAnkomst, dj.mitten)
+	if !ok {
+		return
+	}
+	if !slices.Contains(v.Uppgangar, u) {
+		v.Uppgangar = append(v.Uppgangar, u)
+	}
+	hall := "hall_" + vaderstreck(u[0]-v.X, u[1]-v.Y)
+	l.loggaTill(nr, loggrad{Key: "logg_trappa_upp_hall", Vars: []string{"hall", l.data.Text(hall)}})
 }

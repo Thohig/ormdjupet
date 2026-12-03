@@ -130,6 +130,14 @@
         "slag": "uppe",
         "bild": "morker"
       },
+      "hoppar": {
+        "slag": "uppe",
+        "bild": "morker"
+      },
+      "klattrar_ner": {
+        "slag": "uppe",
+        "bild": "morker"
+      },
       "upp_niva": {
         "slag": "uppe",
         "bild": "ut"

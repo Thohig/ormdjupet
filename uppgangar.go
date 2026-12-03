@@ -151,6 +151,9 @@ func (dj *Djup) uppgangVid(x, y int) string {
 	if dj.nivatrappaVid(x, y) {
 		return uppgangNiva
 	}
+	if _, ok := dj.rep[p]; ok {
+		return uppgangRep
+	}
 	n := dj.n
 	cx, cy := golvdiv(x, n), golvdiv(y, n)
 	if u := dj.Chunk(cx, cy).Uppgang; u != nil && u.X == x-cx*n && u.Y == y-cy*n {
@@ -165,14 +168,17 @@ func (w *vandring) paUppgang(v *vandrare) bool {
 	return [2]int{v.X, v.Y} == v.Ingang || w.djup.uppgangVid(v.X, v.Y) != ""
 }
 
-// hem är den närmaste uppgång vandraren känner till: den egna ingången,
-// eller en hen har sett.
-func (v *vandrare) hem() [2]int {
+// hem är den närmaste uppgång vandraren känner till på nivån hen är på:
+// den egna ingången, eller en hen har sett (docs/botten.md, steg 5). Utan
+// någon på nivån är det den närmaste av alla.
+func (v *vandrare) hem(dj *Djup) [2]int {
 	har := [2]int{v.X, v.Y}
-	bast := v.Ingang
+	niva := dj.nivaFor(v.Y)
+	bast, paNivan := v.Ingang, dj.nivaFor(v.Ingang[1]) == niva
 	for _, u := range v.Uppgangar {
-		if avstand(har, u) < avstand(har, bast) {
-			bast = u
+		samma := dj.nivaFor(u[1]) == niva
+		if samma && !paNivan || samma == paNivan && avstand(har, u) < avstand(har, bast) {
+			bast, paNivan = u, samma
 		}
 	}
 	return bast

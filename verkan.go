@@ -105,15 +105,23 @@ func (l *lobby) klattra(nr int, v *vandrare) {
 		l.skickaChunkIgen(q)
 	}
 	// Kroken som gjorde det sitter kvar i klyftan.
+	if t := l.tappaKroken(v); t != nil {
+		l.loggaTill(nr, loggrad{Key: "logg_kroken", Vars: []string{"sak", t.Namn}})
+		l.laggKort(v, spelkort{Slag: "foremal", Bild: motivFor(t.Bild, t.ID), Rubrik: t.Namn, Text: d.Text("kort_kroken_text")})
+	}
+}
+
+// tappaKroken tar av vandraren det första föremålet med klattra, som blir
+// kvar i klyftan, och svarar med sorten.
+func (l *lobby) tappaKroken(v *vandrare) *Foremalstyp {
 	for _, f := range v.Pa {
-		if t := d.foremalstyp(f.Typ); t != nil && t.aktiva(f)["klattra"] > 0 {
+		if t := l.data.foremalstyp(f.Typ); t != nil && t.aktiva(f)["klattra"] > 0 {
 			v.Pa = slices.DeleteFunc(v.Pa, func(g foremal) bool { return g.ID == f.ID })
-			l.loggaTill(nr, loggrad{Key: "logg_kroken", Vars: []string{"sak", t.Namn}})
-			l.laggKort(v, spelkort{Slag: "foremal", Bild: motivFor(t.Bild, t.ID), Rubrik: t.Namn, Text: d.Text("kort_kroken_text")})
-			break
+			l.efterDockan(v)
+			return t
 		}
 	}
-	l.efterDockan(v)
+	return nil
 }
 
 // borjaDyrka börjar dyrka upp ett galler bredvid vandraren, med dyrkarna.

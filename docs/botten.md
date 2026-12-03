@@ -143,3 +143,25 @@ nivå 8 en stund (`narmasteBotten`), och vänder hem när djupet har vaknat.
 Med 30 nätter på 30 minuter från nivå 8 öppnade den kistan 22 gånger och
 kom upp med hjärtstenen 20 gånger; 21 av 30 kom upp. Vägen hem genom sju
 nivåer är alltså möjlig, men det är den längsta vandringen i spelet.
+
+**Steg 5.** Vid en klyfta (`vidKlyfta`, en av de åtta rutorna runt
+vandraren) tar N en ner (`nerIKlyftan` i `nivaer.go`), och knappen heter
+då "Ner i klyftan". Man landar på golvrutan närmast rakt under
+(`landning`), aldrig på en kista eller en trappa.
+
+- **Utan kroken** hoppar man en nivå, eller två med samma chans om det
+  finns två till (taktslumpen), och förlorar ett liv om man har mer än
+  ett.
+- **Med kroken** klättrar man ner en nivå. Kroken blir kvar (`tappaKroken`,
+  som också den smala klyftan använder), och **repet** hänger kvar:
+  `Rep` i vandringen, som sparas i bilden, och en uppgång av sorten
+  `repet` i chunken där det hänger. U där tar en upp till kanten man
+  klättrade från.
+- Efter ett hopp eller en klättring säger journalen åt vilket håll den
+  närmaste trappan upp ligger, och den blir en väg hem som man hade sett
+  den. `hem` tar nu bara vägar upp på nivån man är på, när den känner
+  någon där.
+
+Nedersta nivån har ingen botten under sig: där säger journalen att
+klyftan tar slut i berget. `TestKlyftan`. Provspelaren använder inte
+klyftorna.

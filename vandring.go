@@ -186,8 +186,10 @@ type vandring struct {
 	// portarna de har öppnat (handelser.go).
 	Handelser map[string]bool `json:"handelser,omitempty"`
 	Oppnade   [][2]int        `json:"oppnade,omitempty"`
-	nastaID   int
-	djup      *Djup
+	// Rep är repen man har klättrat ner längs i klyftorna (nivaer.go).
+	Rep     []repNer `json:"rep,omitempty"`
+	nastaID int
+	djup    *Djup
 }
 
 // vandrare går igenom vandrarna i platsernas ordning. En map går igenom
@@ -234,6 +236,9 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	// fällorna och föremålen, som när porten öppnades (docs/provspelet-5.md).
 	for _, q := range w.Oppnade {
 		w.djup.oppna(q)
+	}
+	for _, r := range w.Rep {
+		w.djup.lagRep(r)
 	}
 	for _, e := range w.Varelser {
 		w.nastaID = max(w.nastaID, e.ID)
@@ -401,6 +406,7 @@ const (
 	slumpNatt
 	slumpDryck
 	slumpVackelse
+	slumpKlyfta
 	slumpTva
 )
 
