@@ -165,7 +165,7 @@ var framlingsSvar = map[string][]string{
 	"kvarbliven": {"ge_fackla", "inga_trappor"},
 	"kartritare": {"karta", "kompass", "hjartat"},
 	"fange":      {"dyrka", "utan_dyrkar"},
-	"lyssnare":   {"bytt", "vaknat"},
+	"lyssnare":   {"bytt", "vaknat", "mask", "mask_vaknat", "mask_inget"},
 }
 
 // typ ger främlingen med id:t, eller nil.
@@ -593,6 +593,9 @@ func (l *lobby) valen(v *vandrare, t *Framlingstyp, p [2]int) []valvy {
 				val("ge:"+strconv.Itoa(f.ID), true, "val_ge", "namn", ft.Namn)
 			}
 		}
+		if _, mask := v.harTyp("mask_i_sacken"); mask {
+			val("mask", true, "val_mask")
+		}
 		val("lyssna", true, "val_lyssna")
 	}
 	val("ga", true, "val_ga")
@@ -701,6 +704,12 @@ func (l *lobby) valj(nr int, v *vandrare, id string) {
 			f := l.gava(v, p, 4)
 			s.Rad = t.Svar["bytt"]
 			l.kortGava(v, t, s.Rad, f)
+		case "mask":
+			f, _ := v.harTyp("mask_i_sacken")
+			l.taBortForemal(v, f.ID)
+			s.Rad = l.maskensSvar(v, t)
+			l.loggaTill(nr, loggrad{Key: "logg_framling_sa", Vars: []string{"namn", storForsta(t.Namn), "rad", s.Rad}})
+			l.laggKort(v, spelkort{Slag: "motet", Bild: motivFor(t.Bild, t.ID), Rubrik: t.Namn, Text: s.Rad})
 		case "lyssna":
 			if l.hjartatVaket() {
 				s.Rad = t.Svar["vaknat"]
@@ -903,16 +912,52 @@ func (dj *Djup) vidGolv(c *Chunk, x, y int) bool {
 // hallTillHjartat låter kartritaren säga åt vilket håll hjärtat ligger,
 // längst ner rakt under, men inte vägen dit.
 func (l *lobby) hallTillHjartat(v *vandrare, t *Framlingstyp) string {
-	dj := l.vand.djup
-	steg := dj.d.Nivaer.Max - 1 - dj.nivaFor(v.Y)
-	under := v.Y + steg*dj.d.Nivaer.Band*dj.n
-	q, ok := dj.narmasteBotten(v.X, under)
+	dx, dy, ok := l.vand.djup.hjartatFran(v)
 	if !ok {
 		return t.Svar["hjartat"]
 	}
-	mot := "mot_" + vaderstreck(q[0]-v.X, q[1]-under)
+	mot := "mot_" + vaderstreck(dx, dy)
 	return fyll(t.Svar["hjartat"], "hall", l.data.Text(mot))
 }
+
+// hjartatFran ger hur långt det är till närmaste hjärta på botten, rakt
+// under vandraren.
+func (dj *Djup) hjartatFran(v *vandrare) (int, int, bool) {
+	steg := dj.d.Nivaer.Max - 1 - dj.nivaFor(v.Y)
+	under := v.Y + steg*dj.d.Nivaer.Band*dj.n
+	q, ok := dj.narmasteBotten(v.X, under)
+	return q[0] - v.X, q[1] - under, ok
+}
+
+// maskensSvar låter den som lyssnar äta masken och säga åt vilket håll
+// hjärtat ligger och om det som sover har vaknat (docs/punkterna.md, I3).
+// Hållet blir en nål på pergamentet, maskNal chunks bort.
+func (l *lobby) maskensSvar(v *vandrare, t *Framlingstyp) string {
+	dj := l.vand.djup
+	nyckel := "mask"
+	if l.hjartatVaket() {
+		nyckel = "mask_vaknat"
+	}
+	dx, dy, ok := dj.hjartatFran(v)
+	if !ok {
+		return t.Svar["mask_inget"]
+	}
+	if dx != 0 || dy != 0 {
+		langd := math.Hypot(float64(dx), float64(dy))
+		bort := float64(maskNal * dj.n)
+		if langd < bort {
+			bort = langd
+		}
+		x := v.X + int(math.Round(float64(dx)/langd*bort))
+		y := v.Y + int(math.Round(float64(dy)/langd*bort))
+		v.sattNal(nal{x, y, "mal"}, l.data)
+	}
+	mot := "mot_" + vaderstreck(dx, dy)
+	return fyll(t.Svar[nyckel], "hall", l.data.Text(mot))
+}
+
+// maskNal är hur många chunks bort nålen från masken sätts.
+const maskNal = 2
 
 // framlingvy är en främling som sidan ritar.
 type framlingvy struct {

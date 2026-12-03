@@ -287,3 +287,45 @@ func TestLevandeIBilden(t *testing.T) {
 		}
 	})
 }
+
+// TestMaskenTillDenSomLyssnar: den som lyssnar äter masken och sätter en
+// nål åt hjärtats håll (docs/punkterna.md, I3).
+func TestMaskenTillDenSomLyssnar(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	var p [2]int
+	k.Gor(func() {
+		v := l.vand.V[0]
+		p = [2]int{v.X + 2, v.Y}
+		stallFramling(l, "lyssnaren", p)
+	})
+	stall(k, l, 0, [2]int{p[0] - 1, p[1]})
+	onska(t, a, k, "ta")
+	onska(t, a, k, "t:mask")
+	takter(k, 1)
+	k.Gor(func() {
+		v := l.vand.V[0]
+		if len(v.Nalar) != 0 {
+			t.Fatal("en nål utan mask")
+		}
+		v.Ryggsack = append(v.Ryggsack, l.vand.nyttForemal("mask_i_sacken"))
+	})
+	onska(t, a, k, "t:mask")
+	takter(k, 1)
+	k.Gor(func() {
+		v := l.vand.V[0]
+		if _, har := v.harTyp("mask_i_sacken"); har {
+			t.Fatal("masken är kvar i säcken")
+		}
+		if len(v.Nalar) != 1 || v.Nalar[0].Typ != "mal" {
+			t.Fatalf("ingen nål åt hjärtat: %v", v.Nalar)
+		}
+		dx, dy, _ := l.vand.djup.hjartatFran(v)
+		n := v.Nalar[0]
+		if (n.X-v.X)*dx+(n.Y-v.Y)*dy <= 0 {
+			t.Fatalf("nålen %v pekar inte åt hjärtat (%d, %d)", n, dx, dy)
+		}
+		if v.Samtal == nil || v.Samtal.Rad == "" {
+			t.Fatal("hen sa inget")
+		}
+	})
+}

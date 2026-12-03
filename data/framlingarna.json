@@ -101,7 +101,10 @@
         ],
         "svar": {
           "bytt": "Hen tar det, och lägger något annat i din hand utan att titta. ”Det här är ditt nu. Det andra var aldrig det.”",
-          "vaknat": "Hen öppnar ögonen. ”Det har vaknat. Det går uppåt nu. Efter dig.”"
+          "vaknat": "Hen öppnar ögonen. ”Det har vaknat. Det går uppåt nu. Efter dig.”",
+          "mask": "Hen äter masken långsamt och lyssnar på något du inte hör. ”Det ligger {hall}, långt under oss. Det sover fortfarande.” Hen ritar en pil i dammet på ditt pergament.",
+          "mask_vaknat": "Hen äter masken och blir alldeles stilla. ”Det har lämnat sin plats {hall}. Det är vaket. Gå upp.” Hen ritar en pil i dammet på ditt pergament.",
+          "mask_inget": "Hen äter masken och skakar på huvudet. ”Härifrån hör jag ingenting.”"
         }
       }
     ]

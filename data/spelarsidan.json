@@ -413,6 +413,7 @@
     "val_hjartat": "Fråga var hjärtat ligger ({pris} guld)",
     "val_dyrka": "Dyrka upp gallret",
     "val_ge": "Ge hen {namn}",
+    "val_mask": "Ge hen masken",
     "val_lyssna": "Lyssna",
     "val_ga": "Gå",
     "tala_med": "Tala med {namn} (F)",
