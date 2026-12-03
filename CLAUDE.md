@@ -525,6 +525,10 @@ kvar som historia.
   handelsresande, de kvarblivna, kartritaren, fången och den som lyssnar.
   Byggt i ett svep 2026-12-03, med frågorna lösta där; bara varelserna
   som slåss med varandra är kvar (docs/ideer.md).
+- [docs/fler-foremal-2.md](docs/fler-foremal-2.md): förslaget om fler
+  föremål och sätt att använda dem: att kasta på en ruta, att lägga ut
+  fällor, att fånga djur, att blanda och att använda föremål på djupet.
+  Väntar på svar.
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål
