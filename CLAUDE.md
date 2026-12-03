@@ -214,6 +214,9 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   bara när WebGL saknas. `go run . -karta` ritar djupet som en bild,
   `-simulera` mäter det och nivåerna, och `-strid` mäter vandraren, med
   och utan trollstaven, mot varelserna (`stridsimulering.go`).
+  **Provspelaren** (`provspel.go`, `-provspel`) spelar nätter utan
+  webbläsare och mäter hur farlig varje nivå är, och `-niva` låter
+  vandringen börja längre ner (`docs/djupet-och-tyngden.md`).
 - **vandraren** som klass (`data/klasser.json`, `docs/en-vandrare.md`):
   den enda klassen, som ingen väljer. Hen **smyger**, så att varelserna
   ser henom på närmare håll, och gör ett **hugg i ryggen** mot en varelse
@@ -438,4 +441,5 @@ kvar som historia.
 - [docs/djupet-och-tyngden.md](docs/djupet-och-tyngden.md): varelserna och
   vilan längre ner, de bästa vandringarna, tyngden av det man har på sig,
   och `-niva` och provspelaren för att pröva djupt. Steg 1, tyngden, och
-  steg 2, de bästa vandringarna, är byggda.
+  steg 2, de bästa vandringarna, och steg 3, `-niva` och provspelaren, är
+  byggda.

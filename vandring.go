@@ -79,7 +79,10 @@ type vandrare struct {
 
 	// Djupast är den djupaste nivån vandraren har kommit till, och
 	// Nertrappor trapporna ner hen har sett (nivaer.go).
-	Djupast    int      `json:"djupast,omitempty"`
+	Djupast int `json:"djupast,omitempty"`
+	// Borjan är nivån vandringen började på med -niva, 0 överst
+	// (docs/djupet-och-tyngden.md, steg 3).
+	Borjan     int      `json:"borjan,omitempty"`
 	Nertrappor [][2]int `json:"nertrappor,omitempty"`
 	// Drag är trapporna ner hen har känt draget från (docs/trapporna.md).
 	Drag [][2]int `json:"drag,omitempty"`

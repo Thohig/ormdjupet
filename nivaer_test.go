@@ -154,3 +154,31 @@ func TestVaderstreck(t *testing.T) {
 		}
 	}
 }
+
+// TestBorjaPaNiva: med -niva börjar vandraren vid trappan upp på nivån,
+// med trapporna upp på vägen hem (docs/djupet-och-tyngden.md, steg 3).
+func TestBorjaPaNiva(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	k.Gor(func() {
+		w := l.vand
+		v := w.V[0]
+		if !w.borjaPa(v, 4, 0) {
+			t.Fatal("vandraren kom inte ner till nivå 5")
+		}
+		if n := w.djup.nivaFor(v.Y); n != 4 || v.Borjan != 4 || v.Djupast != 4 {
+			t.Fatalf("på nivå %d, började på %d, djupast %d", n+1, v.Borjan+1, v.Djupast+1)
+		}
+		if !w.djup.nivatrappaVid(v.X, v.Y) || !w.djup.Gangbar(v.X, v.Y) {
+			t.Fatal("vandraren står inte på trappan upp")
+		}
+		if len(v.Uppgangar) < 4 {
+			t.Fatalf("vandraren känner %d vägar upp, inte trapporna på varje nivå", len(v.Uppgangar))
+		}
+		// Varje trappa upp leder till en trappa ner på nivån ovanför.
+		for _, p := range v.Uppgangar[len(v.Uppgangar)-4:] {
+			if !w.djup.nivatrappaVid(p[0], p[1]) || !w.djup.nerVid(p[0], p[1]-w.djup.d.Nivaer.Band*w.djup.n) {
+				t.Fatalf("%v är ingen trappa upp under en trappa ner", p)
+			}
+		}
+	})
+}

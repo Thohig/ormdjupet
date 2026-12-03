@@ -114,3 +114,39 @@ långsammare.
 uppe först, sedan nivån, guldet och tiden. `lasBasta` sorterar också det
 som redan är sparat. En vandring som tidigare föll ur de fem för att en
 död stod före kommer inte tillbaka, eftersom bara fem sparas.
+
+**Steg 3** är byggt 2026-12-03. Frågan om `-niva` var obesvarad, så den
+finns bara för den lokala servern, som `-natt`.
+
+- **`-niva N`** (`borjaPa` i `nivaer.go`): vandraren går ner genom den
+  närmaste trappan ner på varje nivå tills hen är på nivå N, innan den
+  första takten. Trapporna upp blir vägen hem, som om hen hade gått ner
+  själv. Journalen säger det, krönikan skriver "Började på nivå N", och
+  sidan sparar inte vandringen bland de bästa. `TestBorjaPaNiva`.
+- **Provspelaren** (`provspel.go`, `go run . -provspel 20`) spelar en
+  AI-plats i grunden genom `AIOnskan`, som spelet annars lämnar tom.
+  Den behöver ingen webbläsare och ingen anslutning. Vägen hittar spelet
+  självt (`m:x,y`), så den går inte vilse. Utöver hur varje natt slutade
+  skriver den hur länge den var på varje nivå och hur många gånger den dog
+  där per tio minuter, så att nivåerna går att jämföra fast den stannar
+  olika länge. `TestProvspelaren`.
+
+Före steg 4, 100 nätter på en timme (`go run . -provspel 100`):
+
+| Nivå | Minuter där | Dog | Dog per 10 minuter |
+| --- | --- | --- | --- |
+| 1 | 163 | 1 | 0,06 |
+| 2 | 161 | 5 | 0,31 |
+| 3 | 151 | 16 | 1,06 |
+| 4 | 136 | 9 | 0,66 |
+| 5 | 120 | 6 | 0,50 |
+| 6 | 121 | 9 | 0,74 |
+| 7 | 98 | 8 | 0,81 |
+| 8 | 515 | 44 | 0,85 |
+
+98 av 100 dog och 2 kom upp. Benväktaren dödade 47 gånger, ynglet 20,
+fjällvakten 19 och gallgasten 12. Det som dödar är inte att nivåerna blir
+farligare för varje steg, utan att provspelaren stannar: från nivå 3 är
+det ungefär lika farligt per minut, och på nivå 8, den nedersta, går den
+runt tills den dör eller djupet dånar. Nivå 3 sticker ut, där kryptorna
+börjar och benväktaren lottas tre gånger så ofta.

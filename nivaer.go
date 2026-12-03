@@ -234,3 +234,46 @@ func vaderstreck(dx, dy int) string {
 	i := int(math.Round(v/(math.Pi/4))+8) % 8
 	return [...]string{"n", "no", "o", "so", "s", "sv", "v", "nv"}[i]
 }
+
+// borjaPa ställer vandraren vid trappan upp på nivån niva (0 överst), för
+// att pröva djupet med -niva (docs/djupet-och-tyngden.md, steg 3). Hen går
+// ner genom den närmaste trappan ner på varje nivå, så att trapporna upp
+// är vägen hem som om hen hade gått ner själv.
+func (w *vandring) borjaPa(v *vandrare, niva, takt int) bool {
+	niva = min(niva, w.djup.d.Nivaer.Max-1)
+	for w.djup.nivaFor(v.Y) < niva {
+		p, ok := w.djup.narmasteNer(v.X, v.Y)
+		if !ok {
+			return false
+		}
+		v.X, v.Y = p[0], p[1]
+		w.bytNiva(v, 1, takt)
+	}
+	v.Borjan = w.djup.nivaFor(v.Y)
+	return v.Borjan > 0
+}
+
+// narmasteNer ger trappan ner närmast rutan (x, y) på samma nivå, sökt i
+// ringar av chunks.
+func (dj *Djup) narmasteNer(x, y int) ([2]int, bool) {
+	cx, cy := golvdiv(x, dj.n), golvdiv(y, dj.n)
+	niva := dj.niva(cy)
+	for r := 0; r <= 4*dj.d.Nivaer.Kvarter; r++ {
+		bast, bastAvst := [2]int{}, -1
+		for by := cy - r; by <= cy+r; by++ {
+			for bx := cx - r; bx <= cx+r; bx++ {
+				if max(abs(bx-cx), abs(by-cy)) != r || dj.niva(by) != niva || !dj.arNer(bx, by) {
+					continue
+				}
+				p := dj.mitten(bx, by)
+				if a := avstand(p, [2]int{x, y}); bastAvst < 0 || a < bastAvst {
+					bast, bastAvst = p, a
+				}
+			}
+		}
+		if bastAvst >= 0 {
+			return bast, true
+		}
+	}
+	return [2]int{}, false
+}

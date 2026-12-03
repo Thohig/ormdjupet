@@ -31,6 +31,12 @@ type lobby struct {
 	// nattLast är sant när -natt har bestämt längden, så att värdsidan inte
 	// ändrar den.
 	nattLast bool
+	// niva är nivån vandringen börjar på, 1 överst, med -niva för att
+	// pröva djupet (docs/djupet-och-tyngden.md, steg 3).
+	niva int
+	// ai är provspelaren (provspel.go), som spelar en AI-plats. Spelet
+	// har annars ingen AI.
+	ai func(*grund.Kvall, *grund.Plats, *lobby) string
 	// skickat är chunkarna varje sida har fått, så att de bara skickas en
 	// gång, och serSkickad sikten den senast fick. En sida som ansluter
 	// igen är en ny sida och får allt på nytt.
@@ -372,6 +378,11 @@ func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 	}
 	l.vand = nyVandring(k, l.data, l.mote, l.klass)
 	l.vand.Natt = l.data.nyNatt(l.natt)
+	if l.niva > 1 {
+		for _, v := range l.vand.vandrare() {
+			l.vand.borjaPa(v, l.niva-1, k.Takt())
+		}
+	}
 	// Sikten från början, så att den första takten inte beror på om en
 	// sida redan har räknat den (docs/samma-fro.md).
 	for _, v := range l.vand.vandrare() {
@@ -381,6 +392,11 @@ func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 	l.serSkickad = nil
 	l.kronikaSkickad = nil
 	l.logga("logg_gar_ner_ensam")
+	for nr, v := range l.vand.vandrare() {
+		if v.Borjan > 0 {
+			l.loggaTill(nr, loggrad{Key: "logg_borjar_niva", Vars: []string{"niva", strconv.Itoa(v.Borjan + 1)}})
+		}
+	}
 }
 
 // vandrare ger platsens vandrare, eller nil.
@@ -421,7 +437,12 @@ func (l *lobby) GiltigOnskan(_ *grund.Kvall, _ *grund.Plats, onskan string) bool
 }
 
 // AIOnskan ger inget: spelet har ingen AI (docs/ensam.md).
-func (l *lobby) AIOnskan(_ *grund.Kvall, _ *grund.Plats) string { return "" }
+func (l *lobby) AIOnskan(k *grund.Kvall, p *grund.Plats) string {
+	if l.ai == nil || l.vand == nil {
+		return ""
+	}
+	return l.ai(k, p, l)
+}
 
 // Takt tar de nya önskemålen och låter var och en ta ett steg om det är
 // dags, i platsernas ordning så att samma önskemål ger samma vandring.

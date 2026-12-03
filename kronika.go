@@ -57,8 +57,11 @@ type kronvandrare struct {
 	Guld   int      `json:"guld"`
 	// Djupast är den djupaste nivån, 1 överst, och Niva nivån vägen och
 	// kartan visar: den hen var på sist (nivaer.go).
-	Djupast    int `json:"djupast"`
-	Niva       int `json:"niva"`
+	Djupast int `json:"djupast"`
+	Niva    int `json:"niva"`
+	// Borjan är nivån vandringen började på med -niva, 1 överst, och 0
+	// för en vandring från toppen (docs/djupet-och-tyngden.md, steg 3).
+	Borjan     int `json:"borjan,omitempty"`
 	LangstBort int `json:"langstBort"`
 	Takter     int `json:"takter"` // hur länge hen var nere
 	// Foremal är föremålen hen bar upp, i ryggsäcken och på sig.
@@ -106,6 +109,9 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 		// Vägen på den nivå vandraren var på sist, som kartan visar.
 		niva := w.djup.nivaFor(v.Y)
 		kv.Djupast, kv.Niva = v.Djupast+1, niva+1
+		if v.Borjan > 0 {
+			kv.Borjan = v.Borjan + 1
+		}
 		for _, s := range v.Vag {
 			if w.djup.nivaFor(s[1]) == niva {
 				kv.Vag = append(kv.Vag, [2]int{s[0], s[1]})

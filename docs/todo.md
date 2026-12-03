@@ -21,10 +21,9 @@ steg.
    med vandraren ([en-vandrare.md](en-vandrare.md)), men inte längre på
    en natt på 12 minuter. Hur nivå 3–8 känns, och om varelserna där är
    för svåra eller för lätta, vet bara den som spelar.
-2. **Provspelaren utforskar dåligt.** Den följer draget men går vilse i
-   gångarna, och med frö 23 hittade den inte en trappa 35 sekunder bort.
-   Den ligger bara i sessionen; vill man mäta nivåerna med den behöver
-   den checkas in och gå efter vägen, inte fågelvägen.
+2. **Provspelaren utforskar dåligt.** Rättat i steg 3 i
+   [djupet-och-tyngden.md](djupet-och-tyngden.md): provspelaren är
+   incheckad som `-provspel` och går efter vägen.
 3. **Säcken blir full** (fynd 8 i [provspelet-4.md](provspelet-4.md)): säcken
    fylls fort för den som tar allt. Vandraren tog 106–120 guld och var
    långt från gränsen, så det väntar på fler provspel. Sedan steg 1 i

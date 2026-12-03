@@ -29,6 +29,8 @@ func main() {
 	oppna := flag.Bool("oppna", false, "öppna spelet i webbläsaren när servern har startat")
 	karta := flag.String("karta", "", "rita djupet runt ingångarna för fröet (-fro) som en PNG i filen och avsluta")
 	strid := flag.Int("strid", 0, "låt varje klass möta varje varelse så många gånger och skriv hur det gick, och avsluta")
+	niva := flag.Int("niva", 1, "nivån vandringen börjar på, för att pröva djupet (1 överst); sparas inte bland de bästa")
+	provspel := flag.Int("provspel", 0, "låt provspelaren spela så många nätter från -fro, med -natt och -niva, och skriv hur det gick, och avsluta")
 	sim := flag.Int("simulera", 0, "bygg djupet för så många frön från -fro och skriv hur det blev")
 	mote := flag.String("mote", "ibland", "mötesläget för -karta och -simulera: sallan, ibland eller ofta")
 	rader := flag.Int("rader", 6, "chunkrader åt varje håll från ingångarna för -karta och -simulera")
@@ -54,6 +56,15 @@ func main() {
 
 	if *strid > 0 {
 		simuleraStrid(d, *strid, max(1, *fro), os.Stdout)
+		return
+	}
+	if *provspel > 0 {
+		f := max(1, *fro)
+		minuter := float64(d.Natten.Forval)
+		if *nattFlagga >= 0 {
+			minuter = *nattFlagga
+		}
+		provspela(d, *provspel, f, *niva, minuter, os.Stdout)
 		return
 	}
 	if *karta != "" || *sim > 0 {
@@ -90,6 +101,7 @@ func main() {
 	if *nattFlagga >= 0 {
 		l.natt, l.nattLast = *nattFlagga, true
 	}
+	l.niva = *niva
 	k := grund.NyKvall(l, l.regler(0), *fro)
 
 	srv := grund.NyServer(k, *klient)

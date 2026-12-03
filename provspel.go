@@ -1,0 +1,367 @@
+package main
+
+// Provspelaren (docs/djupet-och-tyngden.md, steg 3): `go run . -provspel 20`
+// spelar så många nätter utan webbläsare och skriver hur djupt den kom,
+// hur många som dog och på vilken nivå. Den spelar som en AI-plats i
+// grunden (AIOnskan), med ett önskemål per takt, och ser vandringen som
+// spelet har den. Med -niva börjar den längre ner.
+//
+// Den spelar enkelt, som en spelare som vill ner: en stund på varje nivå
+// går den runt till det den inte har sett, tar ur kistorna och tar på
+// sig det den hittar, och sedan går den till den närmaste trappan ner.
+// Den slåss med det som jagar den, dricker en läkedryck med halva liven,
+// flyr till trappan med ett liv kvar och vilar när inget syns. När djupet
+// dånar går den till ljusschaktet. Vägen hittar spelet självt (m:x,y),
+// så provspelaren går vilse lika lite som en spelare med kartan.
+
+import (
+	"fmt"
+	"io"
+	"maps"
+	"math/rand/v2"
+	"slices"
+	"strconv"
+
+	"djupet/grund"
+)
+
+// provspelare är det provspelaren minns under en vandring.
+type provspelare struct {
+	r        *rand.Rand
+	niva     int    // nivån den är på
+	nivaTakt int    // takten den kom till nivån
+	mal      [2]int // där den är på väg för att utforska
+	harMal   bool
+	stilla   int // takter på samma ruta med ett mål
+	senast   [2]int
+	kistor   map[[2]int]bool // kistorna den har försökt nå
+	taAlla   bool            // en kista öppnades, ta det som ligger i den
+	oppnade  bool
+	utforska int         // takter på varje nivå innan den går ner
+	paNiva   map[int]int // takter levande på varje nivå, 1 överst
+}
+
+// provspelsresultat är hur en natt gick.
+type provspelsresultat struct {
+	fro     uint64
+	djupast int // 1 överst
+	hur     string
+	niva    int // nivån det slutade på
+	orsak   string
+	guld    int
+	sek     int
+	paNiva  map[int]int // takter på varje nivå
+}
+
+// provspela spelar natter nätter från fröet fro, med en natt på minuter
+// minuter, och skriver hur det gick.
+func provspela(d *Data, natter int, fro uint64, niva int, minuter float64, ut io.Writer) {
+	fmt.Fprintf(ut, "Provspelet, %d nätter på %g minuter från frö %d", natter, minuter, fro)
+	if niva > 1 {
+		fmt.Fprintf(ut, ", från nivå %d", niva)
+	}
+	fmt.Fprintln(ut, ":")
+	var alla []provspelsresultat
+	for i := range natter {
+		r := provspelaNatt(d, fro+uint64(i), niva, minuter)
+		alla = append(alla, r)
+		rad := fmt.Sprintf("  frö %d: nivå %d som djupast, %s på nivå %d", r.fro, r.djupast, r.hur, r.niva)
+		if r.orsak != "" {
+			rad += " (" + r.orsak + ")"
+		}
+		if r.hur == "uppe" {
+			rad += fmt.Sprintf(" med %d guld", r.guld)
+		}
+		fmt.Fprintf(ut, "%s efter %d:%02d\n", rad, r.sek/60, r.sek%60)
+	}
+	skrivProvspel(alla, ut, d.Takt.TakterISekunden)
+}
+
+// skrivProvspel skriver det som är gemensamt för nätterna.
+func skrivProvspel(alla []provspelsresultat, ut io.Writer, tps int) {
+	if len(alla) == 0 {
+		return
+	}
+	hur := map[string]int{}
+	dog := map[int]int{}
+	orsak := map[string]int{}
+	summa := 0
+	paNiva := map[int]int{}
+	for _, r := range alla {
+		for n, t := range r.paNiva {
+			paNiva[n] += t
+		}
+		hur[r.hur]++
+		summa += r.djupast
+		if r.hur == "dog" {
+			dog[r.niva]++
+			orsak[r.orsak]++
+		}
+	}
+	fmt.Fprintf(ut, "Uppe %d, dog %d, blev kvar %d av %d. Djupast i snitt nivå %.1f.\n",
+		hur["uppe"], hur["dog"], hur["kvar"], len(alla), float64(summa)/float64(len(alla)))
+	if len(dog) > 0 {
+		fmt.Fprint(ut, "Dog på nivå:")
+		for _, n := range slices.Sorted(maps.Keys(dog)) {
+			fmt.Fprintf(ut, " %d (%d)", n, dog[n])
+		}
+		fmt.Fprintln(ut)
+		fmt.Fprint(ut, "Dog av:")
+		for _, o := range slices.Sorted(maps.Keys(orsak)) {
+			fmt.Fprintf(ut, " %s (%d)", o, orsak[o])
+		}
+		fmt.Fprintln(ut)
+	}
+	// Hur farlig varje nivå är: döda per tio minuter där, så att det inte
+	// beror på hur länge provspelaren stannade.
+	fmt.Fprintln(ut, "Nivå  minuter där  dog  dog per 10 minuter")
+	for _, n := range slices.Sorted(maps.Keys(paNiva)) {
+		min := float64(paNiva[n]) / float64(max(1, tps)) / 60
+		per := 0.0
+		if min > 0 {
+			per = float64(dog[n]) / min * 10
+		}
+		fmt.Fprintf(ut, "%4d  %11.1f  %3d  %17.2f\n", n, min, dog[n], per)
+	}
+}
+
+// provspelaNatt spelar en natt och svarar med hur den gick.
+func provspelaNatt(d *Data, fro uint64, niva int, minuter float64) provspelsresultat {
+	l := nyLobby(d, 1)
+	l.natt, l.niva = minuter, niva
+	s := &provspelare{r: rand.New(rand.NewPCG(fro, 7)), kistor: map[[2]int]bool{}, utforska: d.takter(60), paNiva: map[int]int{}}
+	l.ai = s.onskan
+	r := l.regler(0)
+	r.UtanKlocka, r.BaraAI = true, true
+	k := grund.NyKvall(l, r, fro)
+	res := provspelsresultat{fro: fro, hur: "kvar", paNiva: s.paNiva}
+	k.Gor(func() {
+		k.SattAI(1)
+		if err := l.gaNer(k); err != nil {
+			panic(err)
+		}
+	})
+	// Utan gräns för natten slutar provet efter två timmar.
+	grans := d.takter(minuter*60) + 100
+	if minuter <= 0 {
+		grans = d.takter(2 * 3600)
+	}
+	for i := 0; i < grans; i++ {
+		slut := false
+		k.Gor(func() {
+			k.TaktNu()
+			slut = k.Fas() != grund.FasOmgang
+		})
+		if slut {
+			break
+		}
+	}
+	k.Gor(func() {
+		for _, v := range l.vand.vandrare() {
+			res.djupast = v.Djupast + 1
+			res.niva = l.vand.djup.nivaFor(v.Y) + 1
+			res.sek = k.Takt() / max(1, d.Takt.TakterISekunden)
+			switch {
+			case v.Uppe:
+				res.hur, res.guld = "uppe", v.Guld
+			case v.Dod:
+				res.hur, res.orsak = "dog", v.DogAv
+			}
+		}
+	})
+	return res
+}
+
+// onskan är provspelarens önskemål i takten: ett, eller inget.
+func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
+	w, d := l.vand, l.data
+	v := w.V[p.Nr]
+	if v == nil || v.Uppe || v.Dod || v.Oppnar != nil {
+		s.oppnade = s.oppnade || v != nil && v.Oppnar != nil
+		return ""
+	}
+	takt := k.Takt()
+	har := [2]int{v.X, v.Y}
+	s.paNiva[w.djup.nivaFor(v.Y)+1]++
+	if n := w.djup.nivaFor(v.Y); n != s.niva || s.nivaTakt == 0 {
+		s.niva, s.nivaTakt, s.harMal = n, takt, false
+	}
+	gaTill := func(m [2]int) string {
+		if v.Mal != nil && *v.Mal == m {
+			return ""
+		}
+		return "m:" + strconv.Itoa(m[0]) + "," + strconv.Itoa(m[1])
+	}
+
+	// En kista som just öppnades: ta det som ligger i den.
+	if s.oppnade {
+		s.oppnade = false
+		return "k:alla"
+	}
+	// Facklan.
+	if v.Fackla == 0 && v.Facklor > 0 {
+		return "tand"
+	}
+	if _, ok := w.vaggfackla(v); ok && v.Fackla < d.takter(d.Sikten.Brinntid)/2 {
+		return "ta"
+	}
+
+	// När djupet har dånat går den till ljusschaktet.
+	if w.danat() && w.Natt.Schakt != nil {
+		if w.paUppgang(v) {
+			return "upp"
+		}
+		return gaTill(*w.Natt.Schakt)
+	}
+
+	// Läkedrycken med halva liven.
+	if v.Liv*2 <= v.MaxLiv {
+		for _, f := range v.Ryggsack {
+			if f.Typ == "lakedryck" {
+				return "pa:" + strconv.Itoa(f.ID)
+			}
+		}
+	}
+
+	// Varelserna den ser.
+	var fiende *varelse
+	for _, e := range w.Varelser {
+		if e.Liv <= 0 || !v.ser(e.X, e.Y) || avstand(har, [2]int{e.X, e.Y}) > 8 {
+			continue
+		}
+		if fiende == nil || avstand(har, [2]int{e.X, e.Y}) < avstand(har, [2]int{fiende.X, fiende.Y}) {
+			fiende = e
+		}
+	}
+	if fiende != nil {
+		nara := avstand(har, [2]int{fiende.X, fiende.Y})
+		// Med ett liv kvar flyr den till trappan den kom ner för.
+		if v.Liv <= 1 && nara > 1 {
+			if v.NivaStart != nil {
+				if *v.NivaStart == har {
+					return "upp"
+				}
+				return gaTill(*v.NivaStart)
+			}
+			if w.paUppgang(v) {
+				return "upp"
+			}
+			return gaTill(v.hem())
+		}
+		if fiende.Jagar >= 0 || nara <= 3 {
+			if v.Anfaller != fiende.ID {
+				return "a:" + strconv.Itoa(fiende.ID)
+			}
+			return ""
+		}
+	}
+
+	// Vilan när inget syns och liven är halva.
+	if v.Liv < v.MaxLiv && (v.Liv*2 <= v.MaxLiv || v.Mal == nil && v.Hall == "") {
+		if v.Mal != nil || v.Hall != "" {
+			return "sta"
+		}
+		return ""
+	}
+
+	// Det den hittade och kan ta på sig, men inte i händerna där facklan
+	// sitter eller som släcker den.
+	upptagna := map[string]bool{}
+	for _, f := range v.Pa {
+		if t := d.foremalstyp(f.Typ); t != nil {
+			upptagna[t.Plats] = true
+			if t.Plats == "bada" {
+				upptagna["vanster"], upptagna["hoger"] = true, true
+			}
+		}
+	}
+	for _, f := range v.Ryggsack {
+		t := d.foremalstyp(f.Typ)
+		if t == nil || t.Dryck != nil || t.Plats == "" || t.Plats == "vanster" || t.Plats == "bada" || upptagna[t.Plats] {
+			continue
+		}
+		return "pa:" + strconv.Itoa(f.ID)
+	}
+
+	// Kistorna den ser i närheten.
+	if _, _, ok := w.kistaNara(v); ok {
+		return "ta"
+	}
+	if m, ok := s.kistaAttNa(w, v); ok {
+		return gaTill(m)
+	}
+
+	// Efter en stund på nivån går den ner.
+	if takt-s.nivaTakt > s.utforska && s.niva < d.Djupet.Nivaer.Max-1 {
+		if w.paNer(v) {
+			return "ner"
+		}
+		if m, ok := w.djup.narmasteNer(v.X, v.Y); ok {
+			return gaTill(m)
+		}
+	}
+
+	// Annars går den till något den inte har sett.
+	if har == s.senast && v.Mal != nil {
+		s.stilla++
+	} else {
+		s.stilla = 0
+	}
+	s.senast = har
+	if !s.harMal || har == s.mal || v.Mal == nil || s.stilla > 30 {
+		s.harMal = s.nyttMal(w, v)
+		s.stilla = 0
+	}
+	if s.harMal {
+		return gaTill(s.mal)
+	}
+	return ""
+}
+
+// kistaAttNa ger rutan bredvid en kista som vandraren ser och inte har
+// försökt nå, om det finns någon nära.
+func (s *provspelare) kistaAttNa(w *vandring, v *vandrare) ([2]int, bool) {
+	dj := w.djup
+	n := dj.n
+	har := [2]int{v.X, v.Y}
+	cx, cy := golvdiv(v.X, n), golvdiv(v.Y, n)
+	for by := cy - 1; by <= cy+1; by++ {
+		for bx := cx - 1; bx <= cx+1; bx++ {
+			for _, kista := range dj.Chunk(bx, by).Kistor {
+				p := [2]int{bx*n + kista[0], by*n + kista[1]}
+				if dj.borta[p] || s.kistor[p] || avstand(p, har) > 12 || !v.harSett(n, p[0], p[1]) {
+					continue
+				}
+				s.kistor[p] = true
+				for _, h := range [][2]int{{0, 1}, {1, 0}, {-1, 0}, {0, -1}} {
+					q := [2]int{p[0] + h[0], p[1] + h[1]}
+					if dj.Gangbar(q[0], q[1]) {
+						return q, true
+					}
+				}
+			}
+		}
+	}
+	return [2]int{}, false
+}
+
+// nyttMal lottar en ruta som vandraren inte har sett, nära henom.
+func (s *provspelare) nyttMal(w *vandring, v *vandrare) bool {
+	dj := w.djup
+	for range 60 {
+		x, y := v.X+s.r.IntN(41)-20, v.Y+s.r.IntN(41)-20
+		if dj.nivaFor(y) != s.niva || !dj.Gangbar(x, y) || v.harSett(dj.n, x, y) {
+			continue
+		}
+		s.mal = [2]int{x, y}
+		return true
+	}
+	for range 20 {
+		x, y := v.X+s.r.IntN(61)-30, v.Y+s.r.IntN(61)-30
+		if dj.nivaFor(y) == s.niva && dj.Gangbar(x, y) {
+			s.mal = [2]int{x, y}
+			return true
+		}
+	}
+	return false
+}

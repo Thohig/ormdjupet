@@ -91,6 +91,10 @@ varning och kan spela ändå.
 - `-strid 2000` låter vandraren möta varje varelse så många gånger, med
   och utan trollstaven och med och utan hugget i ryggen, och skriver hur
   ofta hen vinner och hur många liv det kostar
+- `-niva 5` låter vandringen börja vid trappan upp på den nivån, för att
+  pröva djupet; den sparas inte bland de bästa
+- `-provspel 20` låter provspelaren spela så många nätter från `-fro`,
+  med `-natt` och `-niva`, och skriver hur det gick (se Simulera)
 
 ## Sidan på GitHub Pages
 
@@ -141,6 +145,25 @@ ställer vandraren mot varje varelse, en mot en, med och utan trollstaven
 och med samma regler som i spelet, och skriver hur ofta hen vinner och hur
 många liv det kostar. Raderna med "jagad" är utan hugget i ryggen: en
 varelse som jagar vandraren har sett henom först.
+
+```bash
+go run . -provspel 20
+go run . -provspel 20 -niva 5 -natt 30
+```
+
+låter provspelaren (`provspel.go`) spela så många nätter, utan
+webbläsare, och skriver för varje natt hur djupt den kom och hur det
+slutade, och sedan hur många minuter den var på varje nivå och hur många
+gånger den dog där per tio minuter. Den går runt en minut på varje nivå,
+tar ur kistorna, slåss med det som jagar den och går sedan ner, och när
+djupet dånar går den till ljusschaktet. 20 nätter på en timme tar ungefär
+20 sekunder. Med `-niva` börjar den längre ner.
+
+För att spela själv längre ner:
+
+```bash
+go run . -niva 5 -natt 30 -oppna
+```
 
 ### Kontrollerna
 
