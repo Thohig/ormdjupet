@@ -68,6 +68,8 @@ const (
 	delNivaFacklor
 	// Botten, hjärtat, på den nedersta nivån (docs/botten.md).
 	delBotten
+	// Gruvbanans nedfarter (banan.go).
+	delBana
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -97,6 +99,8 @@ type Djupdata struct {
 	Uppgangar Uppgangsdata `json:"uppgangar"`
 	// Nivaer är nivåerna nedåt (nivaer.go).
 	Nivaer Nivadata `json:"nivaer"`
+	// Gruvbanan är nedfarterna med vagnen (banan.go).
+	Gruvbanan Banadata `json:"gruvbanan"`
 }
 
 // Salardata är siffrorna för salar: hur många rum, hur stora, och
@@ -160,6 +164,8 @@ type Chunk struct {
 	Handelser []ChunkHandelse
 	// Uppgang är chunkens väg upp, nil för ingen (uppgangar.go).
 	Uppgang *ChunkUppgang
+	// Bana är chunkens nedfart med vagnen, nil för ingen (banan.go).
+	Bana *ChunkBana
 }
 
 // Hållen en fackla vetter åt. Kameran tittar från sydost, så facklorna
@@ -209,6 +215,9 @@ type Djup struct {
 	// som står i upplystaFor.
 	upplysta    map[[2]int]bool
 	upplystaFor int
+	// banstationer är ändstationerna i varje chunk, när de har räknats
+	// fram (banan.go).
+	banstationer map[[2]int][]station
 	// varelser är varelsetyperna som generatorn lägger ut, nil för ett
 	// djup utan varelser (kartverktyget och generatorns tester).
 	varelser *Varelsedata
@@ -604,6 +613,25 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	}
 	c.Uppgang = uppgang
 	c.Handelser = dj.lottaHandelse(b, t.ID)
+	// Rälsen går runt dekoren, de lösa facklorna, fällorna och
+	// händelsepunkterna (banan.go).
+	upptagen := map[[2]int]bool{}
+	for _, e := range c.Dekor {
+		if !e.Hog {
+			upptagen[[2]int{e.X, e.Y}] = true
+		}
+	}
+	for _, f := range c.Losa {
+		upptagen[f] = true
+	}
+	for _, f := range c.Fallor {
+		upptagen[[2]int{f.X, f.Y}] = true
+	}
+	for _, h := range c.Handelser {
+		upptagen[[2]int{h.X, h.Y}] = true
+	}
+	c.Bana = dj.banaFor(b, t, func(x, y int) bool { return upptagen[[2]int{x, y}] })
+	c.rensaBanan(dj)
 	return c
 }
 
@@ -867,6 +895,7 @@ func (d *Djupdata) kontrollera(k *grund.Kontroll) {
 		k.Fel(fil, "stangda: minst en sort behöver en vikt över 0")
 	}
 	d.Uppgangar.kontrollera(k, d.Teman)
+	d.Gruvbanan.kontrollera(k, d)
 }
 
 // kontrolleraSalar letar efter siffror för salar som generatorn inte

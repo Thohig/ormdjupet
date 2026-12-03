@@ -403,6 +403,12 @@ func (w *vandring) vidKlyfta(v *vandrare) bool {
 // landning ger golvrutan närmast rakt under (x, y), steg nivåer ner, i
 // chunken där.
 func (dj *Djup) landning(x, y, steg int) ([2]int, bool) {
+	return dj.landningDar(x, y, steg, nil)
+}
+
+// landningDar är landning, men bara på rutor där passar är sant, när det
+// inte är nil.
+func (dj *Djup) landningDar(x, y, steg int, passar func([2]int) bool) ([2]int, bool) {
 	n := dj.n
 	cx, cy := golvdiv(x, n), golvdiv(y, n)+steg*dj.d.Nivaer.Band
 	lx, ly := x-golvdiv(x, n)*n, y-golvdiv(y, n)*n
@@ -417,7 +423,7 @@ func (dj *Djup) landning(x, y, steg int) ([2]int, bool) {
 					continue
 				}
 				p := [2]int{cx*n + px, cy*n + py}
-				if !dj.nerVid(p[0], p[1]) && !dj.nivatrappaVid(p[0], p[1]) {
+				if !dj.nerVid(p[0], p[1]) && !dj.nivatrappaVid(p[0], p[1]) && (passar == nil || passar(p)) {
 					return p, true
 				}
 			}

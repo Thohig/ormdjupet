@@ -145,6 +145,36 @@ func ritaKarta(dj *Djup, w io.Writer, rader, punkter int, golvfarg map[string]co
 			}
 		}
 	}
+	// Gruvbanans räls som en brun linje, och nedfarten som en svart ruta
+	// med en brun ram (banan.go).
+	for cy := cy0; cy <= cy1; cy++ {
+		for cx := cx0; cx <= cx1; cx++ {
+			b := dj.Chunk(cx, cy).Bana
+			if b == nil {
+				continue
+			}
+			for _, q := range b.Rals {
+				px, py := ((cx-cx0)*n+q[0])*punkter, ((cy-cy0)*n+q[1])*punkter
+				for d := range punkter {
+					bild.SetRGBA(px+d, py+punkter/2, ralsFarg)
+					bild.SetRGBA(px+punkter/2, py+d, ralsFarg)
+				}
+			}
+			px, py := ((cx-cx0)*n+b.X)*punkter, ((cy-cy0)*n+b.Y)*punkter
+			for dy := range punkter {
+				for dx := range punkter {
+					f := color.RGBA{5, 4, 7, 255}
+					if dx == 0 || dy == 0 || dx == punkter-1 || dy == punkter-1 {
+						f = ralsFarg
+					}
+					bild.SetRGBA(px+dx, py+dy, f)
+				}
+			}
+		}
+	}
 
 	return png.Encode(w, bild)
 }
+
+// ralsFarg är rälsens färg på kartbilden.
+var ralsFarg = color.RGBA{0xb0, 0x7a, 0x40, 0xff}

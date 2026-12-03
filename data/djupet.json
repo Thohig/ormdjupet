@@ -125,6 +125,10 @@
       "skallvagg": { "hog": true },
       "rals": { "hog": false },
       "vagn": { "hog": false },
+      "ralskurva": { "hog": false },
+      "nedfart": { "hog": false },
+      "vinsch": { "hog": false },
+      "bock": { "hog": false },
       "lada": { "hog": false },
       "verktyg": { "hog": false },
       "mogel": { "hog": true },
@@ -159,6 +163,19 @@
         { "levande": 3, "svampdjupet": 1 }
       ],
       "facklor": [1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.5]
+    },
+    "_gruvbanan": "Gruvbanan (banan.go, docs/vagnen.md): nedfarterna i gruvan där vagnen tar en några nivåer ner, och vinschen som får upp den. nivaer är nivåerna (1 överst) som kan ha nedfarter och teman temana, chans chansen för en nedfart i en sådan chunk, steg hur ofta den tar en så många nivåer ner, rals hur lång rälsen fram till nedfarten minst och högst är i rutor, ljud hur många rutor bort varelserna hör vagnen komma fram, vevning hur många sekunder det tar att veva upp den, vevljud hur många rutor bort kedjan hörs och vevljud_var hur många sekunder det går mellan gångerna, och slapp hur många sekunder en vagn som släpps från ändstationen tar ner.",
+    "gruvbanan": {
+      "nivaer": [1, 2, 3, 4],
+      "teman": ["gruvan"],
+      "chans": 0.18,
+      "steg": { "2": 2, "3": 1 },
+      "rals": [5, 22],
+      "ljud": 16,
+      "vevning": 30,
+      "vevljud": 9,
+      "vevljud_var": 3,
+      "slapp": 4
     },
     "uppgangar": {
       "chans": [{ "fran": 2, "chans": 0.9 }, { "fran": 5, "chans": 0.35 }],

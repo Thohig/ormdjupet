@@ -209,6 +209,9 @@ func simuleraNivaer(d *Data, antal int, fro uint64, ut io.Writer) {
 		hittade, saknas, avst int
 		chunks, varelser      int
 		liv, skada, guld      int
+		// nedfarter är gruvbanans nedfarter inom sok chunks (banan.go),
+		// och sokta chunkarna som söktes.
+		nedfarter, sokta int
 	}
 	m := make([]matt, nivaer)
 	for i := range antal {
@@ -232,6 +235,15 @@ func simuleraNivaer(d *Data, antal int, fro uint64, ut io.Writer) {
 					}
 					for _, k := range c.Kistor {
 						m[niva].guld += k[2]
+					}
+				}
+			}
+			// Gruvbanans nedfarter runt där man kommer in.
+			for cy := in[1] - sok; cy <= in[1]+sok; cy++ {
+				for cx := in[0] - sok; cx <= in[0]+sok; cx++ {
+					m[niva].sokta++
+					if dj.Chunk(cx, cy).Bana != nil {
+						m[niva].nedfarter++
 					}
 				}
 			}
@@ -262,7 +274,7 @@ func simuleraNivaer(d *Data, antal int, fro uint64, ut io.Writer) {
 			continue
 		}
 		snitt := func(a, b int) float64 { return float64(a) / float64(max(1, b)) }
-		fmt.Fprintf(ut, "  nivå %d: trappan ner %.1f chunks bort (%d hittade, %d inte), %.2f varelser per chunk med %.1f liv och %.1f skada, %.0f guld per chunk i kistorna\n",
-			niva+1, snitt(x.avst, x.hittade), x.hittade, x.saknas, snitt(x.varelser, x.chunks), snitt(x.liv, x.varelser), snitt(x.skada, x.varelser), snitt(x.guld, x.chunks))
+		fmt.Fprintf(ut, "  nivå %d: trappan ner %.1f chunks bort (%d hittade, %d inte), %.2f varelser per chunk med %.1f liv och %.1f skada, %.0f guld per chunk i kistorna, %.1f nedfarter till gruvbanan per 100 chunks\n",
+			niva+1, snitt(x.avst, x.hittade), x.hittade, x.saknas, snitt(x.varelser, x.chunks), snitt(x.liv, x.varelser), snitt(x.skada, x.varelser), snitt(x.guld, x.chunks), 100*snitt(x.nedfarter, x.sokta))
 	}
 }

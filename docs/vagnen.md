@@ -118,3 +118,35 @@ Varje steg får en commit och väntar på att användaren provar.
    djupare, där gruvan inte finns, som en gammal övergiven bana?
 4. Ska **kompassen** peka mot den närmaste nedfarten också, eller bara mot
    trappan ner som nu?
+
+## Hur det blev
+
+Användaren bad 2026-12-03 om alla fyra stegen, och att jag löser
+problemen själv. Frågorna var obesvarade, så det byggdes som förslaget
+säger: en halv minut vid vinschen, två eller tre nivåer, bara i gruvan på
+nivå 1–4, och kompassen pekar bara mot trappan ner.
+
+**Steg 1**, nedfarterna och rälsen i djupet (`banan.go`):
+
+- En chunk i gruvan på nivå 1–4 får en nedfart med chansen `chans`
+  (0,18) i `gruvbanan` i `data/djupet.json`, och den tar en två eller tre
+  nivåer ner (`steg`), aldrig under botten. Ingångarnas chunkar får ingen.
+- **Nedfarten** står på en golvruta med mur åt ena hållet och golv åt
+  det andra. **Rälsen** söks bakåt därifrån, 5–22 rutor, till rutan
+  närmast mitten i en ort, annars i ett annat rum, annars så långt bort
+  den når. Den går runt det som redan ligger på golvet, så att rummens
+  inredning står kvar, och aldrig närmare kanten än dekoren.
+- **Vinschen** står bredvid nedfarten när det finns golv där.
+- **Ändstationen** räknas fram från chunken ovanför när den behövs
+  (`stationer`), på golv rakt under nedfarten där inget annat ligger
+  (`landningDar` i `nivaer.go`), med **bocken** mot en mur, upp till två
+  rutor räls bakom och en vinsch bredvid. En chunk får inte bygga en
+  annan medan den byggs, så ändstationen kan inte vara en del av chunken
+  under; den skickas med som dekor (`stationsDekor`).
+- Rälsen ritas med raka bitar och kurvor (`ralskurva` i
+  `klient/src/dekor.ts`), och nedfarten som ett mörkt hål under en ram av
+  stöttor. Alla fyra syns på `dekorbilder.html`.
+- `go run . -karta` ritar rälsen brun och nedfarten svart, och
+  `-simulera` säger hur många nedfarter det finns per 100 chunks på varje
+  nivå: med 30 frön 3,6–7,7, flest på nivå 3 där gruvan är vanligast.
+- `TestNedfarterna` och `TestRalsBitarna`.

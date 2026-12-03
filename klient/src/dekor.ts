@@ -371,6 +371,77 @@ const typer: Record<string, (d: Delar, s: () => number) => void> = {
       }
     }
   },
+  // Gruvbanan (docs/vagnen.md, banan.go). Kurvan binder ihop rutans
+  // västra och norra sida, och vrids ett kvarts varv i taget.
+  ralskurva(d) {
+    const bitar = 6;
+    for (const radie of [0.32, 0.68]) {
+      for (let i = 0; i < bitar; i++) {
+        const v = ((i + 0.5) / bitar) * (Math.PI / 2);
+        const langd = (radie * Math.PI) / 2 / bitar + 0.01;
+        const g = new THREE.BoxGeometry(langd, 0.04, 0.04);
+        g.rotateY(v);
+        g.translate(-0.5 + Math.sin(v) * radie, 0.05, -0.5 + Math.cos(v) * radie);
+        lagg(d, 0, g);
+      }
+    }
+    for (const v of [0.25, 0.75].map((t) => t * (Math.PI / 2))) {
+      const g = new THREE.BoxGeometry(0.12, 0.03, 0.56);
+      g.rotateY(v);
+      g.translate(-0.5 + Math.sin(v) * 0.5, 0.015, -0.5 + Math.cos(v) * 0.5);
+      lagg(d, 1, g);
+    }
+  },
+  // Nedfarten: ett mörkt hål som sluttar ner åt +x under en ram av
+  // stöttor, med rälsen som går ner i det.
+  nedfart(d) {
+    const hal = new THREE.BoxGeometry(0.85, 0.02, 0.8);
+    hal.translate(0.07, 0.01, 0);
+    lagg(d, 0, hal);
+    for (const z of [-0.18, 0.18]) {
+      const skena = new THREE.BoxGeometry(0.9, 0.04, 0.04);
+      skena.rotateZ(-0.35);
+      skena.translate(0, 0.05, z);
+      lagg(d, 1, skena);
+    }
+    for (const z of [-0.42, 0.42]) {
+      const stolpe = new THREE.BoxGeometry(0.08, 0.7, 0.08);
+      stolpe.translate(0.42, 0.35, z);
+      lagg(d, 2, stolpe);
+    }
+    const bjalke = new THREE.BoxGeometry(0.1, 0.08, 0.96);
+    bjalke.translate(0.42, 0.72, 0);
+    lagg(d, 2, bjalke);
+  },
+  vinsch(d) {
+    for (const z of [-0.22, 0.22]) {
+      const stolpe = new THREE.BoxGeometry(0.08, 0.42, 0.08);
+      stolpe.translate(0, 0.21, z);
+      lagg(d, 0, stolpe);
+    }
+    const trumma = new THREE.CylinderGeometry(0.11, 0.11, 0.38, 10);
+    trumma.rotateX(Math.PI / 2);
+    trumma.translate(0, 0.36, 0);
+    lagg(d, 1, trumma);
+    const vev = new THREE.BoxGeometry(0.04, 0.2, 0.04);
+    vev.translate(0, 0.3, 0.3);
+    lagg(d, 1, vev);
+    const handtag = new THREE.BoxGeometry(0.12, 0.04, 0.04);
+    handtag.translate(0.05, 0.2, 0.3);
+    lagg(d, 0, handtag);
+  },
+  // Bocken där rälsen slutar vid ändstationen, åt +x.
+  bock(d) {
+    for (const z of [-0.2, 0.2]) {
+      const stolpe = new THREE.BoxGeometry(0.08, 0.36, 0.08);
+      stolpe.rotateZ(0.25);
+      stolpe.translate(0.38, 0.17, z);
+      lagg(d, 0, stolpe);
+    }
+    const bom = new THREE.BoxGeometry(0.1, 0.1, 0.56);
+    bom.translate(0.34, 0.3, 0);
+    lagg(d, 1, bom);
+  },
   lada(d, s) {
     const n = 1 + Math.floor(s() * 2);
     for (let i = 0; i < n; i++) {

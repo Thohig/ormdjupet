@@ -810,7 +810,12 @@ func (l *lobby) chunkvy(v *vandrare, x, y int) chunkvy {
 	if p := c.Plats; p != nil {
 		plats = &platsvy{*p, l.data.platsNamn(p.ID)}
 	}
-	return chunkvy{x, y, c.Sort, c.Tema, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, c.Dekor, plats, c.Uppgang}
+	// Ändstationerna för gruvbanan ritas med chunken under (banan.go).
+	dekor := c.Dekor
+	if s := dj.stationsDekor(x, y); len(s) > 0 {
+		dekor = append(append([]ChunkDekor{}, dekor...), s...)
+	}
+	return chunkvy{x, y, c.Sort, c.Tema, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, dekor, plats, c.Uppgang}
 }
 
 // tillLobbyn tar kvällen från slutet till lobbyn. Anropas med låset taget.
