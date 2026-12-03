@@ -98,3 +98,32 @@ hörseln spelar roll.
 
 `TestSpaden` och `TestLockpipanOchRoken`. Provspelaren kastar rökpulver
 när den har ett liv kvar och jagas.
+
+**Steg 3.** `nivaer.teman` och `nivaer.facklor` i `data/djupet.json`:
+
+| Nivå | Teman (vikter) | Väggfacklor |
+| --- | --- | --- |
+| 1 | salarna 3, kryptorna 1, gruvan 1 | alla |
+| 2 | salarna 1, kryptorna 2, gruvan 1,5 | alla |
+| 3 | kryptorna 1, gruvan 2, grottorna 1 | 0,9 |
+| 4 | gruvan 1, grottorna 2, kryptorna 0,5 | 0,8 |
+| 5 | grottorna 2, svampdjupet 1 | 0,7 |
+| 6 | grottorna 1, svampdjupet 2 | 0,6 |
+| 7 | svampdjupet 2, det levande 1 | 0,5 |
+| 8 | det levande 3, svampdjupet 1 | 0,5 |
+
+`traktFor` i `teman.go` tar nivåns vikter när den har några; annars
+lottar den efter avståndet som förut. Väggfacklorna tas bort med en egen
+slump (`delNivaFacklor`), utom i ingångsrummen.
+
+**Det levande** är ett nytt tema: grottor i kött och mörkt rött, med
+dekoren `revben`, `kott`, `sena` och `varblasa` (som lyser) i
+`dekor.ts`, händelserna "andas" och "pulsen", fler yngel och krypare och
+färre benväktare. Det har vikter efter avståndet bara för proven, som
+lottar så (`provdata` stänger av nivåernas teman).
+
+`TestNivaernasTeman`. Med provspelaren (100 nätter) gjorde de första
+siffrorna, 0,3 väggfacklor på nivå 8 och benväktaren ×1,5 i det levande,
+djupet för mörkt och farligt: 6 kom upp, och benväktaren dödade 62. Med
+siffrorna i tabellen och benväktaren ×0,5 kom 11 upp, och nivå 8 är ungefär
+som förut (0,76 döda per tio minuter mot 0,64).

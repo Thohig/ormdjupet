@@ -81,6 +81,16 @@
           { "id": "ruttna", "vikt": 1, "andrar": { "dekor": { "antal": [10, 16], "typer": { "jattesvamp": 0, "svamp": 2, "mogel": 5, "puffboll": 4 } }, "varelser": { "yngel": 6 } } },
           { "id": "rotternas_sal", "vikt": 0.7, "uppgang": 2, "andrar": { "dekor": { "typer": { "jatterot": 6, "rotter": 5 } } } }
         ]
+      },
+      {
+        "id": "levande",
+        "vikter": [{ "fran": 0, "vikt": 0 }, { "fran": 8, "vikt": 2 }],
+        "chunks": { "salar": 0, "grottor": 1 },
+        "grottor": { "vagg_fran_borjan": 0.44, "varv": 6, "minsta_grotta": 16 },
+        "former": {},
+        "dekor": { "antal": [10, 18], "typer": { "revben": 4, "kott": 4, "sena": 3, "varblasa": 2, "ben": 1 } },
+        "varelser": { "benvaktare": 0.5, "yngel": 2, "krypare": 1.5 },
+        "terrang": { "vatten": { "chans": 0.25, "tjarnar": [1, 2], "storlek": [10, 30] }, "sprickor": { "chans": 0.35 } }
       }
     ],
     "_dekortyper": "Dekoren, som bara syns (teman.go, klient/src/dekor.ts). En låg sak ligger på golvet intill en mur, en hög står mot en mur som vetter mot kameran. En hög som lyser har ett sken med den radien i rutor (docs/miljoerna-b.md): det lyser upp rutorna för sikten som en väggfackla, tar bort mörkret i striden, slocknar aldrig och går inte att ta.",
@@ -119,7 +129,11 @@
       "verktyg": { "hog": false },
       "mogel": { "hog": true },
       "puffboll": { "hog": false },
-      "jatterot": { "hog": true }
+      "jatterot": { "hog": true },
+      "revben": { "hog": true },
+      "kott": { "hog": false },
+      "sena": { "hog": true },
+      "varblasa": { "hog": true, "lyser": 2 }
     },
     "_motet": "Mötesläget som spelledaren väljer (docs/oppet-djup.md): ingangar_avstand är hur många chunks isär ingångarna ligger öst–väst, och ingangar_rader hur många chunkrader isär norr–söder, båda lottade mellan lägst och högst.",
     "motet": {
@@ -131,12 +145,25 @@
     "stangd_port": 0.1,
     "stangda": { "rasad": 1, "last": 1, "gomd": 1 },
     "_uppgangar": "Vägarna upp (uppgangar.go, docs/natten.md): chans är chansen att en chunk lottar en uppgång, från så många chunks från närmaste ingång och utåt; ingen ligger i en ingångschunk eller bredvid en, och av två grannar som lottar en får den med lägst tal den. sorter är sorten i varje tema: trappan (den gamla trappan), repet eller rotterna. Uppgången ligger på golv med golv runt om, inte i en plats eller vid en kista. sken är hur många rutor dagsljuset ner genom den lyser upp, som skenet (docs/miljoerna-b.md).",
-    "_nivaer": "Nivåerna (nivaer.go, docs/ensam.md): djupet går nedåt. band är hur många chunkrader isär nivåerna ligger i djupet, kvarter sidan i chunks på kvarteren som har en trappa ner var (docs/trapporna.md), drag hur många chunks bort man känner draget från en trappa ner, avstand hur många chunks längre bort varje nivå längre ner räknas som för varelserna, skatterna och temana, och max hur många nivåer det finns.",
-    "nivaer": { "band": 512, "kvarter": 4, "drag": 3, "avstand": 2, "max": 8 },
+    "_nivaer": "Nivåerna (nivaer.go, docs/ensam.md): djupet går nedåt. band är hur många chunkrader isär nivåerna ligger i djupet, kvarter sidan i chunks på kvarteren som har en trappa ner var (docs/trapporna.md), drag hur många chunks bort man känner draget från en trappa ner, avstand hur många chunks längre bort varje nivå längre ner räknas som för varelserna, skatterna och temana, och max hur många nivåer det finns. teman är temanas vikter på varje nivå, överst först, i stället för vikterna efter avståndet, och facklor en faktor per nivå på hur många av salarnas väggfacklor som finns kvar utanför ingångsrummen (docs/botten.md).",
+    "nivaer": {
+      "band": 512, "kvarter": 4, "drag": 3, "avstand": 2, "max": 8,
+      "teman": [
+        { "salarna": 3, "kryptorna": 1, "gruvan": 1 },
+        { "salarna": 1, "kryptorna": 2, "gruvan": 1.5 },
+        { "kryptorna": 1, "gruvan": 2, "grottorna": 1 },
+        { "gruvan": 1, "grottorna": 2, "kryptorna": 0.5 },
+        { "grottorna": 2, "svampdjupet": 1 },
+        { "grottorna": 1, "svampdjupet": 2 },
+        { "svampdjupet": 2, "levande": 1 },
+        { "levande": 3, "svampdjupet": 1 }
+      ],
+      "facklor": [1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.5]
+    },
     "uppgangar": {
       "chans": [{ "fran": 2, "chans": 0.9 }, { "fran": 5, "chans": 0.35 }],
       "sken": 2,
-      "sorter": { "salarna": "trappan", "kryptorna": "trappan", "gruvan": "repet", "grottorna": "rotterna", "svampdjupet": "rotterna" }
+      "sorter": { "salarna": "trappan", "kryptorna": "trappan", "gruvan": "repet", "grottorna": "rotterna", "svampdjupet": "rotterna", "levande": "rotterna" }
     }
   }
 }

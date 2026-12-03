@@ -63,3 +63,52 @@ func TestLockpipanOchRoken(t *testing.T) {
 		}
 	})
 }
+
+// TestNivaernasTeman: med nivåernas teman har nivå 1 bara de som står där,
+// och nivå 8 mest det levande, och färre väggfacklor (docs/botten.md,
+// steg 3).
+func TestNivaernasTeman(t *testing.T) {
+	d, _, err := lasData("", "sv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	nv := d.Djupet.Nivaer
+	dj := nyttDjup(5, &d.Djupet, "ibland")
+	rakna := func(niva int) (map[string]int, int) {
+		teman, facklor := map[string]int{}, 0
+		for cy := -6; cy <= 6; cy++ {
+			for cx := -6; cx <= 6; cx++ {
+				c := dj.Chunk(cx, cy+niva*nv.Band)
+				teman[c.Tema]++
+				if !dj.arIngang(cx, cy+niva*nv.Band) {
+					facklor += len(c.Facklor)
+				}
+			}
+		}
+		return teman, facklor
+	}
+	overst, facklorOverst := rakna(0)
+	for tema := range overst {
+		if nv.Teman[0][tema] <= 0 && tema != d.Djupet.Teman[0].ID {
+			t.Fatalf("temat %s finns på nivå 1: %v", tema, overst)
+		}
+	}
+	nedersta, facklorNere := rakna(nv.Max - 1)
+	if nedersta["levande"]*2 < 13*13 {
+		t.Fatalf("det levande är inte det mesta på nivå %d: %v", nv.Max, nedersta)
+	}
+	gruva := 0
+	for cy := -6; cy <= 6; cy++ {
+		for cx := -6; cx <= 6; cx++ {
+			if dj.Chunk(cx, cy+3*nv.Band).Tema == "gruvan" {
+				gruva++
+			}
+		}
+	}
+	if gruva == 0 {
+		t.Fatal("ingen gruva på nivå 4")
+	}
+	if facklorNere >= facklorOverst {
+		t.Fatalf("nivå %d har %d väggfacklor och nivå 1 %d", nv.Max, facklorNere, facklorOverst)
+	}
+}

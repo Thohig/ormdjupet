@@ -24,10 +24,15 @@
         "kryptorna": { "golv": "#7a8194", "mur": "#8e94a6", "murtopp": "#a8adbd", "berg": "#13151d", "golv_monster": "plattor", "mur_monster": "murverk" },
         "gruvan": { "golv": "#a08669", "mur": "#8e7862", "murtopp": "#a89077", "berg": "#1d1712", "golv_monster": "jord", "mur_monster": "berg" },
         "grottorna": { "golv": "#7b868a", "mur": "#777c80", "murtopp": "#8f959a", "berg": "#14161a", "golv_monster": "kullersten", "mur_monster": "berg" },
-        "svampdjupet": { "golv": "#7f7c66", "mur": "#716b7c", "murtopp": "#878093", "berg": "#17141c", "golv_monster": "jord", "mur_monster": "berg" }
+        "svampdjupet": { "golv": "#7f7c66", "mur": "#716b7c", "murtopp": "#878093", "berg": "#17141c", "golv_monster": "jord", "mur_monster": "berg" },
+        "levande": { "golv": "#7a4a46", "mur": "#6e3a3c", "murtopp": "#8a5052", "berg": "#1c0e10", "golv_monster": "jord", "mur_monster": "berg" }
       },
       "dekor": {
         "ben": ["#ddd3bd"],
+        "revben": ["#e2d6be", "#7a3a3a"],
+        "kott": ["#8a3c3a", "#b85a52"],
+        "sena": ["#c8a49a", "#6e3a3c"],
+        "varblasa": ["#b85a52", "#e8c070"],
         "spillror": ["#8a8378", "#6f695f"],
         "skarvor": ["#a8603e", "#7d4a32"],
         "spindelvav": ["#d6d6de"],
@@ -66,7 +71,7 @@
        
        
       },
-      "sken": { "jattesvamp": "#5ad4b0", "kristall": "#7cc4ff" },
+      "sken": { "jattesvamp": "#5ad4b0", "kristall": "#7cc4ff", "varblasa": "#e07a5a" },
       "uppgang": { "ljus": "#dfe8f4", "rep": "#9a7a50", "hink": "#5a4a3a", "rot": "#5c4430" },
       "vatten": { "grunt": "#3f7f8c", "djupt": "#173a52" },
       "klyfta": { "kant": "#3a332d", "botten": "#050407" },

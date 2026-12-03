@@ -16,6 +16,8 @@
       {"id": "sporerna", "sort": "sikt", "teman": ["svampdjupet"], "vikt": 1, "radie": 2, "ljud": "puff", "minus": 2, "sekunder": 20, "text": "Sporer puffar upp ur marken. Facklan lyser kortare en stund."},
       {"id": "vagen", "sort": "rad", "teman": ["svampdjupet"], "vikt": 0.8, "radie": 6, "ljud": "vag", "text": "Svamparna slocknar och tänds igen, i en våg genom grottan, som ett andetag.", "text_sen": "Svamparna slocknar i en våg, och tänds långsamt igen, som ett djupt andetag."},
       {"id": "gravstenen", "sort": "port", "teman": ["kryptorna"], "vikt": 1, "radie": 3, "ljud": "ras", "text": "En gravsten i muren glider undan med ett skrap. Bakom den går en gång."},
+      {"id": "andas", "sort": "rad", "teman": ["levande"], "vikt": 1.5, "radie": 6, "ljud": "vag", "text": "Väggarna häver sig, långsamt, och sjunker tillbaka. Det andas.", "text_sen": "Väggarna häver sig fortare nu, som något som håller på att vakna."},
+      {"id": "pulsen", "sort": "rad", "teman": ["levande"], "vikt": 1, "radie": 5, "ljud": "eko", "text": "Golvet slår under fötterna, ett slag i taget, långt ner."},
       {"id": "rotterna_drar", "sort": "port", "teman": ["grottorna", "svampdjupet"], "vikt": 1, "radie": 3, "ljud": "vag", "text": "Rötterna i väggen drar sig undan, långsamt, och lämnar en öppning efter sig."}
     ]
   }

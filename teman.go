@@ -209,14 +209,22 @@ func (dj *Djup) traktFor(tx, ty int) trakt {
 	x := float64(tx*s) + r.Float64()*float64(s)
 	y := float64(ty*s) + r.Float64()*float64(s)
 	a := dj.Avstand(int(math.Floor(x)), int(math.Floor(y)))
+	// En nivå kan ha egna vikter för temana (docs/botten.md, steg 3).
+	nivan := dj.d.Nivaer.nivansTeman(dj.niva(int(math.Floor(y))))
+	vikt := func(t *tema) float64 {
+		if nivan != nil {
+			return nivan[t.ID]
+		}
+		return t.vikt(a)
+	}
 	summa := 0.0
-	for _, t := range dj.teman {
-		summa += t.vikt(a)
+	for i := range dj.teman {
+		summa += vikt(&dj.teman[i])
 	}
 	v := r.Float64() * summa
 	val := 0
-	for i, t := range dj.teman {
-		v -= t.vikt(a)
+	for i := range dj.teman {
+		v -= vikt(&dj.teman[i])
 		if v < 0 {
 			val = i
 			break

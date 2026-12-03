@@ -64,6 +64,8 @@ const (
 	delTaktslump
 	// Trapporna ner till nästa nivå (nivaer.go).
 	delNer
+	// Väggfacklorna som tas bort längre ner (docs/botten.md).
+	delNivaFacklor
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -567,6 +569,11 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 		dj.lagKlyftor(b, t, punkter)
 		dj.lagVatten(b, t, punkter)
 		uppgang = dj.lagUppgang(b, t, dj.slump(delUppgang, int64(cx), int64(cy), 1))
+	}
+	// Längre ner finns färre väggfacklor, utom i ingångsrummen (docs/botten.md).
+	if f := dj.d.Nivaer.facklor(dj.niva(cy)); f < 1 && !ingang {
+		fr := dj.slump(delNivaFacklor, int64(cx), int64(cy))
+		b.facklor = slices.DeleteFunc(b.facklor, func([3]int) bool { return fr.Float64() >= f })
 	}
 	losa := append(dj.losaFacklor(b, cx, cy), platsLosa...)
 	losa = append(losa, dj.rollensFacklor(b, losa)...)

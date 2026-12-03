@@ -409,6 +409,56 @@ const typer: Record<string, (d: Delar, s: () => number) => void> = {
       lagg(d, i === 0 ? 1 : 0, g);
     }
   },
+  // Det levande (docs/botten.md): revben ur muren, kött på golvet, senor
+  // och blåsor som lyser.
+  revben(d, s) {
+    for (let i = 0; i < 4; i++) {
+      const r = 0.3 + s() * 0.08;
+      const g = new THREE.TorusGeometry(r, 0.03, 5, 10, Math.PI * 0.8);
+      g.rotateZ(Math.PI * 0.1);
+      g.rotateY(Math.PI / 2);
+      g.translate(-0.33 + i * 0.22, 0.05, -0.12);
+      lagg(d, 0, g);
+    }
+    const rygg = new THREE.CylinderGeometry(0.05, 0.05, 0.8, 6);
+    rygg.rotateZ(Math.PI / 2);
+    rygg.translate(0, 0.62, -0.14);
+    lagg(d, 1, rygg);
+  },
+  kott(d, s) {
+    for (let i = 0; i < 4; i++) {
+      const r = 0.09 + s() * 0.1;
+      const g = new THREE.SphereGeometry(r, 8, 6);
+      g.scale(1.3, 0.45, 1);
+      g.translate((s() - 0.5) * 0.55, r * 0.3, (s() - 0.5) * 0.55);
+      lagg(d, i % 2, g);
+    }
+  },
+  sena(d, s) {
+    for (let i = 0; i < 5; i++) {
+      const h = 0.4 + s() * 0.35;
+      const g = new THREE.CylinderGeometry(0.012, 0.02, h, 4);
+      g.rotateZ((s() - 0.5) * 0.4);
+      g.translate((s() - 0.5) * 0.7, 0.75 - h / 2, -0.1);
+      lagg(d, 0, g);
+    }
+    const fast = new THREE.SphereGeometry(0.09, 6, 5);
+    fast.scale(2.6, 0.6, 0.6);
+    fast.translate(0, 0.74, -0.12);
+    lagg(d, 1, fast);
+  },
+  varblasa(d, s) {
+    const bas = new THREE.SphereGeometry(0.2, 9, 7);
+    bas.scale(1.2, 0.9, 0.5);
+    bas.translate(0, 0.3, -0.12);
+    lagg(d, 0, bas);
+    for (let i = 0; i < 3; i++) {
+      const r = 0.06 + s() * 0.05;
+      const g = new THREE.SphereGeometry(r, 7, 5);
+      g.translate((s() - 0.5) * 0.3, 0.2 + s() * 0.25, -0.02);
+      lagg(d, 1, g);
+    }
+  },
   jatterot(d, s) {
     // En rot tjock som en pelare, som kommer ner ur taket och böjer sig in
     // i muren.

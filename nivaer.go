@@ -33,12 +33,43 @@ type Nivadata struct {
 	Drag    int `json:"drag"`
 	Avstand int `json:"avstand"`
 	Max     int `json:"max"`
+	// Teman är temanas vikter på varje nivå, överst först, i stället för
+	// vikterna efter avståndet, och Facklor en faktor per nivå på hur
+	// många väggfacklor salarna får (docs/botten.md, steg 3). En nivå
+	// utan teman lottar efter avståndet, och utan faktor får den alla.
+	Teman   []map[string]float64 `json:"teman"`
+	Facklor []float64            `json:"facklor"`
 }
 
 func (d *Nivadata) kontrollera(k *grund.Kontroll) {
 	if d.Band < 64 || d.Band > 4096 || d.Kvarter < 2 || d.Kvarter > 16 || d.Drag < 0 || d.Drag > 8 || d.Avstand < 0 || d.Avstand > 50 || d.Max < 1 || d.Max > 50 {
 		k.Fel("djupet.json", "nivaer: band ska vara 64–4096, kvarter 2–16, drag 0–8, avstand 0–50 och max 1–50")
 	}
+	if len(d.Teman) > d.Max || len(d.Facklor) > d.Max {
+		k.Fel("djupet.json", "nivaer: teman och facklor har fler nivåer än max")
+	}
+	for _, f := range d.Facklor {
+		if f < 0 || f > 1 {
+			k.Fel("djupet.json", "nivaer.facklor: varje faktor ska vara 0–1 (%g)", f)
+		}
+	}
+}
+
+// nivansTeman ger temanas vikter på nivån, eller nil när nivån lottar
+// efter avståndet.
+func (d *Nivadata) nivansTeman(niva int) map[string]float64 {
+	if niva < 0 || niva >= len(d.Teman) {
+		return nil
+	}
+	return d.Teman[niva]
+}
+
+// facklor ger faktorn för väggfacklorna på nivån.
+func (d *Nivadata) facklor(niva int) float64 {
+	if niva < 0 || niva >= len(d.Facklor) {
+		return 1
+	}
+	return d.Facklor[niva]
 }
 
 // Sorten för trappan upp på en nivå längre ner, som tar en upp en nivå.

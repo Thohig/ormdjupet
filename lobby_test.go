@@ -17,6 +17,9 @@ func provdata(t *testing.T, sprak string) *Data {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Proven av temana lottar efter avståndet, som en nivå utan egna
+	// teman; TestNivaernasTeman provar nivåernas (docs/botten.md).
+	d.Djupet.Nivaer.Teman = nil
 	return d
 }
 
