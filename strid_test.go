@@ -172,3 +172,36 @@ func TestVandrarenDorOchPackningenLigger(t *testing.T) {
 		t.Fatal("den döda är kvar i vandringen")
 	}
 }
+
+// TestGaForbiDetSomSover: den som går till en ruta bortom en varelse som
+// inte jagar går runt den i stället för att slå den, men ett steg rakt
+// mot den är fortfarande ett slag.
+func TestGaForbiDetSomSover(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	var e *varelse
+	var mal [2]int
+	k.Gor(func() {
+		lugn(l)
+		w := l.vand
+		v := w.V[0]
+		dj := w.djup
+		if !dj.Gangbar(v.X+1, v.Y) || !dj.Gangbar(v.X+2, v.Y) || !dj.Gangbar(v.X+1, v.Y-1) {
+			t.Skip("ingen öppen ruta öster om vandraren")
+		}
+		e = w.lagVarelse(l.data, l.data.varelsetyp("krypare"), [2]int{v.X + 1, v.Y})
+		e.Syssla, e.Jagar = "sover", -1
+		mal = [2]int{v.X + 2, v.Y}
+	})
+	onska(t, a, k, "m:"+itoa(mal[0])+","+itoa(mal[1]))
+	takter(k, 30)
+	k.Gor(func() {
+		v := l.vand.V[0]
+		// Den kan vakna av stegen, men den ska inte ha fått ett slag.
+		if e.Liv < l.data.varelsetyp("krypare").Liv || e.Traffad != 0 {
+			t.Fatal("vandraren slog varelsen på vägen förbi")
+		}
+		if [2]int{v.X, v.Y} != mal {
+			t.Fatalf("vandraren kom inte fram: %d,%d", v.X, v.Y)
+		}
+	})
+}

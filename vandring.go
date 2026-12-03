@@ -577,8 +577,13 @@ func (w *vandring) nastaRuta(v *vandrare) (int, int, bool) {
 			return 0, 0, false
 		}
 		// Vägen går runt fällor vandraren känner till och som inte har
-		// slagit till.
+		// slagit till, och runt en varelse som inte jagar och inte är
+		// målet, så att den som går förbi något som sover inte väcker det.
+		mal := *v.Mal
 		undvik := func(p [2]int) bool {
+			if e := w.varelseVid(p[0], p[1]); e != nil && e.Jagar < 0 && p != mal {
+				return true
+			}
 			return v.Kanda[chunkNyckel(p[0], p[1])] && !w.Utlosta[chunkNyckel(p[0], p[1])] || w.framlingVid(p) != nil
 		}
 		vag, ok := w.djup.vagenUndvik(har, *v.Mal, undvik)
@@ -627,6 +632,12 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 		return nil // väntar, som mot en vägg
 	}
 	if e := w.varelseVid(x, y); e != nil {
+		// På väg till en annan ruta går vandraren runt en varelse som inte
+		// jagar, i stället för att slå den; vägen söks om i nästa takt.
+		if v.Hall == "" && v.Mal != nil && *v.Mal != [2]int{x, y} && e.Jagar < 0 {
+			v.vag = nil
+			return nil
+		}
 		return e
 	}
 	if w.upptagen(nr, x, y) {

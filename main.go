@@ -32,6 +32,7 @@ func main() {
 	strid := flag.Int("strid", 0, "låt varje klass möta varje varelse så många gånger och skriv hur det gick, och avsluta")
 	ge := flag.String("ge", "", "föremål vandraren har i säcken från början, med komma emellan (som krok,dyrkar), för att pröva dem; sparas inte bland de bästa")
 	niva := flag.Int("niva", 1, "nivån vandringen börjar på, för att pröva djupet (1 överst); sparas inte bland de bästa")
+	hjartat := flag.Bool("hjartat", false, "med -provspel: börja på den nedersta nivån och gå direkt till kistan i hjärtat, för att mäta vägen hem")
 	provspel := flag.Int("provspel", 0, "låt provspelaren spela så många nätter från -fro, med -natt och -niva, och skriv hur det gick, och avsluta")
 	sim := flag.Int("simulera", 0, "bygg djupet för så många frön från -fro och skriv hur det blev")
 	mote := flag.String("mote", "ibland", "mötesläget för -karta och -simulera: sallan, ibland eller ofta")
@@ -66,7 +67,7 @@ func main() {
 		if *nattFlagga >= 0 {
 			minuter = *nattFlagga
 		}
-		provspela(d, *provspel, f, *niva, minuter, os.Stdout)
+		provspela(d, *provspel, f, *niva, minuter, *hjartat, os.Stdout)
 		return
 	}
 	if *karta != "" || *sim > 0 {

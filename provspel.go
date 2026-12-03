@@ -67,15 +67,23 @@ type provspelsresultat struct {
 
 // provspela spelar natter nätter från fröet fro, med en natt på minuter
 // minuter, och skriver hur det gick.
-func provspela(d *Data, natter int, fro uint64, niva int, minuter float64, ut io.Writer) {
+//
+// Med hjartat börjar den på den nedersta nivån och går direkt till kistan
+// i hjärtat, för att mäta vägen hem (docs/botten.md, Vägen hem).
+func provspela(d *Data, natter int, fro uint64, niva int, minuter float64, hjartat bool, ut io.Writer) {
+	if hjartat {
+		niva = d.Djupet.Nivaer.Max
+	}
 	fmt.Fprintf(ut, "Provspelet, %d nätter på %g minuter från frö %d", natter, minuter, fro)
-	if niva > 1 {
+	if hjartat {
+		fmt.Fprint(ut, ", direkt till hjärtat")
+	} else if niva > 1 {
 		fmt.Fprintf(ut, ", från nivå %d", niva)
 	}
 	fmt.Fprintln(ut, ":")
 	var alla []provspelsresultat
 	for i := range natter {
-		r := provspelaNatt(d, fro+uint64(i), niva, minuter)
+		r := provspelaNatt(d, fro+uint64(i), niva, minuter, hjartat)
 		alla = append(alla, r)
 		rad := fmt.Sprintf("  frö %d: nivå %d som djupast, %s på nivå %d", r.fro, r.djupast, r.hur, r.niva)
 		if r.orsak != "" {
@@ -173,10 +181,13 @@ func skrivProvspel(alla []provspelsresultat, ut io.Writer, tps int) {
 }
 
 // provspelaNatt spelar en natt och svarar med hur den gick.
-func provspelaNatt(d *Data, fro uint64, niva int, minuter float64) provspelsresultat {
+func provspelaNatt(d *Data, fro uint64, niva int, minuter float64, hjartat bool) provspelsresultat {
 	l := nyLobby(d, 1)
 	l.natt, l.niva = minuter, niva
 	s := &provspelare{r: rand.New(rand.NewPCG(fro, 7)), kistor: map[[2]int]bool{}, utforska: d.takter(60), paNiva: map[int]int{}}
+	if hjartat {
+		s.utforska = 0 // ingen stund att utforska först
+	}
 	l.ai = s.onskan
 	r := l.regler(0)
 	r.UtanKlocka, r.BaraAI = true, true
@@ -284,13 +295,24 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 
 	// Varelserna den ser.
 	var fiende *varelse
+	flyr := false
 	for _, e := range w.Varelser {
 		if e.Liv <= 0 || !v.ser(e.X, e.Y) || avstand(har, [2]int{e.X, e.Y}) > 8 {
+			continue
+		}
+		// Det som sover i hjärtat slåss den inte med: sovande väcker ett
+		// slag det, och vaket vinner det. Den flyr i stället, för den är
+		// snabbare (docs/botten.md, Vägen hem).
+		if t := d.varelsetyp(e.Typ); t != nil && t.Hjartat {
+			flyr = flyr || e.Syssla != "sover"
 			continue
 		}
 		if fiende == nil || avstand(har, [2]int{e.X, e.Y}) < avstand(har, [2]int{fiende.X, fiende.Y}) {
 			fiende = e
 		}
+	}
+	if flyr {
+		return s.hemat(w, v, gaTill)
 	}
 	if fiende != nil {
 		nara := avstand(har, [2]int{fiende.X, fiende.Y})
@@ -363,17 +385,7 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 	}
 
 	if hem {
-		// Vid ändstationen med vagnen vevar den sig upp (docs/vagnen.md).
-		if w.paBana(v) == "upp" {
-			if v.Vevar != nil {
-				return ""
-			}
-			return "ta"
-		}
-		if w.paUppgang(v) || w.djup.nivatrappaVid(v.X, v.Y) {
-			return "upp"
-		}
-		return gaTill(s.vagUpp(w, v))
+		return s.hemat(w, v, gaTill)
 	}
 
 	// På den nedersta nivån går den till hjärtat och öppnar kistan
@@ -426,6 +438,21 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 		return gaTill(s.mal)
 	}
 	return ""
+}
+
+// hemat tar provspelaren ett steg hemåt, trappa för trappa.
+func (s *provspelare) hemat(w *vandring, v *vandrare, gaTill func([2]int) string) string {
+	// Vid ändstationen med vagnen vevar den sig upp (docs/vagnen.md).
+	if w.paBana(v) == "upp" {
+		if v.Vevar != nil {
+			return ""
+		}
+		return "ta"
+	}
+	if w.paUppgang(v) || w.djup.nivatrappaVid(v.X, v.Y) {
+		return "upp"
+	}
+	return gaTill(s.vagUpp(w, v))
 }
 
 // vagUpp ger den närmaste väg upp på nivån vandraren är på: trappan upp
