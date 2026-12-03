@@ -435,8 +435,10 @@ kvar som historia.
 - [docs/kolumnen.md](docs/kolumnen.md): förslaget om en kolumn till
   höger med minikartan, dockan, ryggsäcken och ritade ikoner, journalen,
   och fönster som kan dras ut, minimeras och expanderas. Steg 1–3 och
-  två omgångar av steg 4 (finputsen) är byggda, med säcken som en säck
-  och guldets högar; mer finputs kommer när användaren har provat igen.
+  två omgångar av steg 4 (finputsen) byggdes, med säcken som en säck och
+  guldets högar. Kolumnen ersattes 2026-12-03 av
+  [docs/granssnittet.md](docs/granssnittet.md); säcken, dockan och
+  ikonerna står kvar.
 - [docs/riktningar.md](docs/riktningar.md): analysen av spelidén och tre
   riktningar framåt. Användaren valde 2026-12-02 B, mötet i centrum, och
   sedan A, djupet nedåt med nivåer.

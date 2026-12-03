@@ -50,3 +50,10 @@ som går efter vägen), och färre varelser med vilan vid trappan.
 7. **De bästa vandringarna ordnas inte efter talet.** Talet står efter
    raden, men ordningen är som förut: uppe först, sedan nivån och guldet.
    Ska talet avgöra ordningen bland dem som kom upp?
+8. **Kistans fönster i det nya gränssnittet** ([granssnittet.md](granssnittet.md)):
+   i provspelet i steg 4 hade kistan bara guld, så fönstret med föremålen
+   syns inte där. Korten i raden kan också hamna under ett öppet fönster
+   nere till höger.
+9. **Krönikans karta efter ett hopp.** Vägen ritas som en rak linje
+   mellan rutorna, så efter ett hopp ner i en klyfta eller en trappa kan
+   den gå tvärs genom berget. Ingen har sett det i webbläsaren än.

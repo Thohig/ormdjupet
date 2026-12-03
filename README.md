@@ -59,7 +59,8 @@ gå mot en varelse eller klicka på den, och G anfaller den närmaste.
   vilar man tre gånger fortare.
 - **I** öppnar ryggsäcken, **P** dockan med det du har på dig, **J**
   journalen, **K** pergamentet med allt du har utforskat och **M**
-  minikartan. Z, + och − byter hur nära kartan går.
+  minikartan. Z, + och − byter hur nära kartan går, och **?** visar alla
+  tangenterna.
 
 Liven kommer tillbaka ett i taget när man inte har stridit på en stund.
 Allt man bär väger, och över gränsen går man långsammare; det man har på
@@ -71,13 +72,19 @@ djupet, och ett ljusschakt, en sista väg upp, öppnas i närheten. När
 natten är slut gryr det, och den som är nere blir kvar: det hen bär
 räknas inte. Krönikan berättar sedan hur det gick.
 
-Kartan står i spelfönstret till vänster och en kolumn till höger med
-minikartan, ryggsäcken, dockan och ikonerna för allt man gör
-([docs/kolumnen.md](docs/kolumnen.md)). Varje fönster dras i sitt huvud
-dit man vill ha det, minimeras med − och blir större med ett dubbelklick.
-Allt sparas i webbläsaren, och Ställ tillbaka ställer tillbaka det. Det
-finns ingen mobilversion: den som öppnar spelet med en telefon får en
-varning och kan spela ändå.
+Kartan fyller hela webbläsaren ([docs/granssnittet.md](docs/granssnittet.md)),
+och det andra ligger ovanpå utan att dölja den: liven, facklan, guldet
+och nivån uppe till vänster, minikartan uppe till höger, och en rad med
+knappar nere till höger för ryggsäcken, dockan, journalen, pergamentet
+och frågetecknet. En knapp fäller ut sitt fönster ovanför raden, och ett
+klick till eller Esc fäller ihop det; säcken och dockan får stå öppna
+tillsammans. Ett fönster dras i sitt huvud dit man vill ha det, och ett
+dubbelklick där ställer tillbaka det. Håller man musen över frågetecknet
+syns tangenterna och vad de gör. Det som går att göra just nu, som
+**Öppna kistan (F)** eller **Gå ner (N)**, står som en knapp under
+vandrarens namn, och de senaste raderna i journalen står nere till
+vänster och tonar bort. Det finns ingen mobilversion: den som öppnar
+spelet med en telefon får en varning och kan spela ändå.
 
 ### Flaggor
 

@@ -7,9 +7,21 @@ ska visa tangenterna och vad de gör när man håller musen över det.
 
 Det ersätter kolumnen till höger från 2026-12-02
 ([kolumnen.md](kolumnen.md)), som CLAUDE.md säger ska stå där alltid.
-Användaren godkände förslaget samma dag och bad om steg 1. Frågorna var
-obesvarade, så steg 1 byggdes som förslaget säger (Hur det blev,
-nederst).
+Användaren godkände förslaget samma dag och bad om stegen ett i taget.
+Frågorna var obesvarade, så allt byggdes som förslaget säger, och alla
+fyra stegen är byggda och pushade 2026-12-03 (Hur det blev, nederst).
+Användaren tyckte att det såg bra ut.
+
+Så blev frågorna, utan att de besvarades:
+
+1. Dockan och ryggsäcken är **två knappar**, men får stå öppna
+   tillsammans, bredvid varandra.
+2. Handlingen vid vandraren **ersätter** ikonraden helt; det som inte har
+   en knapp görs med tangenterna.
+3. Minikartan **syns alltid** (M döljer den, som förut), och växer med
+   fönstrets höjd.
+4. Fönstren **går att dra**, och ett dubbelklick i huvudet ställer
+   tillbaka dem.
 
 ## Hur det är nu
 
