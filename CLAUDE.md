@@ -419,5 +419,5 @@ kvar som historia.
   Allt är byggt.
 - [docs/provspelet-4.md](docs/provspelet-4.md): det fjärde provspelet,
   med spelet för en: trapporna som är svåra att hitta, texter om två,
-  lobbyn och dockan på små skärmar. Väntar på att användaren godkänner
-  rättelserna.
+  lobbyn och dockan på små skärmar. Fynd 2–6 är rättade; trapporna
+  (fynd 1) väntar på ett beslut.

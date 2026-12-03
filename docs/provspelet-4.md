@@ -1,8 +1,9 @@
 # Det fjärde provspelet
 
 Användaren bad 2026-12-03 om ett provspel och ett prov av gränssnittet,
-efter att spelet blev för en med nivåer ([ensam.md](ensam.md)). Inget av
-det här är rättat än; det väntar på att användaren godkänner det.
+efter att spelet blev för en med nivåer ([ensam.md](ensam.md)).
+Användaren godkände rättelserna av fynd 2–6 samma dag, och de är byggda
+(Hur det blev, nederst). Fynd 1, 7 och 8 väntar.
 
 ## Hur det provades
 
@@ -80,3 +81,25 @@ Det som är litet och tydligt, att bygga i ett steg: fynd 2, 3, 4, 5 och 6.
 Fynd 1 är en ny regel och behöver ett beslut: ett luftdrag som visar åt
 vilket håll en trappa ner finns, en trappa som alltid finns nära ingången,
 eller båda. Fynd 7 och 8 väntar på fler provspel.
+
+## Hur det blev
+
+Fynd 2–6 är rättade 2026-12-03:
+
+- **Texterna om två:** dånet säger "Någonstans faller ljus ner genom
+  stenen", den som är uppe får "Du har gått upp." och journalen i slutet
+  "Vandringen är slut." `varde_klinga`, `varde_klinga_en` och
+  `rad_vander_ser_andra` är borta.
+- **Krönikan** säger "Kom ner till nivå …" bara från nivå 2.
+- **Gå ner** står i raden före klasskorten, med Berätta igen, och syns
+  på 1280 × 720 utan att rulla.
+- **Nedstigningens rad** står mitt i spelfönstret; mörkret täcker
+  fortfarande allt. På en skärm lägre än 760 punkter börjar **dockan
+  minimerad** i kolumnen, så att den inte trycks ihop under Handlingar.
+  P eller + visar den, och Ställ tillbaka gör samma sak.
+- **Klicka** i stället för tryck i hjälpen, i lobbyn ("Klicka på Gå ner
+  när du är redo"), i introt och på minikartan. Hjälpen för en
+  pekskärm (`styrning_tryck`) säger fortfarande tryck.
+
+Provat med provet av gränssnittet på 1024 × 700, 1280 × 720 och
+1920 × 1080.

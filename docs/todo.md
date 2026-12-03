@@ -14,8 +14,8 @@ journalen säger inte längre när man själv laddar om.
    flera nivåer ner på riktigt. Ett provspel kan visa om det känns rätt.
 2. **Trappan ner syns dåligt när man står på den**: figuren täcker hålet.
    Kanske ett svagt mörker som stiger ur hålet, eller en kant som lyser.
-3. **Det fjärde provspelet** ([provspelet-4.md](provspelet-4.md),
-   2026-12-03): trapporna ner är svåra att hitta, texter som fortfarande
-   talar om två, krönikan som säger nivå 1, Gå ner som inte syns i lobbyn
-   på en laptop, dockan och nedstigningen på en liten skärm, och "tryck" i
-   hjälpen.
+3. **Trapporna ner är svåra att hitta** ([provspelet-4.md](provspelet-4.md),
+   fynd 1): ingen av provspelarna hittade en, och spelet ger ingen
+   ledtråd. Ett luftdrag som visar åt vilket håll, eller en trappa nära
+   ingången, behöver ett beslut. Fynd 7 (Magikern och benväktaren) och 8
+   (Tjuvens säck) väntar på fler provspel; resten är rättat.

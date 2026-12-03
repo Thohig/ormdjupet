@@ -497,6 +497,8 @@ main.vard header { padding-right: 110px; }
 /* Nedstigningen (docs/stamningen.md): mörkret tonar bort på --ms, och
    raden kommer fram när det har ljusnat lite och står kvar en stund. */
 .nedstigning { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+/* Raden står mitt i spelfönstret, inte över kolumnen; mörkret täcker allt. */
+.nedstigning { box-sizing: border-box; padding: 0 var(--kolumn, 0px) var(--listen, 0px) 0; }
 .nedstigning .morker { position: absolute; inset: 0; background: #000; opacity: 0; }
 .nedstigning p {
   position: relative; max-width: 30em; padding: 0 24px; text-align: center; opacity: 0;

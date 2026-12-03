@@ -214,7 +214,12 @@ function kartansSkala() {
 }
 lagSkarm.addEventListener("change", kartansSkala);
 kartansSkala();
-fonstren.lagg({ id: "dockan", el: $("dockan"), huvud: huvudI("dockan"), bredd: 300, start: borjan("kolumnen", 2), stang: () => dockan.stang() });
+// På en låg skärm börjar dockan minimerad, så att den inte trycks ihop
+// under ikonerna (docs/provspelet-4.md); P visar den.
+fonstren.lagg({
+  id: "dockan", el: $("dockan"), huvud: huvudI("dockan"), bredd: 300,
+  start: { ...borjan("kolumnen", 2), min: innerHeight < 760 }, stang: () => dockan.stang(),
+});
 fonstren.lagg({
   id: "ryggsacken", el: $("ryggsacken"), huvud: huvudI("ryggsacken"), bredd: 300, start: borjan("kolumnen", 1),
   // Ett dubbelklick på säcken knyter ihop den till en liten säck, och ett
