@@ -520,6 +520,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 				} else if v.Samtal == nil && l.tala(p.Nr, v) {
 					// F bredvid en främling öppnar samtalet (framlingar.go).
 				} else if l.vand.borjaOppna(v, takt, l.data) {
+					v.later("knarr", 0, 0)
 				} else if _, vagg := l.vand.vaggfackla(v); vagg && l.taVaggfackla(v) {
 					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
 				} else if l.brukaPaDjupet(p.Nr, v, takt) {
@@ -568,10 +569,14 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 					case sort == "pa" && l.arDryck(v, id):
 						l.drick(k, p, v, id)
 					case sort == "pa":
-						if !l.taPa(v, id) && l.forbannadPa(v, id) {
+						if l.taPa(v, id) {
+							v.later("klader", 0, 0)
+						} else if l.forbannadPa(v, id) {
 							l.svara(p, v, takt, "logg_sitter_fast")
 						}
-					case !l.taAv(v, id) && l.forbannadAv(v, id):
+					case l.taAv(v, id):
+						v.later("klader", 0, 0)
+					case l.forbannadAv(v, id):
 						l.svara(p, v, takt, "logg_sitter_fast")
 					}
 				} else if sort, id, x, y, ok := tolkaForemal(o); ok {

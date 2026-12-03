@@ -59,10 +59,20 @@ func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse) {
 	// Hugget i ryggen (docs/tjuven.md): ett slag mot en varelse som inte
 	// jagar vandraren träffar alltid och tar ryggstot liv.
 	skada := 1
+	dx, dy := e.X-v.X, e.Y-v.Y
+	if avstand([2]int{v.X, v.Y}, [2]int{e.X, e.Y}) > 1 {
+		v.later("stav", 0, 0)
+	} else {
+		v.later("hugg", 0, 0)
+	}
 	if r := int(d.varde(v, "ryggstot", 0)); r > 0 && e.Jagar != nr {
 		skada = r
+		v.later("rygg", dx, dy)
 	} else if !d.traffar(k, nr, kraft, t.Forsvar) {
+		v.later("miss", dx, dy)
 		return
+	} else {
+		v.later("traff", dx, dy)
 	}
 	// Slaget väcker varelsen, och den som sov eller åt är vaken nu
 	// (bruket.go, lever.go).
@@ -137,10 +147,12 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 		kraft += d.Strid.MorkerKraft
 	}
 	if !d.traffar(k, 1000+e.ID, kraft, d.klass(v.Klass).Forsvar+int(d.varde(v, "forsvar", 0))) {
+		v.later("parerad", e.X-v.X, e.Y-v.Y)
 		return
 	}
 	v.Liv -= t.Skada
 	v.Traffad = takt
+	v.later("traffad", e.X-v.X, e.Y-v.Y)
 	l.kanarienSlagen(k, e.Jagar, v)
 	if v.Liv > 0 {
 		l.kortVarelse(v, e, "striden", false, "", l.radLiv(v, t.Skada))
@@ -191,6 +203,7 @@ func (v *vandrare) vila(takt int, d *Data, vidTrappan bool) {
 	if v.Liv < v.MaxLiv && takt-v.Strid >= d.takter(sek) {
 		v.Liv++
 		v.Strid = takt
+		v.later("vila", 0, 0)
 	}
 }
 

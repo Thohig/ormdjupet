@@ -57,6 +57,7 @@ export class Ljuden {
   private spelade = new Set<string>(); // ljuden i den takten, så att två i samma takt båda hörs
   private grupper: Partial<Record<Ljudgrupp, GainNode>> = {};
   private pausad = false;
+  readonly spelat: string[] = []; // de senaste ljuden, nyast sist
 
   constructor() {
     const starta = () => this.ljud.start();
@@ -105,7 +106,11 @@ export class Ljuden {
   spela(namn: string, val: Ljudval = {}) {
     const lj = this.ljud;
     const r = RECEPT[namn];
-    if (!r || !lj.igang()) return;
+    if (!r) return;
+    // De senaste ljuden, för webbläsarprovet och för att felsöka.
+    this.spelat.push(namn);
+    if (this.spelat.length > 40) this.spelat.shift();
+    if (!lj.igang()) return;
     const pan = val.pan ?? (r.pan_slump ? (Math.random() * 2 - 1) * r.pan_slump : 0);
     const skala = val.skala ?? 1;
     let slut = 0;

@@ -106,6 +106,7 @@ func (l *lobby) klattra(nr int, v *vandrare) {
 	}
 	// Kroken som gjorde det sitter kvar i klyftan.
 	if t := l.tappaKroken(v); t != nil {
+		v.later("krok", 0, 0)
 		l.loggaTill(nr, loggrad{Key: "logg_kroken", Vars: []string{"sak", t.Namn}})
 		l.laggKort(v, spelkort{Slag: "foremal", Bild: motivFor(t.Bild, t.ID), Rubrik: t.Namn, Text: d.Text("kort_kroken_text")})
 	}
@@ -146,6 +147,7 @@ func (l *lobby) borjaDyrka(nr int, v *vandrare, takt int) bool {
 			if l.vand.djup.Ruta(q[0], q[1]) == s.ruta {
 				klar := takt + d.takter(sek)
 				v.Dyrkar = &dyrkning{q[0], q[1], klar}
+				v.later(s.varde, h[0], h[1])
 				v.Hall, v.Mal, v.Minst = "", nil, ""
 				v.FastTill = max(v.FastTill, klar)
 				l.loggaTill(nr, loggrad{Key: s.logg})

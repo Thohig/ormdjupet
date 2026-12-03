@@ -15,6 +15,9 @@ import (
 // Ljuddata är ljuden, på namn.
 type Ljuddata struct {
 	Ljud map[string]Ljudrecept `json:"ljud"`
+	// Kort är ljudet som hörs när vandraren får ett spelkort, på kortets
+	// id (spelkort.go).
+	Kort map[string]string `json:"kort"`
 }
 
 // Ljudrecept är ett ljud: gruppen, styrkan, hur långt åt sidan ett ljud
@@ -53,9 +56,19 @@ var ljudgrupper = []string{"musik", "stamning", "ljuden", "granssnitt"}
 var brusformer = []string{"lowpass", "highpass", "bandpass"}
 var tonformer = []string{"sine", "triangle", "sawtooth", "square"}
 
+// spelLjud är ljuden som spelet låter vandraren höra när hen gör något
+// (vandrare.later).
+var spelLjud = []string{
+	"skrik", "hugg", "stav", "rygg", "miss", "traff", "parerad", "traffad", "vila", "dor",
+	"kast", "duns", "klunk", "ta", "slapp", "dyrka", "grava", "krok", "klader", "klick",
+	"hav", "blanda", "tand", "knarr",
+}
+
 // sidansLjud är ljuden som spelarsidan spelar med namn (ljuden.ts).
 var sidansLjud = []string{
 	"vind", "dropp", "mullra", "strid", "skrik", "falla", "klocka", "dor",
+	"steg_sten", "steg_grus", "steg_vatten", "steg_blott", "knaster", "hjartslag",
+	"kort", "kort_stort", "fonster", "pergament", "samtal",
 	"prov_musik", "prov_stamning", "prov_ljuden", "prov_granssnitt",
 }
 
@@ -90,6 +103,20 @@ func (d *Data) kontrolleraLjuden(k *grund.Kontroll) {
 	}
 	for _, n := range sidansLjud {
 		finns("spelarsidan", n)
+	}
+	for _, n := range spelLjud {
+		finns("spelet", n)
+	}
+	kort := make([]string, 0, len(d.Ljuden.Kort))
+	for id := range d.Ljuden.Kort {
+		kort = append(kort, id)
+	}
+	sort.Strings(kort)
+	for _, id := range kort {
+		if _, ok := d.Spelkort.Kort[id]; !ok {
+			k.Fel(fil, "kort: %q är inget spelkort i spelkort.json", id)
+		}
+		finns("kortet "+id, d.Ljuden.Kort[id])
 	}
 	for _, t := range d.Handelser.Typer {
 		if t.Ljud != "" {

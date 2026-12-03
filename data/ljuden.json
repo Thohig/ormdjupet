@@ -1,5 +1,5 @@
 {
-  "_om": "Ljuden (klient/src/ljuden.ts, docs/ljudet.md), gjorda i kod med Web Audio utan ljudfiler. Varje ljud har en grupp, med sitt reglage i pausmenyn (musik, stamning, ljuden eller granssnitt), en styrka (1 om den inte står), och delar. En del är ett brus (form är filtret: lowpass, highpass eller bandpass), en ton som glider (form är vågen: sine, triangle, sawtooth eller square, från hz till till, eller till hz gånger till_del, genom ett lågpassfilter på filter Hz) eller en klocka (en grundton med övertoner). vid är när delen börjar och langd hur länge den varar, i sekunder, och styrka hur stark den är, 0–1. hz_slump och vid_slump lägger till lite slump. ggr upprepar delen med mellan sekunder emellan, och hz_steg och styrka_steg ändrar den för varje gång. En del med skalas varar så många gånger längre som spelet säger, som mullret. pan_slump låter ett ljud utan håll komma från ett slumpat håll, högst så långt åt sidan. Ljuden genom väggarna hörs svagare ju längre bort, och från sitt håll.",
+  "_om": "Ljuden (klient/src/ljuden.ts, docs/ljudet.md), gjorda i kod med Web Audio utan ljudfiler. Varje ljud har en grupp, med sitt reglage i pausmenyn (musik, stamning, ljuden eller granssnitt), en styrka (1 om den inte står), och delar. En del är ett brus (form är filtret: lowpass, highpass eller bandpass), en ton som glider (form är vågen: sine, triangle, sawtooth eller square, från hz till till, eller till hz gånger till_del, genom ett lågpassfilter på filter Hz) eller en klocka (en grundton med övertoner). vid är när delen börjar och langd hur länge den varar, i sekunder, och styrka hur stark den är, 0–1. hz_slump och vid_slump lägger till lite slump. ggr upprepar delen med mellan sekunder emellan, och hz_steg och styrka_steg ändrar den för varje gång. En del med skalas varar så många gånger längre som spelet säger, som mullret. pan_slump låter ett ljud utan håll komma från ett slumpat håll, högst så långt åt sidan. Ljuden genom väggarna hörs svagare ju längre bort, och från sitt håll. kort är ljudet som hörs när vandraren får ett spelkort, på kortets id i spelkort.json.",
   "ljuden": {
     "ljud": {
       "vind": {"grupp": "stamning", "styrka": 0.6, "pan_slump": 0.6, "delar": [
@@ -118,6 +118,168 @@
         {"typ": "brus", "form": "bandpass", "hz": 2600, "vid": 0.8, "langd": 0.5, "styrka": 0.15}
       ]},
 
+      "hugg": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 1400, "hz_slump": 600, "langd": 0.16, "styrka": 0.3}
+      ]},
+      "stav": {"grupp": "ljuden", "delar": [
+        {"typ": "ton", "form": "sine", "hz": 600, "till": 1400, "langd": 0.25, "styrka": 0.2, "filter": 4000},
+        {"typ": "brus", "form": "highpass", "hz": 3000, "vid": 0.1, "langd": 0.3, "styrka": 0.15}
+      ]},
+      "traff": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 400, "vid": 0.08, "langd": 0.12, "styrka": 0.7},
+        {"typ": "ton", "form": "triangle", "hz": 140, "till": 60, "vid": 0.08, "langd": 0.14, "styrka": 0.5, "filter": 800}
+      ]},
+      "rygg": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 500, "vid": 0.06, "langd": 0.14, "styrka": 0.8},
+        {"typ": "ton", "form": "sawtooth", "hz": 900, "till": 300, "vid": 0.06, "langd": 0.12, "styrka": 0.25, "filter": 2500},
+        {"typ": "ton", "form": "triangle", "hz": 130, "till": 50, "vid": 0.08, "langd": 0.2, "styrka": 0.5, "filter": 700}
+      ]},
+      "miss": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "highpass", "hz": 2500, "vid": 0.08, "langd": 0.1, "styrka": 0.2}
+      ]},
+      "parerad": {"grupp": "ljuden", "delar": [
+        {"typ": "klocka", "hz": 1600, "styrka": 0.12},
+        {"typ": "brus", "form": "highpass", "hz": 3500, "langd": 0.06, "styrka": 0.3}
+      ]},
+      "traffad": {"grupp": "ljuden", "delar": [
+        {"typ": "ton", "form": "triangle", "hz": 110, "till": 55, "langd": 0.25, "styrka": 0.6, "filter": 500},
+        {"typ": "brus", "form": "lowpass", "hz": 300, "langd": 0.2, "styrka": 0.5}
+      ]},
+      "vila": {"grupp": "ljuden", "styrka": 0.8, "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 600, "langd": 1.2, "styrka": 0.15},
+        {"typ": "brus", "form": "bandpass", "hz": 480, "vid": 1.3, "langd": 1.0, "styrka": 0.1}
+      ]},
+      "fall": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 250, "langd": 0.5, "styrka": 0.6},
+        {"typ": "ton", "form": "sine", "hz": 90, "till": 40, "langd": 0.6, "styrka": 0.4, "filter": 300}
+      ]},
+      "kast": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 1200, "hz_slump": 400, "langd": 0.2, "styrka": 0.3}
+      ]},
+      "duns": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 350, "vid": 0.25, "langd": 0.15, "styrka": 0.5},
+        {"typ": "ton", "form": "triangle", "hz": 120, "till": 60, "vid": 0.25, "langd": 0.12, "styrka": 0.35, "filter": 600}
+      ]},
+      "klunk": {"grupp": "ljuden", "delar": [
+        {"typ": "ton", "form": "sine", "hz": 300, "till": 180, "langd": 0.09, "styrka": 0.3, "filter": 1200, "ggr": 3, "mellan": 0.28}
+      ]},
+      "ta": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 2200, "langd": 0.12, "styrka": 0.2},
+        {"typ": "brus", "form": "bandpass", "hz": 1800, "vid": 0.08, "langd": 0.1, "styrka": 0.15}
+      ]},
+      "slapp": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 500, "langd": 0.1, "styrka": 0.35},
+        {"typ": "ton", "form": "triangle", "hz": 160, "till": 90, "langd": 0.1, "styrka": 0.25, "filter": 600}
+      ]},
+      "dyrka": {"grupp": "ljuden", "delar": [
+        {"typ": "ton", "form": "square", "hz": 2400, "till": 2200, "langd": 0.03, "styrka": 0.06, "filter": 6000, "ggr": 5, "mellan": 0.18},
+        {"typ": "brus", "form": "highpass", "hz": 4000, "vid": 0.05, "langd": 0.05, "styrka": 0.1, "ggr": 5, "mellan": 0.18}
+      ]},
+      "grava": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 900, "langd": 0.25, "styrka": 0.4, "ggr": 3, "mellan": 0.5},
+        {"typ": "brus", "form": "highpass", "hz": 2000, "langd": 0.2, "styrka": 0.15, "ggr": 3, "mellan": 0.5}
+      ]},
+      "krok": {"grupp": "ljuden", "delar": [
+        {"typ": "klocka", "hz": 1200, "styrka": 0.2},
+        {"typ": "brus", "form": "highpass", "hz": 2500, "vid": 0.05, "langd": 0.15, "styrka": 0.2}
+      ]},
+      "klader": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 1500, "langd": 0.25, "styrka": 0.18},
+        {"typ": "brus", "form": "bandpass", "hz": 1100, "vid": 0.2, "langd": 0.2, "styrka": 0.12}
+      ]},
+      "klick": {"grupp": "ljuden", "delar": [
+        {"typ": "ton", "form": "square", "hz": 1800, "till": 1200, "langd": 0.03, "styrka": 0.15, "filter": 5000},
+        {"typ": "brus", "form": "highpass", "hz": 3000, "vid": 0.08, "langd": 0.03, "styrka": 0.2}
+      ]},
+      "hav": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 800, "hz_slump": 300, "langd": 0.3, "styrka": 0.3}
+      ]},
+      "blanda": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 1000, "hz_slump": 800, "langd": 0.08, "styrka": 0.2, "ggr": 4, "mellan": 0.12},
+        {"typ": "ton", "form": "sine", "hz": 600, "till": 900, "vid": 0.5, "langd": 0.3, "styrka": 0.1, "filter": 3000}
+      ]},
+      "knarr": {"grupp": "ljuden", "delar": [
+        {"typ": "ton", "form": "sawtooth", "hz": 180, "till": 240, "langd": 0.7, "styrka": 0.18, "filter": 900},
+        {"typ": "ton", "form": "sawtooth", "hz": 220, "till": 160, "vid": 0.5, "langd": 0.5, "styrka": 0.12, "filter": 900}
+      ]},
+      "mynt": {"grupp": "ljuden", "delar": [
+        {"typ": "klocka", "hz": 2800, "styrka": 0.12},
+        {"typ": "klocka", "hz": 3300, "vid": 0.07, "styrka": 0.1},
+        {"typ": "klocka", "hz": 2500, "vid": 0.15, "styrka": 0.08}
+      ]},
+      "tand": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "highpass", "hz": 2500, "langd": 0.6, "styrka": 0.3},
+        {"typ": "brus", "form": "bandpass", "hz": 900, "vid": 0.1, "langd": 0.5, "styrka": 0.2}
+      ]},
+      "slocknar": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "highpass", "hz": 3000, "langd": 0.9, "styrka": 0.25},
+        {"typ": "brus", "form": "bandpass", "hz": 600, "langd": 0.6, "styrka": 0.12}
+      ]},
+      "fackla_ta": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 1200, "langd": 0.2, "styrka": 0.25},
+        {"typ": "brus", "form": "highpass", "hz": 2600, "vid": 0.1, "langd": 0.4, "styrka": 0.15}
+      ]},
+      "fackla_satt": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 600, "langd": 0.08, "styrka": 0.4},
+        {"typ": "ton", "form": "triangle", "hz": 220, "till": 150, "langd": 0.08, "styrka": 0.25, "filter": 900}
+      ]},
+      "trappa_ner": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 400, "langd": 0.1, "styrka": 0.35, "ggr": 4, "mellan": 0.28, "styrka_steg": -0.06},
+        {"typ": "ton", "form": "sine", "hz": 180, "till": 90, "vid": 0.3, "langd": 1.4, "styrka": 0.08, "filter": 400}
+      ]},
+      "trappa_upp": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 500, "langd": 0.1, "styrka": 0.35, "ggr": 4, "mellan": 0.25},
+        {"typ": "brus", "form": "bandpass", "hz": 500, "vid": 0.9, "langd": 1.5, "styrka": 0.12}
+      ]},
+      "hopp": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 900, "langd": 0.5, "styrka": 0.25},
+        {"typ": "brus", "form": "lowpass", "hz": 300, "vid": 0.55, "langd": 0.3, "styrka": 0.7},
+        {"typ": "ton", "form": "triangle", "hz": 100, "till": 45, "vid": 0.55, "langd": 0.3, "styrka": 0.5, "filter": 500}
+      ]},
+
+      "steg_sten": {"grupp": "ljuden", "styrka": 0.5, "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 700, "hz_slump": 300, "langd": 0.06, "styrka": 0.25},
+        {"typ": "ton", "form": "triangle", "hz": 120, "till": 80, "langd": 0.05, "styrka": 0.12, "filter": 400}
+      ]},
+      "steg_grus": {"grupp": "ljuden", "styrka": 0.5, "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 2000, "hz_slump": 800, "langd": 0.08, "styrka": 0.18},
+        {"typ": "brus", "form": "lowpass", "hz": 600, "langd": 0.05, "styrka": 0.15}
+      ]},
+      "steg_vatten": {"grupp": "ljuden", "styrka": 0.6, "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 1100, "hz_slump": 400, "langd": 0.18, "styrka": 0.25},
+        {"typ": "ton", "form": "sine", "hz": 700, "till": 350, "vid": 0.02, "langd": 0.1, "styrka": 0.1, "filter": 2000}
+      ]},
+      "steg_blott": {"grupp": "ljuden", "styrka": 0.5, "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 500, "langd": 0.15, "styrka": 0.3},
+        {"typ": "ton", "form": "sine", "hz": 160, "till": 110, "langd": 0.12, "styrka": 0.15, "filter": 500}
+      ]},
+      "knaster": {"grupp": "ljuden", "styrka": 0.5, "pan_slump": 0.25, "delar": [
+        {"typ": "brus", "form": "highpass", "hz": 3500, "hz_slump": 2500, "langd": 0.02, "styrka": 0.25}
+      ]},
+      "hjartslag": {"grupp": "ljuden", "delar": [
+        {"typ": "ton", "form": "sine", "hz": 60, "till": 45, "langd": 0.12, "styrka": 0.7, "filter": 200},
+        {"typ": "ton", "form": "sine", "hz": 55, "till": 42, "vid": 0.22, "langd": 0.12, "styrka": 0.5, "filter": 200}
+      ]},
+
+      "kort": {"grupp": "granssnitt", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 3000, "hz_slump": 1500, "langd": 0.12, "styrka": 0.25},
+        {"typ": "brus", "form": "bandpass", "hz": 2200, "vid": 0.06, "langd": 0.08, "styrka": 0.15}
+      ]},
+      "kort_stort": {"grupp": "granssnitt", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 2600, "hz_slump": 1000, "langd": 0.14, "styrka": 0.25},
+        {"typ": "ton", "form": "sine", "hz": 220, "till": 196, "vid": 0.05, "langd": 1.2, "styrka": 0.12, "filter": 800}
+      ]},
+      "fonster": {"grupp": "granssnitt", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 900, "langd": 0.12, "styrka": 0.3}
+      ]},
+      "pergament": {"grupp": "granssnitt", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 2500, "hz_slump": 1500, "langd": 0.06, "styrka": 0.15, "ggr": 5, "mellan": 0.05}
+      ]},
+      "samtal": {"grupp": "granssnitt", "delar": [
+        {"typ": "ton", "form": "sine", "hz": 392, "langd": 0.4, "styrka": 0.1, "filter": 2000},
+        {"typ": "ton", "form": "sine", "hz": 523, "vid": 0.15, "langd": 0.4, "styrka": 0.08, "filter": 2000}
+      ]},
+
       "prov_musik": {"grupp": "musik", "delar": [
         {"typ": "klocka", "hz": 392, "styrka": 0.6}
       ]},
@@ -131,6 +293,21 @@
       "prov_granssnitt": {"grupp": "granssnitt", "delar": [
         {"typ": "brus", "form": "bandpass", "hz": 3000, "langd": 0.12, "styrka": 0.5}
       ]}
+    },
+    "kort": {
+      "fackla_tagen": "fackla_ta",
+      "fackla_hittad": "ta",
+      "fackla_ny": "tand",
+      "slocknad": "slocknar",
+      "uppsatt": "fackla_satt",
+      "doden": "fall",
+      "kista": "mynt",
+      "guld_golvet": "mynt",
+      "packningen": "ta",
+      "ner": "trappa_ner",
+      "upp_niva": "trappa_upp",
+      "hoppar": "hopp",
+      "klattrar_ner": "krok"
     }
   }
 }

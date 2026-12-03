@@ -121,6 +121,7 @@ func (l *lobby) laggFackla(nr int, v *vandrare) {
 		return
 	}
 	v.Facklor--
+	v.later("slapp", 0, 0)
 	for _, h := range l.vand.Hogar {
 		if h.X == v.X && h.Y == v.Y && h.Lade == nr+1 {
 			h.Facklor++

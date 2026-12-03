@@ -460,6 +460,11 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 		// Ser den någon, jagar den kanske; den som redan jagar fortsätter.
 		if nr := w.serVandrare(e, t, d); nr >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) <= d.Varelser.Koppel {
 			if e.Jagar == nr || e.Jagar < 0 && r.Float64() < t.Jagar/float64(d.Takt.TakterISekunden) {
+				if e.Jagar < 0 {
+					// Den skriker när den börjar jaga (docs/ljudet.md).
+					v := w.V[nr]
+					v.later("skrik", e.X-v.X, e.Y-v.Y)
+				}
 				e.Jagar = nr
 				e.Syssla = "" // den som jagar har lämnat det den gjorde
 			}

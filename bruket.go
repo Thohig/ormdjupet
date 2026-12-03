@@ -213,6 +213,8 @@ func (l *lobby) kasta(k *grund.Kvall, p *grund.Plats, v *vandrare, id int, mal [
 	}
 	v.Ryggsack = slices.Delete(v.Ryggsack, i, i+1)
 	v.Steg, v.Strid = takt, takt
+	v.later("kast", 0, 0)
+	v.later("duns", mal[0]-v.X, mal[1]-v.Y)
 	vars := []string{"sak", t.Namn}
 	switch c.Verkan {
 	case "kniv":
@@ -317,6 +319,7 @@ func (l *lobby) skada(nr int, v *vandrare, e *varelse, t *Varelsetyp, skada, tak
 	}
 	e.Syssla = ""
 	if e.Liv <= 0 {
+		v.later("dor", e.X-v.X, e.Y-v.Y)
 		l.vand.dor(e, takt, t, l.data)
 		l.loggaTill(nr, loggrad{Varelse: e.Typ, Text: "dor", Nr: e.ID})
 		var rader []kortrad
@@ -370,6 +373,7 @@ func (l *lobby) laggUt(p *grund.Plats, v *vandrare, i int, t *Foremalstyp, takt 
 		}
 	}
 	w.Utlagda = append(w.Utlagda, &utlagd{Typ: t.ID, Verkan: u.Verkan, X: v.X, Y: v.Y, Hall: hall})
+	v.later("klick", 0, 0)
 	f := &v.Ryggsack[i]
 	f.Anv++
 	if u.Ganger > 0 && f.Anv >= u.Ganger {
@@ -476,10 +480,7 @@ func (l *lobby) horBruk(q [2]int, sort, key string, r float64, takt int, utanSed
 		if r > 0 {
 			styrka = max(0.15, 1-float64(a)/(r+1))
 		}
-		v.ljud = append(v.ljud, ljudvy{sort, takt, styrka, q[0] - v.X, q[1] - v.Y})
-		if len(v.ljud) > 6 {
-			v.ljud = v.ljud[len(v.ljud)-6:]
-		}
+		v.hora(ljudvy{sort, takt, styrka, q[0] - v.X, q[1] - v.Y})
 		hall := l.data.Text(nyckel("hors_", skarmhall(q[0]-v.X, q[1]-v.Y)))
 		if v.ser(q[0], q[1]) {
 			hall = l.data.Text("hors_har")
@@ -528,6 +529,7 @@ func (l *lobby) levandesTakt(k *grund.Kvall, nr int, v *vandrare) {
 			}
 			v.Ryggsack = append(v.Ryggsack, f)
 			v.Fangade = takt
+			v.later("hav", 0, 0)
 			l.loggaTill(nr, loggrad{Key: "logg_fangade", Vars: []string{"sak", ft.Namn}})
 			l.laggKort(v, spelkort{Slag: "foremal", Bild: motivFor(ft.Bild, ft.ID), Rubrik: ft.Namn, Text: ft.Kort, Rader: d.foremalsRader(ft)})
 			break
@@ -564,10 +566,7 @@ func (l *lobby) levandesTakt(k *grund.Kvall, nr int, v *vandrare) {
 	}
 	if !nara && takt-v.KanarieLat >= d.takter(8) {
 		v.KanarieLat = takt
-		v.ljud = append(v.ljud, ljudvy{"pip", takt, 0.25, 0, 0})
-		if len(v.ljud) > 6 {
-			v.ljud = v.ljud[len(v.ljud)-6:]
-		}
+		v.hora(ljudvy{"pip", takt, 0.25, 0, 0})
 	}
 }
 
@@ -687,6 +686,7 @@ func (l *lobby) blanda(p *grund.Plats, v *vandrare, a, b int, takt int) {
 		v.Ryggsack = append(v.Ryggsack, ny)
 		ta, tb := d.foremalstyp(fa.Typ), d.foremalstyp(fb.Typ)
 		l.loggaTill(p.Nr, loggrad{Key: "logg_blandade", Vars: []string{"a", ta.Namn, "b", tb.Namn, "sak", t.Namn}})
+		v.later("blanda", 0, 0)
 		l.laggKort(v, spelkort{Slag: "foremal", Bild: motivFor(t.Bild, t.ID), Rubrik: t.Namn, Text: t.Kort, Rader: d.foremalsRader(t)})
 		return
 	}
@@ -754,6 +754,7 @@ func (l *lobby) oljaVaggfacklan(nr int, v *vandrare, takt int) bool {
 				v.Ryggsack = slices.Delete(v.Ryggsack, i, i+1)
 				l.tandIgen(p, takt)
 				v.Steg = takt
+				v.later("tand", 0, 0)
 				l.loggaTill(nr, loggrad{Key: "logg_tande_vaggfacklan", Vars: []string{"sak", t.Namn}})
 				return true
 			}

@@ -410,6 +410,7 @@ func (l *lobby) taForemal(v *vandrare, id int) []foremal {
 			if id == 0 || f.ID == id {
 				f.X, f.Y = nyttLage(len(v.Ryggsack))
 				v.Ryggsack = append(v.Ryggsack, f)
+				v.later("ta", 0, 0)
 				tagna = append(tagna, f)
 			} else {
 				kvar = append(kvar, f)
@@ -464,6 +465,7 @@ func (l *lobby) slappaForemal(v *vandrare, id int) bool {
 	f := v.Ryggsack[i]
 	f.X, f.Y = 0, 0
 	v.Ryggsack = slices.Delete(v.Ryggsack, i, i+1)
+	v.later("slapp", 0, 0)
 	for _, h := range l.vand.Hogar {
 		if h.X == v.X && h.Y == v.Y && h.Dod == 0 && !h.Kista {
 			h.Foremal = append(h.Foremal, f)

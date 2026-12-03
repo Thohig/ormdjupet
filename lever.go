@@ -281,10 +281,7 @@ func (l *lobby) horDjupet(takt int) {
 // rad i journalen om det var en stund sedan den förra.
 func (l *lobby) hor(nr int, v *vandrare, lj ljudvy, a int, r float64, rad loggrad) {
 	lj.Styrka = max(0.15, 1-float64(a)/(r+1))
-	v.ljud = append(v.ljud, lj)
-	if len(v.ljud) > 6 {
-		v.ljud = v.ljud[len(v.ljud)-6:]
-	}
+	v.hora(lj)
 	if v.HorsTakt > 0 && lj.Takt-v.HorsTakt < l.data.takter(l.data.Varelser.HorsRadSek) {
 		return
 	}

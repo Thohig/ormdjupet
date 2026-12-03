@@ -77,6 +77,12 @@ export class Minne {
 
   // ruta ger rutan på läget (djupet.go), eller "" när sidan inte har
   // chunken.
+  // tema ger temat i chunken där rutan ligger, eller "" (teman.go).
+  tema(x: number, y: number): string {
+    const n = this.n;
+    return this.chunkar.get(Math.floor(x / n) + "," + Math.floor(y / n))?.tema ?? "";
+  }
+
   ruta(x: number, y: number): string {
     const n = this.n;
     const cx = Math.floor(x / n), cy = Math.floor(y / n);

@@ -224,10 +224,7 @@ func (l *lobby) ske(nr int, v *vandrare, t *Handelsetyp, p [2]int, takt int, sen
 	}
 	l.loggaTill(nr, rad)
 	if ljud.Sort != "" {
-		v.ljud = append(v.ljud, ljud)
-		if len(v.ljud) > 6 {
-			v.ljud = v.ljud[len(v.ljud)-6:]
-		}
+		v.hora(ljud)
 	}
 	return true
 }
@@ -303,4 +300,22 @@ type ljudvy struct {
 	Styrka float64 `json:"styrka"`
 	DX     int     `json:"dx"`
 	DY     int     `json:"dy"`
+}
+
+// ljudMax är hur många ljud vandraren minns åt sidan.
+const ljudMax = 12
+
+// hora låter vandraren höra ljudet. Sidan spelar de ljud som har kommit
+// sedan förra gången (ljuden.ts).
+func (v *vandrare) hora(lj ljudvy) {
+	v.ljud = append(v.ljud, lj)
+	if len(v.ljud) > ljudMax {
+		v.ljud = v.ljud[len(v.ljud)-ljudMax:]
+	}
+}
+
+// later låter vandraren höra sig själv göra något, som ett hugg eller en
+// klunk (docs/ljudet.md). Det hörs från där hen står, eller från dx, dy.
+func (v *vandrare) later(sort string, dx, dy int) {
+	v.hora(ljudvy{sort, v.nu, 1, dx, dy})
 }

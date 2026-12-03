@@ -282,10 +282,7 @@ func (l *lobby) horDjuret(a *djur, t *Djurtyp, takt int) {
 		r := l.data.Varelser.Hors
 		if dist := avstand([2]int{v.X, v.Y}, [2]int{a.X, a.Y}); float64(dist) <= r {
 			lj := ljudvy{t.Ljud, takt, max(0.15, 1-float64(dist)/(r+1)), a.X - v.X, a.Y - v.Y}
-			v.ljud = append(v.ljud, lj)
-			if len(v.ljud) > 6 {
-				v.ljud = v.ljud[len(v.ljud)-6:]
-			}
+			v.hora(lj)
 		}
 	}
 }

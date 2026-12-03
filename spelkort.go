@@ -128,6 +128,10 @@ func (l *lobby) kortUr(v *vandrare, id string, rader ...kortrad) {
 	if !ok {
 		return
 	}
+	// Det som kortet säger hörs också (data/ljuden.json, docs/ljudet.md).
+	if s := l.data.Ljuden.Kort[id]; s != "" {
+		v.later(s, 0, 0)
+	}
 	text := ""
 	if t, ok := l.data.Spelarsidan[kortNyckel(id)+"_text"]; ok {
 		text = t

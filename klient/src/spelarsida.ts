@@ -20,6 +20,7 @@ import { Minikartan } from "./minikartan";
 import { Pergamentet } from "./pergamentet";
 import { type Forsmak, Lobbyscen } from "./lobbyscen";
 import { Ljuden, type Ljudvy } from "./ljuden";
+import { Vandrarljud } from "./vandrarljud";
 import { bild } from "./kortbilder";
 import { Spelkort, type Kortvy } from "./spelkort";
 import { Kronikan, type Kronika } from "./kronikan";
@@ -169,6 +170,7 @@ if (harWebGL()) {
 // pergamentet när man trycker på den.
 const pergamentet = new Pergamentet($("pergamentet"), $<HTMLCanvasElement>("pergamentCanvas"), $("stangPergamentet"), $("nalval"), (o) => onska(o));
 const ljuden = new Ljuden();
+const vandrarljud = new Vandrarljud(ljuden);
 // Glimtarna i trappans topp hörs med samma ljud (lobbyglimtar.ts).
 if (lobbyscen) lobbyscen.ljud = (sort, styrka) => ljuden.glimt(sort, styrka);
 const spelkort = new Spelkort($("spelkort"), $("storkort"));
@@ -198,6 +200,7 @@ const pausmenyn = new Pausmenyn({
     minikartansSkala();
   },
   tangenter: () => tangentRader(),
+  ljudet: () => ljuden.spela("fonster"),
   beratta: () => spel?.intro?.length && beratta(spel.intro, spel.introMsPerRad ?? 2400),
   lamna: () => onska("lamna"),
 });
@@ -299,6 +302,7 @@ function stangAndra(id: Fonsternamn | "pergamentet") {
 // vaxlaFonster öppnar ett fönster som är stängt, och stänger de andra;
 // annars stänger det.
 function vaxlaFonster(id: Fonsternamn) {
+  ljuden.spela("fonster");
   if (oppen(id)) {
     stang(id);
     return;
@@ -312,6 +316,7 @@ function vaxlaFonster(id: Fonsternamn) {
 }
 // vaxlaPergamentet öppnar pergamentet och stänger fönstren, eller stänger det.
 function vaxlaPergamentet() {
+  ljuden.spela("pergament");
   if (!pergamentet.oppet) stangAndra("pergamentet");
   pergamentet.vaxla();
 }
@@ -515,6 +520,7 @@ const kanal = oppnaKanal({
           minikartan.glom();
           pergamentet.glom();
           ljuden.glom();
+          vandrarljud.glom();
           spelkort.glom();
           kronikan.glom();
           kronika = null;
@@ -547,12 +553,12 @@ const kanal = oppnaKanal({
         // Korten som kom i vandringens sista takt, som gryningen och den
         // sista som går upp, visas också när den just har slutat, men inte
         // efter en omladdning i slutet (docs/losa-tradar-2.md).
-        if (vy.fas === "slut" && forut === "omgang") spelkort.nya(spel.kort ?? []);
+        if (vy.fas === "slut" && forut === "omgang") kortljud(spelkort.nya(spel.kort ?? []));
         if (vy.fas === "omgang") {
           danar(spel.natt, vy.takt ?? 0);
           akte(spel);
           ljuden.nya(spel.ljud ?? []);
-          spelkort.nya(spel.kort ?? []);
+          kortljud(spelkort.nya(spel.kort ?? []));
           if (spel.nedstigning && !nedstigen) {
             nedstigen = true;
             const rad = spel.nedstigning, ms = spel.nedstigningMs ?? 3000;
@@ -588,6 +594,14 @@ const kanal = oppnaKanal({
     rita();
   },
 });
+
+// kortljud låter ett kort som vänds upp höras, som det syns
+// (docs/ljudet.md): de stora med en djupare ton.
+function kortljud(nya: Kortvy[]) {
+  if (!nya.length || installningar.spelkort === "inga") return;
+  if (nya.some((k) => k.stor)) ljuden.spela("kort_stort");
+  else if (installningar.spelkort === "alla") ljuden.spela("kort");
+}
 
 // Introt (docs/stamningen.md): första gången sidan öppnas i webbläsaren
 // blir skärmen svart, och ett lottat stycke skrivs fram rad för rad med
@@ -956,6 +970,7 @@ function rita() {
   else if (iVandring) ritaVandringen(vy, spel);
 }
 
+let samtalOppet = false;
 function ritaVandringen(v: Vy, s: Spelvy) {
   const vandrare = s.vandrare ?? [];
   const lage: Kartlage = {
@@ -989,7 +1004,13 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   const nere = !slut && !!jag && !jag.uppe && !jag.dod;
   $("knappraden").hidden = slut || !jag || !!jag.uppe;
   visaHandling(valjHandling(s, nere));
+  if (nere && s.samtal && !samtalOppet) ljuden.spela("samtal");
+  samtalOppet = nere && !!s.samtal;
   samtalet.visa(nere ? s.samtal : undefined);
+  vandrarljud.uppdatera({
+    jag, nere, fackla: s.fackla ?? 0, natt: s.natt,
+    ruta: (x, y) => minne.ruta(x, y), tema: (x, y) => minne.tema(x, y),
+  });
   namnge($("oppnaSacken"), t("ryggsacken_knapp"));
   namnge($("oppnaDockan"), t("dockan_knapp"));
   namnge($("oppnaPergamentet"), t("pergamentet_knapp"));
@@ -1085,6 +1106,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   skarmpunkt: (x: number, y: number) => karta3d?.skarmpunkt(x, y),
   narmasteFackla: (x: number, y: number) => karta3d?.narmasteFackla(x, y) ?? null,
   provaSkugga: () => karta3d?.provaSkugga() ?? false,
+  ljuden: () => ljuden.spelat.slice(),
 };
 
 laddaTexter("spelarsidan").then(() => {

@@ -122,6 +122,7 @@ func (l *lobby) drick(k *grund.Kvall, p *grund.Plats, v *vandrare, id int) {
 	}
 	takt := k.Takt()
 	dr := t.Dryck
+	v.later("klunk", 0, 0)
 	// Det som bara går nu och då (bruket.go).
 	switch n := l.vand.Natt; {
 	case dr.Ingangsrum && !l.vand.djup.iIngangsrum(v.X, v.Y):
