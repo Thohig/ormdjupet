@@ -206,7 +206,7 @@ Svaren, som bestämdes under bygget:
    att man lämnade vandringen.
 2. **Musiken i djupet** är sparsam, som ovan.
 3. **Stegen** hörs, med en ruta Stegen i menyn för den som tröttnar.
-4. **Grafiken** får inga inställningar nu; den står i ideer.md.
+4. **Grafiken** får inga inställningar (struket av användaren samma kväll).
 5. **Ingen tangent för tyst**: Allt ljud av finns bara i menyn.
 
 Frågorna som de ställdes:

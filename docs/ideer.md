@@ -11,7 +11,9 @@ händelserna som stänger vägar och ekot och golvet som vrider sig.
 
 Servern och de andra vandrarna genom den
 ([servern.md](servern.md), [flera-vandrare.md](flera-vandrare.md)) ströks
-samma kväll (användaren 2026-12-03); spelet körs utan server.
+samma kväll (användaren 2026-12-03); spelet körs utan server. Samma
+kväll ströks också ekona av ens egna vandringar och inställningarna för
+grafiken.
 
 Idéerna som stod här 2026-12-03, hemligheten längst ner, nivåerna med
 egen karaktär, vägarna ner av fler slag, föremålen som ändrar hur man
@@ -34,8 +36,6 @@ det och gå runt. Där står också krusningen i kanten för det man hör.
 - **Det levande är tunnare än de andra temana:** inga rumsroller, inga
   grottvarianter och bara hjärtat som landmärke. Det kunde få varianter
   (en mage, en strupe) och en egen varelse.
-- **Ekon av ens egna vandringar:** högen där man dog ligger kvar när man
-  går ner igen med samma frö eller en delad länk.
 - **Masken till den som lyssnar** ([fler-foremal-2.md](fler-foremal-2.md)):
   förslaget var att den som lyssnar säger något om det som sover när man
   ger henom en mask. Nu kan masken bara säljas.
@@ -45,5 +45,3 @@ det och gå runt. Där står också krusningen i kanten för det man hör.
 - **Repet vid en trappa**: i förslaget gjorde ett rep vid en trappa ner
   trappan upp under till en väg upp samma natt. Det byggdes i stället som
   en krok vid klyftorna.
-- **Grafiken i pausmenyn** ([ljudet.md](ljudet.md)): inställningar för
-  hur fint kartan ritas (skuggor, upplösning), för datorer som går trögt.
