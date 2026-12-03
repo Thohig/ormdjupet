@@ -18,7 +18,7 @@ import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
 import { Pergamentet } from "./pergamentet";
-import { Lobbyscen } from "./lobbyscen";
+import { type Forsmak, Lobbyscen } from "./lobbyscen";
 import { Ljuden, type Ljudvy } from "./ljuden";
 import { bild } from "./kortbilder";
 import { Spelkort, type Kortvy } from "./spelkort";
@@ -41,6 +41,7 @@ type Spelvy = {
   loggSek?: number[]; // sekunden i vandringen när de kom
   takterPerSteg?: number;
   intro?: string[]; // introts stycken, i lobbyn (docs/stamningen.md)
+  forsmak?: Forsmak; // vad trappans topp får visa om vandringen som väntar (forsmak.go)
   introMsPerRad?: number;
   nedstigning?: string; // raden från djupet när vandringen börjar (docs/stamningen.md)
   nedstigningMs?: number;
@@ -859,6 +860,7 @@ function rita() {
   if (lobby3d && vy) {
     const jag = vy.platser.find((p) => p.nr === vy!.du) ?? vy.platser[0];
     lobbyscen!.uppdatera({ namn: jag?.namn ?? "" });
+    if (spel?.forsmak) lobbyscen!.sattForsmak(spel.forsmak);
   }
   const iVandring = harPlats && vy!.fas !== "lobby" && !!spel?.chunkSida;
   $("vandringen").hidden = !iVandring;
