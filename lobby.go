@@ -131,7 +131,7 @@ func (l *lobby) Meddelande(k *grund.Kvall, kl *grund.Klient, typ string, raw []b
 	}
 	switch typ {
 	case "redo":
-		if l.klass[p.Nr] == "" {
+		if !l.arRedo(p) {
 			return // först en klass
 		}
 		l.redo[p.Nr] = !l.redo[p.Nr]
@@ -147,8 +147,11 @@ func (l *lobby) Meddelande(k *grund.Kvall, kl *grund.Klient, typ string, raw []b
 
 // arRedo är sant för AI-kamraten och för en människa som har valt sin
 // klass: spelet är för en, och ingen behöver vänta på någon annan
-// (docs/ensam.md).
-func (l *lobby) arRedo(p *grund.Plats) bool { return p.AI || l.klass[p.Nr] != "" }
+// (docs/ensam.md). Med en enda klass, vandraren, finns inget att välja
+// (docs/en-vandrare.md).
+func (l *lobby) arRedo(p *grund.Plats) bool {
+	return p.AI || l.klass[p.Nr] != "" || len(l.data.Klasser) == 1
+}
 
 // allaRedo är sant när alla anslutna människor har tryckt Redo och de är
 // minst så många som behövs, AI-kamraten inräknad.
@@ -518,7 +521,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		l.klattra(p.Nr, v)
 		// Ett steg mot en varelse är ett slag.
 		if e := l.vand.stega(p.Nr, v, takt, l.data); e != nil {
-			l.anfall(k, p.Nr, v, e, true)
+			l.anfall(k, p.Nr, v, e)
 		}
 		forut := v.Fackla
 		v.branna(l.data)

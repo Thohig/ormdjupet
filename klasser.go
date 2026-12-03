@@ -1,8 +1,9 @@
 package main
 
-// Klasserna (docs/varelserna.md): var och en väljer en klass i lobbyn.
-// Klassen ger liv, kraft och försvar, hur fort man slår, och en styrka och
-// en svaghet (varden), som spelet läser på de ställen där de gäller.
+// Klasserna (docs/varelserna.md, docs/en-vandrare.md): spelet har en enda
+// klass, vandraren, som ingen väljer. Klassen ger liv, kraft och försvar,
+// hur fort man slår, och förmågor (varden), som spelet läser på de ställen
+// där de gäller. Mekaniken för fler klasser står kvar.
 
 import (
 	"encoding/json"
@@ -27,8 +28,7 @@ type Klass struct {
 
 // kanda är förmågorna som spelet läser i varden.
 var kandaVarden = map[string]bool{
-	"kistguld": true, "kisttid": true, "ser_fallor": true, "avstand": true, "narstrid": true, "syn_mot": true,
-	"undanflykt": true, "ryggstot": true,
+	"kistguld": true, "kisttid": true, "ser_fallor": true, "avstand": true, "syn_mot": true, "ryggstot": true,
 }
 
 func kontrolleraKlasser(k *grund.Kontroll, kl []Klass) {

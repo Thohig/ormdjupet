@@ -44,7 +44,6 @@
     "rad_guld": "+{guld} guld. Du bär {bar}.",
     "rad_tyngd": "Väger {n}. Du bär {bar} av {grans}.",
     "rad_bars": "Plats: {plats}.",
-    "rad_straff": "{klass}: {varden}.",
     "rad_handen": "Tar vänster hand: facklan släcks.",
     "plats_huvudet": "huvudet",
     "plats_halsen": "halsen",

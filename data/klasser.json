@@ -1,52 +1,19 @@
 {
-  "_om": "Klasserna (klasser.go, docs/varelserna.md). Var och en väljer en i lobbyn. liv läggs till strid.json:s liv, kraft och forsvar avgör träffchansen, och slag_sekunder är hur lång tid ett slag tar att ta om. varden är klassens förmågor; bara de som står här finns. syn_mot läggs till varelsernas syn mot den med klassen. undanflykt är hur många sekunder efter en träff stegen tar en takt mindre, och ryggstot hur många liv ett slag tar mot en varelse som inte jagar vandraren; det slaget träffar alltid (docs/tjuven.md).",
+  "_om": "Vandraren (klasser.go, docs/en-vandrare.md). Spelet har en enda klass, vandraren, som ingen väljer; mekaniken för fler står kvar. liv läggs till strid.json:s liv, kraft och forsvar avgör träffchansen, och slag_sekunder är hur lång tid ett slag tar att ta om. varden är klassens förmågor; bara de som står här finns. syn_mot läggs till varelsernas syn mot den med klassen. ryggstot hur många liv ett slag tar mot en varelse som inte jagar vandraren; det slaget träffar alltid (docs/tjuven.md). Fler värden som går: kistguld, kisttid, ser_fallor och avstand.",
   "klasser": [
     {
-      "id": "legoknekt",
-      "namn": "Legoknekten",
-      "text": "Har slagits för den som betalar i tjugo år. Bär en bucklig sköld och litar inte på någon.",
-      "styrka": "Ett liv extra, slår hårdast och står bäst emot.",
-      "svaghet": "Hittar bara hälften så mycket guld i kistorna.",
+      "id": "vandraren",
+      "namn": "Vandraren",
+      "text": "Har slagits för den som betalar och tagit sig in i fler hus än hen har gått ut ur. Går tyst, och slår först om det går.",
+      "styrka": "Smyger: varelserna ser hen först på närmare håll. Hugger hårt mot en varelse som inte jagar hen.",
+      "svaghet": "Slår bara i närstrid, om hen inte hittar en stav.",
       "liv": 1,
       "kraft": 3,
       "forsvar": 2,
       "slag_sekunder": 0.9,
       "varden": {
-        "kistguld": 0.5
-      }
-    },
-    {
-      "id": "tjuv",
-      "namn": "Tjuven",
-      "text": "Lätta fingrar och lätta steg. Har tagit sig in i fler hus än hen har gått ut ur.",
-      "styrka": "Smyger: varelserna ser hen först på närmare håll. Hugger hårt mot en varelse som inte jagar hen, och springer fortare en stund när hen blir träffad. Ser gömda fällor innan hen kliver på dem, öppnar kistor fortare och får en fjärdedel mer guld ur dem.",
-      "svaghet": "Slår svagt, och vinner sällan en strid som drar ut på tiden.",
-      "liv": 0,
-      "kraft": 1,
-      "forsvar": 2,
-      "slag_sekunder": 1.0,
-      "varden": {
-        "syn_mot": -3,
-        "ser_fallor": 2,
-        "kistguld": 1.25,
-        "kisttid": 0.5,
-        "undanflykt": 3,
+        "syn_mot": -2,
         "ryggstot": 3
-      }
-    },
-    {
-      "id": "magiker",
-      "namn": "Magikern",
-      "text": "Har läst böcker som ingen annan vågat öppna. Vet ord som får luften att brinna.",
-      "styrka": "Slår på avstånd: träffar en varelse som syns inom fem rutor.",
-      "svaghet": "Ett liv mindre, och svag i närstrid.",
-      "liv": -1,
-      "kraft": 3,
-      "forsvar": 1,
-      "slag_sekunder": 1.0,
-      "varden": {
-        "avstand": 5,
-        "narstrid": -2
       }
     }
   ]

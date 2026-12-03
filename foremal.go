@@ -27,8 +27,6 @@ type Foremalstyp struct {
 	Tyngd  float64            `json:"tyngd"`
 	Vikter []Avstvikt         `json:"vikter"`
 	Varden map[string]float64 `json:"varden"`
-	// Straff är värden som läggs till för en klass som bär föremålet.
-	Straff map[string]map[string]float64 `json:"straff,omitempty"`
 	// Lagan är sant för något i vänster hand som facklan sitter kvar
 	// bredvid, som fackelskölden (dockan.go).
 	Lagan bool `json:"lagan,omitempty"`
@@ -138,16 +136,6 @@ func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
 			k.Fel(fil, "%s saknar vikter", t.ID)
 		}
 		kanda(t.ID, "varden", t.Varden)
-		for klass, varden := range t.Straff {
-			if !slices.ContainsFunc(d.Klasser, func(c Klass) bool { return c.ID == klass }) {
-				k.Fel(fil, "%s: straff för den okända klassen %q", t.ID, klass)
-			}
-			for v := range varden {
-				if !foremalsVarden[v] {
-					k.Fel(fil, "%s: okänt värde %q i straffet", t.ID, v)
-				}
-			}
-		}
 		if !slices.Contains(d.Spelkort.Motiv, motivFor(t.Bild, t.ID)) {
 			k.Fel(fil, "%s har motivet %q, som inte står i spelkort.json", t.ID, motivFor(t.Bild, t.ID))
 		}
@@ -488,8 +476,8 @@ func (d *Data) foremalvyer(fs []foremal) []foremalvy {
 	return ut
 }
 
-// foremalsRader är raderna på föremålets kort: var det bärs, vad det gör
-// och straffet för en klass.
+// foremalsRader är raderna på föremålets kort: var det bärs och vad det
+// gör.
 func (d *Data) foremalsRader(t *Foremalstyp) []kortrad { return d.foremalsRaderFor(t, foremal{}) }
 
 // vardenText skriver värdena, som "kraft +1, försvar +2".
@@ -532,11 +520,6 @@ func (d *Data) foremalsRaderFor(t *Foremalstyp, f foremal) []kortrad {
 	}
 	if t.Forbannad {
 		rader = append(rader, kortrad{d.Text("rad_forbannad"), "varn"})
-	}
-	for _, c := range d.Klasser {
-		if s, ok := t.Straff[c.ID]; ok {
-			rader = append(rader, kortrad{d.Text("rad_straff", "klass", c.Namn, "varden", varden(s)), "varn"})
-		}
 	}
 	if t.blockerar() {
 		rader = append(rader, kortrad{d.Text("rad_handen"), "varn"})

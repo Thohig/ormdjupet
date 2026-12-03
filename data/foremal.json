@@ -1,5 +1,5 @@
 {
-  "_om": "Föremålen (foremal.go, docs/foremalen.md). Allt man kan bära i ryggsäcken utom facklorna och guldet. tyngd_grans är hur mycket man bär utan att gå långsammare; över den tar varje steg langsammare_per_tyngd takter till för varje tyngd över gränsen (avrundat uppåt). En fackla väger tyngd_fackla och hundra guld tyngd_per_100_guld. i_kista är chansen att en kista har ett föremål utöver guldet; varelsernas chans att tappa ett står i varelser.json (tappar). Varje föremål har en plats på dockan (huvudet, halsen, kroppen, manteln, vanster, hoger, bada för båda händerna, fingret, baltet eller fotterna), en tyngd, vikter som säger hur ofta det lottas från så många chunks från ingången (som varelserna), bild för spelkortets motiv (annars id:t) och varden som läggs till klassens när man har det på sig (från steg 2): liv, kraft och forsvar läggs till, sikt ändrar hur långt man ser, radie facklans ljus, syn_mot hur nära varelserna ser en, avstand Magikerns räckvidd och kistguld guldet ur kistorna; brinntid, ljud, vila och fast är faktorer (1 är som utan). straff är värden som läggs till för en klass: Magikern slår kortare i tung rustning, och Tjuven smyger inte i ringbrynja. Ett föremål i vänster hand eller i båda händerna släcker facklan, om det inte själv har brinntid. Fler värden (docs/fler-foremal.md): vatten är en faktor på hur mycket längre ett steg i grunt vatten tar, morker rutor man ser utan fackla, dyrka sekunderna det tar att dyrka upp ett galler, och klattra att man kommer över en smal klyfta. lagan säger att facklan sitter kvar bredvid något i vänster hand. forbannad är det man inte kan ta av själv. vander är andra värden när något har hänt: nar är danet, djup (fran chunks från ingången) eller buren (fran sekunder på sig). teman ger vikten en faktor i de temana. En dryck har dryck i stället för en plats: liv, fackla_sekunder, sekunder med varden, sporer eller slump att lotta bland, och text.",
+  "_om": "Föremålen (foremal.go, docs/foremalen.md). Allt man kan bära i ryggsäcken utom facklorna och guldet. tyngd_grans är hur mycket man bär utan att gå långsammare; över den tar varje steg langsammare_per_tyngd takter till för varje tyngd över gränsen (avrundat uppåt). En fackla väger tyngd_fackla och hundra guld tyngd_per_100_guld. i_kista är chansen att en kista har ett föremål utöver guldet; varelsernas chans att tappa ett står i varelser.json (tappar). Varje föremål har en plats på dockan (huvudet, halsen, kroppen, manteln, vanster, hoger, bada för båda händerna, fingret, baltet eller fotterna), en tyngd, vikter som säger hur ofta det lottas från så många chunks från ingången (som varelserna), bild för spelkortets motiv (annars id:t) och varden som läggs till klassens när man har det på sig (från steg 2): liv, kraft och forsvar läggs till, sikt ändrar hur långt man ser, radie facklans ljus, syn_mot hur nära varelserna ser en, avstand räckvidden för att slå på avstånd (trollstaven, docs/en-vandrare.md) och kistguld guldet ur kistorna; brinntid, ljud, vila och fast är faktorer (1 är som utan). Ett föremål i vänster hand eller i båda händerna släcker facklan, om det inte själv har brinntid. Fler värden (docs/fler-foremal.md): vatten är en faktor på hur mycket längre ett steg i grunt vatten tar, morker rutor man ser utan fackla, dyrka sekunderna det tar att dyrka upp ett galler, och klattra att man kommer över en smal klyfta. lagan säger att facklan sitter kvar bredvid något i vänster hand. forbannad är det man inte kan ta av själv. vander är andra värden när något har hänt: nar är danet, djup (fran chunks från ingången) eller buren (fran sekunder på sig). teman ger vikten en faktor i de temana. En dryck har dryck i stället för en plats: liv, fackla_sekunder, sekunder med varden, sporer eller slump att lotta bland, och text.",
   "foremal": {
     "tyngd_grans": 10,
     "langsammare_per_tyngd": 0.5,
@@ -23,8 +23,7 @@
         "plats": "huvudet",
         "tyngd": 3,
         "vikter": [{ "fran": 2, "vikt": 2 }, { "fran": 6, "vikt": 3 }],
-        "varden": { "forsvar": 2, "sikt": -1 },
-        "straff": { "magiker": { "avstand": -1 } }
+        "varden": { "forsvar": 2, "sikt": -1 }
       },
       {
         "id": "benamulett",
@@ -51,8 +50,7 @@
         "plats": "kroppen",
         "tyngd": 5,
         "vikter": [{ "fran": 3, "vikt": 2 }, { "fran": 7, "vikt": 3 }],
-        "varden": { "forsvar": 2, "ljud": 2 },
-        "straff": { "tjuv": { "syn_mot": 2 }, "magiker": { "avstand": -2 } }
+        "varden": { "forsvar": 2, "ljud": 2, "syn_mot": 2 }
       },
       {
         "id": "mork_mantel",
@@ -102,11 +100,11 @@
       {
         "id": "trollstav",
         "namn": "trollstav",
-        "kort": "En krokig stav med en sten i toppen. I rätt händer når orden längre.",
-        "plats": "bada",
+        "kort": "En krokig stav med en sten i toppen. Den som håller den slår det som syns några rutor bort.",
+        "plats": "hoger",
         "tyngd": 2,
-        "vikter": [{ "fran": 3, "vikt": 1 }, { "fran": 7, "vikt": 2 }],
-        "varden": { "avstand": 2 }
+        "vikter": [{ "fran": 2, "vikt": 2 }, { "fran": 6, "vikt": 3 }],
+        "varden": { "avstand": 4 }
       },
       {
         "id": "mjuka_stovlar",

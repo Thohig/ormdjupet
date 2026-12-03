@@ -46,7 +46,7 @@ func (v *vandrare) slagKlart(takt int, d *Data) bool {
 }
 
 // anfall slår mot varelsen, på nära håll eller på avstånd.
-func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse, narstrid bool) {
+func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse) {
 	d := l.data
 	takt := k.Takt()
 	if !v.slagKlart(takt, d) {
@@ -56,9 +56,6 @@ func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse, narstrid
 	t := d.varelsetyp(e.Typ)
 	v.Slag, v.Strid = takt, takt
 	kraft := c.Kraft + int(d.varde(v, "kraft", 0))
-	if narstrid {
-		kraft += int(d.varde(v, "narstrid", 0))
-	}
 	// Hugget i ryggen (docs/tjuven.md): ett slag mot en varelse som inte
 	// jagar vandraren träffar alltid och tar ryggstot liv.
 	skada := 1
@@ -96,15 +93,11 @@ func (w *vandring) dor(e *varelse, takt int, t *Varelsetyp, d *Data) {
 	}
 }
 
-// avstandsAnfall är Magikerns anfall: en varelse som syns inom klassens
-// avstånd, med fri sikt.
+// avstandsAnfall är anfallet på avstånd: en varelse som syns inom
+// vandrarens räckvidd, med fri sikt. Räckvidden kommer från det hen har på
+// sig, som trollstaven (docs/en-vandrare.md).
 func (l *lobby) avstandsAnfall(k *grund.Kvall, nr int, v *vandrare, id int) bool {
-	// Bara en klass som slår på avstånd kan nå längre med det den har på
-	// sig (dockan.go).
-	rackvidd := 0
-	if l.data.klass(v.Klass).varde("avstand", 0) > 0 {
-		rackvidd = int(l.data.varde(v, "avstand", 0))
-	}
+	rackvidd := int(l.data.varde(v, "avstand", 0))
 	e := l.vand.varelseMedID(id)
 	if rackvidd <= 0 || e == nil || e.Liv <= 0 || !v.ser(e.X, e.Y) {
 		return false
@@ -113,7 +106,7 @@ func (l *lobby) avstandsAnfall(k *grund.Kvall, nr int, v *vandrare, id int) bool
 	if a > rackvidd || !l.vand.djup.fritt([2]int{v.X, v.Y}, [2]int{e.X, e.Y}) {
 		return false
 	}
-	l.anfall(k, nr, v, e, a <= 1)
+	l.anfall(k, nr, v, e)
 	return true
 }
 

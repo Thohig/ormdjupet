@@ -53,9 +53,6 @@ func (d *Data) duell(c *Klass, t *Varelsetyp, r *rand.Rand) (bool, int) {
 		}
 		if takt >= nastaSlag {
 			kraft := c.Kraft
-			if avst <= 1 {
-				kraft += int(c.varde("narstrid", 0))
-			}
 			if traffar(kraft, t.Forsvar) {
 				vliv--
 			}

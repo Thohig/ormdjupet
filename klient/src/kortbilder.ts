@@ -186,22 +186,17 @@ B.dod = () => `<rect x="4" y="4" width="92" height="92" rx="6" fill="#1a130c" op
 <path d="M50 36q-6 -8 0 -14t0 -14" fill="none" stroke="#8a7f6e" stroke-width="1.6" opacity="0.7"/>
 <path d="M54 34q4 -6 0 -10" fill="none" stroke="#8a7f6e" stroke-width="1.2" opacity="0.5"/>`;
 
-// Legoknekten: en järnhatt över en sköld och ett svärd.
-B.legoknekt = () => `${ljus}
-<path d="M28 82l44 -50" stroke="#b8b4ac" stroke-width="4" stroke-linecap="round"/>
-<path d="M30 74l10 10" stroke="${BRUN}" stroke-width="4" stroke-linecap="round"/>
-<path d="M50 40l22 7q0 26 -22 40q-22 -14 -22 -40z" fill="#8a7a5a" stroke="${BLAECK}" stroke-width="1.4"/>
-<path d="M50 46v34M34 56h32" stroke="${BRUN}" stroke-width="2"/>
-<path d="M28 30q22 -22 44 0z" fill="${JARN}" stroke="${BLAECK}" stroke-width="1.2"/>
-<path d="M20 31h60" stroke="${JARN}" stroke-width="4" stroke-linecap="round"/>`;
-
-// Tjuven: en hand som sträcker sig efter en pung.
-B.tjuv = () => `${ljus}
-<path d="M58 84q-12 0 -12 -14q0 -10 8 -14h12q8 4 8 14q0 14 -16 14z" fill="#7a5a34" stroke="${BLAECK}" stroke-width="1.2"/>
-<path d="M54 56q6 -6 12 0" fill="none" stroke="${BRUN}" stroke-width="2.4"/>
-<ellipse cx="60" cy="88" rx="5" ry="2" fill="${GULD}"/><ellipse cx="70" cy="86" rx="4" ry="1.8" fill="${GULD}"/>
-<path d="M10 30q14 2 24 10l10 8q4 4 0 7q-4 2 -8 -2l-4 -3 6 8q2 5 -3 5l-8 -8q-12 -6 -17 -14z" fill="#4a3a2c" stroke="${BLAECK}" stroke-width="1"/>
-<path d="M36 46l8 -2M38 50l7 0" stroke="${BLAECK}" stroke-width="1" opacity="0.6"/>`;
+// Vandraren (docs/en-vandrare.md): en gestalt i kappa och huva, med en
+// fackla i handen och en sköld på ryggen.
+B.vandraren = () => `${ljus}
+<ellipse cx="66" cy="56" rx="13" ry="16" fill="#8a7a5a" stroke="${BLAECK}" stroke-width="1.2"/>
+<path d="M66 44v24M57 56h18" stroke="${BRUN}" stroke-width="1.6"/>
+<path d="M50 18q-16 0 -18 22q-2 14 -10 46h56q-8 -32 -10 -46q-2 -22 -18 -22z" fill="#3e3428" stroke="${BLAECK}" stroke-width="1.4"/>
+<path d="M50 24q-10 0 -11 14q4 8 11 8q7 0 11 -8q-1 -14 -11 -14z" fill="#1a140e"/>
+<circle cx="46" cy="36" r="1.2" fill="#e8d8b0"/><circle cx="54" cy="36" r="1.2" fill="#e8d8b0"/>
+<path d="M26 86l8 -30" stroke="${BRUN}" stroke-width="4" stroke-linecap="round"/>
+<circle cx="35" cy="52" r="9" fill="#e8a83a" opacity="0.25"/>
+<path d="M35 56q-5 -6 0 -12q2 4 4 2q1 6 -4 10z" fill="#e8a83a"/>`;
 
 // ---- Ormdjupets egna ----
 
@@ -211,14 +206,6 @@ B.slocknad = () => `<rect x="4" y="4" width="92" height="92" rx="6" fill="#1a130
 <rect x="47" y="46" width="6" height="40" rx="2" fill="${BRUN}"/>
 <circle cx="50" cy="38" r="4" fill="#c8501a" opacity="0.8"/><circle cx="50" cy="38" r="9" fill="#c8501a" opacity="0.15"/>
 <path d="M50 34q-5 -8 0 -14t0 -14" fill="none" stroke="#8a7f6e" stroke-width="1.6" opacity="0.7"/>`;
-
-// Magikern: en spetsig hatt och en stav med ett blått ljus.
-B.magiker = () => `${ljus}
-<path d="M66 88l10 -62" stroke="${BRUN}" stroke-width="3.6" stroke-linecap="round"/>
-<circle cx="76" cy="22" r="6" fill="#9fd0ff"/><circle cx="76" cy="22" r="12" fill="#9fd0ff" opacity="0.25"/>
-<path d="M22 70l20 -52 20 52z" fill="#3a3a6a" stroke="${BLAECK}" stroke-width="1.4"/>
-<path d="M14 70q28 -8 56 0q-28 10 -56 0z" fill="#2e2e58" stroke="${BLAECK}" stroke-width="1.2"/>
-${[[34, 48], [44, 36], [48, 58]].map(([x, y]: number[]) => `<path d="M${x} ${y - 3}l1 2 2 1 -2 1 -1 2 -1 -2 -2 -1 2 -1z" fill="${GULD}"/>`).join("")}`;
 
 // En fackla på muren, som någon har satt upp: lågan, och ljuset på golvet.
 B.uppsatt = () => `${vagg(6, 70)}

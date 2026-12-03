@@ -25,9 +25,8 @@ func platserFor(plats string) []string {
 // utan.
 var faktorVarden = map[string]bool{"brinntid": true, "ljud": true, "vila": true, "fast": true, "kisttid": true, "vatten": true}
 
-// varde ger vandrarens värde: klassens, och det hen har på sig, med
-// straffet för klassen, det som har vänt, gåvans värde och det hen har
-// druckit (drycker.go).
+// varde ger vandrarens värde: klassens, och det hen har på sig, med det
+// som har vänt, och det hen har druckit (drycker.go).
 func (d *Data) varde(v *vandrare, namn string, annars float64) float64 {
 	x := d.klass(v.Klass).varde(namn, annars)
 	lagg := func(varden map[string]float64) {
@@ -46,7 +45,6 @@ func (d *Data) varde(v *vandrare, namn string, annars float64) float64 {
 		}
 		varden := t.aktiva(f)
 		lagg(varden)
-		lagg(t.Straff[v.Klass])
 	}
 	for _, e := range v.Verkan {
 		if e.Till > v.nu {

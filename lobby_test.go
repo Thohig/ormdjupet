@@ -140,7 +140,7 @@ func TestLobbynIBilden(t *testing.T) {
 	go k.Betjana(a, true)
 	a.skicka(`{"t":"anslut"}`)
 	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
-	a.skicka(`{"t":"klass","klass":"legoknekt"}`)
+	a.skicka(`{"t":"klass","klass":"vandraren"}`)
 	a.skicka(`{"t":"redo"}`)
 	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return len(s.Redo) == 1 })
 	var bild []byte
@@ -177,17 +177,14 @@ func TestKlassForeRedo(t *testing.T) {
 	go k.Betjana(a, false)
 	a.skicka(`{"t":"anslut"}`)
 	a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return g.Du >= 0 })
-	a.skicka(`{"t":"redo"}`)
+	// Med en enda klass, vandraren, finns inget att välja
+	// (docs/en-vandrare.md): Redo går direkt, och en okänd klass ändrar
+	// inget.
 	a.skicka(`{"t":"klass","klass":"finnsinte"}`)
-	a.skicka(`{"t":"puls"}`)
-	if gor(k, func() bool { return l.redo[0] }) {
-		t.Fatal("redo utan klass")
-	}
-	a.skicka(`{"t":"klass","klass":"magiker"}`)
 	a.skicka(`{"t":"redo"}`)
 	a.skicka(`{"t":"puls"}`)
-	if !gor(k, func() bool { return l.redo[0] && l.klass[0] == "magiker" }) {
-		t.Fatal("klassen och Redo gick inte igenom")
+	if !gor(k, func() bool { return l.redo[0] && l.klass[0] == "" }) {
+		t.Fatal("Redo gick inte igenom utan klassval")
 	}
 	var err error
 	k.Gor(func() { err = l.gaNer(k) })
@@ -195,7 +192,7 @@ func TestKlassForeRedo(t *testing.T) {
 		t.Fatal(err)
 	}
 	v := vandrareNr(k, l, 0)
-	if v.Klass != "magiker" || v.MaxLiv != l.data.Strid.Liv-1 || v.Liv != v.MaxLiv {
+	if c := l.data.klass("vandraren"); v.Klass != "vandraren" || v.MaxLiv != l.data.Strid.Liv+c.Liv || v.Liv != v.MaxLiv {
 		t.Fatalf("vandraren: %s med %d av %d liv", v.Klass, v.Liv, v.MaxLiv)
 	}
 	a.Stang()
@@ -234,19 +231,14 @@ func TestLoggradernaHarNummer(t *testing.T) {
 	}
 }
 
-// TestAllaRedo: spelet är för en (docs/ensam.md), och den som har valt
-// klass är redo.
+// TestAllaRedo: spelet är för en (docs/ensam.md) med en enda klass
+// (docs/en-vandrare.md), så den som har anslutit är redo.
 func TestAllaRedo(t *testing.T) {
 	l := nyLobby(provdata(t, "sv"), 1)
 	k := grund.NyKvall(l, l.regler(0), 1)
 	a := nyAnslutning()
 	go k.Betjana(a, false)
 	a.skicka(`{"t":"anslut"}`)
-	_, s := a.vanta(t, func(g grund.Vy, _ spelarvy) bool { return len(g.Platser) == 1 })
-	if s.AllaRedo {
-		t.Fatal("redo utan klass")
-	}
-	a.skicka(`{"t":"klass","klass":"legoknekt"}`)
-	a.vanta(t, func(_ grund.Vy, s spelarvy) bool { return s.AllaRedo })
+	a.vanta(t, func(g grund.Vy, s spelarvy) bool { return len(g.Platser) == 1 && s.AllaRedo })
 	a.Stang()
 }

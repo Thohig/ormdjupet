@@ -52,13 +52,13 @@ func TestGomdFallaSynsForstBredvid(t *testing.T) {
 	if gor(k, func() bool { return l.vand.V[0].Kanda[chunkNyckel(p[0], p[1])] }) {
 		t.Fatal("en gömd fälla två rutor bort syntes")
 	}
-	// Tjuven ser den på två rutors håll.
+	// Med ser_fallor 2 (klasser.json) ser hen den på två rutors håll.
 	k.Gor(func() {
-		l.vand.V[0].Klass = "tjuv"
+		l.data.Klasser[0].Varden = map[string]float64{"ser_fallor": 2}
 		l.vand.upptacka(l.vand.V[0], l.data, nil)
 	})
 	if !gor(k, func() bool { return l.vand.V[0].Kanda[chunkNyckel(p[0], p[1])] }) {
-		t.Fatal("Tjuven såg inte den gömda fällan")
+		t.Fatal("med ser_fallor 2 syntes inte den gömda fällan")
 	}
 }
 

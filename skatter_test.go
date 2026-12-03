@@ -19,7 +19,7 @@ func TestAttOppnaEnKista(t *testing.T) {
 	k.Gor(func() {
 		v := l.vand.V[0]
 		v.X, v.Y = kista[0], kista[1]
-		v.Klass = "tjuv"
+		v.Klass = "vandraren"
 		l.vand.Varelser = nil
 		l.vand.Vakna = map[string]bool{}
 		for x := -10; x <= 10; x++ {
@@ -29,9 +29,9 @@ func TestAttOppnaEnKista(t *testing.T) {
 		}
 	})
 	onska(t, a, k, "ta")
-	takter(k, l.data.OppnaSek(&vandrare{Klass: "tjuv"})+2)
+	takter(k, l.data.OppnaSek(&vandrare{Klass: "vandraren"})+2)
 	v := vandrareNr(k, l, 0)
-	vantat := int(float64(guld) * l.data.klass("tjuv").varde("kistguld", 1))
+	vantat := int(float64(guld) * l.data.klass("vandraren").varde("kistguld", 1))
 	if v.Guld != vantat {
 		t.Fatalf("vandraren har %d guld, ville ha %d", v.Guld, vantat)
 	}

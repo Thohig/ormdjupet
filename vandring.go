@@ -519,11 +519,6 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 		tps *= 2
 	}
 	tps += v.extraTakter(d) // den som bär för mycket
-	// Undanflykten (docs/tjuven.md): en tid efter en träff tar steget en
-	// takt mindre.
-	if s := d.varde(v, "undanflykt", 0); s > 0 && v.Traffad > 0 && takt-v.Traffad < d.takter(s) {
-		tps = max(1, tps-1)
-	}
 	// I grunt vatten tar steget dubbelt så lång tid: steget dit glider
 	// långsamt, och nästa får vänta lika länge (terrang.go).
 	// Vadarstövlarna gör det mindre (vatten i foremal.json).

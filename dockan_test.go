@@ -30,7 +30,7 @@ func idFor(v *vandrare, typ string) int {
 func TestVardenaFranDockan(t *testing.T) {
 	_, l, _, _ := provvandring(t)
 	d := l.data
-	v := klar(l, "magiker", "kortsvard", "ringbrynja", "mjuka_stovlar", "kopparring")
+	v := klar(l, "vandraren", "kortsvard", "ringbrynja", "mjuka_stovlar", "kopparring")
 	for _, typ := range []string{"kortsvard", "ringbrynja", "kopparring"} {
 		l.taPa(v, idFor(v, typ))
 	}
@@ -40,12 +40,13 @@ func TestVardenaFranDockan(t *testing.T) {
 	if got := d.varde(v, "forsvar", 0); got != 2 {
 		t.Errorf("försvaret blev %g", got)
 	}
-	// Ringbrynjan: ljudet är en faktor, och Magikern slår kortare.
+	// Ringbrynjan: ljudet är en faktor, och den skramlar så att varelserna
+	// ser vandraren på längre håll.
 	if got := d.varde(v, "ljud", 1); got != 2 {
 		t.Errorf("ljudet blev %g", got)
 	}
-	if got, klass := d.varde(v, "avstand", 0), d.klass("magiker").varde("avstand", 0); got != klass-2 {
-		t.Errorf("Magikern i ringbrynja slår på %g rutor, utan på %g", got, klass)
+	if got, klass := d.varde(v, "syn_mot", 0), d.klass("vandraren").varde("syn_mot", 0); got != klass+2 {
+		t.Errorf("i ringbrynja ses vandraren på %g, utan på %g", got, klass)
 	}
 	if got := d.varde(v, "vila", 1); got != 0.75 {
 		t.Errorf("vilan blev %g", got)
@@ -59,7 +60,7 @@ func TestVardenaFranDockan(t *testing.T) {
 
 func TestTaPaOchAvPaSammaPlats(t *testing.T) {
 	_, l, _, _ := provvandring(t)
-	v := klar(l, "legoknekt", "laderhuva", "jarnhjalm", "kortsvard", "rund_skold", "stridsyxa")
+	v := klar(l, "vandraren", "laderhuva", "jarnhjalm", "kortsvard", "rund_skold", "stridsyxa")
 	l.taPa(v, idFor(v, "laderhuva"))
 	l.taPa(v, idFor(v, "jarnhjalm"))
 	if len(v.Pa) != 1 || v.Pa[0].Typ != "jarnhjalm" || idFor(v, "laderhuva") == 0 || !slices.ContainsFunc(v.Ryggsack, func(f foremal) bool { return f.Typ == "laderhuva" }) {
@@ -85,7 +86,7 @@ func TestTaPaOchAvPaSammaPlats(t *testing.T) {
 func TestSkoldenSlackerFacklan(t *testing.T) {
 	_, l, _, _ := provvandring(t)
 	d := l.data
-	v := klar(l, "legoknekt", "rund_skold")
+	v := klar(l, "vandraren", "rund_skold")
 	v.Fackla = 500
 	v.Facklor = 1
 	l.taPa(v, idFor(v, "rund_skold"))
@@ -106,7 +107,7 @@ func TestSkoldenSlackerFacklan(t *testing.T) {
 func TestLyktanBrinnerLangre(t *testing.T) {
 	_, l, _, _ := provvandring(t)
 	d := l.data
-	v := klar(l, "tjuv", "oljelykta")
+	v := klar(l, "vandraren", "oljelykta")
 	l.taPa(v, idFor(v, "oljelykta"))
 	if v.handenUpptagen(d) || v.Fackla == 0 {
 		t.Fatal("lyktan släckte facklan")
@@ -122,7 +123,7 @@ func TestLyktanBrinnerLangre(t *testing.T) {
 
 func TestAmulettenGerEttLiv(t *testing.T) {
 	_, l, _, _ := provvandring(t)
-	v := klar(l, "legoknekt", "benamulett")
+	v := klar(l, "vandraren", "benamulett")
 	forut := v.MaxLiv
 	l.taPa(v, idFor(v, "benamulett"))
 	if v.MaxLiv != forut+1 {
