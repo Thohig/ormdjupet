@@ -78,6 +78,7 @@ var foremalsVarden = map[string]bool{
 	"liv": true, "kraft": true, "forsvar": true, "sikt": true, "radie": true, "syn_mot": true,
 	"avstand": true, "kistguld": true, "brinntid": true, "ljud": true, "vila": true, "fast": true,
 	"vatten": true, "morker": true, "dyrka": true, "klattra": true,
+	"grava": true, "kompass": true,
 }
 
 func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
@@ -471,6 +472,8 @@ type foremalvy struct {
 	// och Forbannad för det som inte går att ta av själv.
 	Dryck     bool `json:"dryck,omitempty"`
 	Forbannad bool `json:"forbannad,omitempty"`
+	// Ord är knappens text för det som används i stället för att drickas.
+	Ord string `json:"ord,omitempty"`
 }
 
 // foremalvyer ger föremålen med texterna.
@@ -481,7 +484,11 @@ func (d *Data) foremalvyer(fs []foremal) []foremalvy {
 		if t == nil {
 			continue
 		}
-		ut = append(ut, foremalvy{f.ID, f.Typ, storForsta(t.Namn), t.Kort, motivFor(t.Bild, t.ID), t.Tyngd, t.Plats, d.foremalsRaderFor(t, f), f.X, f.Y, t.Dryck != nil, t.Forbannad})
+		ord := ""
+		if t.Dryck != nil {
+			ord = t.Dryck.Ord
+		}
+		ut = append(ut, foremalvy{f.ID, f.Typ, storForsta(t.Namn), t.Kort, motivFor(t.Bild, t.ID), t.Tyngd, t.Plats, d.foremalsRaderFor(t, f), f.X, f.Y, t.Dryck != nil, t.Forbannad, ord})
 	}
 	return ut
 }
@@ -539,7 +546,7 @@ func (d *Data) foremalsRaderFor(t *Foremalstyp, f foremal) []kortrad {
 
 // vardeTal skriver ett värde: +1 och −1, eller ×2 för en faktor.
 func (d *Data) vardeTal(namn string, x float64) string {
-	if namn == "dyrka" {
+	if namn == "dyrka" || namn == "grava" {
 		return d.tal(x) // sekunder
 	}
 	if faktorVarden[namn] {

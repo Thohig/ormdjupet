@@ -120,19 +120,29 @@ func (l *lobby) klattra(nr int, v *vandrare) {
 // Hen står still tills det är klart.
 func (l *lobby) borjaDyrka(nr int, v *vandrare, takt int) bool {
 	d := l.data
-	sek := d.varde(v, "dyrka", 0)
-	if sek <= 0 || v.Dyrkar != nil {
+	if v.Dyrkar != nil {
 		return false
 	}
-	for _, h := range [][2]int{{0, -1}, {-1, 0}, {1, 0}, {0, 1}} {
-		q := [2]int{v.X + h[0], v.Y + h[1]}
-		if l.vand.djup.Ruta(q[0], q[1]) == rutaGaller {
-			klar := takt + d.takter(sek)
-			v.Dyrkar = &dyrkning{q[0], q[1], klar}
-			v.Hall, v.Mal, v.Minst = "", nil, ""
-			v.FastTill = max(v.FastTill, klar)
-			l.loggaTill(nr, loggrad{Key: "logg_dyrkar"})
-			return true
+	// Dyrkarna öppnar ett galler och spaden en rasad port (docs/botten.md).
+	for _, s := range []struct {
+		ruta  byte
+		varde string
+		logg  string
+	}{{rutaGaller, "dyrka", "logg_dyrkar"}, {rutaRas, "grava", "logg_graver"}} {
+		sek := d.varde(v, s.varde, 0)
+		if sek <= 0 {
+			continue
+		}
+		for _, h := range [][2]int{{0, -1}, {-1, 0}, {1, 0}, {0, 1}} {
+			q := [2]int{v.X + h[0], v.Y + h[1]}
+			if l.vand.djup.Ruta(q[0], q[1]) == s.ruta {
+				klar := takt + d.takter(sek)
+				v.Dyrkar = &dyrkning{q[0], q[1], klar}
+				v.Hall, v.Mal, v.Minst = "", nil, ""
+				v.FastTill = max(v.FastTill, klar)
+				l.loggaTill(nr, loggrad{Key: s.logg})
+				return true
+			}
 		}
 	}
 	return false
@@ -146,13 +156,18 @@ func (l *lobby) dyrka(nr int, v *vandrare, takt int) {
 	}
 	v.Dyrkar = nil
 	q := [2]int{g.X, g.Y}
-	if avstand([2]int{v.X, v.Y}, q) != 1 || l.vand.djup.Ruta(q[0], q[1]) != rutaGaller {
+	ruta := l.vand.djup.Ruta(q[0], q[1])
+	if avstand([2]int{v.X, v.Y}, q) != 1 || ruta != rutaGaller && ruta != rutaRas {
 		return
 	}
 	l.vand.Oppnade = append(l.vand.Oppnade, q)
 	l.vand.djup.oppna(q)
 	l.skickaChunkIgen(q)
-	l.loggaTill(nr, loggrad{Key: "logg_dyrkat"})
+	if ruta == rutaRas {
+		l.loggaTill(nr, loggrad{Key: "logg_gravt"})
+	} else {
+		l.loggaTill(nr, loggrad{Key: "logg_dyrkat"})
+	}
 }
 
 // arDryck är sant när föremålet med numret i ryggsäcken är en dryck.

@@ -238,7 +238,15 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 	}
 	if fiende != nil {
 		nara := avstand(har, [2]int{fiende.X, fiende.Y})
-		// Med ett liv kvar flyr den till trappan den kom ner för.
+		// Med ett liv kvar kastar den rökpulver, om den har, och flyr till
+		// trappan den kom ner för.
+		if v.Liv <= 1 && fiende.Jagar == p.Nr {
+			for _, f := range v.Ryggsack {
+				if f.Typ == "rokpulver" {
+					return "pa:" + strconv.Itoa(f.ID)
+				}
+			}
+		}
 		if v.Liv <= 1 && nara > 1 {
 			if v.NivaStart != nil {
 				if *v.NivaStart == har {

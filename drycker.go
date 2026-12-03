@@ -29,6 +29,15 @@ type Dryck struct {
 	Slump []Dryck `json:"slump,omitempty"`
 	ID    string  `json:"id,omitempty"`
 	Vikt  float64 `json:"vikt,omitempty"`
+	// Locka är hur många rutor bort varelserna som inte jagar går dit
+	// vandraren stod (lockpipan), och Slappa att de som jagar tappar
+	// spåret (rökpulvret). Ord är knappens text i stället för Drick, och
+	// Logg raden i journalen i stället för logg_drack (docs/botten.md,
+	// steg 2).
+	Locka  float64 `json:"locka,omitempty"`
+	Slappa bool    `json:"slappa,omitempty"`
+	Ord    string  `json:"ord,omitempty"`
+	Logg   string  `json:"logg,omitempty"`
 }
 
 // verkan är det en dryck gör en stund: värdena, till vilken takt, och om
@@ -46,6 +55,14 @@ func (d *Data) kontrolleraDryck(k *grund.Kontroll, id string, dr *Dryck, kanda f
 	}
 	if dr.Liv < 0 || dr.Liv > 5 || dr.FacklaSek < 0 || dr.FacklaSek > 600 || dr.Sek < 0 || dr.Sek > 600 {
 		k.Fel(fil, "%s: liv ska vara 0–5, fackla_sekunder och sekunder 0–600", id)
+	}
+	if dr.Locka < 0 || dr.Locka > 30 {
+		k.Fel(fil, "%s: locka ska vara 0–30 rutor", id)
+	}
+	for _, key := range []string{dr.Ord, dr.Logg} {
+		if key != "" && d.Spelarsidan[key] == "" {
+			k.Fel(fil, "%s: texten %q finns inte i spelarsidan.json", id, key)
+		}
 	}
 	if len(dr.Varden) > 0 && dr.Sek <= 0 {
 		k.Fel(fil, "%s: en dryck med värden behöver sekunder", id)
@@ -100,14 +117,18 @@ func (l *lobby) drick(k *grund.Kvall, p *grund.Plats, v *vandrare, id int) {
 	if len(dr.Slump) > 0 {
 		dr = lottaDryck(taktslump(k, slumpDryck, int64(p.Nr)), dr.Slump)
 	}
-	if !l.verka(v, dr, takt) {
+	if !l.verka(v, dr, takt) || !l.verkaPaVarelserna(p.Nr, v, dr) {
 		l.svara(p, v, takt, "logg_ingen_fackla")
 		return
 	}
 	v.Ryggsack = slices.Delete(v.Ryggsack, i, i+1)
 	v.Steg = takt // att dricka tar ett steg
 	bild := motivFor(t.Bild, t.ID)
-	l.loggaTill(p.Nr, loggrad{Key: "logg_drack", Vars: []string{"sak", t.Namn, "text", dr.Text}})
+	logg := "logg_drack"
+	if t.Dryck.Logg != "" {
+		logg = t.Dryck.Logg
+	}
+	l.loggaTill(p.Nr, loggrad{Key: logg, Vars: []string{"sak", t.Namn, "text", dr.Text}})
 	l.laggKort(v, spelkort{Slag: "foremal", Bild: bild, Rubrik: t.Namn, Text: dr.Text, Rader: []kortrad{l.radLivNu(v)}})
 }
 
@@ -144,6 +165,24 @@ func (l *lobby) verka(v *vandrare, dr *Dryck, takt int) bool {
 		v.Verkan = append(v.Verkan, verkan{Varden: dr.Varden, Till: takt + d.takter(dr.Sek), Sporskydd: dr.Sporer})
 	}
 	v.sikt = nil
+	return true
+}
+
+// verkaPaVarelserna gör det lockpipan och rökpulvret gör med varelserna
+// (docs/botten.md, steg 2). Svarar alltid sant.
+func (l *lobby) verkaPaVarelserna(nr int, v *vandrare, dr *Dryck) bool {
+	har := [2]int{v.X, v.Y}
+	for _, e := range l.vand.Varelser {
+		if e.Liv <= 0 {
+			continue
+		}
+		switch {
+		case dr.Slappa && e.Jagar == nr:
+			e.Jagar, e.Mal = -1, nil
+		case dr.Locka > 0 && e.Jagar < 0 && float64(avstand([2]int{e.X, e.Y}, har)) <= dr.Locka:
+			e.Mal = &har
+		}
+	}
 	return true
 }
 

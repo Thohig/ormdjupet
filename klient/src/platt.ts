@@ -105,6 +105,7 @@ export type Kartlage = {
   nalar?: Nal[];
   uppsatta?: Uppsattvy[];
   hem?: [number, number]; // den närmaste väg upp man känner till, dit pilen hem pekar
+  ner?: [number, number]; // den närmaste trappan ner, för den som har kompassen (docs/botten.md)
   natt?: Nattvy; // natten, med bågen runt minikartan och ljusschaktet
   nivaBand?: number; // hur många chunkrader isär nivåerna ligger (nivaer.go)
 };

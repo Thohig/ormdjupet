@@ -390,6 +390,29 @@ B.blyhandsken = () => `${ljus}
 <path d="M34 80V46q0 -6 5 -6v-12q0 -4 4 -4t4 4v-4q0 -4 4 -4t4 4v4q0 -4 4 -4t4 4v28q4 -6 8 -2l-8 16v10z" fill="#6c7078" stroke="${BLAECK}" stroke-width="1.6"/>
 <path d="M34 80h32" stroke="${BLAECK}" stroke-width="3"/>`;
 
+// --- Föremål som ändrar hur man spelar (docs/botten.md) ---
+
+B.spade = () => `${ljus}
+<path d="M50 18v40" stroke="${BRUN}" stroke-width="5" stroke-linecap="round"/>
+<path d="M42 18h16" stroke="${BRUN}" stroke-width="5" stroke-linecap="round"/>
+<path d="M38 58h24l-2 18q-10 8 -20 0z" fill="${JARN}" stroke="${BLAECK}" stroke-width="1.6"/>`;
+
+B.kompass = () => `${ljus}
+<circle cx="50" cy="54" r="22" fill="#b8913e" stroke="${BLAECK}" stroke-width="2"/>
+<circle cx="50" cy="54" r="16" fill="#e8dfc8"/>
+<path d="M50 54l-5 -3 5 18 5 -18z" fill="#4a6a8a"/><path d="M50 54l-5 3 5 -15 5 15z" fill="#9a2a1e" opacity="0.6"/>
+<path d="M50 32v-8" stroke="${BLAECK}" stroke-width="3"/>`;
+
+B.lockpipan = () => `${ljus}
+<path d="M24 62l48 -20q6 -2 7 4t-5 7l-48 20z" fill="#ddd3bd" stroke="${BLAECK}" stroke-width="1.6"/>
+<circle cx="46" cy="54" r="2.5" fill="${BLAECK}"/><circle cx="56" cy="50" r="2.5" fill="${BLAECK}"/>
+<path d="M80 34q8 -4 10 4M78 28q12 -8 16 6" stroke="#9a958c" stroke-width="2" fill="none"/>`;
+
+B.rokpulver = () => `${ljus}
+<path d="M34 80q-4 -26 16 -30q20 4 16 30z" fill="#7a6a54" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M42 50q8 -6 16 0" stroke="${BLAECK}" stroke-width="2" fill="none"/>
+<circle cx="44" cy="34" r="9" fill="#9a9a9a" opacity="0.7"/><circle cx="58" cy="28" r="11" fill="#b0b0b0" opacity="0.6"/><circle cx="50" cy="18" r="7" fill="#c8c8c8" opacity="0.5"/>`;
+
 // En flaska med en färg, för dryckerna.
 const flaska = (farg: string, extra = "") => `${ljus}
 <path d="M44 22h12v14q14 8 14 26q0 20 -20 20t-20 -20q0 -18 14 -26z" fill="${farg}" opacity="0.85" stroke="${BLAECK}" stroke-width="1.6"/>

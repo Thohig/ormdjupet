@@ -225,10 +225,13 @@ type spelarvy struct {
 	// PaNer är sant när vandraren står på en trappa ner, Niva nivån hen är
 	// på (1 överst), och NivaBand hur många chunkrader isär nivåerna ligger
 	// (nivaer.go).
-	PaNer    bool        `json:"paNer,omitempty"`
-	Niva     int         `json:"niva,omitempty"`
-	NivaBand int         `json:"nivaBand,omitempty"`
-	Hem      *[2]int     `json:"hem,omitempty"`      // den närmaste väg upp den egna vandraren känner till
+	PaNer    bool    `json:"paNer,omitempty"`
+	Niva     int     `json:"niva,omitempty"`
+	NivaBand int     `json:"nivaBand,omitempty"`
+	Hem      *[2]int `json:"hem,omitempty"` // den närmaste väg upp den egna vandraren känner till
+	// Ner är den närmaste trappan ner, för den som har kompassen
+	// (docs/botten.md, steg 2).
+	Ner      *[2]int     `json:"ner,omitempty"`
 	Natt     *nattvy     `json:"natt,omitempty"`     // natten, nil utan gräns (natten.go)
 	Oppnar   float64     `json:"oppnar,omitempty"`   // hur långt den har kommit med kistan, 0–1
 	Nalar    []nal       `json:"nalar,omitempty"`    // nålarna man har satt på pergamentet
@@ -698,6 +701,11 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 			hem = *n.Schakt
 		}
 		v.Hem = &hem
+		if l.data.varde(jag, "kompass", 0) > 0 {
+			if p, ok := l.vand.djup.narmasteNer(jag.X, jag.Y); ok {
+				v.Ner = &p
+			}
+		}
 	}
 	v.Natt = l.nattvy(takt)
 	_, _, v.KanOppna = l.vand.kistaNara(jag)

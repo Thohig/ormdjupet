@@ -54,6 +54,7 @@ type Spelvy = {
   nivaBand?: number; // hur många chunkrader isär nivåerna ligger
   natt?: Nattvy; // natten, utan gräns ingen (natten.go)
   hem?: [number, number]; // den närmaste väg upp man känner till
+  ner?: [number, number]; // den närmaste trappan ner, med kompassen
   kanSatta?: boolean;
   ljud?: Ljudvy[];
   kort?: Kortvy[];
@@ -831,6 +832,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
     fackla: s.fackla ?? 0, radie: s.radie ?? 1, varelser: s.varelser ?? [], hogar: s.hogar ?? [], fallor: s.fallor ?? [],
     nalar: s.nalar ?? [], uppsatta: s.uppsatta ?? [],
     hem: s.hem,
+    ner: s.ner,
     natt: s.natt,
     nivaBand: s.nivaBand,
   };

@@ -255,26 +255,30 @@ export class Minikartan {
       }
     }
 
-    // Pilen pekar mot den närmaste väg upp man har sett (uppgangar.go).
-    const [hemx, hemy] = l.hem ?? jag.ingang;
-    const hx = hemx - jag.x, hy = hemy - jag.y;
-    if (!jag.uppe && Math.hypot(hx, hy) > R - 1) {
+    // Pilen pekar mot den närmaste väg upp man har sett (uppgangar.go),
+    // och med kompassen en kall pil mot den närmaste trappan ner.
+    const pil = (mal: [number, number], farg: string, storlek: number) => {
+      const hx = mal[0] - jag.x, hy = mal[1] - jag.y;
+      if (jag.uppe || Math.hypot(hx, hy) <= R - 1) return;
       const h = Math.atan2(hy, hx);
       c.save();
       c.translate(mitt + Math.cos(h) * (mitt - 9), mitt + Math.sin(h) * (mitt - 9));
       c.rotate(h);
+      c.scale(storlek, storlek);
       c.beginPath();
       c.moveTo(7, 0);
       c.lineTo(-5, 6);
       c.lineTo(-5, -6);
       c.closePath();
-      c.fillStyle = platsfarg(jag.nr);
+      c.fillStyle = farg;
       c.fill();
       c.strokeStyle = "#000";
       c.lineWidth = 1;
       c.stroke();
       c.restore();
-    }
+    };
+    if (l.ner) pil(l.ner, F.kompass, 0.75);
+    pil(l.hem ?? jag.ingang, platsfarg(jag.nr), 1);
 
     // Det som återstår av natten, som en tunn båge i kanten som krymper
     // medsols mot toppen, utan siffror (docs/natten.md).

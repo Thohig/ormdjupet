@@ -81,3 +81,20 @@ inom 8 och Tystnaden knappt alls. `TestVarelsenHor`. Med provspelaren
 (100 nätter) blev det ingen skillnad, 85 dog med och utan hörseln: den
 slåss med allt den ser och smyger aldrig, så det är för en människa
 hörseln spelar roll.
+
+**Steg 2.** Fyra föremål i `data/foremal.json`, med motiv i
+`kortbilder.ts`:
+
+- **Lockpipan** och **rökpulvret** är drycker som inte dricks: en dryck
+  kan nu ha `locka` (rutor), `slappa`, `ord` (Blås, Kasta i stället för
+  Drick) och `logg` (raden i journalen). `verkaPaVarelserna` i
+  `drycker.go`. Rökpulvret ger också `syn_mot` −6 i tio sekunder.
+- **Spaden** har värdet `grava` (sekunder) och gräver igenom en rasad port
+  med F, på samma sätt som dyrkarna öppnar ett galler (`borjaDyrka` i
+  `verkan.go`). Den är fyra gånger så vanlig i gruvan.
+- **Kompassen** har värdet `kompass`: spelarvyn får `ner`, den närmaste
+  trappan ner (`narmasteNer`), och minikartan ritar en mindre, kall pil
+  dit (färgen `kompass` i `data/kartan.json`).
+
+`TestSpaden` och `TestLockpipanOchRoken`. Provspelaren kastar rökpulver
+när den har ett liv kvar och jagas.

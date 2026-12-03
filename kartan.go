@@ -73,7 +73,7 @@ type Kartdata struct {
 var pergamentetsFarger = []string{"papper", "flack", "kant", "black", "golv", "vatten", "klyfta", "ras", "galler", "kista", "falla", "uppgang", "schakt"}
 
 // minikartansFarger är färgerna minikartan behöver.
-var minikartansFarger = []string{"bakgrund", "golv", "minne", "vatten", "djupt", "klyfta", "mur", "ras", "galler", "kista", "oppnad", "falla", "uppgang", "schakt", "natt", "natt_sen", "kant"}
+var minikartansFarger = []string{"bakgrund", "golv", "minne", "vatten", "djupt", "klyfta", "mur", "ras", "galler", "kista", "oppnad", "falla", "uppgang", "schakt", "natt", "natt_sen", "kant", "kompass"}
 
 var fargform = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 

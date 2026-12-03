@@ -302,6 +302,41 @@
         "dryck": {"sporer": true, "sekunder": 120, "text": "Sporerna biter inte på dig på två minuter."}
       },
       {
+        "id": "spade",
+        "namn": "spade",
+        "kort": "Ett kort blad på ett ännu kortare skaft, från gruvan. Med den går det att gräva sig igenom ett ras.",
+        "plats": "baltet",
+        "tyngd": 2,
+        "vikter": [{ "fran": 2, "vikt": 1 }],
+        "teman": {"gruvan": 4},
+        "varden": {"grava": 6}
+      },
+      {
+        "id": "kompass",
+        "namn": "kompass",
+        "kort": "En nål i en dosa av mässing. Den pekar inte mot norr, utan neråt.",
+        "plats": "halsen",
+        "tyngd": 0.3,
+        "vikter": [{ "fran": 2, "vikt": 1 }],
+        "varden": {"kompass": 1}
+      },
+      {
+        "id": "lockpipan",
+        "namn": "lockpipan",
+        "kort": "En pipa av ben. Den låter som något litet som har gått vilse, och den spricker efter en gång.",
+        "tyngd": 0.2,
+        "vikter": [{ "fran": 1, "vikt": 1.5 }],
+        "dryck": {"locka": 12, "ord": "blas", "logg": "logg_blaste", "text": "Det som hör den går dit du stod."}
+      },
+      {
+        "id": "rokpulver",
+        "namn": "rökpulver",
+        "kort": "Ett grått pulver i en påse. Kastat på golvet blir det en tjock rök.",
+        "tyngd": 0.3,
+        "vikter": [{ "fran": 2, "vikt": 1.5 }],
+        "dryck": {"slappa": true, "sekunder": 10, "varden": {"syn_mot": -6}, "ord": "kasta", "logg": "logg_strodde", "text": "Det som jagade dig tappar spåret, och en stund ser det dig bara på nära håll."}
+      },
+      {
         "id": "lagan",
         "namn": "lågan",
         "bild": "laga",
