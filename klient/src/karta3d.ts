@@ -200,6 +200,11 @@ export class Karta3d implements Kartvy {
   private vagnNyckel = "";
   private fallGrupp = new THREE.Group(); // fällorna man känner till
   private fallNyckel = "";
+  // Det vandraren har lagt ut, elden och betena (bruket.go), och lågorna
+  // som fladdrar.
+  private brukGrupp = new THREE.Group();
+  private brukNyckel = "";
+  private lagor: THREE.Object3D[] = [];
   private hogNyckel = "";
   // Den andras fotspår: en form per ålder, så att de äldre är blekare.
   // Facklorna vandrarna har satt upp, och de tända som lyser.
@@ -243,20 +248,14 @@ export class Karta3d implements Kartvy {
     // Den som trycker på en mur menar golvet framför den, så trycket går
     // tillbaka mot kameran till den första golvruta det kommer till.
     this.kamera.vidTryck = (p) => {
-      const mot = new THREE.Vector2(FRAN.x, FRAN.z).normalize();
-      for (let d = 0; d <= TRYCK_TILLBAKA; d += 0.25) {
-        const x = Math.floor(p.x + mot.x * d), y = Math.floor(p.z + mot.y * d);
-        if (golv(this.ruta(x, y))) {
-          this.vidTryck(x, y);
-          return;
-        }
-      }
+      const r = this.golvrutaVid(p);
+      if (r) this.vidTryck(r[0], r[1]);
     };
     this.kamera.vidZoom = () => this.vidNiva(""); // hjulet och fingrarna: mellan nivåerna
 
     this.sol.castShadow = true;
     this.sol.shadow.mapSize.set(1024, 1024);
-    this.scene.add(this.man, this.sol, this.sol.target, this.hogGrupp, this.fallGrupp, this.uppsattGrupp, this.vagnGrupp);
+    this.scene.add(this.man, this.sol, this.sol.target, this.hogGrupp, this.fallGrupp, this.uppsattGrupp, this.vagnGrupp, this.brukGrupp);
     for (let i = 0; i < K.ljuskallor; i++) {
       const l = new THREE.PointLight(0xffa64a, 0, K.fackla_radie, 1.6);
       this.ljus.push(l);
@@ -481,6 +480,24 @@ export class Karta3d implements Kartvy {
   }
 
   // --- Rutorna och chunkarna ----------------------------------------
+
+  // golvrutaVid ger golvrutan vid punkten på golvet, eller den första
+  // framför en mur, sett från kameran.
+  private golvrutaVid(p: THREE.Vector3): [number, number] | null {
+    const mot = new THREE.Vector2(FRAN.x, FRAN.z).normalize();
+    for (let d = 0; d <= TRYCK_TILLBAKA; d += 0.25) {
+      const x = Math.floor(p.x + mot.x * d), y = Math.floor(p.z + mot.y * d);
+      if (golv(this.ruta(x, y))) return [x, y];
+    }
+    return null;
+  }
+
+  // rutaPa ger rutan under en punkt i fönstret, för det som kastas dit
+  // ur säcken (docs/fler-foremal-2.md).
+  rutaPa(klientX: number, klientY: number): [number, number] | null {
+    const p = this.kamera.golvpunkt(klientX, klientY);
+    return p ? this.golvrutaVid(p) : null;
+  }
 
   private ruta(x: number, y: number): string {
     const n = this.lage?.chunkSida ?? 32;
@@ -984,6 +1001,7 @@ export class Karta3d implements Kartvy {
     this.ritaFramlingar(l, t);
     this.ritaHogar(l);
     this.ritaFallor(l);
+    this.ritaBruk(l, t);
     this.ritaUppsatta(l);
     this.ritaVagnar(l);
     for (const [nr, a] of this.aktorer) {
@@ -1222,6 +1240,80 @@ export class Karta3d implements Kartvy {
       this.scene.remove(d.figur.grupp);
       this.framlingar.delete(k);
     }
+  }
+
+  // ritaBruk ritar det vandraren har lagt ut, elden och betena
+  // (docs/fler-foremal-2.md), när de har ändrats. Lågorna fladdrar.
+  private ritaBruk(l: Kartlage, t: number) {
+    const lista = l.bruk ?? [];
+    const nyckel = lista.map((b) => `${b.sort},${b.x},${b.y},${b.hall ?? ""}`).join(";");
+    if (nyckel !== this.brukNyckel) {
+      this.brukNyckel = nyckel;
+      this.brukGrupp.clear();
+      this.lagor = [];
+      const vinkel: Record<string, number> = { n: Math.PI, s: 0, o: Math.PI / 2, v: -Math.PI / 2, no: (Math.PI * 3) / 4, nv: -(Math.PI * 3) / 4, so: Math.PI / 4, sv: -Math.PI / 4 };
+      for (const b of lista) {
+        const g = new THREE.Group();
+        switch (b.sort) {
+          case "krita": {
+            const vit = this.enkel("krita", "#e8e4d8");
+            const skaft = new THREE.Mesh(geo("kritskaft", () => new THREE.BoxGeometry(0.08, 0.01, 0.5)), vit);
+            const spets = new THREE.Mesh(geo("kritspets", () => new THREE.ConeGeometry(0.16, 0.25, 3)), vit);
+            spets.rotation.x = Math.PI / 2;
+            spets.scale.y = 0.05;
+            spets.position.z = 0.32;
+            g.add(skaft, spets);
+            g.rotation.y = vinkel[b.hall ?? "n"] ?? 0;
+            break;
+          }
+          case "snubbla": {
+            const trad = new THREE.Mesh(geo("snubbeltråd", () => new THREE.BoxGeometry(0.9, 0.015, 0.015)), this.enkel("tråd", "#b8b0a0"));
+            trad.position.y = 0.12;
+            g.add(trad);
+            break;
+          }
+          case "sax": {
+            const jarn = this.enkel("sax", "#3c3a38");
+            for (const s of [-1, 1]) {
+              const kake = new THREE.Mesh(geo("saxkäke", () => new THREE.TorusGeometry(0.28, 0.035, 4, 10, Math.PI)), jarn);
+              kake.rotation.x = -Math.PI / 2 + s * 0.5;
+              g.add(kake);
+            }
+            break;
+          }
+          case "bjallra": {
+            const b0 = new THREE.Mesh(geo("bjällra", () => new THREE.SphereGeometry(0.08, 8, 6)), this.enkel("bjällra", "#c8a040"));
+            b0.position.y = 0.5;
+            const trad = new THREE.Mesh(geo("bjällertråd", () => new THREE.BoxGeometry(0.9, 0.01, 0.01)), this.enkel("tråd", "#b8b0a0"));
+            trad.position.y = 0.6;
+            g.add(b0, trad);
+            break;
+          }
+          case "salt": {
+            const salt = new THREE.Mesh(geo("saltlinje", () => new THREE.BoxGeometry(0.95, 0.02, 0.14)), this.enkel("salt", "#f0ece4"));
+            g.add(salt);
+            break;
+          }
+          case "bete": {
+            const kott = new THREE.Mesh(geo("bete", () => new THREE.DodecahedronGeometry(0.12, 0)), this.enkel("bete", "#7a2a1e"));
+            kott.position.y = 0.08;
+            g.add(kott);
+            break;
+          }
+          case "eld":
+            for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              const laga = new THREE.Mesh(geo("eldslåga", () => new THREE.ConeGeometry(0.28, 0.7, 6)), new THREE.MeshBasicMaterial({ color: dx || dz ? 0xd8601c : 0xf0a030, transparent: true, opacity: 0.85 }));
+              laga.position.set(dx, 0.35, dz);
+              g.add(laga);
+              this.lagor.push(laga);
+            }
+            break;
+        }
+        g.position.set(b.x + 0.5, 0.02, b.y + 0.5);
+        this.brukGrupp.add(g);
+      }
+    }
+    this.lagor.forEach((o, i) => o.scale.set(1, 0.8 + 0.3 * Math.abs(Math.sin(t / 90 + i * 1.7)), 1));
   }
 
   // ritaFallor ritar fällorna man känner till: en utlöst som den ser ut

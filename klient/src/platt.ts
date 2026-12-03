@@ -58,6 +58,10 @@ export type Varelsevy = {
 // maskar, som flyr från facklan.
 export type Djurvy = { id: number; typ: string; x: number; y: number; franX: number; franY: number; steg: number; tps: number; flyger?: boolean };
 
+// Brukvy är något vandraren har lagt ut, en eld eller ett bete
+// (bruket.go): sorten, rutan och kritans håll.
+export type Brukvy = { sort: string; x: number; y: number; hall?: string };
+
 // Framlingvy är en främling man ser (framlingar.go).
 export type Framlingvy = { typ: string; sort: string; x: number; y: number };
 
@@ -119,6 +123,7 @@ export type Kartlage = {
   nivaBand?: number; // hur många chunkrader isär nivåerna ligger (nivaer.go)
   vagnar?: Vagnvy[]; // gruvbanans vagnar nära (banan.go)
   djur?: Djurvy[]; // djuren man ser (djuren.go)
+  bruk?: Brukvy[]; // det utlagda, elden och betena (bruket.go)
   framlingar?: Framlingvy[]; // främlingarna man ser (framlingar.go)
 };
 
@@ -149,6 +154,7 @@ const synligt = 13;
 // ovanifrån.
 export interface Kartvy {
   nyaChunks(chunks: Chunkvy[]): void;
+  rutaPa(klientX: number, klientY: number): [number, number] | null; // rutan under en punkt i fönstret
   glom(): void;
   uppdatera(lage: Kartlage): void;
   stanna(): void;
@@ -174,6 +180,12 @@ export class PlattKarta implements Kartvy {
       const ruta = this.rutaVid(e.clientX - r.left, e.clientY - r.top);
       if (ruta) this.vidTryck(ruta[0], ruta[1]);
     });
+  }
+
+  rutaPa(klientX: number, klientY: number): [number, number] | null {
+    const r = this.canvas.getBoundingClientRect();
+    if (klientX < r.left || klientY < r.top || klientX > r.right || klientY > r.bottom) return null;
+    return this.rutaVid(klientX - r.left, klientY - r.top);
   }
 
   // nyaChunks lägger till chunkar som kvällen har skickat.

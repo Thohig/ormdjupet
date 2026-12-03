@@ -1,8 +1,9 @@
-# Förslag: fler föremål, och fler sätt att använda dem
+# Fler föremål, och fler sätt att använda dem
 
 Användaren bad 2026-12-03 om förslag på fler föremål och sätt att använda
-dem. Det här är ett förslag. Inget byggs innan användaren har svarat på
-frågorna längst ner.
+dem. Samma dag bad användaren om alla fem stegen i ett svep, med frågorna
+lösta utan att fråga. Allt är byggt; svaren och det som blev annorlunda
+står sist, i Svaren och Hur det byggdes.
 
 ## Hur det är i dag
 
@@ -204,3 +205,77 @@ Varje steg är en egen commit, och användaren provar mellan dem.
 7. **Hur många** av de nya ska finnas i kistorna? Ett förslag är att de
    tar en fjärdedel av det man hittar, och att den handelsresande säljer
    dem.
+
+## Svaren
+
+Frågorna löstes när det byggdes, utan att fråga (användaren 2026-12-03:
+"alla i ett svep lös problem själv").
+
+1. **Alla fem stegen**, i ett svep och en commit.
+2. **Att sikta**: man släpper föremålet på kartan. Ett föremål med `kast`
+   som dras ut ur säcken och släpps över en ruta kastas dit (`kk:id,x,y`);
+   släpps det utanför kartan faller det vid fötterna som förut. Det går
+   bara till en ruta man ser, med fri sikt, och inte längre än `rutor`.
+3. **Recepten är hemliga.** De står bara i `data/foremal.json`. Man drar
+   det ena föremålet på det andra i säcken (`b:id,id`), och journalen
+   skriver en rad om det blir något, eller att det inte gick ihop.
+4. **Djuren dör** efter fem minuter i säcken (`levande.sekunder`).
+   **Kanariefågeln kan dö**: när man blir slagen dör den en gång av fyra
+   (`kanarie_dor`).
+5. **Timglaset och repet är med**, men svagare än i förslaget: timglaset
+   gör natten 30 sekunder längre, en gång per timglas och inte efter dånet,
+   och repet är en krok man förbrukar (se nedan). Timglaset är sällsynt
+   och hittas först längre bort.
+6. **Man går inte i sina egna fällor.** Bara varelserna (och djuren för
+   bjällran) utlöser dem.
+7. **I kistorna** genom `vikter` som de andra föremålen, och den
+   handelsresande säljer ur samma urval. Det som bara blir till genom att
+   blanda eller fånga har vikten 0 och finns inte i kistorna.
+
+## Hur det byggdes
+
+Allt nytt ligger i `bruket.go`, med testerna i `bruket_test.go`.
+
+- **Önskemålen**: `kk:id,x,y` kastar och `b:id,id` blandar. Att lägga ut,
+  att släppa ett djur och dryckerna som inte dricks går genom `pa:id` som
+  förut (dubbelklick eller dra till dockan), i stället för ett eget
+  `u:id`. Ett djur som dras ut ur säcken (`s:id`) släpps.
+- **Kasta** (`kast` i datan): `kniv` slår den första varelsen på rutan med
+  `kraft` och `skada` och blir liggande; `bete` ger sysslan äter till
+  varelserna inom `radie` som inte jagar; `eld` brinner över `radie`,
+  stänger gången för varelserna, skrämmer djuren och tänder de släckta
+  väggfacklorna i tre minuter (`ater_tand_sekunder`); `locka` och `rok`
+  är lockpipan och rökpulvret på avstånd; `vigt` skadar det som fruktar
+  saltet. Kastkniven har kraften 2, så att den alls biter.
+- **Benluren** är en dryck som inte dricks, med `skramma`: djuren inom 12
+  rutor flyr och det som sover vaknar, utom det som sover i hjärtat.
+- **Lägga ut** (`ut`): snubbeltråden, björnsaxen, bjällran, saltet och
+  kritan, på rutan man står på. Inget utom kritan läggs i ett
+  ingångsrum. Kritans pil pekar åt det håll man senast gick. Det utlagda
+  ritas på kartan men inte på pergamentet eller den platta kartan.
+- **Varelserna** fick `fruktar` i `data/varelser.json`: gallgasten
+  fruktar saltet, spegeln och det vigda vattnet, och det som sover saltet
+  och vattnet.
+- **Håven** är ett föremål i höger hand med värdet `fanga`. Ett djur
+  bredvid hamnar i säcken som det föremål djuret har som `foremal` i
+  `data/djuren.json`. Fladdermusen flyger mot närmaste väg upp och syns
+  på kartan, råttan blir levande bete, kräftan äts som en dryck som bara
+  går i ett ingångsrum, och masken säljs till den handelsresande. Masken
+  säger ingenting till den som lyssnar; det kan komma senare.
+- **Kanariefågeln** sjunger i säcken och tystnar när en vaken varelse är
+  inom åtta rutor, med en rad i journalen när den tystnar och när den
+  sjunger igen.
+- **Blanda**: fyra recept. Det femte, facklan och oljan, kom inte med,
+  eftersom facklorna inte är föremål i säcken. Trasan och den tomma
+  flaskan är nya; flaskan blir kvar efter en dryck med `flaska`.
+- **På djupet** (`pa_djupet`): fackeloljan vid en släckt väggfackla tänder
+  den (F); spegeln (F) skrämmer det som fruktar den eller visar det som
+  ligger runt hörnet framför en, och spricker efter fem gånger. Spegeln
+  bärs i säcken, så att händerna är fria. **Repet** är inte knutet vid en
+  trappa: vid en klyfta tar det krokens plats, så att man klättrar ner i
+  stället för att hoppa och lämnar ett rep som väg upp. Repet blir kvar.
+- **Timglaset** är en dryck med `natt`: det lägger takter till natten och
+  till dånet.
+- **Bilden** har med det utlagda, elden, betena, väggfacklorna som tänts
+  igen, djuren i säcken och kanariefågeln.
+- **Spelkorten** fick 22 nya motiv i `klient/src/kortbilder.ts`.

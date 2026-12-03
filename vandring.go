@@ -117,6 +117,12 @@ type vandrare struct {
 	// SaltaHjartan är hur många hjärtan vandraren har sålt till den
 	// handelsresande (framlingar.go).
 	SaltaHjartan int `json:"saltaHjartan,omitempty"`
+	// Fangade är takten då håven senast fångade ett djur, och KanarieTyst
+	// och KanarieLat om kanariefågeln har tystnat och när den senast
+	// sjöng (bruket.go).
+	Fangade     int  `json:"fangade,omitempty"`
+	KanarieTyst bool `json:"kanarieTyst,omitempty"`
+	KanarieLat  int  `json:"kanarieLat,omitempty"`
 	// SvarTakt är takten då vandraren senast fick veta att ett önskemål
 	// inte gjorde något (lobby.svara).
 	SvarTakt int `json:"svarTakt,omitempty"`
@@ -213,6 +219,14 @@ type vandring struct {
 	Djur       []*djur                  `json:"djur,omitempty"`
 	Framlingar map[string]*framlingLage `json:"framlingar,omitempty"`
 	Handlare   *handlare                `json:"handlare,omitempty"`
+	// Det vandraren har lagt ut, elden som brinner, betena, väggfacklorna
+	// som har slocknat (och kan tändas igen) och de som har tänts igen
+	// (bruket.go).
+	Utlagda   []*utlagd  `json:"utlagda,omitempty"`
+	Eldar     []*eld     `json:"eldar,omitempty"`
+	Beten     []*bete    `json:"beten,omitempty"`
+	Slocknade [][2]int   `json:"slocknade,omitempty"`
+	Atertanda []atertand `json:"atertanda,omitempty"`
 	// kom är det som sover i hjärtat när det just har kommit upp efter
 	// vandraren, så att lobbyn säger det (lever.go).
 	kom     []*varelse
@@ -441,6 +455,7 @@ const (
 	slumpTva
 	slumpDjur
 	slumpHandlare
+	slumpKanarie
 )
 
 // lotta ger ett tal mellan de två, med slumpen r.
@@ -469,6 +484,12 @@ func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	case strings.HasPrefix(o, "t:"):
 		_, ok := tolkaVal(o)
 		return "t", "", ruta, ok
+	case strings.HasPrefix(o, "kk:"):
+		_, _, ok := tolkaKast(o)
+		return "kk", "", ruta, ok
+	case strings.HasPrefix(o, "b:"):
+		_, _, ok := tolkaBlanda(o)
+		return "b", "", ruta, ok
 	case strings.HasPrefix(o, "g:"):
 		h := o[2:]
 		_, ok := hallen[h]

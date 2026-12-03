@@ -42,6 +42,17 @@ type Foremalstyp struct {
 	Laga bool `json:"laga,omitempty"`
 	// Teman ger vikten en faktor i de temana, så att något mest finns där.
 	Teman map[string]float64 `json:"teman,omitempty"`
+	// Bruket (bruket.go): det som kastas, läggs ut eller lever, vad F gör
+	// med det, hur långt bort kanariefågeln känner en varelse, och hur
+	// många gånger det går att använda (spegeln).
+	Kast     *Kast    `json:"kast,omitempty"`
+	Ut       *Ut      `json:"ut,omitempty"`
+	Levande  *Levande `json:"levande,omitempty"`
+	PaDjupet string   `json:"pa_djupet,omitempty"`
+	Kanarie  float64  `json:"kanarie,omitempty"`
+	Ganger   int      `json:"ganger,omitempty"`
+	// Bruk är raden på kortet för det som bara ligger i säcken.
+	Bruk string `json:"bruk,omitempty"`
 }
 
 // Vandning är föremålets andra värden: Nar säger när (danet, djup,
@@ -68,6 +79,13 @@ type Foremaldata struct {
 	TyngdGuld   float64       `json:"tyngd_per_100_guld"`
 	IKista      float64       `json:"i_kista"`
 	Typer       []Foremalstyp `json:"typer"`
+	// Bruket (bruket.go): flaskan som blir kvar efter en dryck, chansen
+	// att kanariefågeln dör av ett slag, hur länge en väggfackla brinner
+	// när den har tänts igen, och recepten.
+	Flaska      string   `json:"flaska,omitempty"`
+	KanarieDor  float64  `json:"kanarie_dor,omitempty"`
+	AterTandSek float64  `json:"ater_tand_sekunder,omitempty"`
+	Blanda      []Recept `json:"blanda,omitempty"`
 }
 
 // dockansPlatser är platserna på dockan; bada är båda händerna.
@@ -78,7 +96,7 @@ var foremalsVarden = map[string]bool{
 	"liv": true, "kraft": true, "forsvar": true, "sikt": true, "radie": true, "syn_mot": true,
 	"avstand": true, "kistguld": true, "brinntid": true, "ljud": true, "vila": true, "fast": true,
 	"vatten": true, "morker": true, "dyrka": true, "klattra": true,
-	"grava": true, "kompass": true,
+	"grava": true, "kompass": true, "fanga": true,
 }
 
 func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
@@ -114,6 +132,8 @@ func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
 			if t.Plats != "" || t.Dryck != nil && t.Laga {
 				k.Fel(fil, "%s: en dryck och lågan har ingen plats, och inget är båda", t.ID)
 			}
+		case t.Plats == "" && len(t.Varden) == 0:
+			// Det som bara ligger i säcken (bruket.go).
 		case !slices.Contains(dockansPlatser, t.Plats):
 			k.Fel(fil, "%s har platsen %q, som ska vara en av %v", t.ID, t.Plats, dockansPlatser)
 		}
@@ -156,6 +176,7 @@ func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
 			k.Fel("spelarsidan.json", "värdet %s saknar sin text varde_%s", v, v)
 		}
 	}
+	d.kontrolleraBruket(k)
 	for _, t := range d.Varelser.Typer {
 		if t.Tappar < 0 || t.Tappar > 1 {
 			k.Fel("varelser.json", "%s: tappar ska vara 0–1 (%g)", t.ID, t.Tappar)
@@ -188,6 +209,10 @@ type foremal struct {
 	// ett (vackelsen.go).
 	Slocknar int `json:"slocknar,omitempty"`
 	Dod      int `json:"dod,omitempty"`
+	// Dor är takten då ett djur i säcken dör, och Anv hur många gånger
+	// föremålet har använts (bruket.go).
+	Dor int `json:"dor,omitempty"`
+	Anv int `json:"anv,omitempty"`
 }
 
 // lottaForemal lottar ett föremål med vikterna för avståndet a och
@@ -474,6 +499,11 @@ type foremalvy struct {
 	Forbannad bool `json:"forbannad,omitempty"`
 	// Ord är knappens text för det som används i stället för att drickas.
 	Ord string `json:"ord,omitempty"`
+	// Kast är hur många rutor bort det går att kasta, och Bruk sant för
+	// det som används med ett dubbelklick i stället för att tas på: det
+	// som läggs ut och djuren som släpps (bruket.go).
+	Kast int  `json:"kast,omitempty"`
+	Bruk bool `json:"bruk,omitempty"`
 }
 
 // foremalvyer ger föremålen med texterna.
@@ -484,11 +514,19 @@ func (d *Data) foremalvyer(fs []foremal) []foremalvy {
 		if t == nil {
 			continue
 		}
-		ord := ""
-		if t.Dryck != nil {
+		ord, kast := "", 0
+		switch {
+		case t.Dryck != nil:
 			ord = t.Dryck.Ord
+		case t.Ut != nil:
+			ord = "ord_lagg_ut"
+		case t.Levande != nil:
+			ord = "ord_slapp"
 		}
-		ut = append(ut, foremalvy{f.ID, f.Typ, storForsta(t.Namn), t.Kort, motivFor(t.Bild, t.ID), t.Tyngd, t.Plats, d.foremalsRaderFor(t, f), f.X, f.Y, t.Dryck != nil, t.Forbannad, ord})
+		if t.Kast != nil {
+			kast = t.Kast.Rutor
+		}
+		ut = append(ut, foremalvy{f.ID, f.Typ, storForsta(t.Namn), t.Kort, motivFor(t.Bild, t.ID), t.Tyngd, t.Plats, d.foremalsRaderFor(t, f), f.X, f.Y, t.Dryck != nil, t.Forbannad, ord, kast, t.Ut != nil || t.Levande != nil})
 	}
 	return ut
 }
@@ -514,6 +552,13 @@ func (d *Data) foremalsRaderFor(t *Foremalstyp, f foremal) []kortrad {
 		return []kortrad{{t.Dryck.Text, "gold"}}
 	case t.Laga:
 		return []kortrad{{d.Text("rad_laga"), "gold"}}
+	case t.Plats == "":
+		// Det som bara ligger i säcken säger själv vad det gör
+		// (bruket.go).
+		if t.Bruk == "" {
+			return nil
+		}
+		return []kortrad{{t.Bruk, "gold"}}
 	}
 	rader := []kortrad{{Text: d.Text("rad_bars", "plats", d.Text(nyckel("plats_", t.Plats)))}}
 	varden := d.vardenText

@@ -28,6 +28,8 @@ type Djurtyp struct {
 	Vatten bool   `json:"vatten,omitempty"`
 	Flyger bool   `json:"flyger,omitempty"`
 	Ljud   string `json:"ljud"`
+	// Foremal är föremålet djuret blir i håven (bruket.go).
+	Foremal string `json:"foremal,omitempty"`
 }
 
 // Djurdata är djuren ur data/djuren.json: hur många rutor från en tänd
@@ -139,6 +141,12 @@ type djur struct {
 	Steg  int    `json:"steg"`
 	Hem   [2]int `json:"hem"`
 	Flyr  int    `json:"flyr,omitempty"`
+	// Mot är rutan ett släppt djur flyger mot, till takten Till, och
+	// Skramd takten det flyr från vandraren till, efter benluren
+	// (bruket.go).
+	Mot    *[2]int `json:"mot,omitempty"`
+	Till   int     `json:"till,omitempty"`
+	Skramd int     `json:"skramd,omitempty"`
 }
 
 // vaknaDjur väcker djuren i chunken, och lägger ut främlingen
@@ -189,6 +197,9 @@ func (w *vandring) hot(a *djur, radie int) ([2]int, bool) {
 			prova([2]int{e.X, e.Y}, radie-1)
 		}
 	}
+	for _, e := range w.Eldar {
+		prova([2]int{e.X, e.Y}, radie)
+	}
 	return bast, bastAvst >= 0
 }
 
@@ -199,9 +210,24 @@ func (l *lobby) djurensTakt(k *grund.Kvall) {
 	dd := &d.Djuren
 	takt := k.Takt()
 	dj := w.djup
+	// De släppta som har kommit fram flyger bort (bruket.go).
+	w.Djur = slices.DeleteFunc(w.Djur, func(a *djur) bool {
+		return a.Mot != nil && (takt >= a.Till || [2]int{a.X, a.Y} == *a.Mot)
+	})
 	for _, a := range w.Djur {
 		t := dd.typ(a.Typ)
 		if t == nil || !w.djurNara(a) || takt-a.Steg < d.takter(t.StegSek) {
+			continue
+		}
+		// Fladdermusen som är släppt flyger mot vägen upp.
+		if a.Mot != nil {
+			if vag, ok := dj.vagen([2]int{a.X, a.Y}, *a.Mot); ok && len(vag) > 0 {
+				a.FranX, a.FranY = a.X, a.Y
+				a.X, a.Y = vag[0][0], vag[0][1]
+				a.Steg = takt
+			} else {
+				a.Till = takt
+			}
 			continue
 		}
 		passar := func(q [2]int) bool {
@@ -212,7 +238,15 @@ func (l *lobby) djurensTakt(k *grund.Kvall) {
 		}
 		p := [2]int{a.X, a.Y}
 		mal, flyr := p, false
-		if h, ok := w.hot(a, dd.Flyr); ok {
+		h, ok := w.hot(a, dd.Flyr)
+		if takt < a.Skramd {
+			for _, v := range w.vandrare() {
+				if !v.Uppe && !v.Dod {
+					h, ok = [2]int{v.X, v.Y}, true
+				}
+			}
+		}
+		if ok {
 			bastAvst := avstand(p, h)
 			for _, s := range [][2]int{{1, 0}, {-1, 0}, {0, 1}, {0, -1}} {
 				q := [2]int{p[0] + s[0], p[1] + s[1]}

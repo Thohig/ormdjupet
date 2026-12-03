@@ -281,6 +281,7 @@ type spelarvy struct {
 	Djur       []djurvy     `json:"djur,omitempty"`
 	Framlingar []framlingvy `json:"framlingar,omitempty"`
 	Samtal     *samtalvy    `json:"samtal,omitempty"`
+	Bruk       []brukvy     `json:"bruk,omitempty"` // det utlagda, elden och betena (bruket.go)
 	KanTala    string       `json:"kanTala,omitempty"`
 }
 
@@ -514,6 +515,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 				} else if l.vand.borjaOppna(v, takt, l.data) {
 				} else if _, vagg := l.vand.vaggfackla(v); vagg && l.taVaggfackla(v) {
 					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
+				} else if l.brukaPaDjupet(p.Nr, v, takt) {
+					// Oljan i en släckt väggfackla, eller spegeln (bruket.go).
 				} else if l.borjaDyrka(p.Nr, v, takt) {
 				} else if !l.taTillbaka(p.Nr, v) {
 					if l.vand.sattUpp(p.Nr, v, takt, l.data) {
@@ -553,6 +556,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 					l.vand.sikten(v, l.data)
 				} else if sort, id, ok := tolkaDockan(o); ok {
 					switch {
+					case sort == "pa" && l.bruka(k, p, v, id):
+						// Det som läggs ut, släpps eller kastas (bruket.go).
 					case sort == "pa" && l.arDryck(v, id):
 						l.drick(k, p, v, id)
 					case sort == "pa":
@@ -569,8 +574,14 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 					case "p":
 						v.flyttaForemal(id, x, y)
 					case "s":
-						l.slappaForemal(v, id)
+						if !l.slappLevande(k, p.Nr, v, id) {
+							l.slappaForemal(v, id)
+						}
 					}
+				} else if id, mal, ok := tolkaKast(o); ok {
+					l.kasta(k, p, v, id, mal)
+				} else if a, b, ok := tolkaBlanda(o); ok {
+					l.blanda(p, v, a, b, takt)
 				} else if val, ok := tolkaVal(o); ok {
 					l.valj(p.Nr, v, val)
 				} else if id, ok := tolkaAnfall(o); ok {
@@ -619,6 +630,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		}
 		l.plockaHog(p.Nr, v)
 		l.foremalensTakt(k, p.Nr, v)
+		l.levandesTakt(k, p.Nr, v)
 		l.dyrka(p.Nr, v, takt)
 		l.vand.sikten(v, l.data)
 		l.vand.upptacka(v, l.data, l)
@@ -631,6 +643,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	l.vand.skramla(l.data)
 	l.slackarna(takt)
 	l.vand.varelsernasTakt(k, l.data)
+	l.utlagdasTakt(k)
 	l.loggaKom()
 	l.djurensTakt(k)
 	l.horDjupet(takt)
@@ -739,6 +752,7 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 	v.Djur = l.syndaDjur(jag)
 	v.Framlingar = l.syndaFramlingar(jag)
 	v.Samtal = l.samtalet(jag)
+	v.Bruk = l.brukNara(jag)
 	if f, ok := l.vand.framlingBredvid(jag); ok && !jag.Uppe && !jag.Dod {
 		v.KanTala = f.t.Namn
 	}

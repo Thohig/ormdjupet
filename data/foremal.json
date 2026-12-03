@@ -1,5 +1,5 @@
 {
-  "_om": "Föremålen (foremal.go, docs/foremalen.md). Allt man kan bära i ryggsäcken utom facklorna och guldet. tyngd_grans är hur mycket man bär utan att gå långsammare, och det man har på sig väger tyngd_pa av sin tyngd (docs/djupet-och-tyngden.md); över den tar varje steg langsammare_per_tyngd takter till för varje tyngd över gränsen (avrundat uppåt). En fackla väger tyngd_fackla och hundra guld tyngd_per_100_guld. i_kista är chansen att en kista har ett föremål utöver guldet; varelsernas chans att tappa ett står i varelser.json (tappar). Varje föremål har en plats på dockan (huvudet, halsen, kroppen, manteln, vanster, hoger, bada för båda händerna, fingret, baltet eller fotterna), en tyngd, vikter som säger hur ofta det lottas från så många chunks från ingången (som varelserna), bild för spelkortets motiv (annars id:t) och varden som läggs till klassens när man har det på sig (från steg 2): liv, kraft och forsvar läggs till, sikt ändrar hur långt man ser, radie facklans ljus, syn_mot hur nära varelserna ser en, avstand räckvidden för att slå på avstånd (trollstaven, docs/en-vandrare.md) och kistguld guldet ur kistorna; brinntid, ljud, vila och fast är faktorer (1 är som utan). Ett föremål i vänster hand eller i båda händerna släcker facklan, om det inte själv har brinntid. Fler värden (docs/fler-foremal.md): vatten är en faktor på hur mycket längre ett steg i grunt vatten tar, morker rutor man ser utan fackla, dyrka sekunderna det tar att dyrka upp ett galler, och klattra att man kommer över en smal klyfta. lagan säger att facklan sitter kvar bredvid något i vänster hand. forbannad är det man inte kan ta av själv. vander är andra värden när något har hänt: nar är danet, djup (fran chunks från ingången) eller buren (fran sekunder på sig). teman ger vikten en faktor i de temana. En dryck har dryck i stället för en plats: liv, fackla_sekunder, sekunder med varden, sporer eller slump att lotta bland, och text.",
+  "_om": "Föremålen (foremal.go, docs/foremalen.md). Allt man kan bära i ryggsäcken utom facklorna och guldet. tyngd_grans är hur mycket man bär utan att gå långsammare, och det man har på sig väger tyngd_pa av sin tyngd (docs/djupet-och-tyngden.md); över den tar varje steg langsammare_per_tyngd takter till för varje tyngd över gränsen (avrundat uppåt). En fackla väger tyngd_fackla och hundra guld tyngd_per_100_guld. i_kista är chansen att en kista har ett föremål utöver guldet; varelsernas chans att tappa ett står i varelser.json (tappar). Varje föremål har en plats på dockan (huvudet, halsen, kroppen, manteln, vanster, hoger, bada för båda händerna, fingret, baltet eller fotterna), en tyngd, vikter som säger hur ofta det lottas från så många chunks från ingången (som varelserna), bild för spelkortets motiv (annars id:t) och varden som läggs till klassens när man har det på sig (från steg 2): liv, kraft och forsvar läggs till, sikt ändrar hur långt man ser, radie facklans ljus, syn_mot hur nära varelserna ser en, avstand räckvidden för att slå på avstånd (trollstaven, docs/en-vandrare.md) och kistguld guldet ur kistorna; brinntid, ljud, vila och fast är faktorer (1 är som utan). Ett föremål i vänster hand eller i båda händerna släcker facklan, om det inte själv har brinntid. Fler värden (docs/fler-foremal.md): vatten är en faktor på hur mycket längre ett steg i grunt vatten tar, morker rutor man ser utan fackla, dyrka sekunderna det tar att dyrka upp ett galler, och klattra att man kommer över en smal klyfta. lagan säger att facklan sitter kvar bredvid något i vänster hand. forbannad är det man inte kan ta av själv. vander är andra värden när något har hänt: nar är danet, djup (fran chunks från ingången) eller buren (fran sekunder på sig). teman ger vikten en faktor i de temana. En dryck har dryck i stället för en plats: liv, fackla_sekunder, sekunder med varden, sporer eller slump att lotta bland, och text. Bruket (bruket.go, docs/fler-foremal-2.md): kast är det som dras till en ruta på kartan och kastas dit (verkan kniv, bete, eld, locka, rok eller vigt; rutor hur långt, kraft och skada, sekunder, radie, och kvar för det som blir liggande). ut är det som läggs ut med ett dubbelklick (snubbla, sax, bjallra, salt eller krita; sekunder en varelse hålls fast, skada, och ganger hur många gånger det räcker, 0 för alltid). levande är ett djur i säcken: sekunder det lever, slapp vad det gör när det släpps (hem eller bete) och djur vilket djur det blir. pa_djupet är vad F gör med det (olja tänder en släckt väggfackla, spegel, rep i en klyfta), ganger hur många gånger, kanarie hur många rutor bort kanariefågeln känner en vaken varelse och bruk raden på kortet för det som bara ligger i säcken. flaska är det som blir kvar när man har druckit en dryck med flaska, kanarie_dor chansen att kanariefågeln dör av ett slag, ater_tand_sekunder hur länge en väggfackla brinner när den har tänts igen, och blanda recepten: två föremål som dras på varandra i säcken blir ett tredje. I dryckerna är ingangsrum sant för det som bara går att äta i ett ingångsrum, skramma radien för benluren och natt sekunderna timglaset lägger till natten.",
   "foremal": {
     "tyngd_grans": 12,
     "tyngd_pa": 0.5,
@@ -7,6 +7,15 @@
     "tyngd_fackla": 1,
     "tyngd_per_100_guld": 1,
     "i_kista": 0.45,
+    "flaska": "tom_flaska",
+    "kanarie_dor": 0.25,
+    "ater_tand_sekunder": 180,
+    "blanda": [
+      {"av": ["fackelolja", "trasa"], "blir": "brandflaska"},
+      {"av": ["bitter_rot", "svampbrygd"], "blir": "varm_svampbrygd"},
+      {"av": ["saltpase", "tom_flaska"], "blir": "vigt_vatten"},
+      {"av": ["bete", "lockpipan"], "blir": "bete_som_hors"}
+    ],
     "typer": [
       {
         "id": "laderhuva",
@@ -256,16 +265,17 @@
         "kort": "En liten flaska med något rött och bittert.",
         "tyngd": 0.5,
         "vikter": [{ "fran": 0, "vikt": 3 }, { "fran": 6, "vikt": 6 }],
-        "dryck": {"liv": 1, "text": "Ett liv tillbaka."}
+        "dryck": {"flaska": true, "liv": 1, "text": "Ett liv tillbaka."}
       },
       {
         "id": "fackelolja",
         "namn": "fackelolja",
         "kort": "En lerkruka med tjock olja som luktar sot. Den hälls på facklan.",
         "tyngd": 0.5,
+        "pa_djupet": "olja",
         "vikter": [{ "fran": 0, "vikt": 2 }],
         "teman": {"gruvan": 3},
-        "dryck": {"fackla_sekunder": 120, "text": "Facklan brinner två minuter till."}
+        "dryck": {"flaska": true, "fackla_sekunder": 120, "text": "Facklan brinner två minuter till."}
       },
       {
         "id": "ugglebrygd",
@@ -273,7 +283,7 @@
         "kort": "En grumlig brygd med fjädrar i. Efteråt ser man i mörkret.",
         "tyngd": 0.5,
         "vikter": [{ "fran": 1, "vikt": 1 }],
-        "dryck": {"sekunder": 60, "varden": {"morker": 2}, "text": "En minut ser du två rutor längre i mörkret."}
+        "dryck": {"flaska": true, "sekunder": 60, "varden": {"morker": 2}, "text": "En minut ser du två rutor längre i mörkret."}
       },
       {
         "id": "tystnaden",
@@ -281,7 +291,7 @@
         "kort": "Klar som vatten och utan smak. Efteråt hör man inte sina egna steg.",
         "tyngd": 0.5,
         "vikter": [{ "fran": 1, "vikt": 1 }],
-        "dryck": {"sekunder": 40, "varden": {"syn_mot": -3, "ljud": 0.2}, "text": "En stund ser och hör varelserna dig sämre."}
+        "dryck": {"flaska": true, "sekunder": 40, "varden": {"syn_mot": -3, "ljud": 0.2}, "text": "En stund ser och hör varelserna dig sämre."}
       },
       {
         "id": "svampbrygd",
@@ -290,7 +300,7 @@
         "tyngd": 0.5,
         "vikter": [{ "fran": 0, "vikt": 1 }],
         "teman": {"svampdjupet": 5, "salarna": 0.3},
-        "dryck": {"text": "Den gör något, men man vet inte vad förrän man har druckit.", "slump": [{"id": "varme", "vikt": 3, "liv": 2, "text": "Värmen sprider sig. Två liv tillbaka."}, {"id": "morker", "vikt": 2, "sekunder": 90, "varden": {"morker": 3}, "text": "Mörkret blir grått, och du ser i det en stund."}, {"id": "syner", "vikt": 1, "sekunder": 30, "varden": {"sikt": -3}, "text": "Väggarna rör sig. Du ser kortare en stund."}]}
+        "dryck": {"flaska": true, "text": "Den gör något, men man vet inte vad förrän man har druckit.", "slump": [{"id": "varme", "vikt": 3, "liv": 2, "text": "Värmen sprider sig. Två liv tillbaka."}, {"id": "morker", "vikt": 2, "sekunder": 90, "varden": {"morker": 3}, "text": "Mörkret blir grått, och du ser i det en stund."}, {"id": "syner", "vikt": 1, "sekunder": 30, "varden": {"sikt": -3}, "text": "Väggarna rör sig. Du ser kortare en stund."}]}
       },
       {
         "id": "bitter_rot",
@@ -325,6 +335,7 @@
         "namn": "lockpipan",
         "kort": "En pipa av ben. Den låter som något litet som har gått vilse, och den spricker efter en gång.",
         "tyngd": 0.2,
+        "kast": {"rutor": 8, "verkan": "locka", "radie": 12},
         "vikter": [{ "fran": 1, "vikt": 1.5 }],
         "dryck": {"locka": 12, "ord": "blas", "logg": "logg_blaste", "text": "Det som hör den går dit du stod."}
       },
@@ -333,8 +344,219 @@
         "namn": "rökpulver",
         "kort": "Ett grått pulver i en påse. Kastat på golvet blir det en tjock rök.",
         "tyngd": 0.3,
+        "kast": {"rutor": 5, "verkan": "rok", "radie": 4},
         "vikter": [{ "fran": 2, "vikt": 1.5 }],
         "dryck": {"slappa": true, "sekunder": 10, "varden": {"syn_mot": -6}, "ord": "kasta", "logg": "logg_strodde", "text": "Det som jagade dig tappar spåret, och en stund ser det dig bara på nära håll."}
+      },
+      {
+        "id": "kastkniv",
+        "namn": "kastknivar",
+        "kort": "Tre tunna knivar i ett läderfodral, väl avvägda.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 0, "vikt": 2 }, { "fran": 4, "vikt": 2 }],
+        "kast": {"rutor": 5, "verkan": "kniv", "kraft": 2, "skada": 1, "kvar": true},
+        "bruk": "Dra den till en ruta på kartan för att kasta. Den blir liggande där."
+      },
+      {
+        "id": "bete",
+        "namn": "bete",
+        "kort": "En bit torkat kött som luktar starkt, också för den som inte är hungrig.",
+        "tyngd": 0.3,
+        "vikter": [{ "fran": 0, "vikt": 2 }],
+        "kast": {"rutor": 6, "verkan": "bete", "sekunder": 30, "radie": 8},
+        "bruk": "Kasta det. Det som inte jagar dig går dit och äter en halv minut, med ryggen åt dig."
+      },
+      {
+        "id": "brandflaska",
+        "namn": "brandflaska",
+        "kort": "En flaska olja med en trasa i halsen.",
+        "tyngd": 1,
+        "vikter": [{ "fran": 2, "vikt": 1 }],
+        "teman": {"gruvan": 3},
+        "kast": {"rutor": 5, "verkan": "eld", "sekunder": 15, "radie": 1},
+        "bruk": "Kasta den. Elden brinner en stund och stänger gången, och den tänder de släckta väggfacklorna nära."
+      },
+      {
+        "id": "vigt_vatten",
+        "namn": "vigt vatten",
+        "kort": "Salt i en flaska vatten, skakat tills det blev något annat.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 0, "vikt": 0 }],
+        "kast": {"rutor": 5, "verkan": "vigt", "skada": 2},
+        "bruk": "Kasta det. Det bränner det som fruktar saltet."
+      },
+      {
+        "id": "benlur",
+        "namn": "benlur",
+        "kort": "Ett ihåligt horn av ben. Ljudet går genom sten.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 1, "vikt": 1 }],
+        "teman": {"kryptorna": 3},
+        "dryck": {"skramma": 12, "ord": "blas", "logg": "logg_blaste_luren", "text": "Djuren flyr åt alla håll, och det som sover nära vaknar. Den spricker av ljudet."}
+      },
+      {
+        "id": "snubbeltrad",
+        "namn": "snubbeltråd",
+        "kort": "En rulle tunn tråd och två krokar.",
+        "tyngd": 0.2,
+        "vikter": [{ "fran": 0, "vikt": 2 }],
+        "ut": {"verkan": "snubbla", "sekunder": 3, "ganger": 1},
+        "bruk": "Lägg ut den. Den första varelsen som går där faller och ligger stilla en stund."
+      },
+      {
+        "id": "bjornsax",
+        "namn": "björnsax",
+        "kort": "En tung järnsax med tänder, gjord för något större än en björn.",
+        "tyngd": 4,
+        "vikter": [{ "fran": 2, "vikt": 1 }, { "fran": 5, "vikt": 2 }],
+        "ut": {"verkan": "sax", "sekunder": 10, "skada": 1, "ganger": 1},
+        "bruk": "Lägg ut den. Den håller den första varelsen fast i tio sekunder och skadar den."
+      },
+      {
+        "id": "bjallra",
+        "namn": "bjällra",
+        "kort": "En liten mässingsbjällra på en tråd.",
+        "tyngd": 0.1,
+        "vikter": [{ "fran": 0, "vikt": 1 }],
+        "ut": {"verkan": "bjallra", "ganger": 1},
+        "bruk": "Lägg ut den. Den ringer när något går förbi, och du hör den var du än är på nivån."
+      },
+      {
+        "id": "saltpase",
+        "namn": "saltpåse",
+        "kort": "En påse grovt salt.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 1, "vikt": 1 }],
+        "teman": {"kryptorna": 3},
+        "ut": {"verkan": "salt", "ganger": 3},
+        "bruk": "Lägg ut en linje. Gallgasten och det som sover går inte över saltet. Det räcker till tre."
+      },
+      {
+        "id": "krita",
+        "namn": "krita",
+        "kort": "En bit vit krita.",
+        "tyngd": 0.1,
+        "vikter": [{ "fran": 0, "vikt": 2 }],
+        "ut": {"verkan": "krita", "ganger": 0},
+        "bruk": "Rita en pil på golvet åt det håll du gick. Den tar aldrig slut."
+      },
+      {
+        "id": "haven",
+        "namn": "håv",
+        "kort": "En håv på ett kort skaft, med fint nät.",
+        "plats": "hoger",
+        "tyngd": 1.5,
+        "vikter": [{ "fran": 0, "vikt": 1 }],
+        "teman": {"grottorna": 2},
+        "varden": {"fanga": 1}
+      },
+      {
+        "id": "fladdermus_i_sacken",
+        "namn": "fladdermus",
+        "kort": "En fladdermus i en tygpåse. Den vill ut.",
+        "tyngd": 0.1,
+        "vikter": [{ "fran": 0, "vikt": 0 }],
+        "levande": {"sekunder": 300, "slapp": "hem", "djur": "fladdermus"},
+        "bruk": "Släpp den. Den flyger mot närmaste väg upp."
+      },
+      {
+        "id": "ratta_i_sacken",
+        "namn": "råtta",
+        "kort": "En råtta i en tygpåse. Den gnager på påsen.",
+        "tyngd": 0.2,
+        "vikter": [{ "fran": 0, "vikt": 0 }],
+        "levande": {"sekunder": 300, "slapp": "bete", "djur": "ratta"},
+        "bruk": "Släpp den. Det som äter går efter den en stund."
+      },
+      {
+        "id": "krafta_i_sacken",
+        "namn": "blind kräfta",
+        "kort": "En vit kräfta utan ögon.",
+        "tyngd": 0.2,
+        "vikter": [{ "fran": 0, "vikt": 0 }],
+        "levande": {"sekunder": 300, "djur": "krafta"},
+        "dryck": {"liv": 1, "ingangsrum": true, "ord": "at", "text": "Ett liv tillbaka, om du äter den i ett ingångsrum."}
+      },
+      {
+        "id": "mask_i_sacken",
+        "namn": "mask",
+        "kort": "En lång, blek mask som rör sig fast den borde vara död.",
+        "tyngd": 0.1,
+        "vikter": [{ "fran": 0, "vikt": 0 }],
+        "levande": {"sekunder": 300, "djur": "mask"},
+        "bruk": "Den handelsresande betalar för den."
+      },
+      {
+        "id": "kanarie",
+        "namn": "kanariefågel i bur",
+        "kort": "En gul fågel i en liten bur. Den sjunger så länge inget är nära.",
+        "tyngd": 1,
+        "vikter": [{ "fran": 1, "vikt": 1 }],
+        "teman": {"gruvan": 4, "salarna": 0.3},
+        "kanarie": 8,
+        "bruk": "I säcken sjunger den, och den tystnar när en vaken varelse är inom åtta rutor, också bakom väggarna."
+      },
+      {
+        "id": "trasa",
+        "namn": "trasa",
+        "kort": "En smutsig tygbit.",
+        "tyngd": 0.1,
+        "vikter": [{ "fran": 0, "vikt": 2 }],
+        "bruk": "Den duger inte till något, på egen hand."
+      },
+      {
+        "id": "tom_flaska",
+        "namn": "tom flaska",
+        "kort": "En tom flaska med kork.",
+        "tyngd": 0.2,
+        "vikter": [{ "fran": 0, "vikt": 1 }],
+        "bruk": "Den går att fylla med något."
+      },
+      {
+        "id": "varm_svampbrygd",
+        "namn": "varm svampbrygd",
+        "kort": "Svampbrygden, tämjd med den bittra roten.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 0, "vikt": 0 }],
+        "dryck": {"liv": 2, "flaska": true, "text": "Värmen sprider sig. Två liv tillbaka."}
+      },
+      {
+        "id": "bete_som_hors",
+        "namn": "visslande bete",
+        "kort": "Ett bete med lockpipan inbunden, så att det piper när det landar.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 0, "vikt": 0 }],
+        "kast": {"rutor": 8, "verkan": "bete", "sekunder": 40, "radie": 16},
+        "bruk": "Kasta det. Det hörs dubbelt så långt som ett bete."
+      },
+      {
+        "id": "spegel",
+        "namn": "spegel",
+        "kort": "En liten spegel av putsad silver, i en träram.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 2, "vikt": 1 }],
+        "teman": {"kryptorna": 2, "salarna": 2},
+        "pa_djupet": "spegel",
+        "ganger": 5,
+        "bruk": "F håller upp den: det som fruktar den flyr, och annars ser du runt hörnet framför dig. Den spricker efter fem gånger."
+      },
+      {
+        "id": "timglas",
+        "namn": "timglas",
+        "kort": "Ett timglas med svart sand som rinner uppåt.",
+        "tyngd": 0.5,
+        "vikter": [{ "fran": 3, "vikt": 0.5 }],
+        "dryck": {"natt": 30, "ord": "vand", "logg": "logg_vande_timglaset", "text": "Natten blir en halv minut längre. Det går inte efter dånet."}
+      },
+      {
+        "id": "rep",
+        "namn": "rep",
+        "kort": "Tjugo meter rep.",
+        "tyngd": 2,
+        "vikter": [{ "fran": 0, "vikt": 1 }],
+        "teman": {"gruvan": 2, "grottorna": 2},
+        "pa_djupet": "rep",
+        "bruk": "Vid en klyfta klättrar du ner med det i stället för att hoppa (N), och det blir en väg upp. Det blir kvar där."
       },
       {
         "id": "hjartstenen",

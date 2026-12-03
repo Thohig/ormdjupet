@@ -26,7 +26,8 @@ func TestDryckerGerLivOchVerkan(t *testing.T) {
 	onska(t, a, k, "pa:"+itoa(dryck))
 	takter(k, 1)
 	v := vandrareNr(k, l, 0)
-	if v.Liv != 2 || len(v.Ryggsack) != 1 {
+	// Den tomma flaskan blir kvar (bruket.go).
+	if v.Liv != 2 || len(v.Ryggsack) != 2 || v.Ryggsack[1].Typ != "tom_flaska" {
 		t.Fatalf("efter läkedrycken: %d liv och %d i ryggsäcken", v.Liv, len(v.Ryggsack))
 	}
 	onska(t, a, k, "pa:"+itoa(mask))

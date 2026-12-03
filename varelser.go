@@ -47,6 +47,9 @@ type Varelsetyp struct {
 	// vandraren uppåt. HorsRutor är hur långt den hörs, i stället för hors.
 	Hjartat   bool `json:"hjartat,omitempty"`
 	HorsRutor int  `json:"hors_rutor,omitempty"`
+	// Fruktar är det varelsen inte går över eller flyr från (bruket.go):
+	// salt, spegel och vigt (vatten).
+	Fruktar []string `json:"fruktar,omitempty"`
 }
 
 // Syssla är det en varelse gör medan den inte jagar (lever.go): Hor är
@@ -284,6 +287,10 @@ type varelse struct {
 	// vandraren, och FoljerTill rutan där hen kom till den nya nivån (A5).
 	Foljer     int     `json:"foljer,omitempty"`
 	FoljerTill *[2]int `json:"foljerTill,omitempty"`
+	// Fast är takten en fälla håller den till, och Radd takten den flyr
+	// från spegeln till (bruket.go).
+	Fast int `json:"fast,omitempty"`
+	Radd int `json:"radd,omitempty"`
 }
 
 // vakna väcker varelserna i chunkarna nära vandrarna som inte har vaknat.
@@ -435,7 +442,13 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 		if t.Hjartat && w.foljHjartat(e, t, takt, d) {
 			continue
 		}
-		if !w.nara(e) {
+		if !w.nara(e) || takt < e.Fast {
+			continue
+		}
+		// Den som är rädd för spegeln går hem och ser ingen (bruket.go).
+		if takt < e.Radd {
+			e.Jagar, e.Mal = -1, &[2]int{e.Hem[0], e.Hem[1]}
+			w.stegaVarelse(e, t, takt, d)
 			continue
 		}
 		// Långt hemifrån ger den upp jakten och går tillbaka.
@@ -515,6 +528,13 @@ func (w *vandring) stegaVarelse(e *varelse, t *Varelsetyp, takt int, d *Data) {
 	}
 	x, y := vag[0][0], vag[0][1]
 	if w.upptagen(-1, x, y) || w.varelseVid(x, y) != nil {
+		return
+	}
+	// Elden och saltet stoppar den (bruket.go).
+	if w.sparrad(t, [2]int{x, y}, takt) {
+		if e.Jagar < 0 {
+			e.Mal = nil
+		}
 		return
 	}
 	e.FranX, e.FranY = e.X, e.Y

@@ -491,6 +491,75 @@ ${laga(50, 22, 10)}`;
 B.bitter_rot = () => `${ljus}
 <path d="M50 22q-8 20 0 34t-6 30M50 40q12 6 18 20M50 50q-14 4 -20 16" stroke="#6a4a2a" stroke-width="5" fill="none" stroke-linecap="round"/>
 <path d="M46 22q4 -8 10 -4" stroke="${GRON}" stroke-width="4" fill="none"/>`;
+// --- Bruket (docs/fler-foremal-2.md) ---
+
+// En påse av tyg med ett djur i, som rör sig.
+const pase = (extra: string) => `${ljus}
+<path d="M30 82q-6 -30 8 -42h24q14 12 8 42z" fill="#b8a27a" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M38 40q12 -8 24 0" stroke="${BRUN}" stroke-width="3" fill="none"/>${extra}`;
+
+B.kastkniv = () => `${ljus}
+${[0, 1, 2].map((i: number) => `<g transform="rotate(${-30 + i * 14} 50 70)"><path d="M48 70V24l2 -6 2 6v46z" fill="#c8c8c0" stroke="${BLAECK}" stroke-width="1.2"/><rect x="46" y="70" width="8" height="14" rx="2" fill="${BRUN}"/></g>`).join("")}`;
+B.bete = () => `${ljus}
+<path d="M28 60q4 -18 24 -18t22 16q-2 16 -24 16t-22 -14z" fill="#8a3a28" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M36 56q10 -6 26 -2M38 64q12 -4 24 0" stroke="#c87a60" stroke-width="2" fill="none"/>
+<path d="M72 38q4 -6 8 -2M76 30q6 -6 10 0" stroke="${BRUN}" stroke-width="1.6" fill="none"/>`;
+B.brandflaska = () => flaska("#8a5a38", `<path d="M50 16q-4 -6 2 -10" stroke="#e8dcc0" stroke-width="5" fill="none" stroke-linecap="round"/>${laga(52, 8, 9)}`);
+B.vigt_vatten = () => flaska("#d8e8f0", `<circle cx="46" cy="62" r="2" fill="#ffffff"/><circle cx="54" cy="68" r="2" fill="#ffffff"/><circle cx="50" cy="56" r="1.6" fill="#ffffff"/>`);
+B.benlur = () => `${ljus}
+<path d="M22 70q20 -4 40 -26q6 -8 14 -12l6 10q-8 4 -12 12q-16 26 -46 24z" fill="#e6dcc4" stroke="${BLAECK}" stroke-width="1.6"/>
+<ellipse cx="80" cy="37" rx="5" ry="7" fill="#2a2018" transform="rotate(30 80 37)"/>
+<path d="M86 22q6 -2 8 4M84 14q10 -4 14 6" stroke="#9a958c" stroke-width="2" fill="none"/>`;
+B.snubbeltrad = () => `${golv(80)}
+<path d="M14 66H86" stroke="#d8d0c0" stroke-width="1.6"/>
+<path d="M14 58v14M86 58v14" stroke="${JARN}" stroke-width="3" stroke-linecap="round"/>
+<circle cx="50" cy="40" r="12" fill="none" stroke="#d8d0c0" stroke-width="3"/><circle cx="50" cy="40" r="5" fill="${BRUN}"/>`;
+B.bjornsax = () => `${golv(78)}
+<path d="M20 72q30 -46 60 0" fill="none" stroke="${JARN}" stroke-width="5"/>
+<path d="M20 72q30 18 60 0" fill="none" stroke="${JARN}" stroke-width="5"/>
+${[28, 38, 50, 62, 72].map((x: number) => `<path d="M${x} ${x === 50 ? 49 : x < 50 ? 60 - (x - 28) / 2 : 60 - (72 - x) / 2}l3 8h-6z" fill="#9a958c"/>`).join("")}
+<path d="M50 80v12" stroke="${JARN}" stroke-width="3"/><circle cx="50" cy="92" r="3" fill="${JARN}"/>`;
+B.bjallra = () => `${ljus}
+<path d="M30 30H70" stroke="#d8d0c0" stroke-width="1.6"/>
+<path d="M50 30v10" stroke="#d8d0c0" stroke-width="1.6"/>
+<circle cx="50" cy="56" r="16" fill="${GULD}" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M38 60h24" stroke="${BLAECK}" stroke-width="2"/><circle cx="50" cy="66" r="3" fill="${BLAECK}"/>
+<path d="M28 52q-6 6 0 12M72 52q6 6 0 12" stroke="${BRUN}" stroke-width="1.6" fill="none"/>`;
+B.saltpase = () => `${ljus}
+<path d="M30 80q-4 -30 10 -40h20q14 10 10 40z" fill="#d8ccb0" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M38 40q12 -8 24 0" stroke="${BRUN}" stroke-width="3" fill="none"/>
+<path d="M16 88h68" stroke="#f4f0e8" stroke-width="5" stroke-linecap="round"/>`;
+B.krita = () => `${golv(80)}
+<path d="M22 72H66M56 62l12 10 -12 10" stroke="#f4f0e8" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="56" y="24" width="10" height="26" rx="2" fill="#f4f0e8" stroke="${BLAECK}" stroke-width="1.2" transform="rotate(30 61 37)"/>`;
+B.haven = () => `${ljus}
+<path d="M20 86L54 42" stroke="${BRUN}" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="66" cy="32" rx="20" ry="14" fill="none" stroke="${JARN}" stroke-width="3" transform="rotate(-38 66 32)"/>
+<path d="M54 26l20 20M60 20l20 18M50 34l14 14M68 18l10 12" stroke="#b8b0a0" stroke-width="1"/>`;
+B.fladdermus_i_sacken = () => pase(`<path d="M50 20l-8 -8 -10 6 6 2zM50 20l8 -8 10 6 -6 2z" fill="#2e2622"/><circle cx="50" cy="20" r="4" fill="#2e2622"/>`);
+B.ratta_i_sacken = () => pase(`<ellipse cx="56" cy="34" rx="8" ry="6" fill="#5a5048"/><circle cx="62" cy="32" r="1.4" fill="#e8c040"/><path d="M48 36q-8 4 -12 0" stroke="#b08878" stroke-width="1.6" fill="none"/>`);
+B.krafta_i_sacken = () => pase(`<ellipse cx="50" cy="32" rx="12" ry="6" fill="#e6e0d2" stroke="${BLAECK}" stroke-width="1"/><path d="M38 30l-8 -6M62 30l8 -6" stroke="#e6e0d2" stroke-width="3" stroke-linecap="round"/>`);
+B.mask_i_sacken = () => pase(`<path d="M40 36q4 -10 10 -4t10 -4" stroke="#b0706a" stroke-width="4" fill="none" stroke-linecap="round"/>`);
+B.kanarie = () => `${ljus}
+<path d="M30 80V44q20 -24 40 0v36z" fill="none" stroke="${GULD}" stroke-width="2"/>
+${[36, 44, 50, 56, 64].map((x: number) => `<path d="M${x} 80V${x === 50 ? 22 : 34}" stroke="${GULD}" stroke-width="1.2"/>`).join("")}
+<rect x="28" y="78" width="44" height="5" fill="${BRUN}"/>
+<ellipse cx="50" cy="60" rx="9" ry="7" fill="#f0d040" stroke="${BLAECK}" stroke-width="1"/><circle cx="56" cy="54" r="5" fill="#f0d040" stroke="${BLAECK}" stroke-width="1"/>
+<path d="M61 54l4 1 -4 1z" fill="#e08a20"/><circle cx="57" cy="53" r="1" fill="${BLAECK}"/>`;
+B.trasa = () => `${ljus}
+<path d="M24 60q8 -16 22 -10t18 -8q14 4 14 18t-16 12q-10 -6 -20 2t-18 -14z" fill="#a8987a" stroke="${BLAECK}" stroke-width="1.4"/>
+<path d="M36 62q10 -4 18 2M54 54q8 2 12 8" stroke="${BRUN}" stroke-width="1.2" fill="none"/>`;
+B.tom_flaska = () => flaska("#e8eef0");
+B.varm_svampbrygd = () => flaska("#a85a3a", `<circle cx="50" cy="64" r="4" fill="#e8a060"/><path d="M46 12q-4 -6 2 -8M54 12q4 -6 -2 -8" stroke="${STEN}" stroke-width="1.4" fill="none"/>`);
+B.bete_som_hors = () => `${B.bete()}<path d="M30 46l40 -16" stroke="#ddd3bd" stroke-width="4" stroke-linecap="round"/>`;
+B.timglas = () => `${ljus}
+<rect x="30" y="16" width="40" height="6" fill="${BRUN}"/><rect x="30" y="80" width="40" height="6" fill="${BRUN}"/>
+<path d="M34 22q0 18 14 28q-14 10 -14 30h32q0 -20 -14 -30q14 -10 14 -28z" fill="#e8eef0" opacity="0.7" stroke="${BLAECK}" stroke-width="1.4"/>
+<path d="M40 30q10 8 20 0z" fill="#1a1410"/><path d="M44 78q6 -14 12 0z" fill="#1a1410"/><path d="M50 50v10" stroke="#1a1410" stroke-width="1.4"/>`;
+B.rep = () => `${ljus}
+${[0, 1, 2, 3].map((i: number) => `<ellipse cx="50" cy="${44 + i * 6}" rx="${24 - i}" ry="10" fill="none" stroke="#b08a50" stroke-width="5"/>`).join("")}
+<path d="M72 60q12 10 4 26" stroke="#b08a50" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+
 // --- Delade händelser (docs/delade.md) och väckelsen (docs/vackelsen.md) ---
 
 B.spegel = () => `${vagg()}

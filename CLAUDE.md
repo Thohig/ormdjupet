@@ -289,6 +289,16 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   väggfacklorna och fler varelser vaknar. **Det som sover** (`sovaren`)
   ligger vid kistan i hjärtat och följer efter uppåt när djupet har
   vaknat.
+- **bruket** (`bruket.go`, `docs/fler-foremal-2.md`): de andra sätten
+  att använda föremålen. Man **kastar** ett föremål med `kast` genom att
+  dra det ur säcken till en ruta på kartan (`kk:id,x,y`), **lägger ut**
+  ett med `ut` (snubbeltråden, björnsaxen, bjällran, saltet och kritan)
+  som fällor för varelserna, **fångar** djur med **håven** så att de
+  ligger i säcken en stund, och **blandar** två föremål genom att dra det
+  ena på det andra (`b:id,id`, recepten under `blanda`). F gör något med
+  föremål som har `pa_djupet`: oljan tänder en släckt väggfackla och
+  spegeln skrämmer gallgasten. **Kanariefågeln** tystnar när något vaket
+  är nära.
 - **djuren** (`djuren.go`, `data/djuren.json`): råttor, fladdermöss,
   kräftor och maskar i flockar efter temat, som flyr från facklan och
   varelserna. Ingen strid.
@@ -525,10 +535,10 @@ kvar som historia.
   handelsresande, de kvarblivna, kartritaren, fången och den som lyssnar.
   Byggt i ett svep 2026-12-03, med frågorna lösta där; bara varelserna
   som slåss med varandra är kvar (docs/ideer.md).
-- [docs/fler-foremal-2.md](docs/fler-foremal-2.md): förslaget om fler
-  föremål och sätt att använda dem: att kasta på en ruta, att lägga ut
-  fällor, att fånga djur, att blanda och att använda föremål på djupet.
-  Väntar på svar.
+- [docs/fler-foremal-2.md](docs/fler-foremal-2.md): fler föremål och sätt
+  att använda dem: att kasta på en ruta, att lägga ut fällor, att fånga
+  djur, att blanda och att använda föremål på djupet. Byggt i ett svep
+  2026-12-03, med frågorna lösta där.
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål

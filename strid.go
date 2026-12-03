@@ -64,22 +64,9 @@ func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse) {
 	} else if !d.traffar(k, nr, kraft, t.Forsvar) {
 		return
 	}
-	e.Liv -= skada
-	e.Traffad = takt
-	// Den som slår väcker varelsen, om den inte redan jagade.
-	if e.Jagar < 0 {
-		e.Jagar = nr
-	}
-	e.Syssla = "" // och den som sov eller åt är vaken nu (lever.go)
-	if e.Liv <= 0 {
-		l.vand.dor(e, takt, t, l.data)
-		l.loggaTill(nr, loggrad{Varelse: e.Typ, Text: "dor", Nr: e.ID})
-		var rader []kortrad
-		if t.Guld > 0 {
-			rader = append(rader, kortrad{l.data.Text("rad_tappade", "guld", strconv.Itoa(t.Guld)), "gold"})
-		}
-		l.kortVarelse(v, e, "striden", true, l.data.varelseText(e.Typ, "dor", e.ID), rader...)
-	}
+	// Slaget väcker varelsen, och den som sov eller åt är vaken nu
+	// (bruket.go, lever.go).
+	l.skada(nr, v, e, t, skada, takt)
 }
 
 // dor lägger varelsens guld, och kanske ett föremål, på golvet.
@@ -135,7 +122,7 @@ func tolkaAnfall(o string) (int, bool) {
 func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	d := l.data
 	takt := k.Takt()
-	if e.Jagar < 0 || takt-e.Slag < d.takter(t.SlagSek) {
+	if e.Jagar < 0 || takt-e.Slag < d.takter(t.SlagSek) || takt < e.Fast || takt < e.Radd {
 		return
 	}
 	v := l.vand.V[e.Jagar]
@@ -154,6 +141,7 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 	}
 	v.Liv -= t.Skada
 	v.Traffad = takt
+	l.kanarienSlagen(k, e.Jagar, v)
 	if v.Liv > 0 {
 		l.kortVarelse(v, e, "striden", false, "", l.radLiv(v, t.Skada))
 	}

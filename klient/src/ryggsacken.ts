@@ -19,6 +19,8 @@ export type Foremalvy = {
   dryck?: boolean; // dricks i stället för att tas på (drycker.go)
   ord?: string; // knappens text för det som används i stället för att drickas
   forbannad?: boolean;
+  kast?: number; // hur många rutor bort det går att kasta (bruket.go)
+  bruk?: boolean; // läggs ut eller släpps med ett dubbelklick (bruket.go)
 };
 
 // Sackvy är det ryggsäcken visar.
@@ -58,6 +60,7 @@ export class Ryggsacken {
     private onska: (o: string) => void,
     private visaKort: (k: Kortvy) => void,
     private overDockan: (x: number, y: number) => boolean, // släpps det på dockan tas det på
+    private rutaPa: (x: number, y: number) => [number, number] | null = () => null, // rutan på kartan under en punkt
   ) {}
 
   vaxla() {
@@ -168,7 +171,13 @@ export class Ryggsacken {
   // klick utan att dra är klick.
   private dra(
     b: HTMLElement,
-    s: { dit: (x: number, y: number, skift: boolean) => void; ut?: () => void; dockan?: () => void; klick?: () => void },
+    s: {
+      dit: (x: number, y: number, skift: boolean) => void;
+      ut?: (klientX: number, klientY: number) => void;
+      dockan?: () => void;
+      klick?: () => void;
+      pa?: (annan: HTMLElement) => boolean; // släppt på en annan sak i säcken
+    },
   ) {
     let start: { x: number; y: number; left: string; top: string; skift: boolean } | null = null;
     let flyttad = false;
@@ -217,8 +226,17 @@ export class Ryggsacken {
         return;
       }
       if (!inom(this.rot.getBoundingClientRect(), e.clientX, e.clientY)) {
-        if (s.ut) s.ut();
+        if (s.ut) s.ut(e.clientX, e.clientY);
         else tillbaka();
+        return;
+      }
+      // Släppt på en annan sak i säcken blandas de (bruket.go).
+      const annan = document
+        .elementsFromPoint(e.clientX, e.clientY)
+        .map((x) => x.closest(".rs-sak"))
+        .find((x) => x && x !== b);
+      if (annan instanceof HTMLElement && s.pa?.(annan)) {
+        tillbaka();
         return;
       }
       const r = this.yta.getBoundingClientRect();
@@ -242,15 +260,26 @@ export class Ryggsacken {
   // sak är ett föremål som ligger fritt i säcken och kan dras.
   private sak(f: Foremalvy, i: number, nere: boolean): HTMLElement {
     const b = el("button", "rs-sak");
-    b.title = f.dryck ? f.namn + " (" + t(f.ord || "drick") + ")" : f.namn;
+    b.title = f.dryck || f.ord ? f.namn + " (" + t(f.ord || "drick") + ")" : f.kast ? f.namn + " (" + t("sack_kasta") + ")" : f.namn;
+    b.dataset.id = String(f.id);
     b.setAttribute("aria-label", f.namn);
     b.innerHTML = bild(f.bild, { utanLjus: true });
     b.style.left = (f.x ?? 0.5) * 100 + "%";
     b.style.top = (f.y ?? 0.5) * 100 + "%";
     this.dra(b, {
       dit: (x, y) => this.onska(`p:${f.id},${x.toFixed(3)},${y.toFixed(3)}`),
-      ut: () => this.onska("s:" + f.id),
+      // Det som kastas och släpps på en ruta på kartan kastas dit;
+      // allt annat faller vid fötterna.
+      ut: (kx, ky) => {
+        const r = f.kast ? this.rutaPa(kx, ky) : null;
+        this.onska(r ? `kk:${f.id},${r[0]},${r[1]}` : "s:" + f.id);
+      },
       dockan: () => this.onska("pa:" + f.id),
+      pa: (annan) => {
+        if (!annan.dataset.id) return false;
+        this.onska(`b:${f.id},${annan.dataset.id}`);
+        return true;
+      },
       klick: () => {
         clearTimeout(this.kortTimer);
         this.kortTimer = window.setTimeout(() => this.visaKort(this.kort(f, -1 - i)), 250);

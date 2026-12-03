@@ -354,7 +354,7 @@ func (l *lobby) slackarna(takt int) {
 			if f.uppsatt != nil {
 				f.uppsatt.Slocknar = takt
 			} else {
-				w.taBort(f.vagg, true)
+				w.slockna(f.vagg)
 			}
 			slackt = true
 			for nr, v := range w.vandrare() {
@@ -406,13 +406,13 @@ func (l *lobby) slocknaVaggfacklor(takt int) {
 				}
 				for _, f := range dj.Chunk(bx, by).Facklor {
 					p := [2]int{bx*n + f[0], by*n + f[1]}
-					if dj.borta[p] {
+					if dj.borta[p] || w.aterTand(p, takt) {
 						continue
 					}
 					if del < fran+(1-fran)*dj.slump(delSlocknar, int64(p[0]), int64(p[1])).Float64() {
 						continue
 					}
-					w.taBort(p, true)
+					w.slockna(p)
 					if !w.Natt.Slocknat {
 						w.Natt.Slocknat = true
 						l.loggaTill(nr, loggrad{Key: "logg_facklor_slocknar"})

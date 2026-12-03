@@ -448,6 +448,8 @@ func (l *lobby) nerIKlyftan(k *grund.Kvall, p *grund.Plats, v *vandrare, takt in
 		return true
 	}
 	kroken := d.varde(v, "klattra", 0) > 0
+	repet := !kroken && l.harRepet(v) // ett rep ur säcken (bruket.go)
+	kroken = kroken || repet
 	steg := 1
 	if !kroken && niva+2 <= sista && taktslump(k, slumpKlyfta, int64(p.Nr)).IntN(2) == 0 {
 		steg = 2
@@ -462,7 +464,9 @@ func (l *lobby) nerIKlyftan(k *grund.Kvall, p *grund.Plats, v *vandrare, takt in
 	ny := strconv.Itoa(dj.nivaFor(v.Y) + 1)
 	if kroken {
 		sak := ""
-		if t := l.tappaKroken(v); t != nil {
+		if repet {
+			sak = l.taRepet(v)
+		} else if t := l.tappaKroken(v); t != nil {
 			sak = t.Namn
 		}
 		r := repNer{mal, fran}

@@ -13,7 +13,7 @@ import { platsfarg } from "./farger";
 import { visaDatorvarning } from "./datorvarning";
 import { sparaVandring, visaBasta } from "./basta";
 import { glomDelad, lankFor, lasDelad } from "./delad";
-import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Nattvy, type Uppsattvy, type Vagnvy, type Vandrarvy, type Varelsevy, type Djurvy, type Framlingvy } from "./platt";
+import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Nattvy, type Uppsattvy, type Vagnvy, type Vandrarvy, type Varelsevy, type Djurvy, type Framlingvy, type Brukvy } from "./platt";
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
@@ -95,6 +95,7 @@ type Spelvy = {
   djur?: Djurvy[];
   framlingar?: Framlingvy[];
   samtal?: Samtalvy;
+  bruk?: Brukvy[]; // det utlagda, elden och betena (bruket.go)
   kanTala?: string;
 };
 
@@ -180,6 +181,7 @@ const dockan = new Dockan($("dockan"), $("dockPlatser"), harWebGL() ? $<HTMLCanv
 const ryggsacken = new Ryggsacken(
   $("ryggsacken"), $("sackYta"), $("sackInfo"), $("kistan"), $("kistYta"), $("kistRubrik"), (o) => onska(o), (k) => spelkort.visaStort(k),
   (x, y) => dockan.over(x, y),
+  (x, y) => karta.rutaPa(x, y),
 );
 $("stangDockan").onclick = () => dockan.stang();
 $("oppnaDockan").onclick = () => vaxlaFonster("dockan");
@@ -911,6 +913,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
     vagnar: s.vagnar,
     djur: s.djur,
     framlingar: s.framlingar,
+    bruk: s.bruk,
   };
   karta.uppdatera(lage);
   minikartan.uppdatera(lage);
