@@ -1,5 +1,8 @@
 # Utredning: andra vandrare genom servern
 
+**Struken** (användaren 2026-12-03): inga idéer om en server byggs.
+Det här står kvar som historia.
+
 Användaren bad 2026-12-03 om en utredning av om flera vandringar
 automatiskt kan kopplas ihop av servern ([servern.md](servern.md)), så
 att man ser andra vandrare. Bara den teoretiska möjligheten; inget kodas.

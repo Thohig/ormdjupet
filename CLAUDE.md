@@ -566,8 +566,8 @@ kvar som historia.
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål
-  och uppspelning mot fusk. Skjutet till senare.
+  och uppspelning mot fusk. Struket 2026-12-03, som historia.
 - [docs/flera-vandrare.md](docs/flera-vandrare.md): utredningen om att
   servern kopplar ihop vandringar så att man ser andra vandrare: servern
   kör vandringen, en flik är värd, skuggor eller spöken. Bara utredd,
-  och skjuten till senare.
+  och struken 2026-12-03, som historia.

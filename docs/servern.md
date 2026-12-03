@@ -1,5 +1,8 @@
 # Förslag: servern och de andras spår
 
+**Struken** (användaren 2026-12-03): inga idéer om en server byggs.
+Det här står kvar som historia.
+
 Användaren bad 2026-12-03 om ett förslag på en server till spelet, som
 kan köras på Hetzner och som varje vandring ansluter till, så att det
 finns spår från andra vandringar i varje vandring: till exempel att man
