@@ -563,6 +563,9 @@ kvar som historia.
   pausmenyn: vandrarens ljud, stämningen per tema, musiken i kod, en
   paus som man väljer själv och inställningarna, i fem steg. Byggt i ett
   svep 2026-12-03, med frågorna lösta där.
+- [docs/punkterna.md](docs/punkterna.md): förslag på alla punkter i
+  ideer.md och todo.md, fem idéer och tio lösa trådar, i sju steg.
+  Väntar på svar på frågorna.
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål
