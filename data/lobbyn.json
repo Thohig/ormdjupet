@@ -1,6 +1,74 @@
 {
-  "_om": "Trappans topp bakom lobbyn (klient/src/lobbyscen.ts, docs/introscenen.md): vandraren överst i trappan ner i djupet. vandraren är figurens färg, som på kartan.",
+  "_om": "Trappans topp bakom lobbyn (klient/src/lobbyscen.ts, docs/introscenen.md): vandraren överst i en trappa som går ner genom djupets lager. vandraren är figurens färg, som på kartan. trappan är trappstegens mått i rutor: hur breda de är, hur djupa och höga, hur många i varje lager och hur lång avsatsen överst i lagret är. nivaer är nivåerna som blir lager i trappan, uppifrån; varje lager får ett tema ur nivåns teman i djupet.json (nivaer.teman), lottat ur fröet. dekor är hur många saker ur temats dekor varje lager har. ljus är ljuset i varje tema: en väggfackla för den som har murar, annars skenet från det som lyser; djupa lager syns bara i det. dimma är var dimman börjar och var den döljer allt, längre än på kartan så att man ser ner i djupet. kameran är hur länge den tar på sig att sjunka till ett lager och hur länge den stannar där. glimtar.mellan_sek är hur länge det dröjer mellan kamerans besök.",
   "lobbyn": {
-    "vandraren": { "farg": "#e6b450" }
+    "vandraren": {
+      "farg": "#e6b450"
+    },
+    "trappan": {
+      "steg_djup": 0.42,
+      "steg_hojd": 0.24,
+      "bredd": 2.2,
+      "steg_per_lager": 8,
+      "avsats": 3
+    },
+    "nivaer": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      8
+    ],
+    "dekor": [
+      5,
+      8
+    ],
+    "ljus": {
+      "salarna": {
+        "farg": "#ffa64a",
+        "styrka": 2.2,
+        "fackla": true
+      },
+      "kryptorna": {
+        "farg": "#ffa64a",
+        "styrka": 1.6,
+        "fackla": true
+      },
+      "gruvan": {
+        "farg": "#ffb060",
+        "styrka": 1.6,
+        "fackla": true
+      },
+      "grottorna": {
+        "farg": "#7cc4ff",
+        "styrka": 1.4,
+        "fackla": false
+      },
+      "svampdjupet": {
+        "farg": "#5ad4b0",
+        "styrka": 1.5,
+        "fackla": false
+      },
+      "levande": {
+        "farg": "#e07a5a",
+        "styrka": 1.1,
+        "fackla": false
+      }
+    },
+    "kameran": {
+      "ner_sek": 3.5,
+      "stanna_sek": 5,
+      "tom_var": 3
+    },
+    "glimtar": {
+      "mellan_sek": [
+        15,
+        30
+      ]
+    },
+    "dimma": [
+      9,
+      24
+    ]
   }
 }
