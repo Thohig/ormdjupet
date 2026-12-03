@@ -18,6 +18,7 @@ import djupet from "../../data/djupet.json";
 import kartan from "../../data/kartan.json";
 import lobbyn from "../../data/lobbyn.json";
 import { dekorDelar } from "./dekor";
+import { byggGlimt, type Glimt, type Glimttyp } from "./lobbyglimtar";
 import { jord, kullersten, murverk, sken, stengolv } from "./grund/stil";
 import * as M from "./modeller";
 
@@ -31,6 +32,11 @@ const DEKORTYPER = djupet.djupet.dekortyper as Record<string, { hog?: boolean; l
 const TEMAN = djupet.djupet.teman as unknown as { id: string; dekor: { typer: Record<string, number> } }[];
 const NIVATEMAN = djupet.djupet.nivaer.teman as unknown as Record<string, number>[];
 const LJUS = LB.ljus as Record<string, { farg: string; styrka: number; fackla: boolean }>;
+const GLIMTAR = LB.glimtar.typer as Glimttyp[];
+
+// Forsmak är det spelet säger om vandringen som väntar (forsmak.go):
+// fröet, temat på varje lager, och varelserna och fällorna som finns där.
+export type Forsmak = { fro: number; teman: string[]; varelser: string[]; fallor: string[] };
 
 // Lobbyvandrare är det scenen behöver veta om vandraren: namnet.
 export type Lobbyvandrare = { namn: string };
@@ -64,6 +70,8 @@ const SIKT = new THREE.Vector3(0.1, -2.6, -7);
 // Vid ett lager står kameran närmare, ovanför lagrets avsats.
 const BESOK = new THREE.Vector3(0.6, 1.8, 2.4);
 const BESOK_SIKT = new THREE.Vector3(-0.1, 0.1, -2.0);
+
+const mjuk = (x: number) => x * x * (3 - 2 * x);
 
 // fro32 är en liten slump med eget frö (mulberry32).
 function fro32(fro: number): () => number {
@@ -113,8 +121,13 @@ export class Lobbyscen {
   private material = new Map<string, THREE.Material>();
   private fro = -1;
   private teman: string[] | null = null; // temana från spelet (forsmak), annars lottade
-  // Kamerans besök: vilket lager, när det började och var kameran stod.
-  private besok: { lager: number; start: number } | null = null;
+  // Kamerans besök: vilket lager, när det började, hur länge kameran
+  // stannar och glimten som händer där. Lager 0 är det översta, som syns
+  // utan att kameran rör sig.
+  private besok: { lager: number; start: number; stanna: number; typ: Glimttyp | null; glimt: Glimt | null } | null = null;
+  private forsmak: Forsmak | null = null;
+  // ljud spelar en glimts ljud, med styrkan 0–1 (ljuden.ts).
+  ljud: ((sort: string, styrka: number) => void) | null = null;
   private nastaBesok = 0;
   private besokNr = 0;
   private slump: () => number = Math.random;
@@ -197,6 +210,7 @@ export class Lobbyscen {
 
   // byggTrappan bygger lagren ner i djupet.
   private byggTrappan() {
+    this.slutaBesok();
     for (const l of this.lager) this.trappan.remove(l.grupp);
     this.lager = [];
     const r = fro32(this.fro);
@@ -374,6 +388,7 @@ export class Lobbyscen {
   // gaNer låter vandraren gå ner för trappan på ms millisekunder.
   gaNer(ms: number): Promise<void> {
     return new Promise((klar) => {
+      this.slutaBesok();
       this.ner = { start: performance.now(), ms, klar };
       this.syns = true;
       this.starta();
@@ -381,9 +396,20 @@ export class Lobbyscen {
   }
 
   // besokLager låter kameran sjunka till lager i nu, för webbläsarprovet.
-  besokLager(i: number) {
-    if (i < 1 || i >= this.lager.length) return;
-    this.besok = { lager: i, start: performance.now() };
+  // besokLager låter kameran sjunka till lager i nu, med glimten id om
+  // den ges, för webbläsarprovet.
+  besokLager(i: number, id = "") {
+    if (i < 0 || i >= this.lager.length) return;
+    this.slutaBesok();
+    const typ = GLIMTAR.find((g) => g.id === id) ?? null;
+    this.besok = { lager: i, start: performance.now(), stanna: LB.kameran.stanna_sek * 1000, typ, glimt: null };
+  }
+
+  // sattForsmak tar emot det spelet säger om vandringen som väntar: lagrens
+  // teman, och vilka varelser och fällor glimtarna får visa.
+  sattForsmak(f: Forsmak | null) {
+    this.forsmak = f;
+    if (f) this.sattFro(f.fro, f.teman.length ? f.teman : null);
   }
 
   // lage är det webbläsarprovet läser: namnet under vandraren, lagrens
@@ -394,6 +420,7 @@ export class Lobbyscen {
       vandraren: this.skylt.textContent ?? "",
       fro: this.fro,
       lager: this.lager.map((l) => l.tema),
+      glimt: this.besok ? { lager: this.besok.lager, typ: this.besok.typ?.id ?? "", pagar: !!this.besok.glimt } : null,
       ms: t.length ? t[Math.floor(t.length / 2)] : 0,
     };
   }
@@ -407,40 +434,95 @@ export class Lobbyscen {
     requestAnimationFrame((t) => this.rita(t));
   }
 
+  // valjGlimt lottar nästa glimt ur fröets slump, bland dem som finns i
+  // försmaken när spelet har sagt vad som väntar. Var tom_var:e gång blir
+  // det ingen, bara kameran som sjunker till ett lager.
+  private valjGlimt(): { typ: Glimttyp | null; lager: number } {
+    const n = this.lager.length;
+    if (LB.kameran.tom_var > 0 && this.besokNr % LB.kameran.tom_var === 0) {
+      return { typ: null, lager: 1 + Math.floor(this.slump() * Math.max(1, n - 1)) };
+    }
+    const f = this.forsmak;
+    const mojliga = GLIMTAR.filter(
+      (g) => g.lager[0] < n && (!f || ((!g.varelse || f.varelser.includes(g.varelse)) && (!g.falla || f.fallor.includes(g.falla)))),
+    );
+    let s = this.slump() * mojliga.reduce((a, g) => a + g.vikt, 0);
+    const typ = mojliga.find((g) => (s -= g.vikt) < 0) ?? mojliga[0] ?? null;
+    if (!typ) return { typ: null, lager: Math.min(1, n - 1) };
+    const fran = typ.lager[0], till = Math.min(n - 1, typ.lager[1]);
+    return { typ, lager: fran + Math.floor(this.slump() * (till - fran + 1)) };
+  }
+
+  private slutaBesok() {
+    if (this.besok?.glimt) this.scene.remove(this.besok.glimt.grupp);
+    this.besok = null;
+  }
+
   // kameran ställer kameran: i vila bakom vandraren, eller på väg ner
-  // till ett lager, där den stannar en stund och sedan stiger igen.
-  private kameran(t: number) {
+  // till ett lager, där den stannar medan glimten pågår och sedan stiger
+  // igen. Den ger hur mycket kameran skakar.
+  private kameran(t: number): number {
     const s = t / 1000;
     const vila = new THREE.Vector3(KAMERA.x + Math.sin(s * 0.13) * 0.2, KAMERA.y + Math.sin(s * 0.09) * 0.06, KAMERA.z);
     let f = 0;
     let mal = new THREE.Vector3();
     let malSikt = new THREE.Vector3();
-    if (!this.nastaBesok) this.nastaBesok = t + 9000;
+    let skak = 0;
+    if (!this.nastaBesok) this.nastaBesok = t + LB.glimtar.forsta_sek * 1000;
     if (!this.besok && !this.ner && t >= this.nastaBesok && this.lager.length > 1) {
-      // Lagren besöks i tur och ordning nedåt, och börjar om överst.
       this.besokNr++;
-      this.besok = { lager: 1 + ((this.besokNr - 1) % (this.lager.length - 1)), start: t };
+      const { typ, lager } = this.valjGlimt();
+      this.besok = { lager, start: t, stanna: LB.kameran.stanna_sek * 1000, typ, glimt: null };
     }
-    if (this.besok) {
-      const K2 = LB.kameran;
-      const ner = K2.ner_sek * 1000, stanna = K2.stanna_sek * 1000;
-      const gatt = t - this.besok.start;
-      const l = this.lager[this.besok.lager];
+    const b = this.besok;
+    if (b) {
+      // Det översta lagret syns utan att kameran rör sig.
+      const ner = b.lager === 0 ? 0 : LB.kameran.ner_sek * 1000;
+      const gatt = t - b.start;
+      const l = this.lager[b.lager];
       mal = new THREE.Vector3(0, l.y, l.z).add(BESOK);
       malSikt = new THREE.Vector3(0, l.y, l.z).add(BESOK_SIKT);
-      const mjuk = (x: number) => x * x * (3 - 2 * x);
-      if (gatt < ner) f = mjuk(gatt / ner);
-      else if (gatt < ner + stanna) f = 1;
-      else if (gatt < 2 * ner + stanna) f = mjuk(1 - (gatt - ner - stanna) / ner);
-      else {
-        this.besok = null;
-        this.nastaBesok = t + (LB.glimtar.mellan_sek[0] + this.slump() * (LB.glimtar.mellan_sek[1] - LB.glimtar.mellan_sek[0])) * 1000;
+      if (gatt >= ner && b.typ && !b.glimt) {
+        // Kameran är framme: glimten börjar.
+        const gl = byggGlimt(b.typ, { y: l.y, z: l.z, avsats: AVSATS, bredd: BRED }, this.slump);
+        if (gl) {
+          b.glimt = gl;
+          b.stanna = Math.max(b.stanna, gl.langd);
+          gl.grupp.userData.start = t;
+          gl.grupp.userData.ljud = false;
+          this.scene.add(gl.grupp);
+        } else b.typ = null;
+      }
+      if (b.glimt) {
+        const gl = b.glimt;
+        const p = Math.min(1, (t - gl.grupp.userData.start) / gl.langd);
+        gl.uppdatera(p, t);
+        skak = gl.skak;
+        if (!gl.grupp.userData.ljud && p >= gl.ljudVid) {
+          gl.grupp.userData.ljud = true;
+          // Längre ner hörs det svagare.
+          if (b.typ?.ljud) this.ljud?.(b.typ.ljud, Math.max(0.3, 1 - b.lager * 0.12));
+        }
+      }
+      if (ner === 0) f = 0;
+      else if (gatt < ner) f = mjuk(gatt / ner);
+      else if (gatt < ner + b.stanna) f = 1;
+      else if (gatt < 2 * ner + b.stanna) f = mjuk(1 - (gatt - ner - b.stanna) / ner);
+      if (gatt >= 2 * ner + b.stanna) {
+        this.slutaBesok();
+        const [a, c] = LB.glimtar.mellan_sek;
+        this.nastaBesok = t + (a + this.slump() * (c - a)) * 1000;
       }
     }
     const pos = vila.clone().lerp(mal, f);
     const sikt = SIKT.clone().lerp(malSikt, f);
+    if (skak) {
+      pos.x += Math.sin(t / 23) * skak;
+      pos.y += Math.sin(t / 31 + 1) * skak;
+    }
     this.kamera.position.copy(pos);
     this.kamera.lookAt(sikt);
+    return skak;
   }
 
   private rita(t: number) {
@@ -503,7 +585,7 @@ export class Lobbyscen {
     const p = f.grupp.position.clone().add(new THREE.Vector3(0, -0.05, 0.3)).project(this.kamera);
     this.skylt.style.left = ((p.x + 1) / 2) * w + "px";
     this.skylt.style.top = ((1 - p.y) / 2) * h + "px";
-    this.skylt.style.opacity = String(this.besok ? 0 : 1 - ner);
+    this.skylt.style.opacity = String(this.besok && this.besok.lager > 0 ? 0 : 1 - ner);
     // Dammet stiger sakta och börjar om.
     const pos = this.damm.geometry.getAttribute("position") as THREE.BufferAttribute;
     for (let j = 0; j < pos.count; j++) {

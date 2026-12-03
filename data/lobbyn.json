@@ -1,74 +1,37 @@
 {
-  "_om": "Trappans topp bakom lobbyn (klient/src/lobbyscen.ts, docs/introscenen.md): vandraren överst i en trappa som går ner genom djupets lager. vandraren är figurens färg, som på kartan. trappan är trappstegens mått i rutor: hur breda de är, hur djupa och höga, hur många i varje lager och hur lång avsatsen överst i lagret är. nivaer är nivåerna som blir lager i trappan, uppifrån; varje lager får ett tema ur nivåns teman i djupet.json (nivaer.teman), lottat ur fröet. dekor är hur många saker ur temats dekor varje lager har. ljus är ljuset i varje tema: en väggfackla för den som har murar, annars skenet från det som lyser; djupa lager syns bara i det. dimma är var dimman börjar och var den döljer allt, längre än på kartan så att man ser ner i djupet. kameran är hur länge den tar på sig att sjunka till ett lager och hur länge den stannar där. glimtar.mellan_sek är hur länge det dröjer mellan kamerans besök.",
+  "_om": "Trappans topp bakom lobbyn (klient/src/lobbyscen.ts, docs/introscenen.md): vandraren överst i en trappa som går ner genom djupets lager. vandraren är figurens färg, som på kartan. trappan är trappstegens mått i rutor: hur breda de är, hur djupa och höga, hur många i varje lager och hur lång avsatsen överst i lagret är. nivaer är nivåerna som blir lager i trappan, uppifrån; varje lager får ett tema ur nivåns teman i djupet.json (nivaer.teman), lottat ur fröet. dekor är hur många saker ur temats dekor varje lager har. ljus är ljuset i varje tema: en väggfackla för den som har murar, annars skenet från det som lyser; djupa lager syns bara i det. dimma är var dimman börjar och var den döljer allt, längre än på kartan så att man ser ner i djupet. kameran är hur länge den tar på sig att sjunka till ett lager, hur länge den stannar och hur ofta den sjunker utan att något händer (var n:e gång). glimtar är det som händer i mörkret: mellan_sek hur länge det dröjer mellan dem, forsta_sek till den första, och typer vad som kan hända, på vilka lager (från och till, 0 överst), hur ofta (vikt), vad det gör (gor: kryper, star, glider, drar_sig_undan, ogon, pilar, faller, rasar, valler, damm eller dan, i lobbyglimtar.ts) och ljudet (ljuden.ts). En glimt med varelse eller falla visas bara om försmaken har den, när spelet säger vad som väntar (forsmak.go). Ormarna syns aldrig som ormar (docs/stamningen.md): ynglet är bara något långt och mörkt som drar sig undan, och ormgropen är inte med.",
   "lobbyn": {
-    "vandraren": {
-      "farg": "#e6b450"
-    },
-    "trappan": {
-      "steg_djup": 0.42,
-      "steg_hojd": 0.24,
-      "bredd": 2.2,
-      "steg_per_lager": 8,
-      "avsats": 3
-    },
-    "nivaer": [
-      1,
-      2,
-      3,
-      5,
-      6,
-      8
-    ],
-    "dekor": [
-      5,
-      8
-    ],
+    "vandraren": {"farg": "#e6b450"},
+    "trappan": {"steg_djup": 0.42, "steg_hojd": 0.24, "bredd": 2.2, "steg_per_lager": 8, "avsats": 3},
+    "nivaer": [1, 2, 3, 5, 6, 8],
+    "dekor": [5, 8],
     "ljus": {
-      "salarna": {
-        "farg": "#ffa64a",
-        "styrka": 2.2,
-        "fackla": true
-      },
-      "kryptorna": {
-        "farg": "#ffa64a",
-        "styrka": 1.6,
-        "fackla": true
-      },
-      "gruvan": {
-        "farg": "#ffb060",
-        "styrka": 1.6,
-        "fackla": true
-      },
-      "grottorna": {
-        "farg": "#7cc4ff",
-        "styrka": 1.4,
-        "fackla": false
-      },
-      "svampdjupet": {
-        "farg": "#5ad4b0",
-        "styrka": 1.5,
-        "fackla": false
-      },
-      "levande": {
-        "farg": "#e07a5a",
-        "styrka": 1.1,
-        "fackla": false
-      }
+      "salarna": {"farg": "#ffa64a", "styrka": 2.2, "fackla": true},
+      "kryptorna": {"farg": "#ffa64a", "styrka": 1.6, "fackla": true},
+      "gruvan": {"farg": "#ffb060", "styrka": 1.6, "fackla": true},
+      "grottorna": {"farg": "#7cc4ff", "styrka": 1.4, "fackla": false},
+      "svampdjupet": {"farg": "#5ad4b0", "styrka": 1.5, "fackla": false},
+      "levande": {"farg": "#e07a5a", "styrka": 1.1, "fackla": false}
     },
-    "kameran": {
-      "ner_sek": 3.5,
-      "stanna_sek": 5,
-      "tom_var": 3
-    },
+    "kameran": {"ner_sek": 3.5, "stanna_sek": 5, "tom_var": 3},
     "glimtar": {
-      "mellan_sek": [
-        15,
-        30
+      "mellan_sek": [15, 30],
+      "forsta_sek": 7,
+      "typer": [
+        {"id": "krypare", "varelse": "krypare", "gor": "kryper", "lager": [0, 2], "vikt": 3, "ljud": "knak"},
+        {"id": "fjallvakt", "varelse": "fjallvakt", "gor": "star", "lager": [1, 3], "vikt": 2, "ljud": "klang"},
+        {"id": "gallgast", "varelse": "gallgast", "gor": "glider", "lager": [2, 4], "vikt": 2, "ljud": "eko", "sken": "#8fe0a8"},
+        {"id": "benvaktare", "varelse": "benvaktare", "gor": "star", "lager": [3, 5], "vikt": 1, "ljud": "knak"},
+        {"id": "yngel", "varelse": "yngel", "gor": "drar_sig_undan", "lager": [3, 5], "vikt": 1, "ljud": "vag", "farg": "#0d0b0a"},
+        {"id": "ogon", "gor": "ogon", "lager": [1, 5], "vikt": 2, "ljud": "", "sken": "#e8d070"},
+        {"id": "pilar", "falla": "pilar", "gor": "pilar", "lager": [0, 2], "vikt": 2, "ljud": "falla"},
+        {"id": "fallgaller", "falla": "fallgaller", "gor": "faller", "lager": [0, 3], "vikt": 2, "ljud": "kedja"},
+        {"id": "rasande_golv", "falla": "rasande_golv", "gor": "rasar", "lager": [1, 4], "vikt": 2, "ljud": "ras"},
+        {"id": "dimma", "falla": "dimma", "gor": "valler", "lager": [2, 4], "vikt": 1, "ljud": "puff"},
+        {"id": "damm", "gor": "damm", "lager": [0, 2], "vikt": 2, "ljud": "damm"},
+        {"id": "dan", "gor": "dan", "lager": [5, 5], "vikt": 1, "ljud": "mullra"}
       ]
     },
-    "dimma": [
-      9,
-      24
-    ]
+    "dimma": [9, 24]
   }
 }

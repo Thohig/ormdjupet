@@ -48,6 +48,13 @@ export class Ljuden {
     lj.glidton("sine", 46, 31, nu + 0.2, sek * 0.9, 0.4, 220);
   }
 
+  // glimt spelar ljudet till en glimt i trappans topp (lobbyglimtar.ts):
+  // ett av ljuden genom väggarna, eller mullret, med styrkan 0–1.
+  glimt(sort: string, styrka: number) {
+    if (sort === "mullra") this.mullra(4);
+    else this.spela({ sort, takt: 0, styrka, dx: Math.random() - 0.5, dy: -1 });
+  }
+
   glom() {
     this.senast = -1;
   }

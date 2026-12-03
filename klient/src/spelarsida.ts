@@ -158,6 +158,8 @@ if (harWebGL()) {
 // pergamentet när man trycker på den.
 const pergamentet = new Pergamentet($("pergamentet"), $<HTMLCanvasElement>("pergamentCanvas"), $("stangPergamentet"), $("nalval"), (o) => onska(o));
 const ljuden = new Ljuden();
+// Glimtarna i trappans topp hörs med samma ljud (lobbyglimtar.ts).
+if (lobbyscen) lobbyscen.ljud = (sort, styrka) => ljuden.glimt(sort, styrka);
 const spelkort = new Spelkort($("spelkort"), $("storkort"));
 // Ryggsäcken (I) och kistans fönster (ryggsacken.ts). Ett tryck på ett
 // föremål visar dess kort stort.
