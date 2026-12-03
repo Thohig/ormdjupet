@@ -9,6 +9,7 @@ package main
 // Den spelar enkelt, som en spelare som vill ner: en stund på varje nivå
 // går den runt till det den inte har sett, tar ur kistorna och tar på
 // sig det den hittar, och sedan går den till den närmaste trappan ner.
+// När halva natten har gått vänder den hem, trappa för trappa.
 // Den slåss med det som jagar den, dricker en läkedryck med halva liven,
 // flyr till trappan med ett liv kvar och vilar när inget syns. När djupet
 // dånar går den till ljusschaktet. Vägen hittar spelet självt (m:x,y),
@@ -213,6 +214,8 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 		}
 		return gaTill(*w.Natt.Schakt)
 	}
+	// När halva natten har gått vänder den hem, trappa för trappa.
+	hem := w.Natt != nil && takt*2 >= w.Natt.Langd
 
 	// Läkedrycken med halva liven.
 	if v.Liv*2 <= v.MaxLiv {
@@ -256,7 +259,11 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 		}
 	}
 
-	// Vilan när inget syns och liven är halva.
+	// Vilan när inget syns och liven är halva, vid trappan den kom ner för
+	// om den är nära, där vilan går fortare.
+	if v.Liv*2 <= v.MaxLiv && v.NivaStart != nil && !w.djup.iIngangsrum(v.X, v.Y) && avstand(har, *v.NivaStart) <= 20 {
+		return gaTill(*v.NivaStart)
+	}
 	if v.Liv < v.MaxLiv && (v.Liv*2 <= v.MaxLiv || v.Mal == nil && v.Hall == "") {
 		if v.Mal != nil || v.Hall != "" {
 			return "sta"
@@ -291,6 +298,13 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 		return gaTill(m)
 	}
 
+	if hem {
+		if w.paUppgang(v) || w.djup.nivatrappaVid(v.X, v.Y) {
+			return "upp"
+		}
+		return gaTill(s.vagUpp(w, v))
+	}
+
 	// Efter en stund på nivån går den ner.
 	if takt-s.nivaTakt > s.utforska && s.niva < d.Djupet.Nivaer.Max-1 {
 		if w.paNer(v) {
@@ -316,6 +330,27 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 		return gaTill(s.mal)
 	}
 	return ""
+}
+
+// vagUpp ger den närmaste väg upp på nivån vandraren är på: trappan upp
+// längre ner, och överst ingången eller en annan uppgång hen har sett.
+func (s *provspelare) vagUpp(w *vandring, v *vandrare) [2]int {
+	har := [2]int{v.X, v.Y}
+	bast, bastAvst := v.Ingang, -1
+	if s.niva > 0 {
+		bastAvst = -1
+	} else {
+		bastAvst = avstand(har, v.Ingang)
+	}
+	for _, u := range v.Uppgangar {
+		if w.djup.nivaFor(u[1]) != s.niva {
+			continue
+		}
+		if a := avstand(har, u); bastAvst < 0 || a < bastAvst {
+			bast, bastAvst = u, a
+		}
+	}
+	return bast
 }
 
 // kistaAttNa ger rutan bredvid en kista som vandraren ser och inte har

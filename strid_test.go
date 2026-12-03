@@ -108,14 +108,39 @@ func TestHuggetIRyggen(t *testing.T) {
 func TestVila(t *testing.T) {
 	d := provdata(t, "sv")
 	v := &vandrare{Liv: 2, MaxLiv: 4}
-	v.vila(d.takter(d.Strid.VilaSek)-1, d)
+	v.vila(d.takter(d.Strid.VilaSek)-1, d, false)
 	if v.Liv != 2 {
 		t.Fatal("vilan kom för tidigt")
 	}
-	v.vila(d.takter(d.Strid.VilaSek), d)
+	v.vila(d.takter(d.Strid.VilaSek), d, false)
 	if v.Liv != 3 {
 		t.Fatal("vilan gav inget liv")
 	}
+}
+
+// TestVilaVidTrappan: i ett ingångsrum går vilan fortare
+// (docs/djupet-och-tyngden.md, steg 4), och ingången är ett.
+func TestVilaVidTrappan(t *testing.T) {
+	d := provdata(t, "sv")
+	v := &vandrare{Liv: 2, MaxLiv: 4}
+	tid := d.takter(d.Strid.VilaSek / d.Strid.VilaIngang)
+	if v.vila(tid-1, d, true); v.Liv != 2 {
+		t.Fatal("vilan vid trappan kom för tidigt")
+	}
+	if v.vila(tid, d, true); v.Liv != 3 || tid >= d.takter(d.Strid.VilaSek) {
+		t.Fatalf("vilan vid trappan tog %d takter och gav %d liv", tid, v.Liv)
+	}
+	k, l, _, _ := provvandring(t)
+	k.Gor(func() {
+		w := l.vand
+		in := w.V[0].Ingang
+		if !w.djup.iIngangsrum(in[0], in[1]) {
+			t.Fatal("ingången är inget ingångsrum")
+		}
+		if w.djup.iIngangsrum(in[0]+d.Djupet.Ingangsrum, in[1]) {
+			t.Fatal("rutan utanför ingångsrummet räknas som i det")
+		}
+	})
 }
 
 func TestVandrarenDorOchPackningenLigger(t *testing.T) {

@@ -131,7 +131,8 @@ finns bara för den lokala servern, som `-natt`.
   där per tio minuter, så att nivåerna går att jämföra fast den stannar
   olika länge. `TestProvspelaren`.
 
-Före steg 4, 100 nätter på en timme (`go run . -provspel 100`):
+Före steg 4, 100 nätter på en timme (`go run . -provspel 100`, innan
+provspelaren vände hem vid halva natten):
 
 | Nivå | Minuter där | Dog | Dog per 10 minuter |
 | --- | --- | --- | --- |
@@ -150,3 +151,47 @@ farligare för varje steg, utan att provspelaren stannar: från nivå 3 är
 det ungefär lika farligt per minut, och på nivå 8, den nedersta, går den
 runt tills den dör eller djupet dånar. Nivå 3 sticker ut, där kryptorna
 börjar och benväktaren lottas tre gånger så ofta.
+
+**Steg 4** är byggt 2026-12-03. Frågan om vilan var obesvarad, så den
+går tre gånger fortare, som planen säger.
+
+- **Färre varelser:** `per_chunk_bort` 0,10 och `hogst` 3. Nära där man
+  kommer in är det nu 0,46, 0,68, 0,90 och 1,10 varelser per chunk på
+  nivå 1–4 (`-simulera 200`), i stället för 0,56, 0,90, 1,24 och 1,54.
+- **Vilan vid trappan:** `vila_ingang` 3 i `data/strid.json`. I ett
+  ingångsrum (`iIngangsrum` i `djupet.go`) ger vilan ett liv på knappt 7
+  sekunder i stället för 20. `TestVilaVidTrappan`.
+- **Läkedrycken:** vikten 6 från 6 chunks bort i stället för 3, alltså
+  dubbelt så ofta från nivå 4.
+
+Provspelaren vilar nu vid trappan den kom ner för, om den är inom 20
+rutor, och vänder hem trappa för trappa när halva natten har gått. Båda
+mätningarna nedan är gjorda med den, 100 nätter på en timme. Före är med
+datafilerna från steg 3 och `vila_ingang` 1.
+
+| Nivå | Dog per 10 minuter före | Efter |
+| --- | --- | --- |
+| 1 | 0,06 | 0,05 |
+| 2 | 0,30 | 0,11 |
+| 3 | 1,00 | 0,39 |
+| 4 | 0,64 | 0,32 |
+| 5 | 0,56 | 0,76 |
+| 6 | 0,70 | 0,53 |
+| 7 | 1,01 | 0,68 |
+| 8 | 0,92 | 0,64 |
+
+Före kom 6 av 100 upp, efter 15, och den djupaste nivån i snitt gick från
+6,0 till 6,6. Nivå 5 blev inte lättare: där börjar benväktaren lottas
+oftare även utanför kryptorna, och den dödade 44 av de 85 som dog. De
+flesta dör på väg ner, före halva natten, och de som hinner vända kommer
+oftast upp.
+
+Provspelaren är enkel. Den slåss med allt som jagar den och flyr först
+med ett liv kvar, fast benväktaren och fjällvakten är långsammare än
+vandraren och går att springa ifrån. Siffrorna säger hur nivåerna står
+sig mot varandra, och att ändringen hjälpte, men inte hur svårt det är
+för en människa. Det är nästa sak att pröva, med `-niva 5`.
+
+**Om det fortfarande är för svårt** är benväktaren nästa sak att ändra:
+`vikter` i `data/varelser.json`, och faktorn 3 för den i kryptorna i
+`data/djupet.json`.

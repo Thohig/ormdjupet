@@ -13,14 +13,16 @@ Trappan ner som syns dåligt under figuren och trapporna som är svåra att
 hitta är rättade 2026-12-03 ([trapporna.md](trapporna.md)): en trappa i
 varje kvarter, det kalla draget och en ring runt hålet.
 
-Punkt 1–3 och fynd 4 och 6 i [provspelet-5.md](provspelet-5.md) har en
-plan i [djupet-och-tyngden.md](djupet-och-tyngden.md), som byggs steg för
-steg.
+Punkt 1–3 och fynd 4 och 6 i [provspelet-5.md](provspelet-5.md) är
+byggda i [djupet-och-tyngden.md](djupet-och-tyngden.md): tyngden, de
+bästa vandringarna, `-niva` och provspelaren, och färre varelser med
+vilan vid trappan.
 
-1. **Ingen har spelat flera nivåer ner.** Provspelaren kom till nivå 2
-   med vandraren ([en-vandrare.md](en-vandrare.md)), men inte längre på
-   en natt på 12 minuter. Hur nivå 3–8 känns, och om varelserna där är
-   för svåra eller för lätta, vet bara den som spelar.
+1. **Ingen har spelat flera nivåer ner.** Provspelaren mäter nu
+   nivåerna (steg 4 i [djupet-och-tyngden.md](djupet-och-tyngden.md)),
+   men hur nivå 3–8 känns, och om varelserna där är för svåra eller för
+   lätta, vet bara den som spelar. Pröva med
+   `go run . -niva 5 -natt 30 -oppna`.
 2. **Provspelaren utforskar dåligt.** Rättat i steg 3 i
    [djupet-och-tyngden.md](djupet-och-tyngden.md): provspelaren är
    incheckad som `-provspel` och går efter vägen.

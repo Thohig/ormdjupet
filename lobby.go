@@ -551,7 +551,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		} else if forut == 1 && v.Fackla > 1 {
 			l.kortUr(v, "fackla_ny", l.radFacklor(v))
 		}
-		v.vila(takt, l.data)
+		v.vila(takt, l.data, l.vand.djup.iIngangsrum(v.X, v.Y))
 		l.oppna(p.Nr, v, takt)
 		if l.vand.plocka(v, l.data) {
 			l.kortUr(v, "fackla_hittad", l.radFacklor(v))

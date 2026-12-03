@@ -255,7 +255,7 @@
         "namn": "läkedryck",
         "kort": "En liten flaska med något rött och bittert.",
         "tyngd": 0.5,
-        "vikter": [{ "fran": 0, "vikt": 3 }],
+        "vikter": [{ "fran": 0, "vikt": 3 }, { "fran": 6, "vikt": 6 }],
         "dryck": {"liv": 1, "text": "Ett liv tillbaka."}
       },
       {

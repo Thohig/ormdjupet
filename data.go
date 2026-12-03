@@ -75,6 +75,7 @@ type Striddata struct {
 	} `json:"traff"`
 	MorkerKraft int     `json:"morker_kraft"`
 	VilaSek     float64 `json:"vila_sekunder"`
+	VilaIngang  float64 `json:"vila_ingang"`
 	FallSek     float64 `json:"fall_sekunder"`
 }
 
@@ -286,6 +287,9 @@ func (d *Data) kontrollera() error {
 	}
 	if d.Strid.VilaSek < 1 || d.Strid.FallSek < 0 || d.Strid.MorkerKraft < 0 {
 		k.Fel("strid.json", "vila_sekunder minst 1, fall_sekunder och morker_kraft 0 eller mer")
+	}
+	if d.Strid.VilaIngang < 1 || d.Strid.VilaIngang > 20 {
+		k.Fel("strid.json", "vila_ingang ska vara 1–20 (%g)", d.Strid.VilaIngang)
 	}
 	for _, c := range d.Klasser {
 		if d.Strid.Liv+c.Liv < 1 {

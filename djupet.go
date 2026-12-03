@@ -288,6 +288,15 @@ func (dj *Djup) arIngang(cx, cy int) bool {
 	return dj.arHuvudingang(cx, cy) || dj.arAnkomst(cx, cy) || dj.arNer(cx, cy)
 }
 
+// iIngangsrum är sant när rutan (x, y) ligger i ett ingångsrum, där inga
+// varelser finns.
+func (dj *Djup) iIngangsrum(x, y int) bool {
+	cx, cy := golvdiv(x, dj.n), golvdiv(y, dj.n)
+	m := dj.mitten(cx, cy)
+	h := dj.d.Ingangsrum / 2
+	return abs(x-m[0]) <= h && abs(y-m[1]) <= h && dj.arIngang(cx, cy)
+}
+
 // Avstand är hur många chunks det är till närmaste ingång, räknat på
 // nivån, och för varje nivå längre ner nivaer.avstand chunks till
 // (nivaer.go).

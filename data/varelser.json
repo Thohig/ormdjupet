@@ -3,8 +3,8 @@
   "varelser": {
     "per_chunk": {
       "bas": 0.3,
-      "per_chunk_bort": 0.15,
-      "hogst": 4
+      "per_chunk_bort": 0.1,
+      "hogst": 3
     },
     "koppel": 14,
     "typer": [

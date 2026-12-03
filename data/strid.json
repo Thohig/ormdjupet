@@ -1,10 +1,11 @@
 {
-  "_om": "Striden (strid.go, docs/varelserna.md). liv är hur många liv en vandrare börjar med; klassens liv läggs till. Träffchansen i procent är bas + per_steg × (kraft − motståndarens försvar), inom min och max. En vandrares träff tar ett liv; en varelses tar dess skada. När facklan har slocknat får varelserna morker_kraft extra. Den som inte har stridit på vila_sekunder får tillbaka ett liv, och sedan ett till för varje vila_sekunder. En varelse som dör syns fallen så länge som fall_sekunder. Att läka den andra (H, nara.go) tar laka_sekunder, och den som läker ger ett av sina liv.",
+  "_om": "Striden (strid.go, docs/varelserna.md). liv är hur många liv en vandrare börjar med; klassens liv läggs till. Träffchansen i procent är bas + per_steg × (kraft − motståndarens försvar), inom min och max. En vandrares träff tar ett liv; en varelses tar dess skada. När facklan har slocknat får varelserna morker_kraft extra. Den som inte har stridit på vila_sekunder får tillbaka ett liv, och sedan ett till för varje vila_sekunder. I ett ingångsrum, vid en trappa, går vilan vila_ingang gånger fortare (docs/djupet-och-tyngden.md). En varelse som dör syns fallen så länge som fall_sekunder. Att läka den andra (H, nara.go) tar laka_sekunder, och den som läker ger ett av sina liv.",
   "strid": {
     "liv": 4,
     "traff": { "bas": 50, "per_steg": 10, "min": 10, "max": 90 },
     "morker_kraft": 1,
     "vila_sekunder": 20,
+    "vila_ingang": 3,
     "fall_sekunder": 2.5
   }
 }

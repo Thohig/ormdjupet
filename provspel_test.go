@@ -9,7 +9,7 @@ import (
 // kommer ner minst en nivå (docs/djupet-och-tyngden.md, steg 3).
 func TestProvspelaren(t *testing.T) {
 	d := provdata(t, "sv")
-	r := provspelaNatt(d, 3, 1, 4)
+	r := provspelaNatt(d, 3, 1, 10)
 	if r.hur == "" || r.djupast < 2 || r.paNiva[1] == 0 {
 		t.Fatalf("provspelaren kom till nivå %d och %s (%+v)", r.djupast, r.hur, r)
 	}

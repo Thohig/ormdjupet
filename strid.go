@@ -192,9 +192,13 @@ func (l *lobby) vandrarenDor(k *grund.Kvall, nr int, v *vandrare, orsak string) 
 }
 
 // vila ger tillbaka ett liv till den som inte har stridit på en stund,
-// med klassens och föremålens vila.
-func (v *vandrare) vila(takt int, d *Data) {
+// med klassens och föremålens vila. I ett ingångsrum, vid en trappa, går
+// det vila_ingang gånger fortare (docs/djupet-och-tyngden.md, steg 4).
+func (v *vandrare) vila(takt int, d *Data, vidTrappan bool) {
 	sek := d.Strid.VilaSek * d.varde(v, "vila", 1)
+	if vidTrappan {
+		sek /= d.Strid.VilaIngang
+	}
 	if v.Liv < v.MaxLiv && takt-v.Strid >= d.takter(sek) {
 		v.Liv++
 		v.Strid = takt

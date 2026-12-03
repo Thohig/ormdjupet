@@ -227,7 +227,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   `koppel` rutor hemifrån. Aldrig i ett ingångsrum.
 - **striden** (`strid.go`, `data/strid.json`): man **anfaller** genom att
   gå mot en varelse, med ett klick på den eller G (`a:ID`); med
-  trollstaven på avstånd. **Liven** är hjärtan; **vilan** ger tillbaka ett i taget, och
+  trollstaven på avstånd. **Liven** är hjärtan; **vilan** ger tillbaka ett i taget, fortare i
+  ett ingångsrum, och
   **mörkret** ger varelserna övertag. Den som **dör** lämnar en **hög**
   med guldet och facklorna.
 - **kistorna** och **guldet** (`skatter.go`, `data/skatter.json`): F
@@ -441,5 +442,5 @@ kvar som historia.
 - [docs/djupet-och-tyngden.md](docs/djupet-och-tyngden.md): varelserna och
   vilan längre ner, de bästa vandringarna, tyngden av det man har på sig,
   och `-niva` och provspelaren för att pröva djupt. Steg 1, tyngden, och
-  steg 2, de bästa vandringarna, och steg 3, `-niva` och provspelaren, är
-  byggda.
+  steg 2, de bästa vandringarna, steg 3, `-niva` och provspelaren, och
+  steg 4, varelserna och vilan, är byggda.
