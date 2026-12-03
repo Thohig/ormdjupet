@@ -92,6 +92,8 @@ från nivå 1. Samma frö ger ett annat djup efter steg 1 och 2.
 1. **Vad var svårt med nivå 2?** Att hitta trappan, att komma fram till
    den (ras, galler, varelser), eller något annat? Förslaget ovan gäller
    att hitta den och komma fram.
+   **Svar** (användaren 2026-12-03): att hitta trappan. Det är vad
+   fynd 1 A och B gäller.
 2. **Vagnarna:** en i varje kvarter (A), eller bara oftare (B)?
 3. **Kistorna:** är listan rätt, och ska fällan i locket vara med?
 4. **Guldet:** ska det man får av kistorna vara ungefär som i dag, eller
