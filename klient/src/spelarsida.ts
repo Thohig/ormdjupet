@@ -989,6 +989,26 @@ function rita() {
   else if (iVandring) ritaVandringen(vy, spel);
 }
 
+// placeraKorten flyttar kortens rad uppåt när ett öppet fönster står
+// under den nere till höger, så att korten aldrig hamnar bakom det
+// (docs/punkterna.md, T3).
+let kortensBotten = "";
+function placeraKorten() {
+  const rad = $("spelkort");
+  const vanster = window.innerWidth - 14 - rad.offsetWidth;
+  let botten = 0;
+  for (const f of document.querySelectorAll<HTMLElement>(".fonster")) {
+    if (f.hidden || f.offsetParent === null) continue;
+    const r = f.getBoundingClientRect();
+    if (r.right > vanster && r.bottom > window.innerHeight - 184 - 40) botten = Math.max(botten, window.innerHeight - r.top + 10);
+  }
+  const ny = botten > 184 ? botten + "px" : "";
+  if (ny !== kortensBotten) {
+    kortensBotten = ny;
+    rad.style.bottom = ny;
+  }
+}
+
 let samtalOppet = false;
 function ritaVandringen(v: Vy, s: Spelvy) {
   const vandrare = s.vandrare ?? [];
@@ -1039,6 +1059,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   musiken.uppdatera(jag && nere ? {
     nere, niva: s.niva ?? 1, x: jag.x, y: jag.y, varelser: s.varelser ?? [], framlingar: s.framlingar ?? [],
   } : null);
+  placeraKorten();
   namnge($("oppnaSacken"), t("ryggsacken_knapp"));
   namnge($("oppnaDockan"), t("dockan_knapp"));
   namnge($("oppnaPergamentet"), t("pergamentet_knapp"));
