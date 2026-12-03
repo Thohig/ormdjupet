@@ -61,6 +61,9 @@ type Variantdata struct {
 	Vikt    float64         `json:"vikt"`
 	Uppgang float64         `json:"uppgang,omitempty"`
 	Andrar  json.RawMessage `json:"andrar"`
+	// Frater är hur många gånger fortare facklan brinner i grunt vatten i
+	// varianten, 0 för som vanligt (magen i det levande, docs/punkterna.md).
+	Frater float64 `json:"frater,omitempty"`
 }
 
 // Temavikt är hur ofta ett tema lottas från Fran chunks från ingången.
@@ -639,3 +642,28 @@ func (l *lobby) loggaTeman() {
 // temaNamn är temats namn i spelarsidan.json (tema_<id>), som
 // kontrolleraMiljoerna ser till att det finns.
 func (d *Data) temaNamn(id string) string { return d.Spelarsidan["tema_"+id] }
+
+// frater låter facklan brinna fortare för den som står i grunt vatten i
+// en variant med frater, som magen i det levande.
+func (l *lobby) frater(v *vandrare) {
+	dj := l.vand.djup
+	if v.Fackla <= 0 || !dj.IVatten(v.X, v.Y) {
+		return
+	}
+	c := dj.Chunk(golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n))
+	if c.Variant == "" {
+		return
+	}
+	for _, t := range l.data.Djupet.Teman {
+		for _, vd := range t.Varianter {
+			if vd.ID == c.Variant && vd.Frater > 1 {
+				v.Brann += vd.Frater - 1
+				for v.Brann >= 1 && v.Fackla > 1 {
+					v.Fackla--
+					v.Brann--
+				}
+				return
+			}
+		}
+	}
+}

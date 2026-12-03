@@ -45,6 +45,14 @@ type Handelsetyp struct {
 	// IgenSek är hur länge det går innan händelsen kan ske igen vid samma
 	// punkt, 0 för aldrig (docs/djupet-lever.md, A4).
 	IgenSek float64 `json:"igen_sekunder,omitempty"`
+	// Varianter är temats varianter den bara sker i, tomt för alla
+	// (docs/punkterna.md, I2).
+	Varianter []string `json:"varianter,omitempty"`
+}
+
+// passar är sant när händelsen kan ske i temat och varianten.
+func (t *Handelsetyp) passar(tema, variant string) bool {
+	return slices.Contains(t.Teman, tema) && (len(t.Varianter) == 0 || slices.Contains(t.Varianter, variant))
 }
 
 // handelsesorter är sorterna koden kan.
@@ -89,7 +97,7 @@ type ChunkHandelse struct {
 
 // lottaHandelse lägger kanske en händelsepunkt i chunken, med en egen
 // slump. En port behöver en gömd port i chunken.
-func (dj *Djup) lottaHandelse(b *bygget, tema string) []ChunkHandelse {
+func (dj *Djup) lottaHandelse(b *bygget, tema, variant string) []ChunkHandelse {
 	d := dj.handelser
 	if d == nil || dj.arIngang(b.cx, b.cy) {
 		return nil
@@ -113,13 +121,13 @@ func (dj *Djup) lottaHandelse(b *bygget, tema string) []ChunkHandelse {
 	// gömda portarna är få; annars någon av de andra.
 	vikter := map[string]float64{}
 	for _, t := range d.Typer {
-		if slices.Contains(t.Teman, tema) && t.Sort == "port" && len(porter) > 0 {
+		if t.passar(tema, variant) && t.Sort == "port" && len(porter) > 0 {
 			vikter[t.ID] = t.Vikt
 		}
 	}
 	if len(vikter) == 0 {
 		for _, t := range d.Typer {
-			if slices.Contains(t.Teman, tema) && t.Sort != "port" {
+			if t.passar(tema, variant) && t.Sort != "port" {
 				vikter[t.ID] = t.Vikt
 			}
 		}

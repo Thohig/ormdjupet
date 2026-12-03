@@ -53,6 +53,12 @@ type Varelsetyp struct {
 	// Fiender är varelserna den slåss med när de ser varandra
 	// (slagsmal.go).
 	Fiender []string `json:"fiender,omitempty"`
+	// BaraTeman är sant för en varelse som bara finns i de teman som
+	// nämner den under varelser, som iglen i det levande.
+	BaraTeman bool `json:"bara_teman,omitempty"`
+	// Fackla är hur många sekunder av facklan ett slag tar i stället för
+	// liv, när facklan brinner (iglen).
+	Fackla float64 `json:"fackla,omitempty"`
 }
 
 // Syssla är det en varelse gör medan den inte jagar (lever.go): Hor är
@@ -174,6 +180,9 @@ func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
 				k.Fel(fil, "%s: fienden %q finns inte, är den själv eller det som sover", t.ID, f)
 			}
 		}
+		if t.Fackla < 0 || t.Fackla > 600 {
+			k.Fel(fil, "%s: fackla ska vara 0–600 sekunder", t.ID)
+		}
 		if t.HorsRutor < 0 || t.HorsRutor > 100 {
 			k.Fel(fil, "%s: hors_rutor ska vara 0–100", t.ID)
 		}
@@ -244,6 +253,8 @@ func lottaTyp(typer []Varelsetyp, a int, r *rand.Rand, faktor map[string]float64
 		}
 		if f, ok := faktor[t.ID]; ok {
 			v *= f
+		} else if t.BaraTeman {
+			v = 0
 		}
 		return v
 	}

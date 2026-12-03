@@ -646,7 +646,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 		}
 	}
 	c.Uppgang = uppgang
-	c.Handelser = dj.lottaHandelse(b, t.ID)
+	c.Handelser = dj.lottaHandelse(b, t.ID, t.variant)
 	// Rälsen går runt dekoren, de lösa facklorna, fällorna och
 	// händelsepunkterna (banan.go).
 	upptagen := map[[2]int]bool{}

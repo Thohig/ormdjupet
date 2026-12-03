@@ -24,7 +24,7 @@
       "varv": 5,
       "minsta_grotta": 12
     },
-    "_teman": "Temana (teman.go, docs/miljoerna.md): djupets karaktär i ett område. Djupet delas i trakter om trakt × trakt chunks; varje trakt lottar en mittpunkt och ett tema med vikterna för avståndet från närmaste ingång, och en chunk får temat från den närmaste mittpunkten. Ingångarna har alltid det första temat. chunks är hur ofta salar och grottor lottas inom temat, salar och grottor de siffror som skiljer sig från djupets ovan, former hur ofta varje rumsform lottas (rektangel, rund, kors, pelare, nischer, orter), dekor hur många saker per chunk och vilka, varelser en faktor på varelsetypernas vikter, och terrang det som ändrar hur man rör sig (terrang.go, docs/miljoerna-b.md): vatten är chansen för tjärnar i en chunk, hur många och hur stora i rutor, grunda vid kanten och djupa i mitten; sprickor chansen för en spricka med broar tvärs genom en grotta, och schakt chansen för schakt i en chunk, hur många och hur stora. varianter temats varianter (docs/rummen.md): varje chunk i ett tema med varianter lottar en med vikterna, och det varianten andrar läggs ovanpå temats (ett tal eller en lista byts, en vikt i en tabell läggs till eller byts), och uppgang är en faktor på chansen för en väg upp. Hur temana ser ut står i kartan.json, och namnen i spelarsidan.json (tema_<id> och variant_<id>).",
+    "_teman": "Temana (teman.go, docs/miljoerna.md): djupets karaktär i ett område. Djupet delas i trakter om trakt × trakt chunks; varje trakt lottar en mittpunkt och ett tema med vikterna för avståndet från närmaste ingång, och en chunk får temat från den närmaste mittpunkten. Ingångarna har alltid det första temat. chunks är hur ofta salar och grottor lottas inom temat, salar och grottor de siffror som skiljer sig från djupets ovan, former hur ofta varje rumsform lottas (rektangel, rund, kors, pelare, nischer, orter), dekor hur många saker per chunk och vilka, varelser en faktor på varelsetypernas vikter, och terrang det som ändrar hur man rör sig (terrang.go, docs/miljoerna-b.md): vatten är chansen för tjärnar i en chunk, hur många och hur stora i rutor, grunda vid kanten och djupa i mitten; sprickor chansen för en spricka med broar tvärs genom en grotta, och schakt chansen för schakt i en chunk, hur många och hur stora. varianter temats varianter (docs/rummen.md): varje chunk i ett tema med varianter lottar en med vikterna, och det varianten andrar läggs ovanpå temats (ett tal eller en lista byts, en vikt i en tabell läggs till eller byts), och uppgang är en faktor på chansen för en väg upp. frater är hur många gånger fortare facklan brinner i grunt vatten i varianten (magen, docs/punkterna.md). Hur temana ser ut står i kartan.json, och namnen i spelarsidan.json (tema_<id> och variant_<id>).",
     "trakt": 3,
     "teman": [
       {
@@ -89,8 +89,37 @@
         "grottor": { "vagg_fran_borjan": 0.44, "varv": 6, "minsta_grotta": 16 },
         "former": {},
         "dekor": { "antal": [10, 18], "typer": { "revben": 4, "kott": 4, "sena": 3, "varblasa": 2, "ben": 1 } },
-        "varelser": { "benvaktare": 0.5, "yngel": 2, "krypare": 1.5 },
-        "terrang": { "vatten": { "chans": 0.25, "tjarnar": [1, 2], "storlek": [10, 30] }, "sprickor": { "chans": 0.35 } }
+        "varelser": { "benvaktare": 0.5, "yngel": 2, "krypare": 1.5, "igel": 1.5 },
+        "terrang": { "vatten": { "chans": 0.25, "tjarnar": [1, 2], "storlek": [10, 30] }, "sprickor": { "chans": 0.35 } },
+        "varianter": [
+          {
+            "id": "magen",
+            "vikt": 1,
+            "frater": 4,
+            "andrar": {
+              "grottor": { "vagg_fran_borjan": 0.4, "varv": 6 },
+              "terrang": { "vatten": { "chans": 1, "tjarnar": [2, 3], "storlek": [30, 60] } },
+              "dekor": { "typer": { "varblasa": 6, "kott": 5 } },
+              "varelser": { "igel": 3 }
+            }
+          },
+          {
+            "id": "strupen",
+            "vikt": 1,
+            "andrar": {
+              "grottor": { "vagg_fran_borjan": 0.48, "varv": 5 },
+              "dekor": { "typer": { "revben": 7, "sena": 4 } }
+            }
+          },
+          {
+            "id": "adrorna",
+            "vikt": 0.8,
+            "andrar": {
+              "terrang": { "sprickor": { "chans": 1 } },
+              "dekor": { "antal": [12, 20], "typer": { "sena": 9, "varblasa": 3 } }
+            }
+          }
+        ]
       }
     ],
     "_dekortyper": "Dekoren, som bara syns (teman.go, klient/src/dekor.ts). En låg sak ligger på golvet intill en mur, en hög står mot en mur som vetter mot kameran. En hög som lyser har ett sken med den radien i rutor (docs/miljoerna-b.md): det lyser upp rutorna för sikten som en väggfackla, tar bort mörkret i striden, slocknar aldrig och går inte att ta.",

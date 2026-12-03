@@ -120,6 +120,18 @@ B.yngel = () => `${golv(84)}
 <path d="M80 30l8 -2M88 28l3 -3M88 28l3 2" stroke="${ROD}" stroke-width="1.1" stroke-linecap="round"/>
 <path d="M84 14q4 -2 6 2M86 8q6 -2 8 4" fill="none" stroke="${BRUN}" stroke-width="1.2" stroke-linecap="round"/>`;
 
+// Något mjukt och mörkrött, med en ring av tänder, som suger ur en fackla.
+B.igel = () => {
+  const led = [0, 1, 2, 3, 4].map((i: number) => [22 + i * 11, 70 - Math.sin(i / 1.4) * 10]);
+  return `${golv(80)}
+<path d="M74 34l6 -18" stroke="${BRUN}" stroke-width="4" stroke-linecap="round"/>
+<path d="M80 16q-6 -8 0 -12q2 6 5 5q-1 5 -5 7z" fill="#e8a83a" opacity="0.55"/>
+${led.map(([x, y]: number[], i: number) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(10 - i * 0.6)}" ry="${f(9 - i * 0.5)}" fill="#6e2a2c" stroke="#2a0e10" stroke-width="1.2"/>`).join("")}
+${led.map(([x, y]: number[]) => `<path d="M${f(x - 2)} ${f(y - 7)}q2 7 0 14" fill="none" stroke="#a84a4a" stroke-width="0.9" opacity="0.7"/>`).join("")}
+<circle cx="72" cy="42" r="7" fill="#2a0e10" stroke="#a84a4a" stroke-width="1.4"/>
+${[0, 1, 2, 3, 4, 5, 6, 7].map((i: number) => `<path d="M${f(72 + Math.cos(i * 0.785) * 6)} ${f(42 + Math.sin(i * 0.785) * 6)}L${f(72 + Math.cos(i * 0.785) * 3.5)} ${f(42 + Math.sin(i * 0.785) * 3.5)}" stroke="#e6dfcf" stroke-width="1.1"/>`).join("")}`;
+};
+
 // En gestalt i fjällrustning, med spjut.
 B.fjallvakt = () => `${vagg()}
 <path d="M72 8V92" stroke="${BRUN}" stroke-width="2.4"/><path d="M72 4l-4 10h8z" fill="${JARN}"/>

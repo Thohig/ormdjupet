@@ -27,6 +27,25 @@
         "dekor": { "o": "kott", "R": "revben", "V": "varblasa" }
       },
       {
+        "id": "adern",
+        "namn": "den slagna ådern",
+        "teman": ["levande"],
+        "fran": 8,
+        "vikt": 1,
+        "ritning": [
+          "####S#+#S####",
+          "#V....~....V#",
+          "#....~~~....#",
+          "S...~~w~~...S",
+          "+..~~~k~~~..+",
+          "S...~~w~~...S",
+          "#....~~~....#",
+          "#V....~....V#",
+          "####S#+#S####"
+        ],
+        "dekor": { "S": "sena", "V": "varblasa" }
+      },
+      {
         "id": "brunnen",
         "namn": "den sjunkna brunnen",
         "teman": ["salarna", "kryptorna"],

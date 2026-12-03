@@ -150,6 +150,15 @@ func (l *lobby) varelsenSlar(k *grund.Kvall, e *varelse, t *Varelsetyp) {
 		v.later("parerad", e.X-v.X, e.Y-v.Y)
 		return
 	}
+	// Iglen suger ur facklan i stället för livet.
+	if t.Fackla > 0 && v.Fackla > 0 {
+		tar := min(v.Fackla, d.takter(t.Fackla))
+		v.Fackla -= tar
+		v.Traffad = takt
+		v.later("traffad", e.X-v.X, e.Y-v.Y)
+		l.kortVarelse(v, e, "striden", false, "", kortrad{d.Text("rad_igel", "n", strconv.Itoa(tar/d.Takt.TakterISekunden)), "varn"})
+		return
+	}
 	v.Liv -= t.Skada
 	v.Traffad = takt
 	v.later("traffad", e.X-v.X, e.Y-v.Y)

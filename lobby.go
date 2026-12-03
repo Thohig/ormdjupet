@@ -639,6 +639,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		l.samtalensTakt(p.Nr, v)
 		forut := v.Fackla
 		v.branna(l.data)
+		l.frater(v)
 		if forut > 0 && v.Fackla == 0 {
 			l.kortUr(v, "slocknad")
 		} else if forut == 1 && v.Fackla > 1 {

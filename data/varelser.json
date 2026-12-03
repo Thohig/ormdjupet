@@ -1,5 +1,5 @@
 {
-  "_om": "Varelserna (varelser.go, docs/varelserna.md). Generatorn lägger ut dem per chunk, fler och farligare längre från ingångarna: per_chunk säger hur många i snitt, och varje typs vikter hur ofta den lottas från så många chunks bort. En varelse ser en vandrare inom syn rutor med fri sikt (högst 2 när vandrarens fackla har slocknat), och jagar då med chansen jagar; annars vandrar den ibland (vandrar är chansen var femte sekund). steg_sekunder och slag_sekunder är hur lång tid ett steg och ett slag tar. guld tappar den när den dör, och tappar är chansen att den också tappar ett föremål (foremal.json). dyker_upp och dor är raderna i loggen. koppel är hur långt från där den vaknade en varelse jagar, i rutor, innan den går tillbaka. hor är hur många rutor bort en varelse som inte jagar hör ett steg genom väggarna, gånger vandrarens ljud (1, och faktorerna i det hen har på sig och har druckit), och går dit (docs/botten.md). Djupet lever (lever.go, docs/djupet-lever.md): hors är hur många rutor bort vandraren hör en varelse som rör sig genom väggarna, och hors_stilla hur långt när hen har stått still i stilla_sekunder. late_sekunder är hur ofta samma varelse hörs, och hors_rad_sekunder hur ofta det blir en rad i journalen; varje typ har sitt late (ljudet) och sina hors-rader, med {hall}. sysslor är det en varelse kan göra medan den inte jagar: hor är en faktor på hur långt den hör, syn hur mycket längre den ser (den som sover ser inget), hors en faktor på hur långt den hörs, och rad raden när man ser den, med {kort}. Varje typ har sina sysslor med vikter; vandrar är som förut. Den som släcker går till en fackla inom slacker_radie rutor från där den vaknade och släcker den. Typen med hjartat sover vid kistan i hjärtat tills djupet vaknar, hörs inom hors_rutor och kommer upp efter vandraren till en annan nivå efter foljer_sekunder. fruktar är det varelsen inte går över (salt), flyr från (spegel) eller skadas av (vigt) (bruket.go, docs/fler-foremal-2.md). fiender är varelserna den slåss med (slagsmal.go, docs/punkterna.md): två fiender som är vakna, inte jagar och ser varandra inom slagsmal.syn rutor slåss, och vandraren hör det inom slagsmal.hors rutor.",
+  "_om": "Varelserna (varelser.go, docs/varelserna.md). Generatorn lägger ut dem per chunk, fler och farligare längre från ingångarna: per_chunk säger hur många i snitt, och varje typs vikter hur ofta den lottas från så många chunks bort. En varelse ser en vandrare inom syn rutor med fri sikt (högst 2 när vandrarens fackla har slocknat), och jagar då med chansen jagar; annars vandrar den ibland (vandrar är chansen var femte sekund). steg_sekunder och slag_sekunder är hur lång tid ett steg och ett slag tar. guld tappar den när den dör, och tappar är chansen att den också tappar ett föremål (foremal.json). dyker_upp och dor är raderna i loggen. koppel är hur långt från där den vaknade en varelse jagar, i rutor, innan den går tillbaka. hor är hur många rutor bort en varelse som inte jagar hör ett steg genom väggarna, gånger vandrarens ljud (1, och faktorerna i det hen har på sig och har druckit), och går dit (docs/botten.md). Djupet lever (lever.go, docs/djupet-lever.md): hors är hur många rutor bort vandraren hör en varelse som rör sig genom väggarna, och hors_stilla hur långt när hen har stått still i stilla_sekunder. late_sekunder är hur ofta samma varelse hörs, och hors_rad_sekunder hur ofta det blir en rad i journalen; varje typ har sitt late (ljudet) och sina hors-rader, med {hall}. sysslor är det en varelse kan göra medan den inte jagar: hor är en faktor på hur långt den hör, syn hur mycket längre den ser (den som sover ser inget), hors en faktor på hur långt den hörs, och rad raden när man ser den, med {kort}. Varje typ har sina sysslor med vikter; vandrar är som förut. Den som släcker går till en fackla inom slacker_radie rutor från där den vaknade och släcker den. Typen med hjartat sover vid kistan i hjärtat tills djupet vaknar, hörs inom hors_rutor och kommer upp efter vandraren till en annan nivå efter foljer_sekunder. fruktar är det varelsen inte går över (salt), flyr från (spegel) eller skadas av (vigt) (bruket.go, docs/fler-foremal-2.md). bara_teman är sant för en varelse som bara finns i de teman och varianter som nämner den under varelser, och fackla hur många sekunder av facklan ett slag tar i stället för liv när facklan brinner (iglen, docs/punkterna.md). fiender är varelserna den slåss med (slagsmal.go, docs/punkterna.md): två fiender som är vakna, inte jagar och ser varandra inom slagsmal.syn rutor slåss, och vandraren hör det inom slagsmal.hors rutor.",
   "varelser": {
     "per_chunk": {
       "bas": 0.3,
@@ -187,7 +187,7 @@
       },
       {
         "id": "gallgast",
-        "fiender": ["krypare", "yngel", "fjallvakt"],
+        "fiender": ["krypare", "yngel", "fjallvakt", "igel"],
         "namn": "Gallgasten",
         "kort": "en grönaktig skepnad",
         "liv": 2,
@@ -280,6 +280,39 @@
           "vaktar": 3,
           "sover": 2
         }
+      },
+      {
+        "id": "igel",
+        "fiender": ["gallgast"],
+        "namn": "Iglen",
+        "kort": "något mjukt och mörkrött som suger",
+        "liv": 3,
+        "skada": 1,
+        "kraft": 2,
+        "forsvar": 0,
+        "guld": 12,
+        "tappar": 0.05,
+        "steg_sekunder": 0.9,
+        "slag_sekunder": 1.6,
+        "syn": 5,
+        "jagar": 0.5,
+        "vandrar": 0.25,
+        "bara_teman": true,
+        "fackla": 25,
+        "vikter": [{"fran": 1, "vikt": 2}],
+        "dyker_upp": [
+          "Något mjukt och mörkrött lossnar från väggen med ett smackande ljud. Det har ingen mun, bara en ring av tänder, och den vänder sig mot facklan.",
+          "En del av golvet sväller och kryper. Det är en igel, stor som ett barn, och den drar sig mot ljuset."
+        ],
+        "dor": [
+          "Iglen töms med en suck och blir platt mot golvet. Det den svalt glimmar i den, och några mynt."
+        ],
+        "late": "gnag",
+        "hors": [
+          "Något suger och smackar, {hall}.",
+          "Något mjukt släpar sig över sten, {hall}."
+        ],
+        "sysslor": {"vandrar": 2, "sover": 2, "ater": 1}
       },
       {
         "id": "sovaren",

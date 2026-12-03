@@ -521,8 +521,44 @@ export function varelse(typ: string, farg?: string): Figur | null {
       return benvaktare(farg);
     case "sovaren":
       return sovaren(farg);
+    case "igel":
+      return igel(farg);
   }
   return null;
+}
+
+// Iglen: mjuk och mörkröd, i leder, med en ring av tänder fram.
+function igel(farg?: string): Figur {
+  const g = new THREE.Group();
+  const kott = lam(farg || 0x6e2a2c);
+  const leder: THREE.Mesh[] = [];
+  for (let i = 0; i < 5; i++) {
+    const r = 0.24 - i * 0.025;
+    const l = del(geo("igelled" + i, () => new THREE.SphereGeometry(r, 9, 6)), kott, 0, r * 0.75, 0.42 - i * 0.2);
+    l.scale.set(1, 0.7, 1.1);
+    g.add(l);
+    leder.push(l);
+  }
+  const mun = del(geo("igelmun", () => new THREE.TorusGeometry(0.12, 0.035, 5, 10)), lam(0xe6dfcf), 0, 0.2, 0.6);
+  g.add(mun);
+  return {
+    grupp: g,
+    // Den drar ihop sig och sträcker ut sig när den kryper.
+    steg(t, gar) {
+      const fart = gar ? 160 : 420;
+      leder.forEach((l, i) => {
+        l.position.z = 0.42 - i * 0.2 * (1 + Math.sin(t / fart - i * 0.9) * 0.12);
+        l.scale.y = 0.7 + Math.sin(t / fart - i * 0.9) * 0.08;
+      });
+      mun.position.z = leder[0].position.z + 0.18;
+    },
+    // Den töms och blir platt mot golvet.
+    dor(f) {
+      const e = ut(f);
+      leder.forEach((l) => (l.scale.y = 0.7 - 0.55 * e));
+      mun.position.y = 0.2 - 0.14 * e;
+    },
+  };
 }
 
 // Blekkryparen: något blekt och mångbent, utan ögon.
