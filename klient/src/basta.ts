@@ -1,6 +1,8 @@
 // De bästa vandringarna (docs/ensam.md, steg 5): när en vandring är slut
 // sparas hur djupt den gick och guldet som bars upp i webbläsaren, och
-// lobbyn visar de fem bästa: djupast först, och sedan mest guld.
+// lobbyn visar de fem bästa. De som kom upp står först, djupast och sedan
+// mest guld, och sedan de som dog eller blev kvar, djupast först
+// (docs/djupet-och-tyngden.md, steg 2).
 import { el } from "./grund/vy";
 
 const NYCKEL = "djupet-basta";
@@ -8,10 +10,18 @@ const ANTAL = 5;
 
 export type Vandring = { id: string; niva: number; guld: number; hur: "uppe" | "dod" | "kvar"; tid: number };
 
+// battre ordnar två vandringar: den bästa först.
+function battre(a: Vandring, b: Vandring): number {
+  const uppe = (v: Vandring) => (v.hur === "uppe" ? 1 : 0);
+  return uppe(b) - uppe(a) || b.niva - a.niva || b.guld - a.guld || a.tid - b.tid;
+}
+
+// lasBasta läser listan och sorterar den, så att en lista som sparades i
+// en äldre ordning visas i den nya.
 export function lasBasta(): Vandring[] {
   try {
     const v = JSON.parse(localStorage.getItem(NYCKEL) || "[]");
-    return Array.isArray(v) ? v : [];
+    return Array.isArray(v) ? v.sort(battre) : [];
   } catch {
     return [];
   }
@@ -22,7 +32,7 @@ export function sparaVandring(v: Vandring) {
   const alla = lasBasta();
   if (alla.some((a) => a.id === v.id)) return;
   alla.push(v);
-  alla.sort((a, b) => b.niva - a.niva || b.guld - a.guld || a.tid - b.tid);
+  alla.sort(battre);
   try {
     localStorage.setItem(NYCKEL, JSON.stringify(alla.slice(0, ANTAL)));
   } catch {

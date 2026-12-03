@@ -119,8 +119,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   några rader i mörkret första gången spelarsidan öppnas, och **Berätta
   igen** i lobbyn visar det på nytt.
 - **lobbyn**: det som syns innan en vandring börjar: **Gå ner**
-  och **de bästa vandringarna** (`klient/src/basta.ts`), de fem djupaste
-  som är sparade i webbläsaren. Bakom står **trappans topp**
+  och **de bästa vandringarna** (`klient/src/basta.ts`), de fem bästa
+  som är sparade i webbläsaren, de som kom upp först. Bakom står **trappans topp**
   (`klient/src/lobbyscen.ts`, `docs/lobbyn.md`): vandraren i 3D, i kappa
   och luva med en sköld på ryggen och en fackla, som går ner för trappan.
 - **platsen** och **platsnyckeln**: kvällens enda plats, och nyckeln som
@@ -437,5 +437,5 @@ kvar som historia.
   är rättade; fynd 4 och 6 står i djupet-och-tyngden.md.
 - [docs/djupet-och-tyngden.md](docs/djupet-och-tyngden.md): varelserna och
   vilan längre ner, de bästa vandringarna, tyngden av det man har på sig,
-  och `-niva` och provspelaren för att pröva djupt. Steg 1, tyngden, är
-  byggt.
+  och `-niva` och provspelaren för att pröva djupt. Steg 1, tyngden, och
+  steg 2, de bästa vandringarna, är byggda.

@@ -109,3 +109,8 @@ ett ställe (`tyngd` i `foremal.go`), så säcken, journalen och stegen
 följer med. `TestTyngdenGorStegenLangsammare` provar att utrustningen
 ovan väger 8 på sig och 16 i säcken, och att den inte gör stegen
 långsammare.
+
+**Steg 2** är byggt 2026-12-03. `battre` i `basta.ts` ordnar listan:
+uppe först, sedan nivån, guldet och tiden. `lasBasta` sorterar också det
+som redan är sparat. En vandring som tidigare föll ur de fem för att en
+död stod före kommer inte tillbaka, eftersom bara fem sparas.
