@@ -8,6 +8,8 @@
 // - sidan kommer till skalet, som visar spelarsidan direkt,
 // - introt i mörkret första gången, som ett tryck går vidare från,
 // - lobbyn: Gå ner, utan klass att välja (docs/en-vandrare.md),
+// - trappans topp bakom lobbyn: lagren efter försmaken och en glimt
+//   (docs/introscenen.md),
 // - att kartan ritas i 3D och fyller fönstret, och att knapparna syns
 //   (docs/granssnittet.md),
 // - att gå med piltangenten och med ett klick på golvet,
@@ -328,6 +330,21 @@ if (await spel(() => document.querySelectorAll(".klasskort").length > 0)) fynna(
 await vantaPa("Gå ner", sida, () => !document.getElementById("gaNer").disabled && !document.getElementById("gaNer").hidden);
 await granska(dator, sida(), "lobbyn");
 await bild("lobbyn");
+// Trappans topp (docs/introscenen.md): en vandrare, lagren efter försmaken
+// från spelet, och en glimt nere i trappan.
+const trappan = await spel(() => ({ scen: window.djupet.lobbyscen(), forsmak: window.djupet.spel()?.forsmak }));
+if (!trappan.scen) fynna("spelaren", "trappans topp syns inte bakom lobbyn");
+else {
+  if (!trappan.scen.vandraren) fynna("spelaren", "vandraren i trappans topp har inget namn");
+  if (!trappan.forsmak) fynna("spelaren", "lobbyn får ingen försmak av vandringen");
+  else if (trappan.scen.lager.join() !== trappan.forsmak.teman.join() || trappan.scen.fro !== trappan.forsmak.fro) fynna("spelaren", `trappans lager (${trappan.scen.lager}) följer inte försmaken (${trappan.forsmak.teman})`);
+  await spel(() => document.getElementById("lobbyscen").scenen.besokLager(2, "gallgast"));
+  await vanta(5200);
+  const glimt = await spel(() => window.djupet.lobbyscen().glimt);
+  if (!glimt?.pagar) fynna("spelaren", "glimten i trappans topp kommer inte");
+  await bild("trappan-glimt");
+  logga(`trappans topp: lagren ${trappan.scen.lager.join(", ")}, en bildruta på ${(await spel(() => window.djupet.lobbyscen().ms)).toFixed(0)} ms`);
+}
 await sida().click("#gaNer");
 if (!(await vantaPa("vandringen", sida, () => window.djupet.vy()?.fas === "omgang" && !document.getElementById("vandringen").hidden))) stang(1);
 await vantaPa("vandraren", sida, () => (window.djupet.spel()?.vandrare || []).length > 0);

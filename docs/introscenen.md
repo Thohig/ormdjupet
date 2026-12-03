@@ -164,3 +164,53 @@ Allt kan ändras utan att röra koden, och inget av det är hemligt.
    sig undan i mörkret.
 6. **Hur ofta:** en glimt var tjugonde sekund, eller sällan nog att man
    blir glad när man ser en? *Förslag:* 15–30 sekunder, lottat.
+
+## Hur det blev
+
+Användaren sa 2026-12-03 ”gör alla fyra steg. lös problem själv”, alltså
+med förslagen i Frågor: trappans topp, en egen färg för vandraren i datan,
+fröet först i scenen och sedan från spelet, alla lager med de djupaste
+bara som sken, ormarna aldrig som ormar, och en glimt var 15–30 sekund.
+Allt är byggt.
+
+- **En vandrare** (`f74c484`): en figur på avsatsen med facklan som alltid
+  brinner, och små rörelser medan hen väntar. Färgen står i
+  `data/lobbyn.json` och är samma som på kartan, så att vandraren ser
+  likadan ut i lobbyn och nere. Platserna och facklans tre lägen är borta.
+- **Lagren** (`9c8307b`): kameran står nu bakom vandraren och tittar ner
+  i trappan, i stället för nedanför och upp, för att man ska se djupet.
+  Trappan går ner genom ett lager för nivå 1, 2, 3, 5, 6 och 8, med
+  temats murar, golv, fem till åtta saker ur temats dekor och en
+  väggfackla eller skenet från det som lyser. Det som lyser syns genom
+  dimman, så de djupaste lagren syns bara som sken. Scenen har en egen
+  dimma, längre än kartans. Mellan 800 och 1100 punkter skjuts scenen
+  uppåt, som den skjuts åt vänster på en bred skärm, så att vandraren och
+  lagren står ovanför lobbyn.
+- **Glimtarna** (`43c8a3c`, `klient/src/lobbyglimtar.ts`): tolv sorter,
+  med varelserna och fällorna ur `modeller.ts`. Kameran sjunker till
+  lagret där det händer och stannar medan det pågår; i det översta lagret
+  syns det utan att kameran rör sig. Var tredje gång sjunker kameran utan
+  att något händer. Glimten hörs med ljuden genom väggarna
+  (`Ljuden.glimt`), svagare längre ner, och gallret, raset och dånet
+  skakar kameran. Ormynglet är bara något långt och mörkt som drar sig
+  undan, och ormgropen är inte med.
+- **Försmaken** (`986e1fb`, `forsmak.go`): i lobbyn räknar spelet
+  försmaken ur nästa vandrings frö (`Fro.Nasta`): temat som är vanligast
+  runt trappan på varje lagers nivå, och varelserna och fällorna i chunkarna
+  runt den. Den tar några millisekunder och räknas en gång per frö.
+  Scenen bygger lagren efter den och visar bara glimtar med varelser och
+  fällor som finns där. Go läser och kontrollerar nu `data/lobbyn.json`.
+- **Webbläsarprovet** ser att lagren följer försmaken, att en glimt kommer,
+  och tar bilden ”trappan-glimt”.
+- **Bildrutan.** Webbläsarprovet ritar utan grafikkort, 2880 × 1800
+  bildpunkter, och där tog en bildruta 100–117 ms mot 33 ms för den gamla
+  scenen. Det är bildpunkterna som kostar, inte trianglarna (5 400) eller
+  anropen: murarna och lagren fyller hela bilden. Scenen ritas därför i
+  högst 1,25 bildpunkter per punkt (67 ms i provet), och den har bara
+  fyra punktljus: tre som de lager som är närmast kameran lånar, och ett
+  som glimtarna lånar, så att inget nytt ljus bygger om shadrarna mitt i
+  en glimt. Varje lager slås ihop till ett nät per material. Med ett
+  grafikkort hinner den med varje skärmuppdatering.
+
+Mobilen provades bara så långt att scenen inte går sönder där, eftersom
+mobilversionen är nedlagd.

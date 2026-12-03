@@ -3,6 +3,9 @@
 Användaren bad om lobbyn i 3D 2026-11-30, efter stämningen
 ([stamningen.md](stamningen.md)), där den stod som en idé till senare,
 och sa ja till alla förslagen samma dag. Allt är byggt (Byggt, sist).
+Scenen med två vandrare ersattes 2026-12-03 av trappans topp för en
+vandrare, med lagren, glimtarna och försmaken
+([introscenen.md](introscenen.md)).
 
 I dag är lobbyn ett formulär: prickarna med namnen, klasskorten och Redo.
 Den här planen ställer de två vandrarna **överst i trappan** ner i djupet,

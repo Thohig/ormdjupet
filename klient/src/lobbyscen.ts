@@ -14,6 +14,7 @@
 // syns. Färgerna och ljuset står i data/kartan.json (lobbyn) och
 // data/lobbyn.json.
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import djupet from "../../data/djupet.json";
 import kartan from "../../data/kartan.json";
 import lobbyn from "../../data/lobbyn.json";
@@ -51,7 +52,12 @@ type Figur = {
 
 // Ett lager i trappan: temat, var avsatsen överst börjar (y och z), och
 // det som lyser där.
-type Lager = { tema: string; y: number; z: number; ljus: THREE.PointLight; laga?: THREE.Sprite; grupp: THREE.Group };
+// Ljuset har lagret inte självt: de närmaste lagren lånar scenens få ljus
+// (lagerljus), så att ljusen inte blir fler än shadern klarar fort.
+type Lager = { tema: string; y: number; z: number; ljusVid: THREE.Vector3; laga?: THREE.Sprite; grupp: THREE.Group };
+
+// LAGERLJUS är hur många lager som lyser samtidigt, de närmast kameran.
+const LAGERLJUS = 3;
 
 // Trappans mått, i rutor.
 const T = LB.trappan;
@@ -106,6 +112,32 @@ function murMonster(m: string): THREE.Texture {
   return m === "berg" ? stengolv() : murverk();
 }
 
+// slaIhop slår ihop näten i gruppen till ett per material, så att ett lager
+// ritas med några få anrop i stället för ett för varje låda och del.
+function slaIhop(g: THREE.Group) {
+  g.updateMatrixWorld(true);
+  const per = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  const naten: THREE.Mesh[] = [];
+  g.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || Array.isArray(o.material)) return;
+    const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld);
+    for (const namn of Object.keys(geo.attributes)) if (!["position", "normal", "uv"].includes(namn)) geo.deleteAttribute(namn);
+    if (!geo.getAttribute("uv")) return;
+    const lista = per.get(o.material) ?? [];
+    lista.push(geo);
+    per.set(o.material, lista);
+    naten.push(o);
+  });
+  const nya: THREE.Mesh[] = [];
+  for (const [m, lista] of per) {
+    const hel = mergeGeometries(lista);
+    if (!hel) return; // lämna lagret som det är
+    nya.push(new THREE.Mesh(hel, m));
+  }
+  for (const o of naten) o.removeFromParent();
+  g.add(...nya);
+}
+
 export class Lobbyscen {
   readonly yta: HTMLDivElement;
   private canvas = document.createElement("canvas");
@@ -114,6 +146,9 @@ export class Lobbyscen {
   private scene = new THREE.Scene();
   private kamera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
   private vandraren: Figur;
+  private lagerljus: THREE.PointLight[] = [];
+  // glimtljus är ljuset glimtarna lånar, som alltid finns i scenen.
+  private glimtljus = new THREE.PointLight(0xffffff, 0, 4, 1.4);
   private skylt = document.createElement("div");
   private damm: THREE.Points;
   private lager: Lager[] = [];
@@ -143,12 +178,18 @@ export class Lobbyscen {
     this.skyltar.className = "lobbyskyltar";
     yta.append(this.canvas, this.skyltar);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
-    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    // Scenen fyller hela fönstret med murar och lager bakom varandra, så
+    // den ritas i högst 1,25 bildpunkter per punkt: den är mörk och full
+    // av dimma, och det skarpa namnet står i HTML. Utan grafikkort tog en
+    // bildruta 100 ms med 2 och 67 ms med 1,25 (docs/introscenen.md).
+    this.renderer.setPixelRatio(Math.min(1.25, window.devicePixelRatio || 1));
     const mork = new THREE.Color(L.mork);
     this.scene.background = mork;
     this.scene.fog = new THREE.Fog(mork, LB.dimma[0], LB.dimma[1]);
     this.byggToppen();
     this.scene.add(this.trappan);
+    for (let i = 0; i < LAGERLJUS; i++) this.lagerljus.push(new THREE.PointLight(0xffa64a, 0, 7, 1.4));
+    this.scene.add(...this.lagerljus, this.glimtljus);
     this.damm = this.byggDamm();
     this.scene.add(this.damm);
     this.vandraren = this.byggVandraren();
@@ -277,7 +318,7 @@ export class Lobbyscen {
 
     // Ljuset: en väggfackla på vänster mur vid avsatsen, eller skenet från
     // det som lyser.
-    const ljus = new THREE.PointLight(ljusDef.farg, ljusDef.styrka, 7, 1.4);
+    const ljus = new THREE.Vector3();
     let laga: THREE.Sprite | undefined;
     if (ljusDef.fackla) {
       const fx = -MURX + 0.32, fy = y + 1.25, fz = z - AVSATS * 0.5;
@@ -292,12 +333,12 @@ export class Lobbyscen {
       laga.position.set(fx + 0.07, fy + 0.25, fz);
       laga.scale.setScalar(0.4);
       g.add(laga);
-      ljus.position.set(fx + 0.4, fy + 0.2, fz);
+      ljus.set(fx + 0.4, fy + 0.2, fz);
     } else {
-      ljus.position.copy(skenVid ?? new THREE.Vector3(0, y + 1, z - LAGERLANGD / 2));
+      ljus.copy(skenVid ?? new THREE.Vector3(0, y + 1, z - LAGERLANGD / 2));
     }
-    g.add(ljus);
-    return { tema, y, z, ljus, laga, grupp: g };
+    slaIhop(g);
+    return { tema, y, z, ljusVid: ljus, laga, grupp: g };
   }
 
   // dekor bygger en sak ur dekor.ts, med mitten i origo, eller med ryggen
@@ -455,6 +496,8 @@ export class Lobbyscen {
 
   private slutaBesok() {
     if (this.besok?.glimt) this.scene.remove(this.besok.glimt.grupp);
+    this.glimtljus.intensity = 0;
+    this.scene.add(this.glimtljus);
     this.besok = null;
   }
 
@@ -484,7 +527,7 @@ export class Lobbyscen {
       malSikt = new THREE.Vector3(0, l.y, l.z).add(BESOK_SIKT);
       if (gatt >= ner && b.typ && !b.glimt) {
         // Kameran är framme: glimten börjar.
-        const gl = byggGlimt(b.typ, { y: l.y, z: l.z, avsats: AVSATS, bredd: BRED }, this.slump);
+        const gl = byggGlimt(b.typ, { y: l.y, z: l.z, avsats: AVSATS, bredd: BRED, ljus: this.glimtljus }, this.slump);
         if (gl) {
           b.glimt = gl;
           b.stanna = Math.max(b.stanna, gl.langd);
@@ -574,13 +617,22 @@ export class Lobbyscen {
     const fladder = 0.85 + 0.1 * Math.sin(t / 90) + 0.05 * Math.sin(t / 37);
     f.laga.scale.setScalar(0.42 * fladder);
     f.ljus.intensity = L.fackla_styrka * fladder;
-    // Väggfacklorna i lagren fladdrar också.
-    this.lager.forEach((l, i) => {
-      if (!l.laga) return;
-      const fl = 0.85 + 0.1 * Math.sin(t / 83 + i * 1.7) + 0.05 * Math.sin(t / 41 + i);
-      l.laga.scale.setScalar(0.4 * fl);
-      l.ljus.intensity = (LJUS[l.tema]?.styrka ?? 1) * fl;
+    // Lagren närmast kameran lånar ljusen, och väggfacklorna fladdrar.
+    const kam = this.kamera.position;
+    const nara = this.lager.map((l, i) => ({ l, i, a: l.ljusVid.distanceToSquared(kam) })).sort((a, b) => a.a - b.a);
+    this.lagerljus.forEach((ljus, j) => {
+      const n = nara[j];
+      if (!n) {
+        ljus.intensity = 0;
+        return;
+      }
+      const def = LJUS[n.l.tema] ?? LJUS.salarna;
+      const fl = def.fackla ? 0.85 + 0.1 * Math.sin(t / 83 + n.i * 1.7) + 0.05 * Math.sin(t / 41 + n.i) : 1;
+      ljus.position.copy(n.l.ljusVid);
+      ljus.color.set(def.farg);
+      ljus.intensity = def.styrka * fl;
     });
+    this.lager.forEach((l, i) => l.laga?.scale.setScalar(0.4 * (0.85 + 0.1 * Math.sin(t / 83 + i * 1.7) + 0.05 * Math.sin(t / 41 + i))));
     // Namnet under figuren.
     const p = f.grupp.position.clone().add(new THREE.Vector3(0, -0.05, 0.3)).project(this.kamera);
     this.skylt.style.left = ((p.x + 1) / 2) * w + "px";

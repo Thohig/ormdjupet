@@ -34,7 +34,9 @@ export type Glimt = {
 
 // Var glimten händer: lagrets avsats, mitt i trappan (x = 0), med golvet
 // på y och avsatsen från z och bakåt (-z), bredd rutor bred.
-export type Glimtplats = { y: number; z: number; avsats: number; bredd: number };
+// ljus är scenens ljus för glimtar, som glimten lånar: ett nytt ljus i
+// scenen skulle bygga om alla shaders.
+export type Glimtplats = { y: number; z: number; avsats: number; bredd: number; ljus: THREE.PointLight };
 
 const mjuk = (x: number) => {
   const c = Math.min(1, Math.max(0, x));
@@ -79,7 +81,9 @@ export function byggGlimt(typ: Glimttyp, pl: Glimtplats, r: () => number): Glimt
       const f = figur!;
       f.grupp.position.set(sida * 0.4, 0, -pl.avsats * 0.15);
       g.add(f.grupp);
-      const ljus = new THREE.PointLight(0xffa64a, 0, 4, 1.4);
+      const ljus = pl.ljus;
+      ljus.color.set(0xffa64a);
+      ljus.intensity = 0;
       ljus.position.set(-sida * 0.6, 1.2, -pl.avsats * 0.1);
       g.add(ljus);
       return glimt(5200, 0.35, (p, t) => {
@@ -93,8 +97,9 @@ export function byggGlimt(typ: Glimttyp, pl: Glimtplats, r: () => number): Glimt
       // En skepnad glider förbi i sitt eget sken.
       const f = figur!;
       f.grupp.rotation.y = (-sida * Math.PI) / 2;
-      const ljus = new THREE.PointLight(typ.sken ?? "#8fe0a8", 2.2, 4, 1.5);
-      ljus.position.y = 0.8;
+      const ljus = pl.ljus;
+      ljus.color.set(typ.sken ?? "#8fe0a8");
+      ljus.position.set(0, 0.8, 0);
       const glod = skensprite(typ.sken ?? "#8fe0a8", 1.4);
       glod.position.y = 0.7;
       const hel = new THREE.Group();
