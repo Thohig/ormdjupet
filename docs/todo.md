@@ -65,3 +65,17 @@ som går efter vägen), och färre varelser med vilan vid trappan.
 11. **Försmaken med `-niva`** ([introscenen.md](introscenen.md)): den
     räknar alltid lagren från nivå 1, också när vandringen börjar längre
     ner. Det märks bara när man provar.
+12. **Lågan och väckelsen är kvar i koden** (sett 2026-12-03): lågan står
+    bland föremålen i `data/foremal.json` med vikten 0, så att den aldrig
+    går att få, sedan `vackelsen.go` togs bort med spelet för två
+    (`35926b0`). Kvar är också `Laga` i `foremal.go`, `dockan.go` och
+    `varelser.go`, `Slocknar` och `Dod` på föremålen, irrblossen i
+    `karta3d.ts`, motivet i `kortbilder.ts` och texten `rad_laga`. Det
+    kan tas bort, men vänta tills [djupet-lever.md](djupet-lever.md) är
+    avgjort, ifall något av det behövs för främlingarna.
+13. **Hur lång är vägen hem från hjärtat?** Provspelaren kom upp med
+    hjärtstenen 20 gånger av 30 ([botten.md](botten.md)), men nätterna
+    började på nivå 8 och vägen upp tog en okänd tid. Den som börjar på
+    nivå 1 har använt det mesta av natten innan hen kommer dit. Mät hur
+    många minuter vägen från hjärtat till ytan tar med `-provspel`, och
+    om det går att hinna från nivå 1 med en natt på 60 minuter.

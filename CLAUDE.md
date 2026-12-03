@@ -506,12 +506,12 @@ kvar som historia.
   sover i hjärtat, och främlingarna med samtalet, den handelsresande, de
   kvarblivna, kartritaren, fången och den som lyssnar. Användaren har
   svarat att främlingarna går ihop med att AI:n togs bort och att man kan
-  betala med guld; resten väntar på svar.
+  betala med guld; resten är skjutet till senare (docs/ideer.md).
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål
-  och uppspelning mot fusk. Väntar på svar.
+  och uppspelning mot fusk. Skjutet till senare.
 - [docs/flera-vandrare.md](docs/flera-vandrare.md): utredningen om att
   servern kopplar ihop vandringar så att man ser andra vandrare: servern
   kör vandringen, en flik är värd, skuggor eller spöken. Bara utredd,
-  inget är kodat.
+  och skjuten till senare.
