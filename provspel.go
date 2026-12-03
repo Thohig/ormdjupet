@@ -12,7 +12,9 @@ package main
 // När halva natten har gått vänder den hem, trappa för trappa.
 // Den slåss med det som jagar den, dricker en läkedryck med halva liven,
 // flyr till trappan med ett liv kvar och vilar när inget syns. När djupet
-// dånar går den till ljusschaktet. Vägen hittar spelet självt (m:x,y),
+// dånar går den till ljusschaktet. En nedfart till gruvbanan som den har
+// sett tar den hellre än trappan, och vid ändstationen vevar den sig upp
+// (docs/vagnen.md). Vägen hittar spelet självt (m:x,y),
 // så provspelaren går vilse lika lite som en spelare med kartan.
 
 import (
@@ -40,6 +42,9 @@ type provspelare struct {
 	oppnade  bool
 	utforska int         // takter på varje nivå innan den går ner
 	paNiva   map[int]int // takter levande på varje nivå, 1 överst
+	akNer    int         // åkturer ner med gruvbanan
+	akUpp    int         // åkturer upp med gruvbanan
+	vidVagn  bool        // stod vid ändstationen med vagnen förra takten
 }
 
 // provspelsresultat är hur en natt gick.
@@ -53,6 +58,8 @@ type provspelsresultat struct {
 	hjarta  bool // öppnade kistan i botten
 	sek     int
 	paNiva  map[int]int // takter på varje nivå
+	akNer   int         // åkturer ner med gruvbanan
+	akUpp   int         // åkturer upp med gruvbanan
 }
 
 // provspela spelar natter nätter från fröet fro, med en natt på minuter
@@ -111,6 +118,17 @@ func skrivProvspel(alla []provspelsresultat, ut io.Writer, tps int) {
 	}
 	fmt.Fprintf(ut, "Uppe %d, dog %d, blev kvar %d av %d. Djupast i snitt nivå %.1f.\n",
 		hur["uppe"], hur["dog"], hur["kvar"], len(alla), float64(summa)/float64(len(alla)))
+	akNer, akUpp, dogEfter := 0, 0, 0
+	for _, r := range alla {
+		akNer += r.akNer
+		akUpp += r.akUpp
+		if r.akNer > 0 && r.hur == "dog" {
+			dogEfter++
+		}
+	}
+	if akNer > 0 {
+		fmt.Fprintf(ut, "Åkte gruvbanan ner %d gånger och upp %d. Dog efter en åktur ner: %d.\n", akNer, akUpp, dogEfter)
+	}
 	if vackte > 0 {
 		fmt.Fprintf(ut, "Öppnade kistan i botten %d gånger och kom upp med den %d.\n", vackte, vackteUppe)
 	}
@@ -173,6 +191,7 @@ func provspelaNatt(d *Data, fro uint64, niva int, minuter float64) provspelsresu
 	k.Gor(func() {
 		res.hjarta = l.vand.Vaknat
 		for _, v := range l.vand.vandrare() {
+			res.akNer, res.akUpp = s.akNer, s.akUpp
 			res.djupast = v.Djupast + 1
 			res.niva = l.vand.djup.nivaFor(v.Y) + 1
 			res.sek = k.Takt() / max(1, d.Takt.TakterISekunden)
@@ -198,6 +217,10 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 	takt := k.Takt()
 	har := [2]int{v.X, v.Y}
 	s.paNiva[w.djup.nivaFor(v.Y)+1]++
+	if s.vidVagn && w.djup.nivaFor(v.Y) < s.niva {
+		s.akUpp++
+	}
+	s.vidVagn = w.paBana(v) == "upp"
 	if n := w.djup.nivaFor(v.Y); n != s.niva || s.nivaTakt == 0 {
 		s.niva, s.nivaTakt, s.harMal = n, takt, false
 	}
@@ -322,6 +345,13 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 	}
 
 	if hem {
+		// Vid ändstationen med vagnen vevar den sig upp (docs/vagnen.md).
+		if w.paBana(v) == "upp" {
+			if v.Vevar != nil {
+				return ""
+			}
+			return "ta"
+		}
 		if w.paUppgang(v) || w.djup.nivatrappaVid(v.X, v.Y) {
 			return "upp"
 		}
@@ -345,10 +375,20 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 
 	// Efter en stund på nivån går den ner.
 	if takt-s.nivaTakt > s.utforska && s.niva < d.Djupet.Nivaer.Max-1 {
+		if w.paBana(v) == "ner" {
+			s.akNer++
+			return "ner"
+		}
 		if w.paNer(v) {
 			return "ner"
 		}
-		if m, ok := w.djup.narmasteNer(v.X, v.Y); ok {
+		m, ok := w.djup.narmasteNer(v.X, v.Y)
+		// En nedfart den har sett, med vagnen överst, tar den hellre än en
+		// trappa som inte är mycket närmare (docs/vagnen.md).
+		if f, fok := s.nedfart(w, v); fok && (!ok || avstand(har, f) < avstand(har, m)+40) {
+			m, ok = f, true
+		}
+		if ok {
 			return gaTill(m)
 		}
 	}
@@ -389,6 +429,24 @@ func (s *provspelare) vagUpp(w *vandring, v *vandrare) [2]int {
 		}
 	}
 	return bast
+}
+
+// nedfart ger den närmaste nedfarten på nivån som vandraren har sett och
+// där vagnen står överst.
+func (s *provspelare) nedfart(w *vandring, v *vandrare) ([2]int, bool) {
+	dj := w.djup
+	har := [2]int{v.X, v.Y}
+	bast, ok := [2]int{}, false
+	for _, f := range v.Nedfarter {
+		c, _, finns := dj.banaVid(f[0], f[1])
+		if !finns || w.lageNere(c) || dj.nivaFor(f[1]) != s.niva {
+			continue
+		}
+		if !ok || avstand(har, f) < avstand(har, bast) {
+			bast, ok = f, true
+		}
+	}
+	return bast, ok
 }
 
 // kistaAttNa ger rutan bredvid en kista som vandraren ser och inte har

@@ -111,6 +111,7 @@
         "oppnad": "#7a6a48",
         "falla": "#d0503f",
         "uppgang": "#f2eed2",
+        "bana": "#b07a40",
         "schakt": "#fff6d8",
         "natt": "#8796b8",
         "natt_sen": "#d0503f",
@@ -148,6 +149,7 @@
         "kista": "#a8741c",
         "falla": "#a8321f",
         "uppgang": "#2f6a8a",
+        "bana": "#6b4420",
         "schakt": "#c0841c"
       }
     }

@@ -192,6 +192,8 @@ export class Karta3d implements Kartvy {
   private bortaAntal = 0;
   private varelser = new Map<number, { figur: M.Figur; vinkel: number; forra: THREE.Vector3 | null; dog: number | null }>();
   private hogGrupp = new THREE.Group(); // guld och packningar på golvet
+  private vagnGrupp = new THREE.Group(); // gruvbanans vagnar (banan.go)
+  private vagnNyckel = "";
   private fallGrupp = new THREE.Group(); // fällorna man känner till
   private fallNyckel = "";
   private hogNyckel = "";
@@ -250,7 +252,7 @@ export class Karta3d implements Kartvy {
 
     this.sol.castShadow = true;
     this.sol.shadow.mapSize.set(1024, 1024);
-    this.scene.add(this.man, this.sol, this.sol.target, this.hogGrupp, this.fallGrupp, this.uppsattGrupp);
+    this.scene.add(this.man, this.sol, this.sol.target, this.hogGrupp, this.fallGrupp, this.uppsattGrupp, this.vagnGrupp);
     for (let i = 0; i < K.ljuskallor; i++) {
       const l = new THREE.PointLight(0xffa64a, 0, K.fackla_radie, 1.6);
       this.ljus.push(l);
@@ -977,6 +979,7 @@ export class Karta3d implements Kartvy {
     this.ritaHogar(l);
     this.ritaFallor(l);
     this.ritaUppsatta(l);
+    this.ritaVagnar(l);
     for (const [nr, a] of this.aktorer) {
       if (sedda.has(nr)) continue;
       this.scene.remove(a.figur.grupp);
@@ -1188,6 +1191,43 @@ export class Karta3d implements Kartvy {
       f.visible = l.minne.harSett(u.x, u.y);
       this.uppsattGrupp.add(f);
       if (u.tand) this.uppsattaLjus.push({ p, x: u.x, y: u.y, hall: u.hall });
+    }
+  }
+
+  // ritaVagnar ritar gruvbanans vagnar där de står, överst vid nedfarten
+  // eller nere vid ändstationen, när de har flyttats (docs/vagnen.md). De
+  // syns där man har sett rutan.
+  private ritaVagnar(l: Kartlage) {
+    const lista = l.vagnar ?? [];
+    for (const c of this.vagnGrupp.children) c.visible = l.minne.harSett(c.userData.x, c.userData.y);
+    const nyckel = lista.map((v) => `${v.x},${v.y},${v.v ?? 0}`).join(";");
+    if (nyckel === this.vagnNyckel) return;
+    this.vagnNyckel = nyckel;
+    this.vagnGrupp.clear();
+    const tra = this.enkel("vagn", "#5e4128");
+    const jarn = this.enkel("vagn_jarn", "#5a5650");
+    for (const v of lista) {
+      const g = new THREE.Group();
+      const korg = new THREE.Mesh(geo("vagn_korg", () => new THREE.BoxGeometry(0.62, 0.3, 0.44)), tra);
+      korg.position.y = 0.3;
+      g.add(korg);
+      const kant = new THREE.Mesh(geo("vagn_kant", () => new THREE.BoxGeometry(0.66, 0.04, 0.48)), jarn);
+      kant.position.y = 0.46;
+      g.add(kant);
+      for (const x of [-0.2, 0.2]) {
+        for (const z of [-0.18, 0.18]) {
+          const hjul = new THREE.Mesh(geo("vagn_hjul", () => new THREE.CylinderGeometry(0.08, 0.08, 0.04, 8).rotateX(Math.PI / 2)), jarn);
+          hjul.position.set(x, 0.1, z);
+          g.add(hjul);
+        }
+      }
+      g.position.set(v.x + 0.5, 0, v.y + 0.5);
+      g.rotation.y = ((v.v ?? 0) * Math.PI) / 2;
+      g.userData.x = v.x;
+      g.userData.y = v.y;
+      g.visible = l.minne.harSett(v.x, v.y);
+      g.traverse((o) => (o.castShadow = true));
+      this.vagnGrupp.add(g);
     }
   }
 

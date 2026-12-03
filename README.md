@@ -201,7 +201,8 @@ dator (1440 × 900, med dubbla bildpunkter), med en kort natt
 piltangenten och ett klick, att ta en fackla, minikartan, pergamentet,
 ryggsäcken, dockan och journalen, en trappa ner när det finns en nära
 ingången, en omladdning av skalet, dånet och gryningen, krönikan, Till
-lobbyn och de bästa vandringarna, och varningen på en telefon. Det letar
+lobbyn och de bästa vandringarna, gruvbanan i en egen flik (att åka ner
+och börja veva), och varningen på en telefon. Det letar
 efter fel i konsolen, trasiga texter och delar som ligger på varandra,
 tar en bild av varje fas och skriver allt till `rapport.txt` i mappen.
 Med en adress efter `sv` provas sidan där i stället, till exempel på

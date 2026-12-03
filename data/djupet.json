@@ -171,7 +171,7 @@
       "chans": 0.18,
       "steg": { "2": 2, "3": 1 },
       "rals": [5, 22],
-      "ljud": 16,
+      "ljud": 12,
       "vevning": 30,
       "vevljud": 9,
       "vevljud_var": 3,

@@ -580,6 +580,8 @@ type vagnvy struct {
 	X    int  `json:"x"`
 	Y    int  `json:"y"`
 	Nere bool `json:"nere,omitempty"`
+	// Vrid är vridningen längs rälsen, som dekorens (nedfartVrid).
+	Vrid int `json:"v,omitempty"`
 }
 
 // vagnarNara ger vagnarna i chunkarna runt rutan p, överst och nere.
@@ -591,11 +593,11 @@ func (w *vandring) vagnarNara(p [2]int) []vagnvy {
 		for bx := cx - chunkRadie; bx <= cx+chunkRadie; bx++ {
 			c := [2]int{bx, by}
 			if topp, ok := dj.nedfarten(c); ok && !w.lageNere(c) {
-				ut = append(ut, vagnvy{X: topp[0], Y: topp[1]})
+				ut = append(ut, vagnvy{X: topp[0], Y: topp[1], Vrid: nedfartVrid(dj.Chunk(bx, by).Bana.Hall)})
 			}
 			for _, s := range dj.stationer(bx, by) {
 				if w.lageNere(s.Bana) {
-					ut = append(ut, vagnvy{X: s.P[0], Y: s.P[1], Nere: true})
+					ut = append(ut, vagnvy{X: s.P[0], Y: s.P[1], Nere: true, Vrid: nedfartVrid(s.Hall)})
 				}
 			}
 		}
@@ -755,4 +757,17 @@ func (l *lobby) banornasTakt(takt int) {
 			}
 		}
 	}
+}
+
+// banrutor ger nedfarten och ändstationerna i chunken (cx, cy), x och y i
+// chunken.
+func (dj *Djup) banrutor(cx, cy int) [][2]int {
+	var ut [][2]int
+	if b := dj.Chunk(cx, cy).Bana; b != nil {
+		ut = append(ut, [2]int{b.X, b.Y})
+	}
+	for _, s := range dj.stationer(cx, cy) {
+		ut = append(ut, [2]int{s.P[0] - cx*dj.n, s.P[1] - cy*dj.n})
+	}
+	return ut
 }

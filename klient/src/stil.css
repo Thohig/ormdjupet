@@ -166,6 +166,10 @@ details[open] > summary { margin-bottom: 8px; }
   position: absolute; right: 14px; bottom: 14px; z-index: 3; border-radius: 50%; cursor: pointer;
   box-shadow: 0 2px 10px rgba(0, 0, 0, .6);
 }
+/* Efter gruvbanan (docs/vagnen.md) kommer kartan fram ur mörkret. */
+#vandringen.akte > canvas.karta3d, #vandringen.akte > #karta { animation: akte 1.6s ease-in; }
+@keyframes akte { 0% { filter: brightness(0); } 35% { filter: brightness(0.05); } 100% { filter: none; } }
+
 /* Djupet dånar (docs/natten.md): kartan skakar en stund. */
 #vandringen.skakar > canvas.karta3d, #vandringen.skakar > #karta { animation: skakar var(--skaka-ms, 3s) ease-out; }
 @keyframes skakar {

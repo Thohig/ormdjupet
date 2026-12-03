@@ -30,6 +30,7 @@ func main() {
 	}
 	l := nyLobby(d, 1)
 	l.natt = d.nattMinuter(inst.Natt)
+	l.niva = min(inst.Niva, d.Djupet.Nivaer.Max)
 	k := grund.NyKvall(l, l.regler(0), 0)
 
 	mux := http.NewServeMux()

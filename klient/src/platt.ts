@@ -20,6 +20,7 @@ export type Chunkvy = {
   dekor?: Dekorvy[]; // det som bara syns (klient/src/dekor.ts)
   plats?: { id: string; namn: string; x: number; y: number; w: number; h: number }; // landmärket (platser.go)
   uppgang?: Uppgangvy; // vägen upp i chunken (uppgangar.go)
+  banor?: [number, number][]; // gruvbanans nedfart och ändstationer i chunken (banan.go)
   rutor: string;
   facklor: [number, number, number][];
   sett: string; // det man har sett i chunken, en bit per ruta i base64
@@ -108,7 +109,12 @@ export type Kartlage = {
   ner?: [number, number]; // den närmaste trappan ner, för den som har kompassen (docs/botten.md)
   natt?: Nattvy; // natten, med bågen runt minikartan och ljusschaktet
   nivaBand?: number; // hur många chunkrader isär nivåerna ligger (nivaer.go)
+  vagnar?: Vagnvy[]; // gruvbanans vagnar nära (banan.go)
 };
+
+// Vagnvy är en av gruvbanans vagnar (vagnvy i banan.go): rutan den står
+// på, om den står vid ändstationen, och vridningen längs rälsen.
+export type Vagnvy = { x: number; y: number; nere?: boolean; v?: number };
 
 // Rutornas färger (rutorna i djupet.go). En gömd port kommer som vägg.
 const farger: Record<string, string> = {

@@ -291,6 +291,9 @@ type chunkvy struct {
 	Plats *platsvy     `json:"plats,omitempty"`
 	// Uppgang är chunkens väg upp (uppgangar.go).
 	Uppgang *ChunkUppgang `json:"uppgang,omitempty"`
+	// Banor är gruvbanans nedfart och ändstationer i chunken, x och y i
+	// chunken, som minikartan och pergamentet ritar (banan.go).
+	Banor [][2]int `json:"banor,omitempty"`
 }
 
 // chunkRadie är hur många chunks åt varje håll från den egna vandraren
@@ -840,7 +843,7 @@ func (l *lobby) chunkvy(v *vandrare, x, y int) chunkvy {
 	if s := dj.stationsDekor(x, y); len(s) > 0 {
 		dekor = append(append([]ChunkDekor{}, dekor...), s...)
 	}
-	return chunkvy{x, y, c.Sort, c.Tema, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, dekor, plats, c.Uppgang}
+	return chunkvy{x, y, c.Sort, c.Tema, string(rutor), facklor, v.settBitar(dj.n, x, y), losa, kistor, dekor, plats, c.Uppgang, dj.banrutor(x, y)}
 }
 
 // tillLobbyn tar kvällen från slutet till lobbyn. Anropas med låset taget.

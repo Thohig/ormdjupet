@@ -152,6 +152,19 @@ export class Minikartan {
           c.lineWidth = 1;
           c.strokeRect(sx - b, sy - b, b * 2, b * 2);
         }
+        // Gruvbanans nedfart och ändstationer, som ett svart hål med en
+        // brun kant (docs/vagnen.md).
+        for (const [bx, by] of m.chunken(cx, cy)?.banor ?? []) {
+          const x = cx * n + bx, y = cy * n + by;
+          if (!m.harSett(x, y)) continue;
+          const [sx, sy] = skarm(x, y);
+          const b = Math.max(2, r * 0.9);
+          c.fillStyle = "#000";
+          c.fillRect(sx - b, sy - b, b * 2, b * 2);
+          c.strokeStyle = F.bana;
+          c.lineWidth = 1.5;
+          c.strokeRect(sx - b, sy - b, b * 2, b * 2);
+        }
         // Vägen upp, som en liten trappa i dagsljusets färg.
         const u = m.chunken(cx, cy)?.uppgang;
         if (u && m.harSett(cx * n + u.x, cy * n + u.y)) {

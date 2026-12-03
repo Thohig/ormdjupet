@@ -21,6 +21,10 @@ type Installningar struct {
 	// Natt är nattens längd i minuter (natten.go). Ingen gräns finns bara
 	// för proven, med -natt 0.
 	Natt int `json:"natt"`
+	// Niva är nivån vandringen börjar på i skalet, som -niva med den
+	// lokala servern. Bara proven sätter den (verktyg/webbprov.mjs), och
+	// sidan visar den inte.
+	Niva int `json:"niva,omitempty"`
 }
 
 var standard = Installningar{Sprak: grund.Grundsprak, Natt: 60}
@@ -31,5 +35,6 @@ func (s Installningar) normalisera() Installningar {
 	if s.Natt <= 0 || s.Natt > 600 {
 		s.Natt = standard.Natt
 	}
+	s.Niva = max(1, s.Niva)
 	return s
 }

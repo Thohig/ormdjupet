@@ -13,7 +13,7 @@ import { platsfarg } from "./farger";
 import { visaDatorvarning } from "./datorvarning";
 import { sparaVandring, visaBasta } from "./basta";
 import { glomDelad, lankFor, lasDelad } from "./delad";
-import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Nattvy, type Uppsattvy, type Vandrarvy, type Varelsevy } from "./platt";
+import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Nattvy, type Uppsattvy, type Vagnvy, type Vandrarvy, type Varelsevy } from "./platt";
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
@@ -55,6 +55,11 @@ type Spelvy = {
   paUppgang?: boolean; // den egna vandraren står på en väg upp
   paNer?: boolean; // den egna vandraren står på en trappa ner (nivaer.go)
   vidKlyfta?: boolean; // den egna vandraren står vid en klyfta (nivaer.go)
+  // Gruvbanan (banan.go): det man kan göra där man står (ner, upp, upp_tom
+  // eller slapp), vagnarna nära och hur långt vinschen har kommit, 0–1.
+  paBana?: string;
+  vagnar?: Vagnvy[];
+  vevar?: number;
   niva?: number; // nivån den egna vandraren är på, 1 överst
   nivaBand?: number; // hur många chunkrader isär nivåerna ligger
   natt?: Nattvy; // natten, utan gräns ingen (natten.go)
@@ -483,6 +488,7 @@ const kanal = oppnaKanal({
         if (vy.fas === "slut" && forut === "omgang") spelkort.nya(spel.kort ?? []);
         if (vy.fas === "omgang") {
           danar(spel.natt, vy.takt ?? 0);
+          akte(spel);
           ljuden.nya(spel.ljud ?? []);
           spelkort.nya(spel.kort ?? []);
           if (spel.nedstigning && !nedstigen) {
@@ -578,6 +584,24 @@ $("berattaIgen").onclick = () => spel?.intro?.length && beratta(spel.intro, spel
 // stund mitt på skärmen, och något mullrar långt nere. Ett tryck eller en
 // tangent hoppar över.
 let nedstigen = false;
+// akte låter kartan komma fram ur mörkret efter en åktur med gruvbanan
+// (docs/vagnen.md), när ett nytt kort med vagnen har kommit: vagnen rusar
+// genom berget i mörker, och man ser först var man är när den stannar.
+// Korten som redan fanns när sidan kom in visas inte igen.
+let sistaVagnKort = -1;
+function akte(s: Spelvy) {
+  const nr = Math.max(0, ...(s.kort ?? []).filter((k) => k.bild === "vagn").map((k) => k.nr));
+  const forsta = sistaVagnKort < 0;
+  if (nr <= sistaVagnKort) return;
+  sistaVagnKort = nr;
+  if (forsta) return;
+  const ruta = $("vandringen");
+  ruta.classList.remove("akte");
+  void ruta.offsetWidth; // så att animationen börjar om
+  ruta.classList.add("akte");
+  ljuden.mullra(2);
+}
+
 // danar låter kameran skaka och djupet mullra när djupet dånar
 // (docs/natten.md), men inte när sidan kommer in långt efteråt.
 let sistaDanat = 0;
@@ -663,7 +687,13 @@ $("handlingen").onclick = () => {
   if (handling) onska(handling.onskan);
 };
 function valjHandling(s: Spelvy, nere: boolean): Handling | null {
-  if (!nere || s.oppnar) return null;
+  if (!nere || s.oppnar || s.vevar) return null;
+  // Gruvbanan går först, eftersom nedfarten är en ruta man står på
+  // (docs/vagnen.md).
+  if (s.paBana === "ner") return { onskan: "ner", ikon: "vagn", text: "ak_ner" };
+  if (s.paBana === "upp") return { onskan: "ta", ikon: "vinsch", text: "veva_upp" };
+  if (s.paBana === "upp_tom") return { onskan: "ta", ikon: "vinsch", text: "veva_upp_tom" };
+  if (s.paBana === "slapp") return { onskan: "ta", ikon: "vagn", text: "slapp_vagnen" };
   if (s.kanOppna) return { onskan: "ta", ikon: "kista", text: "oppna_kistan" };
   if (s.kanTa) return { onskan: "ta", ikon: "ta", text: "ta_facklan" };
   if (s.paNer) return { onskan: "ner", ikon: "ner", text: "ga_ner_trappa" };
@@ -861,6 +891,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
     ner: s.ner,
     natt: s.natt,
     nivaBand: s.nivaBand,
+    vagnar: s.vagnar,
   };
   karta.uppdatera(lage);
   minikartan.uppdatera(lage);
@@ -919,6 +950,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   else if (v.pausad) text = t("pausad");
   else if (jag?.dod) text = t("du_ar_dod");
   else if (s.oppnar) text = t("oppnar") + " " + Math.round(s.oppnar * 100) + " %";
+  else if (s.vevar) text = t("vevar") + " " + Math.round(s.vevar * 100) + " %";
   else if (jag?.uppe) text = t("du_ar_uppe");
   else if (plats?.overtagen) text = t("ai_gar_for_dig");
   else if (paIngangen) text = t("pa_ingangen");

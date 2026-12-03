@@ -159,7 +159,7 @@ nivå 1–4, och kompassen pekar bara mot trappan ner.
   i bilden), och ändstationen läggs bland vägarna upp, så att pilen hem
   pekar dit. Utan vagn säger journalen att den står nere och att vinschen
   kan dra upp den.
-- **Dånet**: varelserna som inte jagar och som är inom `ljud` (16) rutor
+- **Dånet**: varelserna som inte jagar och som är inom `ljud` (12) rutor
   från ändstationen går dit (`skramla`), efter att de nära har vaknat,
   som när de hör ett steg.
 - Första gången man ser en nedfart säger journalen det, och hur långt ner
@@ -189,3 +189,36 @@ nivå 1–4, och kompassen pekar bara mot trappan ner.
 - Sidan får hur långt vinschen har kommit (`vevar`, 0–1).
 - `TestVinschen` vevar, avbryter med Esc, fortsätter med U, åker upp,
   drar upp den tomma vagnen och släpper ner den igen.
+
+**Steg 4**, i webbläsaren:
+
+- **Handlingen** under namnet säger vad man kan göra vid vagnen: **Åk ner
+  (N)**, **Veva upp (F)**, **Veva upp vagnen (F)** eller **Släpp ner
+  vagnen (F)**, med ikonerna `vagn` och `vinsch` (`klient/src/ikoner.ts`).
+  Medan man vevar står **Du vevar … 40 %** nere på kartan, som när en
+  kista öppnas, och ingen handling.
+- **Vagnen** ritas på kartan där den står, överst eller nere, vriden längs
+  rälsen (`ritaVagnar` i `klient/src/karta3d.ts`), när man har sett rutan.
+- **Kameran in i mörkret** blev enklare än förslaget: kameran hoppar direkt
+  till ändstationen, som vid en trappa, och kartan tonar fram ur svart
+  (klassen `akte` i `stil.css`) medan djupet mullrar. Det händer både ner
+  och upp.
+- **Tecknen**: minikartan ritar en nedfart eller en ändstation som en
+  svart ruta med en brun ram (`bana` i `data/kartan.json`), och
+  pergamentet som en ruta med två räls genom.
+- **Provspelaren** (`provspel.go`) tar en nedfart den har sett hellre än
+  en trappa som inte är mycket närmare, och vevar sig upp vid
+  ändstationen när den vänder hem. `-provspel` säger hur många gånger den
+  åkte och hur många som dog efter en åktur ner. Med 30 nätter från frö 1
+  åkte den ner 10 gånger och upp 5, och 5 av dem som åkte ner dog;
+  utan vagnen kom 11 av 30 upp och med den 10. Vagnen gör inte djupet
+  farligare i stort, men den som åker ner hamnar fort där varelserna är
+  starkare.
+- **Webbläsarprovet** öppnar en egen flik med länken `#fro=5` och
+  inställningen `niva` 2 (`Installningar.Niva`, som bara proven sätter och
+  sidan inte visar), går till den närmaste vagnen, åker ner med N, ser att
+  kartan tonar in och börjar veva med F.
+- Provspelet i webbläsaren: att åka ner till nivå 4 och veva gick, men en
+  fjällvakt som hörde vagnen hann fram innan vinschen var klar. Därför
+  sänktes vagnens `ljud` från 16 till 12 rutor. Åkturen upp provas av
+  `TestVinschen`.

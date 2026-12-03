@@ -32,6 +32,10 @@ const I: Record<string, string> = {
   upp: `<path d="M14 86h18v-16h18v-16h18v-16h18"/><path d="M30 46V14M20 24l10 -10 10 10"/>`,
   // En trappa ner, med en pil ner.
   ner: `<path d="M14 38h18v16h18v16h18v16h18"/><path d="M70 14v32M60 36l10 10 10 -10"/>`,
+  // Gruvbanans vagn på en sluttande räls, med en pil ner (docs/vagnen.md).
+  vagn: `<path d="M10 40l80 36"/><path d="M24 30h34l-4 18H28z" transform="rotate(24 40 40)"/><circle cx="30" cy="54" r="5"/><circle cx="48" cy="62" r="5"/><path d="M78 16v24M70 32l8 8 8 -8"/>`,
+  // Vinschen: en trumma med en vev och kedjan upp.
+  vinsch: `<path d="M22 84V44M78 84V44"/><path d="M28 50h44v20H28z"/><path d="M72 60h12v14"/><path d="M50 50V14M42 22l8 -8 8 8"/>`,
   // Ryggsäcken stängd: en lädersäck, hopsnörd i halsen, med snörets
   // ändar och en söm.
   sack: `<path d="M41 36q-27 13 -25 33q2 19 34 19q32 0 34 -19q2 -20 -25 -33z" fill="${LADER}"/>` +

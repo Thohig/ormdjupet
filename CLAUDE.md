@@ -162,6 +162,14 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   (`nivaer.facklor`). Vid en **klyfta** tar N en ner: utan kroken
   **hoppar** man en eller två nivåer, med kroken **klättrar** man ner och
   **repet** blir en väg upp (`docs/botten.md`).
+- **gruvbanan** (`banan.go`, `gruvbanan` i `data/djupet.json`,
+  `docs/vagnen.md`): en genväg ner i gruvan på nivå 1–4. **Rälsen** leder
+  till en **nedfart**, ett sluttande hål i muren med en **vagn**, och N
+  där tar en två eller tre nivåer ner till **ändstationen** rakt under,
+  med ett dån som varelserna hör. Vid båda ändarna står en **vinsch**: F
+  **vevar** upp vagnen på en halv minut, med vandraren i från
+  ändstationen, så att den är en väg upp. Var vagnarna står och hur långt
+  de är vevade kommer med i bilden.
 - **botten** och **hjärtat** (`arBotten` i `nivaer.go`,
   `data/platser.json`, `docs/botten.md`): på den nedersta nivån har varje
   kvarter landmärket hjärtat, med en kista med **hjärtstenen**. Öppnar man
@@ -434,7 +442,8 @@ kvar som historia.
   frågetecken med tangenterna, i fyra steg. Allt är byggt.
 - [docs/vagnen.md](docs/vagnen.md): förslaget om gruvbanan, en vagn i
   gruvan som tar en två eller tre nivåer ner och som vinschen får upp
-  igen, i fyra steg. Väntar på svar på frågorna.
+  igen, i fyra steg. Frågorna lämnades obesvarade, och det byggdes som
+  förslaget säger. Allt är byggt.
 - [docs/kolumnen.md](docs/kolumnen.md): förslaget om en kolumn till
   höger med minikartan, dockan, ryggsäcken och ritade ikoner, journalen,
   och fönster som kan dras ut, minimeras och expanderas. Steg 1–3 och

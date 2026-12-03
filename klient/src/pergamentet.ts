@@ -313,6 +313,26 @@ export class Pergamentet {
       c.stroke();
     }
 
+    // Gruvbanans nedfarter och ändstationer man har sett: en ruta med två
+    // streck som rälsen (docs/vagnen.md).
+    c.strokeStyle = F.bana;
+    c.lineWidth = 1.6;
+    for (const ch of l.minne.allaChunkar()) {
+      for (const [bx, by] of ch.banor ?? []) {
+        const x = ch.cx * n + bx, y = ch.cy * n + by;
+        if (!l.minne.harSett(x, y)) continue;
+        const [sx, sy] = skarm(x + 0.5, y + 0.5);
+        const b = Math.max(3, r * 0.55);
+        c.strokeRect(sx - b, sy - b, b * 2, b * 2);
+        c.beginPath();
+        c.moveTo(sx - b * 0.4, sy - b * 1.5);
+        c.lineTo(sx - b * 0.4, sy + b * 1.5);
+        c.moveTo(sx + b * 0.4, sy - b * 1.5);
+        c.lineTo(sx + b * 0.4, sy + b * 1.5);
+        c.stroke();
+      }
+    }
+
     // Vägarna upp man har sett: tre trappsteg som smalnar uppåt.
     c.strokeStyle = F.uppgang;
     c.lineWidth = 1.6;

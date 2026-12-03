@@ -18,6 +18,8 @@
 // - att skalet kan laddas om mitt i vandringen och att den fortsätter,
 // - en kort natt med dånet, ljusschaktet och gryningen,
 // - krönikan, Till lobbyn och de bästa vandringarna,
+// - gruvbanan i en egen flik, med ett frö och en nivå där en vagn står nära
+//   ingången: att åka ner, kortet och att börja veva (docs/vagnen.md),
 // - varningen för den som kommer med en telefon,
 // - och att dekorbilder.html ritar varje sorts dekor.
 //
@@ -494,6 +496,70 @@ if (await vantaPa("gryningen och krönikan", sida, () => window.djupet.vy()?.fas
     await bild("lobbyn-efter");
   }
 }
+
+// Gruvbanan (docs/vagnen.md) i en egen flik: länken med fröet går ner i
+// samma djup, och inställningen niva, som bara proven sätter, låter
+// vandringen börja på nivå 2, där fröet har en nedfart nära ingången.
+// Ändras djupet så att ingen vagn står nära blir det bara en anmärkning.
+const vagnFro = 5;
+logga(`gruvbanan med frö ${vagnFro} från nivå 2`);
+const vagnen = await webblasare("gruvbanan", { viewport: { width: 1440, height: 900 } });
+await vagnen.page.addInitScript((m) => {
+  try {
+    localStorage.setItem("djupet-installningar", JSON.stringify({ sprak: "sv", natt: m, niva: 2 }));
+  } catch {
+    // utan lagring börjar vandringen överst, och provet säger det
+  }
+}, provMinuter);
+await vagnen.page.goto(`${bas}/#fro=${vagnFro}`);
+const vsida = () => ramen(vagnen);
+const vspel = (fn, arg) => vsida().evaluate(fn, arg);
+await vantaPa("skalet i gruvbanans flik", () => vagnen.page.mainFrame(), () => location.pathname.endsWith("skal.html"));
+await vantaPa("spelarsidan i gruvbanans flik", vsida, () => !!document.getElementById("intro") && !!window.djupet);
+if (await vantaPa("introt i gruvbanans flik", vsida, () => !document.getElementById("intro")?.hidden, null, 15)) {
+  for (let i = 0; i < 6 && (await vspel(() => !document.getElementById("intro")?.hidden)); i++) {
+    await vsida().click("#intro").catch(() => {});
+    await vanta(400);
+  }
+}
+await vantaPa("Gå ner i samma djup", vsida, () => !document.getElementById("delad").hidden, null, 15);
+await vsida().click("#deladNer");
+if (await vantaPa("vandringen på nivå 2", vsida, () => window.djupet.vy()?.fas === "omgang" && window.djupet.spel()?.niva === 2, null, 30)) {
+  await vanta(3500); // nedstigningen
+  const vagn = await vspel(() => {
+    const s = window.djupet.spel();
+    const v = (s?.vandrare || []).find((w) => w.nr === window.djupet.vy().du);
+    let bast = null;
+    for (const g of s?.vagnar || []) {
+      if (g.nere || !v) continue;
+      if (!bast || Math.abs(g.x - v.x) + Math.abs(g.y - v.y) < Math.abs(bast.x - v.x) + Math.abs(bast.y - v.y)) bast = g;
+    }
+    return bast;
+  });
+  if (!vagn) {
+    observera("gruvbanan", `ingen vagn nära ingången med frö ${vagnFro}`);
+  } else {
+    await vspel((g) => window.djupet.onska(`m:${g.x},${g.y}`), vagn);
+    if (await vantaPa("vid vagnen", vsida, () => window.djupet.spel()?.paBana === "ner" && !document.getElementById("handlingen").hidden, null, 90)) {
+      await vagnen.page.screenshot({ path: path.join(mapp, "vagnen.png") }).catch(() => {});
+      if (!(await vspel(() => document.getElementById("handlingen").textContent.includes("N")))) fynna("gruvbanan", "handlingen vid vagnen säger inte Åk ner (N)");
+      await vagnen.page.keyboard.press("n");
+      if (await vantaPa("ändstationen", vsida, () => (window.djupet.spel()?.niva ?? 0) >= 4 && window.djupet.spel()?.paBana === "upp", null, 10)) {
+        logga(`vandraren åkte ner till nivå ${await vspel(() => window.djupet.spel().niva)}`);
+        if (!(await vspel(() => document.getElementById("vandringen").classList.contains("akte")))) fynna("gruvbanan", "kartan tonade inte in efter åkturen");
+        await vanta(1800);
+        await granska(vagnen, vsida(), "ändstationen");
+        await vagnen.page.keyboard.press("f");
+        if (await vantaPa("vinschen", vsida, () => (window.djupet.spel()?.vevar ?? 0) > 0.05, null, 10)) {
+          if (!(await vspel(() => document.getElementById("vandringText").textContent.includes("%")))) fynna("gruvbanan", "mätaren för vinschen syns inte");
+          logga("vandraren vevar vid vinschen");
+        }
+        await vagnen.page.screenshot({ path: path.join(mapp, "vinschen.png") }).catch(() => {});
+      }
+    }
+  }
+}
+await vagnen.page.context().close().catch(() => {});
 
 // Varningen för den som kommer med en telefon (datorvarning.ts).
 logga("en telefon öppnar sidan");
