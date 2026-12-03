@@ -1,12 +1,21 @@
 {
-  "_om": "Kistorna (skatter.go, docs/varelserna.md). Varje rum i salarna har en kista med chansen kista, som växer med kista_per_chunk_bort för varje chunk från ingångarna, upp till kista_hogst. En kista har guld_bas guld plus guld_per_chunk_bort för varje chunk bort, och lite slump åt båda hållen. Att öppna en tar oppna_sekunder, och man måste stå still bredvid den.",
+  "_om": "Kistorna (skatter.go, docs/varelserna.md). Varje rum i salarna har en kista med chansen kista, som växer med kista_per_chunk_bort för varje chunk från ingångarna, upp till kista_hogst. En kista har guld_bas guld plus guld_per_chunk_bort för varje chunk bort, och lite slump åt båda hållen. Att öppna en tar oppna_sekunder, och man måste stå still bredvid den. Varje kista lottar vad den har med vikterna i innehall (docs/provspelet-6.md, fynd 3): guld som förut, ett föremål utan guld, tom (plundrad före en), en eller två facklor, en nål i locket som tar ett liv men aldrig det sista, eller rik, med rik_faktor gånger guldet och alltid ett föremål. Kistan längst ner i hjärtat har alltid guldet.",
   "skatter": {
-    "kista": 0.15,
-    "kista_per_chunk_bort": 0.05,
+    "kista": 0.17,
+    "kista_per_chunk_bort": 0.057,
     "kista_hogst": 0.6,
     "guld_bas": 15,
     "guld_per_chunk_bort": 8,
     "guld_slump": 0.4,
-    "oppna_sekunder": 3
+    "oppna_sekunder": 3,
+    "innehall": {
+      "guld": 5,
+      "foremal": 1.5,
+      "tom": 1,
+      "facklor": 1,
+      "nal": 1,
+      "rik": 1
+    },
+    "rik_faktor": 3
   }
 }

@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestAttOppnaEnKista(t *testing.T) {
 	k, l, a, _ := provvandring(t)
@@ -54,7 +57,10 @@ func TestKistorRikareLangreBort(t *testing.T) {
 			}
 		}
 		for _, c := range []*Chunk{dj.Chunk(dj.ingangX[0]-7, 7), dj.Chunk(dj.ingangX[0]-7, -7)} {
-			for _, k := range c.Kistor {
+			for i, k := range c.Kistor {
+				if s := c.KistSort[i]; s == "tom" || s == "foremal" || s == "facklor" {
+					continue
+				}
 				if k[2] <= 0 {
 					t.Fatal("en kista utan guld")
 				}
@@ -64,5 +70,41 @@ func TestKistorRikareLangreBort(t *testing.T) {
 	}
 	if langt <= nara {
 		t.Fatalf("den rikaste kistan nära har %d guld och långt bort %d", nara, langt)
+	}
+}
+
+// TestKistornasInnehall: kistorna lottar vad de har, alla sorterna
+// förekommer, och samma frö ger samma kistor (docs/provspelet-6.md,
+// fynd 3).
+func TestKistornasInnehall(t *testing.T) {
+	d := provdata(t, "sv")
+	sorter := map[string]int{}
+	for fro := uint64(1); fro <= 6; fro++ {
+		dj := provdjupMedRummen(t, d, fro)
+		igen := provdjupMedRummen(t, d, fro)
+		for cy := -6; cy <= 6; cy++ {
+			for cx := -8; cx <= 8; cx++ {
+				c, c2 := dj.Chunk(cx, cy), igen.Chunk(cx, cy)
+				if !slices.Equal(c.KistSort, c2.KistSort) || !slices.Equal(c.Kistor, c2.Kistor) {
+					t.Fatalf("frö %d: kistorna i %d,%d blev olika", fro, cx, cy)
+				}
+				for i, s := range c.KistSort {
+					sorter[s]++
+					k, f := c.Kistor[i], c.KistForemal[i]
+					switch {
+					case s == "tom" && (k[2] != 0 || f != ""),
+						s == "foremal" && k[2] != 0,
+						s == "facklor" && (k[2] < 1 || k[2] > 2 || f != ""),
+						(s == "guld" || s == "nal" || s == "rik") && k[2] < 1:
+						t.Fatalf("frö %d: kistan %v med %q i %d,%d", fro, k, f, cx, cy)
+					}
+				}
+			}
+		}
+	}
+	for _, s := range kistsorter {
+		if sorter[s] == 0 {
+			t.Errorf("ingen kista med %s: %v", s, sorter)
+		}
 	}
 }

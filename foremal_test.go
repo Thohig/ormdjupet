@@ -44,7 +44,7 @@ func TestKistornasForemalAndrarInteDjupet(t *testing.T) {
 					t.Fatalf("frö %d chunk %d,%d: föremålen i kistorna blev %v och %v", fro, cx, cy, b.KistForemal, c.KistForemal)
 				}
 				for _, typ := range b.KistForemal {
-					if d.foremalstyp(typ) == nil {
+					if typ != "" && d.foremalstyp(typ) == nil {
 						t.Fatalf("en kista med det okända föremålet %q", typ)
 					}
 				}

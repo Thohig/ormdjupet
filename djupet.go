@@ -83,6 +83,8 @@ const (
 	delNerVidIngang
 	// Kvarterens nedfarter till gruvbanan (banan.go).
 	delKvarterBana
+	// Vad kistorna har (skatter.go).
+	delKistSort
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -164,6 +166,9 @@ type Chunk struct {
 	// KistForemal föremålet i varje kista, "" för inget (foremal.go).
 	Kistor      [][3]int
 	KistForemal []string
+	// KistSort är vad varje kista har (skatter.go): guld, foremal, tom,
+	// facklor (antalet står där guldet står), nal eller rik.
+	KistSort []string
 	// Fallor är fällorna på golvet.
 	Fallor []ChunkFalla
 	// Dekor är det som bara syns (teman.go).
@@ -620,6 +625,7 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 		CX: cx, CY: cy, Sort: sorten, Tema: t.ID, Variant: t.variant, Rutor: b.rutor, Facklor: b.facklor, Kistor: b.kistor,
 		KistForemal: dj.kistforemal(cx, cy, t.ID, b.kistor), Losa: losa, Fallor: dj.lottaFallor(b, cx, cy, losa),
 	}
+	dj.lottaKistorna(c)
 	c.Varelser = dj.rollensVarelser(b, dj.lottaVarelser(b, cx, cy, t.Varelser))
 	c.Rum = b.chunkRum()
 	c.Dekor = append(dj.lottaDekor(b, t, losa, c.Fallor), platsDekor...)
@@ -633,6 +639,9 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 					c.KistForemal = append(c.KistForemal, "")
 				}
 				c.KistForemal[i] = b.KistForemal
+				if i < len(c.KistSort) {
+					c.KistSort[i] = "guld"
+				}
 			}
 		}
 	}

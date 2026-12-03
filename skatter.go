@@ -5,7 +5,12 @@ package main
 // den och trycka F, och står still medan den öppnas. Det man bär när man
 // går upp räknas.
 
-import "djupet/grund"
+import (
+	"slices"
+	"strconv"
+
+	"djupet/grund"
+)
 
 // Skattdata är kistornas siffror ur data/skatter.json.
 type Skattdata struct {
@@ -16,7 +21,14 @@ type Skattdata struct {
 	GuldPerChunkBort  float64 `json:"guld_per_chunk_bort"`
 	GuldSlump         float64 `json:"guld_slump"`
 	OppnaSek          float64 `json:"oppna_sekunder"`
+	// Innehall är vikterna för vad en kista har, och RikFaktor guldet i en
+	// rik kista (docs/provspelet-6.md, fynd 3).
+	Innehall  map[string]float64 `json:"innehall"`
+	RikFaktor float64            `json:"rik_faktor"`
 }
+
+// kistsorter är det en kista kan ha.
+var kistsorter = []string{"guld", "foremal", "tom", "facklor", "nal", "rik"}
 
 func (d *Skattdata) kontrollera(k *grund.Kontroll) {
 	const fil = "skatter.json"
@@ -25,6 +37,16 @@ func (d *Skattdata) kontrollera(k *grund.Kontroll) {
 	}
 	if d.GuldBas < 0 || d.GuldPerChunkBort < 0 || d.GuldSlump < 0 || d.GuldSlump > 1 {
 		k.Fel(fil, "guld_bas och guld_per_chunk_bort 0 eller mer, guld_slump 0–1")
+	}
+	summa := 0.0
+	for s, v := range d.Innehall {
+		if !slices.Contains(kistsorter, s) || v < 0 {
+			k.Fel(fil, "innehall: %q ska vara en av %v, med en vikt 0 eller mer", s, kistsorter)
+		}
+		summa += v
+	}
+	if summa <= 0 || d.RikFaktor < 1 || d.RikFaktor > 20 {
+		k.Fel(fil, "innehall ska ha någon vikt över 0, och rik_faktor vara 1–20")
 	}
 	if d.OppnaSek < 0.2 || d.OppnaSek > 60 {
 		k.Fel(fil, "oppna_sekunder ska vara 0,2–60 (%g)", d.OppnaSek)
@@ -65,6 +87,58 @@ func (dj *Djup) kistaMedGuld(b *bygget, x, y int, faktor float64) {
 	a := float64(dj.Avstand(b.cx, b.cy))
 	guld := faktor * (s.GuldBas + s.GuldPerChunkBort*a) * (1 + s.GuldSlump*(2*b.r.Float64()-1))
 	b.kistor = append(b.kistor, [3]int{x, y, max(1, int(guld))})
+}
+
+// lottaKistorna lottar vad varje kista i chunken har, med en egen slump så
+// att resten av chunken blir som förut, och ger de kistor som ska ha ett
+// föremål ett (docs/provspelet-6.md, fynd 3).
+func (dj *Djup) lottaKistorna(c *Chunk) {
+	s := dj.skatter
+	if s == nil || len(c.Kistor) == 0 {
+		return
+	}
+	a := dj.Avstand(c.CX, c.CY)
+	for len(c.KistForemal) < len(c.Kistor) {
+		c.KistForemal = append(c.KistForemal, "")
+	}
+	c.KistSort = make([]string, len(c.Kistor))
+	for i := range c.Kistor {
+		// En slump per kista, så att föremålen inte ändrar de andra.
+		r := dj.slump(delKistSort, int64(c.CX), int64(c.CY), int64(i))
+		sort := lottaNamn(r, s.Innehall)
+		if sort == "" {
+			sort = "guld"
+		}
+		c.KistSort[i] = sort
+		switch sort {
+		case "foremal", "rik":
+			if c.KistForemal[i] == "" && dj.foremal != nil {
+				c.KistForemal[i] = lottaForemal(dj.foremal.Typer, a, c.Tema, r)
+			}
+			if sort == "foremal" {
+				c.Kistor[i][2] = 0
+			} else {
+				c.Kistor[i][2] = max(1, int(float64(c.Kistor[i][2])*s.RikFaktor))
+			}
+		case "tom":
+			c.Kistor[i][2], c.KistForemal[i] = 0, ""
+		case "facklor":
+			c.Kistor[i][2], c.KistForemal[i] = 1+r.IntN(2), ""
+		}
+	}
+}
+
+// kistansSort ger vad kistan på rutan p har, "guld" som förut.
+func (dj *Djup) kistansSort(p [2]int) string {
+	n := dj.n
+	cx, cy := golvdiv(p[0], n), golvdiv(p[1], n)
+	c := dj.Chunk(cx, cy)
+	for i, k := range c.Kistor {
+		if cx*n+k[0] == p[0] && cy*n+k[1] == p[1] && i < len(c.KistSort) && c.KistSort[i] != "" {
+			return c.KistSort[i]
+		}
+	}
+	return "guld"
 }
 
 func (b *bygget) harKista(x, y int) bool {
@@ -139,11 +213,37 @@ func (l *lobby) oppna(nr int, v *vandrare, takt int) {
 	if !ok || p != o.Kista {
 		return
 	}
-	guld = max(1, int(float64(guld)*l.data.varde(v, "kistguld", 1)))
 	l.vand.taBort(p, false)
-	v.Guld += guld
-	l.loggaTill(nr, loggrad{Key: "logg_kista"})
-	l.kortUr(v, "kista", l.radGuld(v, guld))
+	switch sort := l.vand.djup.kistansSort(p); sort {
+	case "tom":
+		l.loggaTill(nr, loggrad{Key: "logg_kista_tom"})
+	case "foremal":
+		l.loggaTill(nr, loggrad{Key: "logg_kista"})
+	case "facklor":
+		// Facklorna i packningen, och det som inte får plats på golvet.
+		in := min(guld, max(0, l.data.Sikten.FacklorMax-v.Facklor))
+		v.Facklor += in
+		if guld > in {
+			l.vand.Hogar = append(l.vand.Hogar, &hog{X: v.X, Y: v.Y, Facklor: guld - in})
+		}
+		l.loggaTill(nr, loggrad{Key: "logg_kista_facklor", Vars: []string{"n", strconv.Itoa(guld)}})
+		l.kortUr(v, "fackla_hittad")
+	default:
+		guld = max(1, int(float64(guld)*l.data.varde(v, "kistguld", 1)))
+		v.Guld += guld
+		if sort == "nal" && v.Liv > 1 {
+			// Nålen i locket tar ett liv, men aldrig det sista.
+			v.Liv--
+			v.Traffad = takt
+			v.later("traffad", 0, 0)
+			l.loggaTill(nr, loggrad{Key: "logg_kista_nal"})
+		} else if sort == "rik" {
+			l.loggaTill(nr, loggrad{Key: "logg_kista_rik"})
+		} else {
+			l.loggaTill(nr, loggrad{Key: "logg_kista"})
+		}
+		l.kortUr(v, "kista", l.radGuld(v, guld))
+	}
 	if l.vand.djup.iBotten(p) {
 		l.djupetVaknar(v, takt)
 	}

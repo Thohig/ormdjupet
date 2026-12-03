@@ -64,7 +64,8 @@ func TestRumsrollerna(t *testing.T) {
 							har = har || e.Typ == ir.Typ && e.X >= o.X-1 && e.Y >= o.Y-1 && e.X <= o.X+o.W && e.Y <= o.Y+o.H
 						}
 					}
-					if !har {
+					// Rälsen till en nedfart kan gå genom rummet (banan.go).
+					if !har && c.Bana == nil {
 						t.Fatalf("frö %d: %s vid %d,%d har ingen inredning", fro, o.Roll, cx, cy)
 					}
 				}

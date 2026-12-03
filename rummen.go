@@ -257,6 +257,17 @@ func (dj *Djup) inredning(b *bygget, upptagen map[[2]int]bool) []ChunkDekor {
 							}
 						}
 					}
+					// Ett rum utan plats mot muren, som en bit av en bred
+					// gång, får saken på golvet i stället.
+					if len(platser) == 0 {
+						for y := o.y; y < o.y+o.h; y++ {
+							for x := o.x; x < o.x+o.w; x++ {
+								if fri(x, y) {
+									platser = append(platser, [3]int{x, y, 0})
+								}
+							}
+						}
+					}
 				}
 				for range mellan(r, ir.Antal) {
 					if len(platser) == 0 {
