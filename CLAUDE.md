@@ -122,8 +122,13 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
 - **lobbyn**: det som syns innan en vandring börjar: **Gå ner**
   och **de bästa vandringarna** (`klient/src/basta.ts`), de fem bästa
   som är sparade i webbläsaren, de som kom upp först. Bakom står **trappans topp**
-  (`klient/src/lobbyscen.ts`, `docs/lobbyn.md`): vandraren i 3D, i kappa
-  och luva med en sköld på ryggen och en fackla, som går ner för trappan.
+  (`klient/src/lobbyscen.ts`, `data/lobbyn.json`, `docs/introscenen.md`):
+  vandraren i 3D, i kappa och luva med en sköld på ryggen och en fackla,
+  överst i en trappa som går ner genom **lagren**, nivåernas teman.
+  **Glimtarna** (`klient/src/lobbyglimtar.ts`) är det som händer i mörkret
+  där nere, varelser, fällor och dånet. **Försmaken** (`forsmak.go`) är
+  vad spelet säger om vandringen som väntar, ur nästa frö: lagrens teman
+  och vilka varelser och fällor glimtarna får visa.
 - **platsen** och **platsnyckeln**: kvällens enda plats, och nyckeln som
   ger den tillbaka efter en omladdning. En andra flik får ingen plats.
 - **vandraren**: den man spelar i djupet.
@@ -401,7 +406,8 @@ kvar som historia.
 - [docs/miljoerna-c.md](docs/miljoerna-c.md): miljöerna, del C:
   landmärkena, färdigritade platser med namn. Allt är byggt.
 - [docs/lobbyn.md](docs/lobbyn.md): lobbyn som trappans topp i 3D, med
-  de två vandrarna och deras facklor. Allt är byggt.
+  de två vandrarna och deras facklor. Allt är byggt, och scenen ersattes
+  av [docs/introscenen.md](docs/introscenen.md).
 - [docs/provspelet.md](docs/provspelet.md): det provspelet hittade:
   önskemålen som försvinner mellan takterna, skärmen på telefonen,
   svar när inget händer, reläet, och Tjuven och AI:n som ger upp.
@@ -488,3 +494,6 @@ kvar som historia.
   vilan längre ner, de bästa vandringarna, tyngden av det man har på sig,
   och `-niva` och provspelaren för att pröva djupt. Allt är byggt, och
   mätningarna med provspelaren står där.
+- [docs/introscenen.md](docs/introscenen.md): trappans topp för en
+  vandrare, med lagren ner genom temana, glimtarna av varelserna och
+  fällorna, och försmaken av vandringen ur fröet. Allt är byggt.
