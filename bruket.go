@@ -715,6 +715,11 @@ func (l *lobby) bruka(k *grund.Kvall, p *grund.Plats, v *vandrare, id int) bool 
 		l.slappLevande(k, p.Nr, v, id)
 	case t.Kast != nil:
 		l.svara(p, v, takt, "logg_kasta_hur")
+	case t.Plats == "" && t.Bruk != "":
+		// Det som gör sitt i säcken, som kanariefågeln, säger vad det gör.
+		if !p.AIStyr() {
+			l.loggaTill(p.Nr, loggrad{Key: "logg_gor_i_sacken", Vars: []string{"namn", storForsta(t.Namn), "bruk", t.Bruk}})
+		}
 	case t.Plats == "":
 		l.svara(p, v, takt, "logg_inget_att_gora")
 	default:

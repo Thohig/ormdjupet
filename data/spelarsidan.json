@@ -445,6 +445,7 @@
     "logg_kast_for_langt": "Dit når du inte. Kasta till en ruta du ser, inte för långt bort.",
     "logg_kastas_inte": "Det går inte att kasta.",
     "logg_kasta_hur": "Dra den ur säcken till en ruta på kartan för att kasta den.",
+    "logg_gor_i_sacken": "{namn} gör sitt i säcken. {bruk}",
     "logg_inget_att_gora": "Den gör ingenting på egen hand. Dra den på något annat i säcken.",
     "logg_ut_snubbla": "Du spänner snubbeltråden tvärs över gången, lågt.",
     "logg_ut_sax": "Du spänner upp björnsaxen och täcker den med damm.",
