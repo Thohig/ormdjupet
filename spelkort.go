@@ -111,6 +111,7 @@ func (l *lobby) laggKort(v *vandrare, c spelkort) {
 	l.kortNr++
 	c.Nr = l.kortNr
 	c.Rubrik = storForsta(c.Rubrik)
+	l.kortTillRad(v, c.Nr)
 	v.kort = append(v.kort, c)
 	if len(v.Hojd) < hojdMax && !c.utanKronika {
 		v.Hojd = append(v.Hojd, hojd{l.vandTakt, c})
@@ -193,4 +194,29 @@ func (l *lobby) kortVarelse(v *vandrare, e *varelse, slag string, fallen bool, t
 // upptäcker en gömd.
 func (l *lobby) kortFalla(v *vandrare, t *Fallatyp, svag bool, text string, rader ...kortrad) {
 	l.laggKort(v, spelkort{Slag: "fallan", Bild: motivFor(t.Bild, t.ID), Rubrik: t.Kort, Text: text, Rader: rader, Svag: svag})
+}
+
+// kortTillRad ger kortet till den senaste raden i vandrarens journal från
+// samma takt som inte redan har ett, så att journalen kan visa det som ett
+// minikort (docs/botten.md, steg 7).
+func (l *lobby) kortTillRad(v *vandrare, nr int) {
+	if l.vand == nil {
+		return
+	}
+	till := 0
+	for n, w := range l.vand.vandrare() {
+		if w == v {
+			till = n + 1
+		}
+	}
+	for i := len(l.logg) - 1; i >= 0; i-- {
+		r := &l.logg[i]
+		if r.Takt != l.vandTakt {
+			return
+		}
+		if (r.Till == till || r.Till == 0) && r.Kort == 0 {
+			r.Kort = nr
+			return
+		}
+	}
 }

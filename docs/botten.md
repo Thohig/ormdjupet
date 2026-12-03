@@ -182,3 +182,11 @@ adressen. Spelarsidan ligger i skalets ram, så den läser adressen i
 fönstret överst, och grunden behåller nu # när den skickar sidan till
 skalet. Samma frö ger samma djup; varelserna och slumpen i striden
 beror också på vad man gör, så vandringen blir inte likadan.
+
+**Steg 7.** När ett spelkort läggs får den senaste raden i vandrarens
+journal från samma takt kortets nummer (`kortTillRad` i `spelkort.go`),
+och spelarvyn skickar numren i `loggKort`. Sidan tar kortet ur de senaste
+korten när raden kommer och sparar det med raden i journalen, så att en
+omladdning har kvar det. Raden visar kortets motiv som ett litet
+minikort efter tiden, och ett klick visar kortet stort, som i krönikan.
+`TestKortIJournalen`.

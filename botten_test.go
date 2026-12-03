@@ -235,3 +235,22 @@ func TestKlyftan(t *testing.T) {
 		return true
 	})
 }
+
+// TestKortIJournalen: en rad som kom med ett spelkort har kortets nummer,
+// för minikortet i journalen (docs/botten.md, steg 7).
+func TestKortIJournalen(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	k.Gor(func() {
+		v := l.vand.V[0]
+		l.loggaTill(0, loggrad{Key: "logg_ner", Vars: []string{"niva", "2"}})
+		l.kortUr(v, "ner")
+		r := l.logg[len(l.logg)-1]
+		if r.Kort == 0 || r.Kort != v.kort[len(v.kort)-1].Nr {
+			t.Fatalf("raden har kortet %d", r.Kort)
+		}
+		l.kortUr(v, "upp_niva")
+		if l.logg[len(l.logg)-1].Kort != r.Kort {
+			t.Fatal("två kort på samma rad")
+		}
+	})
+}

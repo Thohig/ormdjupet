@@ -70,6 +70,9 @@ type loggrad struct {
 	Varelse string `json:"varelse,omitempty"`
 	Text    string `json:"text,omitempty"`
 	Nr      int    `json:"nr,omitempty"`
+	// Kort är numret på spelkortet som kom med raden, för minikortet i
+	// journalen (docs/botten.md, steg 7).
+	Kort int `json:"kort,omitempty"`
 	// Falla är en rad ur data/fallor.json, när en fälla slog till.
 	Falla string `json:"falla,omitempty"`
 	// Tema är temat vandraren kom in i (teman.go), och Plats landmärket hen
@@ -193,10 +196,13 @@ type spelarvy struct {
 	Logg       []string `json:"logg"`
 	// LoggN är radernas nummer och LoggSek sekunden i vandringen när de
 	// kom, för journalen (docs/kolumnen.md).
-	LoggN   []int          `json:"loggN"`
-	LoggSek []int          `json:"loggSek"`
-	Klasser []klassvy      `json:"klasser"`         // klasserna att välja mellan
-	Klass   map[int]string `json:"klass,omitempty"` // klassen varje plats har valt
+	LoggN   []int `json:"loggN"`
+	LoggSek []int `json:"loggSek"`
+	// LoggKort är numret på spelkortet som kom med varje rad, 0 för ingen
+	// (docs/botten.md, steg 7).
+	LoggKort []int          `json:"loggKort,omitempty"`
+	Klasser  []klassvy      `json:"klasser"`         // klasserna att välja mellan
+	Klass    map[int]string `json:"klass,omitempty"` // klassen varje plats har valt
 
 	// Introt (docs/stamningen.md): styckena att lotta bland och hur länge
 	// varje rad står, bara i lobbyn. Sidan visar det första gången.
@@ -348,6 +354,7 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 		if len(v.Logg) > fore {
 			v.LoggN = append(v.LoggN, r.N)
 			v.LoggSek = append(v.LoggSek, r.Takt/max(1, l.data.Takt.TakterISekunden))
+			v.LoggKort = append(v.LoggKort, r.Kort)
 		}
 	}
 	for _, q := range k.Platser() {

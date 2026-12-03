@@ -586,6 +586,8 @@ body.slut .ikonerna, body.slut .kolumnen, body.slut .journalen, body.slut .liste
 .listen .journalen .journal-rader li, .journalen.fonster-stor .journal-rader li { display: list-item; }
 .listen .journalen .journal-rader { max-height: calc(var(--listen, 200px) - 60px); }
 .journalen.fonster-stor .journal-rader { max-height: 60vh; }
+/* Minikortet framför en rad som kom med ett spelkort (docs/botten.md). */
+.journal-kort { width: 14px; height: 19px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
 .journal-tid {
   display: inline-block; min-width: 46px; margin-right: 6px; color: #7d7468; font-size: 11px;
   font-variant-numeric: tabular-nums;

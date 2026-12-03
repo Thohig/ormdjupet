@@ -19,6 +19,7 @@ import { Minikartan } from "./minikartan";
 import { Pergamentet } from "./pergamentet";
 import { Lobbyscen } from "./lobbyscen";
 import { Ljuden, type Ljudvy } from "./ljuden";
+import { bild } from "./kortbilder";
 import { Spelkort, type Kortvy } from "./spelkort";
 import { Kronikan, type Kronika } from "./kronikan";
 import { Ryggsacken, type Foremalvy } from "./ryggsacken";
@@ -35,6 +36,7 @@ type Spelvy = {
   allaRedo?: boolean;
   logg: string[];
   loggN?: number[]; // radernas nummer i kvällen, för journalen
+  loggKort?: number[]; // spelkortet som kom med raden, 0 för inget (docs/botten.md, steg 7)
   loggSek?: number[]; // sekunden i vandringen när de kom
   takterPerSteg?: number;
   intro?: string[]; // introts stycken, i lobbyn (docs/stamningen.md)
@@ -269,7 +271,9 @@ function vaxlaFonster(id: "dockan" | "ryggsacken" | "journalen") {
 // Journalen (docs/kolumnen.md): allt som har hänt under vandringen, med
 // tiden. Kvällen skickar de senaste raderna med deras nummer, och sidan
 // samlar dem, och sparar dem i fliken så att en omladdning har kvar dem.
-type Journalrad = { n: number; sek: number; text: string };
+// En rad som kom med ett spelkort har kortet med sig, och visar det som
+// ett minikort som trycks upp (docs/botten.md, steg 7).
+type Journalrad = { n: number; sek: number; text: string; kort?: Kortvy };
 const JOURNAL = "djupet-journal";
 let journal: Journalrad[] = (() => {
   try {
@@ -283,7 +287,16 @@ let lobbyN = 0; // det högsta numret som kom i lobbyn, före vandringen
 let olasta = 0;
 function journalRad(r: Journalrad): HTMLElement {
   const li = el("li");
-  li.append(el("span", "journal-tid", t("journal_tid", { n: Math.floor(r.sek / 60) })), document.createTextNode(r.text));
+  li.append(el("span", "journal-tid", t("journal_tid", { n: Math.floor(r.sek / 60) })));
+  const k = r.kort;
+  if (k) {
+    const m = el("button", "minikort journal-kort");
+    m.innerHTML = bild(k.bild);
+    m.title = k.rubrik;
+    m.onclick = () => spelkort.visaStort(k);
+    li.append(m);
+  }
+  li.append(document.createTextNode(r.text));
   return li;
 }
 $("journalRader").replaceChildren(...journal.map(journalRad));
@@ -308,8 +321,11 @@ function samlaJournalen(s: Spelvy, iVandring: boolean) {
   }
   const sista = Math.max(lobbyN, journal.length ? journal[journal.length - 1].n : 0);
   const nya: Journalrad[] = [];
+  const kortNr = s.loggKort ?? [];
   s.logg.forEach((text, i) => {
-    if (n[i] > sista) nya.push({ n: n[i], sek: sek[i] ?? 0, text });
+    if (n[i] <= sista) return;
+    const kort = kortNr[i] ? s.kort?.find((k) => k.nr === kortNr[i]) : undefined;
+    nya.push({ n: n[i], sek: sek[i] ?? 0, text, ...(kort ? { kort } : {}) });
   });
   if (!nya.length) return;
   const rader = $("journalRader");
