@@ -6,7 +6,8 @@ som redan finns står i [todo.md](todo.md).
 
 Spelet blev för en 2026-12-02 ([ensam.md](ensam.md)). Idéerna som bara
 gällde två spelare är strukna (användaren 2026-12-03); planerna för
-spelet för två står kvar i `docs/` som historia.
+spelet för två står kvar i `docs/` som historia. Samma dag ströks
+händelserna som stänger vägar och ekot och golvet som vrider sig.
 
 ## Djupet
 
@@ -18,15 +19,11 @@ spelet för två står kvar i `docs/` som historia.
 - **Nivåer med egen karaktär**: nu blir de bara som längre bort. Den
   översta kunde alltid vara salarna, och de nedersta "det som lever", som
   förslaget sa: kött, revben och väggar som andas.
-- **Händelser som stänger vägar** (2026-11-30): ras bakom en i gruvan och
-  vatten som stiger i grottorna ([rummen.md](rummen.md)).
 - **Vägar ner av fler slag**: ett schakt man hoppar ner i, utan väg
   tillbaka, eller en spricka man klättrar ner i med kroken.
 
 ## Innehållet
 
-- **Ekot och golvet som vrider sig** ([varelserna.md](varelserna.md),
-  fråga 5): de två fällorna som passade sämre i realtid.
 - **Föremål som ändrar hur man spelar**, som trollstaven: med en
   vandrare utan klass ([en-vandrare.md](en-vandrare.md)) är det föremålen
   som skiljer vandringarna åt. Dyrkarna kunde göra en snabbare på
