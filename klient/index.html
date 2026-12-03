@@ -92,7 +92,6 @@
         </div>
       </div>
       <div id="botten" class="botten">
-        <p id="styrning" class="styrning"></p>
         <!-- Raden med det som står om vandraren just nu, och Följ för
              åskådaren. Knapparna är ikoner i kolumnen. -->
         <div id="kartrad" class="kartrad" hidden>
@@ -141,6 +140,12 @@
       </div>
       <ol id="journalRader" class="journal-rader"></ol>
     </section>
+    <!-- Tangenterna och vad de gör, när man håller musen över
+         frågetecknet eller trycker ? (docs/granssnittet.md, steg 3). -->
+    <div id="tangenterna" class="tangenterna" hidden>
+      <h3 data-t="tangenterna_rubrik"></h3>
+      <table id="tangentTabell"></table>
+    </div>
     <nav id="knappraden" class="knappraden" hidden>
       <button id="oppnaSacken" class="ikon" data-ikon="sack"><span class="ikon-bild"></span><span class="ikon-tangent">I</span></button>
       <button id="oppnaDockan" class="ikon" data-ikon="docka"><span class="ikon-bild"></span><span class="ikon-tangent">P</span></button>

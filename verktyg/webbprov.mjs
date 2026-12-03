@@ -220,13 +220,13 @@ async function granska(w, fran, fas) {
         };
         const delar = {
           facklan: ["#facklan"], status: [".status"], header: ["main > header"], zoom: ["#zoomknappar"],
-          styrning: ["#styrning"], kartrad: ["#kartrad"], minikartan: ["#minikartan"], knapparna: ["#knappraden"],
+          kartrad: ["#kartrad"], minikartan: ["#minikartan"], knapparna: ["#knappraden"],
           nyaRader: ["#nyaRader"], handlingen: ["#handlingen"],
         };
         const rutor = {};
         for (const [namn, sel] of Object.entries(delar)) {
           const el = document.querySelector(sel[0]);
-          if (syns(el)) rutor[namn] = ruta([namn === "styrning" ? texten(el) : el.getBoundingClientRect()]);
+          if (syns(el)) rutor[namn] = ruta([el.getBoundingClientRect()]);
         }
         const rader = [...document.querySelectorAll("#loggen:not([hidden]) #logg li")].filter(syns);
         if (rader.length) rutor.loggen = ruta(rader.map(texten));
@@ -343,6 +343,17 @@ const m = await spel(() => {
 if (Math.abs(m.w - m.fw) > 1 || Math.abs(m.h - m.fh) > 1) fynna("spelaren", `kartan är ${m.w} × ${m.h} i ett spelfönster på ${m.fw} × ${m.fh}`);
 if (!(await spel(() => window.djupet.provaSkugga()))) fynna("spelaren", "kunde inte prova skuggningen");
 await granska(dator, sida(), "nere");
+// Frågetecknet visar tangenterna, med ? och när musen står över det
+// (docs/granssnittet.md, steg 3).
+await dator.page.keyboard.press("?");
+if (await vantaPa("tangenterna", sida, () => !document.getElementById("tangenterna").hidden && document.querySelectorAll("#tangenterna tr").length > 5, null, 3)) {
+  await granska(dator, sida(), "tangenterna");
+  await bild("tangenterna");
+}
+await dator.page.keyboard.press("Escape");
+await sida().hover("#hjalpen");
+await vantaPa("tangenterna när musen står över frågetecknet", sida, () => !document.getElementById("tangenterna").hidden, null, 3);
+await dator.page.mouse.move(10, 300);
 
 logga("spelaren går uppåt med piltangenten");
 const mitt = await spel(() => (document.querySelector(".karta3d") || document.getElementById("karta")).getBoundingClientRect().toJSON());

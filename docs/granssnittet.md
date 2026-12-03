@@ -160,3 +160,21 @@ vandraren ersätter ikonraden helt, som förslaget säger.
 Provat i webbläsaren: vid trappan upp på nivå 8 stod Gå upp (U) under
 namnet, ett klick tog vandraren till nivå 7, och där stod Gå ner (N) och
 raden om nivå 7 med sitt minikort nere till vänster.
+
+**Steg 3** är byggt 2026-12-03.
+
+- **Frågetecknet** sist i knappraden visar **tangenterna** (`#tangenterna`)
+  i en ruta ovanför raden när musen står över det, eller när man trycker
+  ?. Ett klick på frågetecknet, eller ?, låter rutan stå kvar tills man
+  klickar eller trycker igen, och Esc fäller ihop den som fönstren.
+- Raderna kommer ur `tangent_*` och `tangent_*_gor` i
+  `data/spelarsidan.json`, i den ordning `TANGENTER` i `spelarsida.ts`
+  säger, och byggs första gången rutan visas.
+- **Hjälpstycket** på kartan, som räknade stegen och tonade bort, är
+  borta, med sina texter.
+- **Webbläsarprovet** trycker ?, granskar rutan och tar en bild av den,
+  och ser att den syns när musen står över frågetecknet.
+
+Provat i webbläsaren: ? visar rutan med tio rader, Esc fäller ihop den,
+och den syns när musen står över frågetecknet och försvinner när musen
+går därifrån.

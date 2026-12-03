@@ -368,38 +368,37 @@ const matHojd = new ResizeObserver(() => {
 });
 for (const id of ["toppen", "botten", "kartrad", "loggen"]) matHojd.observe($(id));
 
-// Med ett finger finns inget tangentbord: hjälptexten säger tryck, och
-// ikonerna visar inte tangenten (stil.css).
-const fingret = matchMedia("(pointer: coarse)");
-
-// Hjälptexten står tills vandraren har tagit hjalpSteg steg, och tonar
-// sedan bort. ? visar den igen, eller döljer den.
-const hjalpSteg = 10;
-// Stegen sparas i fliken, så att hjälpen inte kommer tillbaka efter en
-// omladdning mitt i vandringen.
-const HJALPEN = "djupet-hjalpen";
-let hjalpen = { steg: 0, ruta: "", visad: false };
-try {
-  hjalpen.steg = Number(sessionStorage.getItem(HJALPEN)) || 0;
-} catch {
-  // ingen lagring
-}
-function sparaHjalpen() {
-  try {
-    sessionStorage.setItem(HJALPEN, String(hjalpen.steg));
-  } catch {
-    // ingen lagring
+// Tangenterna (docs/granssnittet.md, steg 3): en ruta med tangenterna
+// och vad de gör, när man håller musen över frågetecknet. Ett klick på
+// det, eller ?, låter den stå kvar tills man trycker igen eller Esc.
+// Raderna står i spelarsidan.json som tangent_<id> och tangent_<id>_gor.
+const TANGENTER = ["ga", "anfall", "stanna", "f", "facklor", "upp_ner", "fonster", "kameran", "nalar", "fragan"];
+let tangenterFasta = false;
+let tangenterByggda = false;
+function visaTangenterna(ja: boolean) {
+  if (ja && !tangenterByggda) {
+    tangenterByggda = true;
+    $("tangentTabell").replaceChildren(
+      ...TANGENTER.map((id) => {
+        const tr = el("tr");
+        tr.append(el("th", "", t("tangent_" + id)), el("td", "", t("tangent_" + id + "_gor")));
+        return tr;
+      }),
+    );
   }
+  $("tangenterna").hidden = !ja;
+  $("hjalpen").classList.toggle("oppen", ja);
 }
-let hjalpLage: "syns" | "tonar" | "borta" = "syns";
-let hjalpTimer = 0;
+$("hjalpen").onmouseenter = () => visaTangenterna(true);
+$("hjalpen").onmouseleave = () => visaTangenterna(tangenterFasta);
 $("hjalpen").onclick = () => {
-  const syns = hjalpen.visad || hjalpen.steg < hjalpSteg;
-  hjalpen.visad = !syns;
-  if (syns) hjalpen.steg = hjalpSteg;
-  sparaHjalpen();
-  rita();
+  tangenterFasta = !tangenterFasta;
+  visaTangenterna(tangenterFasta);
 };
+function vaxlaTangenterna() {
+  tangenterFasta = !tangenterFasta;
+  visaTangenterna(tangenterFasta);
+}
 
 // Spelledaren som öppnar sidan utan länk kommer till skalet.
 tillSkalet("skal.html");
@@ -702,8 +701,12 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     hallna = [];
     onska("sta");
-    // Esc fäller också ihop fönstren (docs/granssnittet.md).
-    if (e.key === "Escape") for (const f of ["dockan", "ryggsacken", "journalen"] as const) if (oppen(f)) stang(f);
+    // Esc fäller också ihop fönstren och tangenterna (docs/granssnittet.md).
+    if (e.key === "Escape") {
+      for (const f of ["dockan", "ryggsacken", "journalen"] as const) if (oppen(f)) stang(f);
+      tangenterFasta = false;
+      visaTangenterna(false);
+    }
   } else if (e.key === "n" || e.key === "N") {
     onska("ner");
   } else if (e.key === "u" || e.key === "U") {
@@ -718,6 +721,8 @@ window.addEventListener("keydown", (e) => {
     onska("tand");
   } else if (e.key === "l" || e.key === "L") {
     onska("l");
+  } else if (e.key === "?") {
+    vaxlaTangenterna();
   } else if (e.key === "k" || e.key === "K") {
     vaxlaPergamentet();
   } else if (e.key === "i" || e.key === "I") {
@@ -829,10 +834,6 @@ function rita() {
   if (!vy || !spel || !harPlats) return;
 
   if (vy.fas === "lobby") {
-    if (hjalpen.steg) {
-      hjalpen = { steg: 0, ruta: "", visad: false }; // varje vandring börjar med hjälpen
-      sparaHjalpen();
-    }
     ritaLobbyn(vy, spel);
   }
   else if (iVandring) ritaVandringen(vy, spel);
@@ -916,32 +917,6 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   else if (fackla <= 0) text = t("slocknad");
   skriv($("vandringText"), text);
   $("kartrad").hidden = !text;
-  // Hjälptexten räknar stegen den här vandringen.
-  if (jag && !jag.uppe) {
-    const ruta = jag.x + "," + jag.y;
-    if (hjalpen.ruta && ruta !== hjalpen.ruta && hjalpen.steg < hjalpSteg) {
-      hjalpen.steg++;
-      sparaHjalpen();
-    }
-    hjalpen.ruta = ruta;
-  }
-  const styrning = $("styrning");
-  const visa = !slut && v.du >= 0 && (hjalpen.visad || hjalpen.steg < hjalpSteg);
-  styrning.textContent = visa || hjalpLage === "tonar" ? t(fingret.matches ? "styrning_tryck" : "styrning") : "";
-  if (visa) {
-    clearTimeout(hjalpTimer);
-    hjalpLage = "syns";
-    styrning.hidden = false;
-    styrning.classList.remove("tonar");
-  } else if (hjalpLage === "syns") {
-    // Den tonar bort och tar sedan ingen plats, så att loggen flyttar ner.
-    hjalpLage = "tonar";
-    styrning.classList.add("tonar");
-    hjalpTimer = window.setTimeout(() => {
-      hjalpLage = "borta";
-      styrning.hidden = true;
-    }, 700);
-  }
 }
 
 function ritaLobbyn(v: Vy, s: Spelvy) {

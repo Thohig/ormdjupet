@@ -275,7 +275,9 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   `docs/granssnittet.md`): spelfönstret är kartan i hela webbläsaren med
   toppen, botten, korten, kistan och minikartan, och knappraden nere till
   höger har **ikonerna** (`klient/src/ikoner.ts`), ritade knappar för
-  ryggsäcken (I), dockan (P), journalen (J), pergamentet (K) och hjälpen.
+  ryggsäcken (I), dockan (P), journalen (J), pergamentet (K) och
+  **frågetecknet**, som visar **tangenterna** och vad de gör när musen står
+  över det eller man trycker ? (`tangent_*` i `data/spelarsidan.json`).
   **Handlingen** är en knapp under vandrarens namn med det som går att
   göra just nu, som "Öppna kistan (F)"; resten görs med tangenterna.
 - **fönstren** (`klient/src/grund/fonster.ts`): dockan, ryggsäcken och
@@ -429,7 +431,7 @@ kvar som historia.
   byggs om efter ett klick. Allt är byggt.
 - [docs/granssnittet.md](docs/granssnittet.md): ett enklare gränssnitt,
   med kartan i hela webbläsaren, knappar som fäller ut fönstren och ett
-  frågetecken med tangenterna, i fyra steg. Steg 1 och 2 är byggda.
+  frågetecken med tangenterna, i fyra steg. Steg 1–3 är byggda.
 - [docs/kolumnen.md](docs/kolumnen.md): förslaget om en kolumn till
   höger med minikartan, dockan, ryggsäcken och ritade ikoner, journalen,
   och fönster som kan dras ut, minimeras och expanderas. Steg 1–3 och
