@@ -417,3 +417,7 @@ kvar som historia.
 - [docs/ensam.md](docs/ensam.md): ett spel för en, med nivåer nedåt och
   de bästa vandringarna. Ersätter riktning B och A och planen för mötet.
   Allt är byggt.
+- [docs/provspelet-4.md](docs/provspelet-4.md): det fjärde provspelet,
+  med spelet för en: trapporna som är svåra att hitta, texter om två,
+  lobbyn och dockan på små skärmar. Väntar på att användaren godkänner
+  rättelserna.

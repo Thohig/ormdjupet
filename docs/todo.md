@@ -14,3 +14,8 @@ journalen säger inte längre när man själv laddar om.
    flera nivåer ner på riktigt. Ett provspel kan visa om det känns rätt.
 2. **Trappan ner syns dåligt när man står på den**: figuren täcker hålet.
    Kanske ett svagt mörker som stiger ur hålet, eller en kant som lyser.
+3. **Det fjärde provspelet** ([provspelet-4.md](provspelet-4.md),
+   2026-12-03): trapporna ner är svåra att hitta, texter som fortfarande
+   talar om två, krönikan som säger nivå 1, Gå ner som inte syns i lobbyn
+   på en laptop, dockan och nedstigningen på en liten skärm, och "tryck" i
+   hjälpen.
