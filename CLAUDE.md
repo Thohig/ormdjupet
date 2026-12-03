@@ -500,3 +500,7 @@ kvar som historia.
 - [docs/levande.md](docs/levande.md): förslaget om ett djup som lever:
   vandraren som hör varelserna, varelsernas sysslor, djuren, natten som
   ändrar djupet och det som sover i hjärtat. Väntar på svar.
+- [docs/framlingarna.md](docs/framlingarna.md): förslaget om
+  främlingarna, de i djupet som inte är varelser: samtalet, de
+  kvarblivna, den handelsresande, kartritaren, fången och den som
+  lyssnar. Väntar på svar.
