@@ -299,6 +299,14 @@
         {"typ": "ton", "form": "sine", "hz": 40, "till": 30, "vid": 0.32, "langd": 0.3, "styrka": 0.6, "filter": 140}
       ]},
 
+      "jakt_trumma": {"grupp": "musik", "delar": [
+        {"typ": "ton", "form": "sine", "hz": 90, "till": 45, "langd": 0.25, "styrka": 0.7, "filter": 300},
+        {"typ": "brus", "form": "lowpass", "hz": 180, "langd": 0.12, "styrka": 0.35}
+      ]},
+      "jakt_puls": {"grupp": "musik", "delar": [
+        {"typ": "ton", "form": "sawtooth", "hz": 55, "langd": 0.18, "styrka": 0.25, "filter": 220}
+      ]},
+
       "prov_musik": {"grupp": "musik", "delar": [
         {"typ": "klocka", "hz": 392, "styrka": 0.6}
       ]},

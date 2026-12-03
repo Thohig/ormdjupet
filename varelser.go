@@ -568,6 +568,8 @@ type varelsevy struct {
 	// Syssla är det den gör medan den inte jagar (lever.go), som figuren
 	// visar.
 	Syssla string `json:"syssla,omitempty"`
+	// Jagar är sant när den jagar, för musiken (docs/ljudet.md).
+	Jagar bool `json:"jagar,omitempty"`
 }
 
 // syndaVarelser ger varelserna vandraren ser.
@@ -579,7 +581,7 @@ func (l *lobby) syndaVarelser(jag *vandrare, takt int) []varelsevy {
 			continue
 		}
 		if t := l.data.varelsetyp(e.Typ); t != nil {
-			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.vand.varelsensSteg(e, t, l.data), e.Liv, t.Liv, e.Slag, e.Traffad, e.Dog, e.Syssla})
+			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.vand.varelsensSteg(e, t, l.data), e.Liv, t.Liv, e.Slag, e.Traffad, e.Dog, e.Syssla, e.Jagar >= 0 && e.Liv > 0})
 		}
 	}
 	return ut

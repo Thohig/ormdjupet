@@ -22,6 +22,7 @@ import { type Forsmak, Lobbyscen } from "./lobbyscen";
 import { Ljuden, type Ljudvy } from "./ljuden";
 import { Vandrarljud } from "./vandrarljud";
 import { Badden } from "./badden";
+import { Musiken } from "./musiken";
 import { bild } from "./kortbilder";
 import { Spelkort, type Kortvy } from "./spelkort";
 import { Kronikan, type Kronika } from "./kronikan";
@@ -173,6 +174,7 @@ const pergamentet = new Pergamentet($("pergamentet"), $<HTMLCanvasElement>("perg
 const ljuden = new Ljuden();
 const vandrarljud = new Vandrarljud(ljuden);
 const badden = new Badden(ljuden);
+const musiken = new Musiken(ljuden);
 // Glimtarna i trappans topp hörs med samma ljud (lobbyglimtar.ts).
 if (lobbyscen) lobbyscen.ljud = (sort, styrka) => ljuden.glimt(sort, styrka);
 const spelkort = new Spelkort($("spelkort"), $("storkort"));
@@ -188,6 +190,7 @@ const pausmenyn = new Pausmenyn({
   pausa: (ja) => {
     kanal.skicka({ t: "paus", paus: ja });
     ljuden.pausa(ja);
+    musiken.pausa(ja);
   },
   kameran: () => (karta3d ? kartan.kartan.nivaer.map((n) => ({ namn: n.namn, vald: n.namn === karta3d!.nivaNamn() })) : []),
   valjKameran: (namn) => {
@@ -523,6 +526,7 @@ const kanal = oppnaKanal({
           pergamentet.glom();
           ljuden.glom();
           vandrarljud.glom();
+          musiken.glom();
           spelkort.glom();
           kronikan.glom();
           kronika = null;
@@ -600,6 +604,8 @@ const kanal = oppnaKanal({
 // kortljud låter ett kort som vänds upp höras, som det syns
 // (docs/ljudet.md): de stora med en djupare ton.
 function kortljud(nya: Kortvy[]) {
+  // De stora korten har en fras i musiken.
+  musiken.kort(nya);
   if (!nya.length || installningar.spelkort === "inga") return;
   if (nya.some((k) => k.stor)) ljuden.spela("kort_stort");
   else if (installningar.spelkort === "alla") ljuden.spela("kort");
@@ -947,6 +953,7 @@ function rita() {
   $("lobbyscen").hidden = !lobby3d && !nerfard;
   document.body.classList.toggle("lobby3d", lobby3d);
   lobbyscen?.visa(lobby3d || nerfard);
+  musiken.iLobbyn(harPlats && vy!.fas === "lobby" && !nerfard);
   if (lobby3d && vy) {
     const jag = vy.platser.find((p) => p.nr === vy!.du) ?? vy.platser[0];
     lobbyscen!.uppdatera({ namn: jag?.namn ?? "" });
@@ -957,6 +964,7 @@ function rita() {
   document.body.classList.toggle("nere", iVandring);
   if (!iVandring) {
     badden.tyst();
+    musiken.uppdatera(null);
     karta.stanna();
     pergamentet.stang();
     ryggsacken.stang();
@@ -1020,6 +1028,9 @@ function ritaVandringen(v: Vy, s: Spelvy) {
       tema: minne.plats(jag.x, jag.y) === "hjartat" ? "hjartat" : minne.tema(jag.x, jag.y),
     });
   } else badden.tyst();
+  musiken.uppdatera(jag && nere ? {
+    nere, niva: s.niva ?? 1, x: jag.x, y: jag.y, varelser: s.varelser ?? [], framlingar: s.framlingar ?? [],
+  } : null);
   namnge($("oppnaSacken"), t("ryggsacken_knapp"));
   namnge($("oppnaDockan"), t("dockan_knapp"));
   namnge($("oppnaPergamentet"), t("pergamentet_knapp"));
@@ -1117,6 +1128,7 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   provaSkugga: () => karta3d?.provaSkugga() ?? false,
   ljuden: () => ljuden.spelat.slice(),
   badden: () => badden.spelar,
+  musiken: () => ({ spelar: musiken.spelar, jakt: musiken.jaktStyrka }),
 };
 
 laddaTexter("spelarsidan").then(() => {

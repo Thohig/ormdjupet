@@ -1,11 +1,15 @@
 // Sidan med alla ljud (ljudbilder.html, docs/ljudet.md): en knapp för
-// varje ljud i data/ljuden.json, i sina grupper, och för bäddarna, så att
-// man kan lyssna och ändra recepten utan att spela.
+// varje ljud i data/ljuden.json, i sina grupper, för bäddarna och för
+// musiken i data/musiken.json, så att man kan lyssna och ändra recepten
+// utan att spela.
 import "./stil.css";
 import { Ljuden, ljudnamn } from "./ljuden";
 import { LJUDGRUPPER } from "./installningar";
 import { Badden } from "./badden";
 import ljudenData from "../../data/ljuden.json";
+import { Musiken } from "./musiken";
+import musikenData from "../../data/musiken.json";
+import type { Framlingvy, Varelsevy } from "./platt";
 
 const ljuden = new Ljuden();
 const rot = document.getElementById("ljuden")!;
@@ -52,5 +56,24 @@ rad("bäddarna", [
   ["tyst", () => {
     lage = { ...bas };
     badden.tyst();
+  }],
+]);
+
+// Musiken: visan som i lobbyn och som i djupet, fraserna, den handelsresande
+// och jakten.
+const musiken = new Musiken(ljuden);
+const musiklage = { nere: true, niva: 1, x: 0, y: 0, varelser: [] as Varelsevy[], framlingar: [] as Framlingvy[] };
+rad("musiken", [
+  ["visan", () => musiken.iLobbyn(true)],
+  ["visan slutar", () => musiken.iLobbyn(false)],
+  ["visan på nivå 1", () => musiken.visan(1)],
+  ["visan på nivå 8", () => musiken.visan(8)],
+  ...Object.keys(musikenData.musiken.fraser).map((f): [string, () => void] => [f, () => musiken.fras(f)]),
+  ["den handelsresande nära", () => musiken.uppdatera({ ...musiklage, framlingar: [{ typ: "", sort: "handlare", x: 2, y: 0 }] })],
+  ["den handelsresande långt bort", () => musiken.uppdatera({ ...musiklage, framlingar: [{ typ: "", sort: "handlare", x: 12, y: 0 }] })],
+  ["något jagar", () => musiken.uppdatera({ ...musiklage, varelser: [{ jagar: true } as Varelsevy] })],
+  ["tyst", () => {
+    musiken.iLobbyn(false);
+    musiken.uppdatera(null);
   }],
 ]);

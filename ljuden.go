@@ -109,7 +109,7 @@ var spelLjud = []string{
 var sidansLjud = []string{
 	"vind", "dropp", "mullra", "strid", "skrik", "falla", "klocka", "dor",
 	"steg_sten", "steg_grus", "steg_vatten", "steg_blott", "knaster", "hjartslag",
-	"kort", "kort_stort", "fonster", "pergament", "samtal", "puls",
+	"kort", "kort_stort", "fonster", "pergament", "samtal", "puls", "jakt_trumma", "jakt_puls",
 	"prov_musik", "prov_stamning", "prov_ljuden", "prov_granssnitt",
 }
 

@@ -385,6 +385,16 @@ export class Spelare {
     this.tystFran = this.ljud.nu() + efter;
   }
 
+  // enFras spelar nästa fras en gång, utan att börja spela stycket, och
+  // säger hur många sekunder den varar.
+  enFras(): number {
+    this.tystFran = Infinity;
+    this.fraslut = this.ljud.nu() + 0.1;
+    const start = this.fraslut;
+    this.laggUt();
+    return this.fraslut - start;
+  }
+
   private laggUt(): void {
     const s = this.stycke;
     const nr = s.ordning === "slump" ? Math.floor(Math.random() * s.fraser.length) : this.frasNr++ % s.fraser.length;
@@ -398,8 +408,8 @@ export class Spelare {
     }
     // Ackorden: basen på första slaget, de andra tonerna på de andra.
     const bas = this.instrument[s.bas];
-    const ack = this.instrument[s.ackompanjemang] ?? bas;
-    fras.ackord.split("|").forEach((namn, takt) => {
+    const ack = s.ackompanjemang ? this.instrument[s.ackompanjemang] : undefined;
+    if (fras.ackord.trim()) fras.ackord.split("|").forEach((namn, takt) => {
       const toner = this.ackord[namn.trim()];
       if (!toner) return;
       const t0 = start + takt * s.takt * sekPerSlag;

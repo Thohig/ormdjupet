@@ -1,0 +1,58 @@
+{
+  "_om": "Musiken (klient/src/musiken.ts, docs/ljudet.md), gjord i kod utan ljudfiler och spelad fras för fras (Spelare i klient/src/grund/ljud.ts). instrument är en ton: vågen vag, attack och slapp i sekunder, ett lågpassfilter på filter Hz, vibrato i Hz (0 för inget) och styrka. ackord är tonerna i ett ackord, basen först. Ett stycke har tempo (slag i minuten), takt (slag per takt), instrumenten för melodi, bas och ackompanjemang, ordning (i_tur eller slump) och fraser: melodin som tonnamn och längd i slag (A4:2, och -:1 för en paus), med | mellan takterna, och ett ackord per takt. visan är trappans visa i lobbyn, som också hörs då och då i djupet, längre bort och mörkare ju längre ner (djupet: mellan_sek[0] sekunder isär överst, och per_niva sekunder kortare för varje nivå, men aldrig under mellan_sek[1]; filtret börjar på filter Hz och blir per_niva_filter gånger lägre för varje nivå). handlaren är den handelsresandes visa, som hörs inom handlaren_rutor rutor. fraser är de korta styckena, en fras var, och kort säger vilket som spelas när ett spelkort med den bilden kommer; ny_niva spelas när vandraren kommer djupare än förut. jakten är pulsen och trumman under bädden när en varelse jagar: tempo, ljuden ur ljuden.json, och hur fort den tonar in och ut i sekunder.",
+  "musiken": {
+    "instrument": {
+      "luta": {"vag": "triangle", "attack": 0.004, "slapp": 1.4, "filter": 1800, "vibrato": 0, "styrka": 0.16},
+      "harpa": {"vag": "sine", "attack": 0.003, "slapp": 2.0, "filter": 3000, "vibrato": 0, "styrka": 0.07},
+      "bas": {"vag": "sine", "attack": 0.01, "slapp": 1.0, "filter": 320, "vibrato": 0, "styrka": 0.13},
+      "orgel": {"vag": "sawtooth", "attack": 0.25, "slapp": 1.6, "filter": 600, "vibrato": 0, "styrka": 0.07},
+      "nynna": {"vag": "sine", "attack": 0.04, "slapp": 0.35, "filter": 2400, "vibrato": 5, "styrka": 0.1}
+    },
+    "ackord": {
+      "Am": ["A2", "C4", "E4"],
+      "Dm": ["D3", "F4", "A4"],
+      "E": ["E2", "G#3", "B3"],
+      "Em": ["E2", "G3", "B3"],
+      "F": ["F2", "A3", "C4"],
+      "G": ["G2", "B3", "D4"],
+      "C": ["C3", "E4", "G4"],
+      "A": ["A2", "C#4", "E4"],
+      "D": ["D3", "F#4", "A4"],
+      "Bb": ["Bb2", "D4", "F4"]
+    },
+    "visan": {
+      "tempo": 60, "takt": 3, "melodi": "luta", "bas": "bas", "ackompanjemang": "harpa", "ordning": "slump",
+      "fraser": [
+        {"melodi": "E4:1 A4:1 B4:1 | C5:2 B4:1 | A4:1 G4:1 E4:1 | A4:3", "ackord": "Am | Am | G | Am"},
+        {"melodi": "C5:1 D5:1 E5:1 | F5:2 E5:1 | D5:1 C5:1 B4:1 | C5:3", "ackord": "Am | F | G | C"},
+        {"melodi": "E5:2 D5:1 | C5:1 B4:1 A4:1 | B4:1 C5:1 D5:1 | E5:3", "ackord": "C | Am | G | Em"},
+        {"melodi": "A4:1 C5:1 E5:1 | D5:2 C5:1 | B4:1 G#4:1 B4:1 | A4:3", "ackord": "Am | Dm | E | Am"}
+      ]
+    },
+    "djupet": {"mellan_sek": [150, 60], "per_niva": 12, "filter": 1600, "per_niva_filter": 0.82, "styrka": 0.6},
+    "handlaren": {
+      "tempo": 108, "takt": 2, "melodi": "nynna", "bas": "", "ackompanjemang": "", "ordning": "i_tur",
+      "fraser": [
+        {"melodi": "D5:1 F5:1 | A5:1 G5:1 | F5:1 E5:1 | D5:2", "ackord": ""},
+        {"melodi": "A4:1 D5:1 | C5:1 A4:1 | G4:1 E4:1 | D4:2", "ackord": ""},
+        {"melodi": "F5:1 G5:1 | A5:1 C6:1 | B5:1 G5:1 | A5:2", "ackord": ""},
+        {"melodi": "-:2 | D5:1 E5:1 | F5:1 E5:1 | D5:2", "ackord": ""}
+      ]
+    },
+    "handlaren_rutor": 14,
+    "fraser": {
+      "uppe": {"tempo": 72, "takt": 3, "melodi": "luta", "bas": "bas", "ackompanjemang": "harpa", "ordning": "i_tur",
+        "fraser": [{"melodi": "E4:1 A4:1 C#5:1 | E5:2 C#5:1 | D5:1 B4:1 G#4:1 | A4:3", "ackord": "A | A | E | A"}]},
+      "doden": {"tempo": 54, "takt": 3, "melodi": "luta", "bas": "bas", "ackompanjemang": "", "ordning": "i_tur",
+        "fraser": [{"melodi": "E5:1 D5:1 C5:1 | B4:1 A4:1 G#4:1", "ackord": "Am | E"}]},
+      "gryningen": {"tempo": 48, "takt": 3, "melodi": "harpa", "bas": "bas", "ackompanjemang": "", "ordning": "i_tur",
+        "fraser": [{"melodi": "A4:2 B4:1 | C5:2 D5:1 | E5:3", "ackord": "Am | F | C"}]},
+      "ny_niva": {"tempo": 70, "takt": 3, "melodi": "luta", "bas": "bas", "ackompanjemang": "", "ordning": "i_tur",
+        "fraser": [{"melodi": "A4:1 E4:1 C4:1 | A3:3", "ackord": "Am | Am"}]},
+      "hjartstenen": {"tempo": 40, "takt": 3, "melodi": "orgel", "bas": "bas", "ackompanjemang": "", "ordning": "i_tur",
+        "fraser": [{"melodi": "A3:2 Bb3:1 | A3:3 | -:1 E3:2", "ackord": "Am | Bb | Am"}]}
+    },
+    "kort": {"ut": "uppe", "dod": "doden", "gryningen": "gryningen", "hjartstenen": "hjartstenen"},
+    "jakten": {"tempo": 100, "trumma": "jakt_trumma", "puls": "jakt_puls", "in_sek": 2, "ut_sek": 4}
+  }
+}
