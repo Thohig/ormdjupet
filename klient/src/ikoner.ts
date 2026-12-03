@@ -68,8 +68,6 @@ const I: Record<string, string> = {
   narmare: `<circle cx="42" cy="42" r="24"/><path d="M60 60l24 24"/><path d="M30 42h24M42 30v24"/>`,
   langre: `<circle cx="42" cy="42" r="24"/><path d="M60 60l24 24"/><path d="M30 42h24"/>`,
   // Hjälpen: ett frågetecken i en ring.
-  // Handlingarna: fyra rutor, som ett fönster med knappar.
-  handlingar: `<path d="M16 16h28v28H16zM56 16h28v28H56zM16 56h28v28H16zM56 56h28v28H56z"/>`,
   hjalp: `<circle cx="50" cy="50" r="36"/><path d="M38 40q0 -12 12 -12q12 0 12 11q0 8 -12 12v8"/><circle cx="50" cy="72" r="4" fill="currentColor" stroke="none"/>`,
 };
 

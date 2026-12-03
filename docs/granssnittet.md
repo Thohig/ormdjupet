@@ -134,3 +134,29 @@ och dockan står bredvid varandra, ett fönster går att dra och står kvar
 efter en omladdning, och Esc fäller ihop. Korten i raden står där de
 stod, nere till höger, och kan hamna under ett öppet fönster.
 Webbläsarprovet går igenom utan fynd.
+
+**Steg 2** är byggt 2026-12-03. Fråga 2 var obesvarad, så handlingen vid
+vandraren ersätter ikonraden helt, som förslaget säger.
+
+- **Handlingen** (`#handlingen`, `valjHandling` i `spelarsida.ts`) är en
+  knapp under vandrarens namn, med en ikon och texten med tangenten. Den
+  visar det första som går: Öppna kistan (F), Ta facklan (F), Gå ner (N),
+  Ner i klyftan (N), Gå upp (U), och Tänd en ny (T) när facklan har
+  slocknat och det finns en i packningen. Annars syns den inte. Kartan
+  flyttar den med figuren (`foljer` i `karta3d.ts`); på den platta
+  kartan står den mitt på. Den byggs om bara när handlingen byts.
+- Att sätta upp en fackla (F) och lägga en (L) har ingen knapp längre,
+  eftersom F vid en mur går nästan jämt; de görs med tangenterna.
+- **Handlingarnas fönster**, knappen H och zoomknapparna är borta. Kamerans
+  nivå står en stund under minikartan när den byts med Z, + eller −.
+- **Journalens nya rader** (`#nyaRader`) står nere till vänster på kartan
+  utan ram, högst tre, och tonar bort efter nio sekunder. De syns inte
+  när hela journalen är öppen, och journalen öppnas inte längre av sig
+  själv när vandringen börjar.
+- **Webbläsarprovet** tar facklan med handlingen, väntar på trappan ner
+  tills handlingen syns, och ser att de första raderna står nere till vänster när vandringen
+  börjar.
+
+Provat i webbläsaren: vid trappan upp på nivå 8 stod Gå upp (U) under
+namnet, ett klick tog vandraren till nivå 7, och där stod Gå ner (N) och
+raden om nivå 7 med sitt minikort nere till vänster.

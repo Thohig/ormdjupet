@@ -275,16 +275,18 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   `docs/granssnittet.md`): spelfönstret är kartan i hela webbläsaren med
   toppen, botten, korten, kistan och minikartan, och knappraden nere till
   höger har **ikonerna** (`klient/src/ikoner.ts`), ritade knappar för
-  ryggsäcken (I), dockan (P), journalen (J), pergamentet (K),
-  **handlingarna** (H) och hjälpen.
-- **fönstren** (`klient/src/grund/fonster.ts`): dockan, ryggsäcken,
-  journalen och handlingarna, som **fälls ut** ovanför knappraden, ett i
-  taget; dockan och säcken får stå öppna tillsammans. Esc fäller ihop
-  dem. Man drar dem i **huvudet**, ett dubbelklick där ställer tillbaka
-  dem, och var de står sparas i webbläsaren. Handlingarna är knappar som
-  är grå när de inte går att använda.
+  ryggsäcken (I), dockan (P), journalen (J), pergamentet (K) och hjälpen.
+  **Handlingen** är en knapp under vandrarens namn med det som går att
+  göra just nu, som "Öppna kistan (F)"; resten görs med tangenterna.
+- **fönstren** (`klient/src/grund/fonster.ts`): dockan, ryggsäcken och
+  journalen, som **fälls ut** ovanför knappraden, ett i taget; dockan och
+  säcken får stå öppna tillsammans. Esc fäller ihop dem. Man drar dem i
+  **huvudet**, ett dubbelklick där ställer tillbaka dem, och var de står
+  sparas i webbläsaren.
 - **journalen**: allt som har hänt under vandringen, med tiden (J). En
-  rad som kom med ett spelkort har kortets minikort framför sig.
+  rad som kom med ett spelkort har kortets minikort framför sig. De **nya
+  raderna** står också nere till vänster på kartan, högst tre, och tonar
+  bort.
 - **minikartan** (`klient/src/minikartan.ts`): det runda fältet uppe
   till höger, med det man har sett runt vandraren, **pilen hem** och
   **bågen**. M döljer och visar den.
@@ -427,7 +429,7 @@ kvar som historia.
   byggs om efter ett klick. Allt är byggt.
 - [docs/granssnittet.md](docs/granssnittet.md): ett enklare gränssnitt,
   med kartan i hela webbläsaren, knappar som fäller ut fönstren och ett
-  frågetecken med tangenterna, i fyra steg. Steg 1 är byggt.
+  frågetecken med tangenterna, i fyra steg. Steg 1 och 2 är byggda.
 - [docs/kolumnen.md](docs/kolumnen.md): förslaget om en kolumn till
   höger med minikartan, dockan, ryggsäcken och ritade ikoner, journalen,
   och fönster som kan dras ut, minimeras och expanderas. Steg 1–3 och

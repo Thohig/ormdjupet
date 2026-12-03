@@ -158,6 +158,10 @@ export class Karta3d implements Kartvy {
   private yta: HTMLElement;
   private canvas: HTMLCanvasElement;
   private skyltar: HTMLDivElement;
+  // foljer står under den egna vandrarens namn och följer figuren, som
+  // handlingen (docs/granssnittet.md, steg 2).
+  foljer: HTMLElement | null = null;
+  private egenNr = -1;
   private lage: Kartlage | null = null;
   private mottagen = 0;
   private data = new Map<string, Chunkvy>(); // "cx,cy" → chunken
@@ -1233,6 +1237,7 @@ export class Karta3d implements Kartvy {
   // figur flyttar vandrarens figur dit den är, vänder den åt det håll den
   // går och låter den gå.
   private figur(nr: number, klass: string, bar: string[], p: THREE.Vector3, gar: boolean, t: number, namn: string, egen: boolean) {
+    if (egen) this.egenNr = nr;
     let a = this.aktorer.get(nr);
     const nyckel = klass + "|" + bar.join(",");
     if (a && a.klass !== nyckel) {
@@ -1277,9 +1282,12 @@ export class Karta3d implements Kartvy {
       const q = this.kamera.skarmpunkt(this.teckenStalle);
       this.teckenSkylt.style.transform = `translate(${q.x - r.left}px, ${q.y - r.top - 30}px) translateX(-50%)`;
     }
-    for (const a of this.aktorer.values()) {
+    for (const [nr, a] of this.aktorer) {
       const q = this.kamera.skarmpunkt(a.figur.grupp.position);
       a.skylt.style.transform = `translate(${q.x - r.left}px, ${q.y - r.top + 6}px) translateX(-50%)`;
+      if (nr === this.egenNr && this.foljer) {
+        this.foljer.style.transform = `translate(${q.x - r.left}px, ${q.y - r.top + 30}px) translateX(-50%)`;
+      }
     }
   }
 

@@ -62,6 +62,14 @@
         <div id="kistYta" class="rs-lista"></div>
         <button id="taAllt" class="liten" data-t="ta_allt"></button>
       </div>
+      <!-- Det som går att göra just nu, som en knapp vid vandraren
+           (docs/granssnittet.md, steg 2). Kartan flyttar den med figuren. -->
+      <button id="handlingen" class="handlingen" hidden><span class="ikon-bild"></span><span id="handlingText"></span></button>
+      <!-- Kamerans nivå, en stund efter att den har bytts (Z, + och −). -->
+      <span id="zoomNiva" class="zoomniva"></span>
+      <!-- Journalens nya rader nere till vänster, som tonar bort
+           (docs/granssnittet.md, steg 2). -->
+      <ol id="nyaRader" class="nya-rader"></ol>
       <div id="spelkort" class="spelkort" hidden></div>
       <div id="storkort" class="storkort" hidden></div>
       <div id="pergamentet" class="pergamentet" hidden>
@@ -133,32 +141,11 @@
       </div>
       <ol id="journalRader" class="journal-rader"></ol>
     </section>
-    <!-- Handlingarna (src/ikoner.ts) står kvar på sin plats, och en som
-         inte går att använda just nu är grå. -->
-    <section id="handlingar" class="handlingar" hidden>
-      <div id="handlingHuvud" class="rs-huvud">
-        <h3 data-t="ikonerna_rubrik"></h3>
-        <button id="stangHandlingar" class="andra liten" data-t-title="stang" aria-label="×">×</button>
-      </div>
-      <div id="ikonerna" class="ikonerna">
-        <button id="taFacklan" class="ikon" data-ikon="ta"><span class="ikon-bild"></span><span class="ikon-tangent">F</span></button>
-        <button id="tandNy" class="ikon" data-ikon="tand"><span class="ikon-bild"></span><span class="ikon-tangent">T</span></button>
-        <button id="laggFackla" class="ikon" data-ikon="lagg"><span class="ikon-bild"></span><span class="ikon-tangent">L</span></button>
-        <button id="gaUpp" class="ikon" data-ikon="upp"><span class="ikon-bild"></span><span class="ikon-tangent">U</span></button>
-        <button id="gaNerTrappa" class="ikon" data-ikon="ner"><span class="ikon-bild"></span><span class="ikon-tangent">N</span></button>
-      </div>
-      <div id="zoomknappar" class="zoomknappar">
-        <button id="zoomIn" class="ikon" data-ikon="narmare" data-t-title="zoom_in"><span class="ikon-bild"></span><span class="ikon-tangent">+</span></button>
-        <span id="zoomNiva" class="zoomniva"></span>
-        <button id="zoomUt" class="ikon" data-ikon="langre" data-t-title="zoom_ut"><span class="ikon-bild"></span><span class="ikon-tangent">−</span></button>
-      </div>
-    </section>
     <nav id="knappraden" class="knappraden" hidden>
       <button id="oppnaSacken" class="ikon" data-ikon="sack"><span class="ikon-bild"></span><span class="ikon-tangent">I</span></button>
       <button id="oppnaDockan" class="ikon" data-ikon="docka"><span class="ikon-bild"></span><span class="ikon-tangent">P</span></button>
       <button id="oppnaJournalen" class="ikon" data-ikon="journal"><span class="ikon-bild"></span><span class="ikon-tangent">J</span></button>
       <button id="oppnaPergamentet" class="ikon" data-ikon="pergament"><span class="ikon-bild"></span><span class="ikon-tangent">K</span></button>
-      <button id="oppnaHandlingar" class="ikon" data-ikon="handlingar"><span class="ikon-bild"></span><span class="ikon-tangent">H</span></button>
       <button id="hjalpen" class="ikon" data-ikon="hjalp" data-t-title="hjalpen"><span class="ikon-bild"></span></button>
     </nav>
     <div id="slutet" class="slutet" hidden>

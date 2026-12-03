@@ -221,6 +221,7 @@ async function granska(w, fran, fas) {
         const delar = {
           facklan: ["#facklan"], status: [".status"], header: ["main > header"], zoom: ["#zoomknappar"],
           styrning: ["#styrning"], kartrad: ["#kartrad"], minikartan: ["#minikartan"], knapparna: ["#knappraden"],
+          nyaRader: ["#nyaRader"], handlingen: ["#handlingen"],
         };
         const rutor = {};
         for (const [namn, sel] of Object.entries(delar)) {
@@ -328,6 +329,8 @@ await bild("lobbyn");
 await sida().click("#gaNer");
 if (!(await vantaPa("vandringen", sida, () => window.djupet.vy()?.fas === "omgang" && !document.getElementById("vandringen").hidden))) stang(1);
 await vantaPa("vandraren", sida, () => (window.djupet.spel()?.vandrare || []).length > 0);
+// Journalens första rader står nere till vänster (docs/granssnittet.md).
+if (await vantaPa("journalens nya rader", sida, () => document.querySelectorAll("#nyaRader li").length > 0, null, 5)) logga("de första raderna står nere till vänster");
 await vanta(3500); // nedstigningen
 const start = await jag();
 await bild("nere");
@@ -371,13 +374,10 @@ if (!fackla) {
   await spel((f) => window.djupet.onska(`m:${f[0]},${f[1]}`), fackla);
   // F går också vid annat, så provet väntar på att vandraren står vid
   // facklan (kanTa).
-  if (await vantaPa("vid facklan", sida, () => !!window.djupet.spel()?.kanTa && !document.getElementById("taFacklan").disabled, null, 40)) {
+  // Handlingen står som en knapp vid vandraren (docs/granssnittet.md).
+  if (await vantaPa("vid facklan", sida, () => !!window.djupet.spel()?.kanTa && !document.getElementById("handlingen").hidden, null, 40)) {
     const borta = await spel(() => window.djupet.spel().borta?.length ?? 0);
-    // Handlingarna fälls ut från sin knapp (H), och journalen fälls ihop.
-    await dator.page.keyboard.press("h");
-    await vantaPa("handlingarna", sida, () => !document.getElementById("handlingar").hidden && document.getElementById("journalen").hidden, null, 5);
-    await sida().click("#taFacklan");
-    await dator.page.keyboard.press("h");
+    await sida().click("#handlingen");
     if (await vantaPa("facklan tagen", sida, (n) => (window.djupet.spel().borta?.length ?? 0) > n && window.djupet.spel().fackla > 0.99, borta)) logga("facklan är tagen och den egna är full");
     if (await vantaPa("spelkortet för facklan", sida, () => !document.getElementById("spelkort").hidden && !!document.querySelector("#spelkort .okort"), null, 5)) logga("ett spelkort vändes upp");
   }
@@ -431,7 +431,7 @@ if (!trappa) {
   observera("spelaren", "ingen trappa ner nära ingången med det här fröet");
 } else {
   await spel((t) => window.djupet.onska(`m:${t[0]},${t[1]}`), trappa);
-  if (await vantaPa("vid trappan ner", sida, () => !!window.djupet.spel()?.paNer && !document.getElementById("gaNerTrappa").disabled, null, 60)) {
+  if (await vantaPa("vid trappan ner", sida, () => !!window.djupet.spel()?.paNer && !document.getElementById("handlingen").hidden, null, 60)) {
     await bild("trappan-ner");
     await dator.page.keyboard.press("n");
     if (await vantaPa("nivå 2", sida, () => window.djupet.spel()?.niva === 2, null, 10)) {
