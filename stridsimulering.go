@@ -7,7 +7,9 @@ package main
 // skada av vandraren, och den som slår på avstånd, med trollstaven, slår
 // medan varelsen kommer närmare, och hugget i ryggen kommer först. Den
 // skriver hur ofta vandraren vinner och hur många liv det kostar, med och
-// utan staven (docs/en-vandrare.md).
+// utan staven (docs/en-vandrare.md), och med och utan hugget: en varelse
+// som jagar vandraren har sett henom först och får inget hugg i ryggen
+// (docs/provspelet-5.md).
 
 import (
 	"fmt"
@@ -72,7 +74,7 @@ func (d *Data) duell(c *Klass, t *Varelsetyp, r *rand.Rand) (bool, int) {
 func simuleraStrid(d *Data, antal int, fro uint64, ut io.Writer) {
 	r := rand.New(rand.NewPCG(fro, 1))
 	fmt.Fprintf(ut, "Striden, %d dueller per klass och varelse (vinner %%, liv förlorade i snitt):\n", antal)
-	fmt.Fprintf(ut, "%-20s", "")
+	fmt.Fprintf(ut, "%-28s", "")
 	for _, t := range d.Varelser.Typer {
 		fmt.Fprintf(ut, " %16s", t.ID)
 	}
@@ -96,9 +98,26 @@ func simuleraStrid(d *Data, antal int, fro uint64, ut io.Writer) {
 			}
 		}
 	}
+	// Den som hugger i ryggen mäts också mot en varelse som jagar henom.
+	var alla []Klass
+	for _, c := range klasser {
+		alla = append(alla, c)
+		if c.varde("ryggstot", 0) > 0 {
+			m := Klass(c)
+			m.ID = c.ID + ", jagad"
+			m.Varden = map[string]float64{}
+			for k, v := range c.Varden {
+				if k != "ryggstot" {
+					m.Varden[k] = v
+				}
+			}
+			alla = append(alla, m)
+		}
+	}
+	klasser = alla
 	for i := range klasser {
 		c := &klasser[i]
-		fmt.Fprintf(ut, "%-20s", c.ID)
+		fmt.Fprintf(ut, "%-28s", c.ID)
 		for j := range d.Varelser.Typer {
 			t := &d.Varelser.Typer[j]
 			vann, liv := 0, 0

@@ -830,6 +830,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
     nalar: s.nalar ?? [], uppsatta: s.uppsatta ?? [],
     hem: s.hem,
     natt: s.natt,
+    nivaBand: s.nivaBand,
   };
   karta.uppdatera(lage);
   minikartan.uppdatera(lage);

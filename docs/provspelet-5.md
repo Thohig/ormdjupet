@@ -2,8 +2,9 @@
 
 Användaren bad 2026-12-03 om ett provspel och att leta efter buggar,
 efter en vandrare utan klass ([en-vandrare.md](en-vandrare.md)) och
-trapporna ner ([trapporna.md](trapporna.md)). Inget är rättat än; fynden
-och förslagen väntar på att användaren säger ja.
+trapporna ner ([trapporna.md](trapporna.md)). Användaren godkände
+rättelserna av fynd 1, 2, 3 och 5 samma dag, och de är byggda (Hur det
+blev, nederst). Fynd 4 och 6 väntar.
 
 ## Hur det provades
 
@@ -110,3 +111,17 @@ krönikan med vägen på den sista nivån, och de bästa vandringarna.
 
 Fynd 1 och 2 är små och tydliga, att bygga i ett steg med ett test för
 bilden. Fynd 3 och 5 är också små. Fynd 4 och 6 behöver ett beslut.
+
+## Hur det blev
+
+Fynd 1, 2, 3 och 5 är rättade 2026-12-03:
+
+- **Chunken med en öppnad port:** `byggDjupet` öppnar portarna sist,
+  efter fällorna och föremålen. `TestPortenOppnas` jämför chunken med
+  porten före och efter bilden.
+- **Kortens nummer** står i bilden (`kortNr`), och
+  `TestKortnumretIBilden` provar att det första kortet efter en
+  omladdning får nästa nummer.
+- **`-strid`** skriver också raderna "jagad", utan hugget i ryggen.
+- **Trappan upp längre ner** har inget dagsljus; bara ingångarna på den
+  översta nivån har pelaren av ljus.

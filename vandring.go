@@ -222,11 +222,13 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup.platser = &d.Platser
 	w.djup.rummen = &d.Rummen
 	w.djup.handelser = &d.Handelser
+	w.djup.fallor = &d.Fallor
+	w.djup.foremal = &d.Foremal
+	// Portarna öppnas sist: oppna bygger chunken, och den ska byggas med
+	// fällorna och föremålen, som när porten öppnades (docs/provspelet-5.md).
 	for _, q := range w.Oppnade {
 		w.djup.oppna(q)
 	}
-	w.djup.fallor = &d.Fallor
-	w.djup.foremal = &d.Foremal
 	for _, e := range w.Varelser {
 		w.nastaID = max(w.nastaID, e.ID)
 	}

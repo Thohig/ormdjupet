@@ -803,10 +803,13 @@ type lobbybild struct {
 	Vand  *vandring      `json:"vandring,omitempty"`
 	Mote  string         `json:"mote,omitempty"`
 	Klass map[int]string `json:"klass,omitempty"`
+	// KortNr är numret det senaste spelkortet fick, så att korten efter
+	// en omladdning inte börjar om på 1 (docs/provspelet-5.md).
+	KortNr int `json:"kortNr,omitempty"`
 }
 
 func (l *lobby) Bild(*grund.Kvall) (json.RawMessage, error) {
-	b := lobbybild{Redo: []int{}, Logg: l.logg, LoggN: l.loggN, Vand: l.vand, Mote: l.mote, Klass: l.klass}
+	b := lobbybild{Redo: []int{}, Logg: l.logg, LoggN: l.loggN, Vand: l.vand, Mote: l.mote, Klass: l.klass, KortNr: l.kortNr}
 	for nr, r := range l.redo {
 		if r {
 			b.Redo = append(b.Redo, nr)
@@ -831,6 +834,7 @@ func (l *lobby) Atersta(k *grund.Kvall, raw json.RawMessage) error {
 	}
 	l.vand = b.Vand
 	l.klass = b.Klass
+	l.kortNr = b.KortNr
 	if b.Mote != "" {
 		l.mote = b.Mote
 	}

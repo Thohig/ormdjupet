@@ -89,8 +89,8 @@ varning och kan spela ändå.
 - `-simulera 500` bygger djupet för så många frön från `-fro` och skriver
   hur det blev, och nivåerna (se Simulera)
 - `-strid 2000` låter vandraren möta varje varelse så många gånger, med
-  och utan trollstaven, och skriver hur ofta hen vinner och hur många liv
-  det kostar
+  och utan trollstaven och med och utan hugget i ryggen, och skriver hur
+  ofta hen vinner och hur många liv det kostar
 
 ## Sidan på GitHub Pages
 
@@ -139,7 +139,8 @@ go run . -strid 2000
 
 ställer vandraren mot varje varelse, en mot en, med och utan trollstaven
 och med samma regler som i spelet, och skriver hur ofta hen vinner och hur
-många liv det kostar.
+många liv det kostar. Raderna med "jagad" är utan hugget i ryggen: en
+varelse som jagar vandraren har sett henom först.
 
 ### Kontrollerna
 

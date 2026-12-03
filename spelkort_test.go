@@ -83,3 +83,27 @@ func TestKortForGuldOchUppe(t *testing.T) {
 		t.Fatalf("kortet uppe blev %+v", sista)
 	}
 }
+
+// TestKortnumretIBilden: numret på korten följer med i bilden, så att
+// korten efter en omladdning inte börjar om på 1 (docs/provspelet-5.md).
+func TestKortnumretIBilden(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	k.Gor(func() {
+		v := l.vand.V[0]
+		l.kortUr(v, "fackla_tagen")
+		l.kortUr(v, "fackla_tagen")
+		raw, err := l.Bild(k)
+		if err != nil {
+			t.Fatal(err)
+		}
+		l2 := nyLobby(l.data, 2)
+		if err := l2.Atersta(k, raw); err != nil {
+			t.Fatal(err)
+		}
+		v2 := l2.vand.V[0]
+		l2.kortUr(v2, "fackla_tagen")
+		if nr := v2.kort[len(v2.kort)-1].Nr; nr != l.kortNr+1 {
+			t.Fatalf("kortet efter omladdningen fick nummer %d, inte %d", nr, l.kortNr+1)
+		}
+	})
+}

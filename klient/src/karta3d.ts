@@ -569,7 +569,11 @@ export class Karta3d implements Kartvy {
             synliga.push({ x, y: z, o: tr });
           }
           if (t === "<") {
-            const tr = trappa(x, z, this.lage!.vandrare.find((v) => v.ingang[0] === x && v.ingang[1] === z)?.nr ?? 0, this.mat(tema, "mur"));
+            // Längre ner leder trappan upp till nivån ovanför, inte till
+            // himlen, så den har inget dagsljus (docs/provspelet-5.md).
+            const band = this.lage!.nivaBand ?? 0;
+            const overst = band <= 0 || Math.floor((c.cy + band / 2) / band) === 0;
+            const tr = trappa(x, z, this.lage!.vandrare.find((v) => v.ingang[0] === x && v.ingang[1] === z)?.nr ?? 0, this.mat(tema, "mur"), overst);
             grupp.add(tr);
             synliga.push({ x, y: z, o: tr });
           }
@@ -1383,8 +1387,8 @@ function trappaNer(x: number, z: number, sten: THREE.Material): THREE.Group {
 }
 
 // trappa är trappan upp vid ingången: steg som stiger bort från kameran,
-// och ett ljus uppifrån i vandrarens färg.
-function trappa(x: number, z: number, nr: number, sten: THREE.Material): THREE.Group {
+// och, på den översta nivån, ett ljus uppifrån i vandrarens färg.
+function trappa(x: number, z: number, nr: number, sten: THREE.Material, dagsljus: boolean): THREE.Group {
   const g = new THREE.Group();
   for (let i = 0; i < 4; i++) {
     const h = 0.1 + i * 0.12;
@@ -1393,6 +1397,7 @@ function trappa(x: number, z: number, nr: number, sten: THREE.Material): THREE.G
     steg.castShadow = steg.receiveShadow = true;
     g.add(steg);
   }
+  if (!dagsljus) return g;
   const ljus = new THREE.Mesh(
     new THREE.CylinderGeometry(0.42, 0.5, 6, 16, 1, true),
     new THREE.MeshBasicMaterial({ color: platsfarg(nr), transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),

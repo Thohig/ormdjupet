@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"testing"
 
 	"djupet/grund"
@@ -103,6 +104,16 @@ func TestPortenOppnas(t *testing.T) {
 		}
 		if l2.vand.djup.Ruta(q[0], q[1]) != rutaGolv {
 			t.Fatal("porten är stängd efter omladdningen")
+		}
+		// Chunken med porten byggs likadant efter omladdningen, med
+		// fällorna, varelserna, dekoren och kistornas föremål
+		// (docs/provspelet-5.md).
+		n := w.djup.n
+		cx, cy := golvdiv(q[0], n), golvdiv(q[1], n)
+		fore, _ := json.Marshal(w.djup.Chunk(cx, cy))
+		efter, _ := json.Marshal(l2.vand.djup.Chunk(cx, cy))
+		if string(fore) != string(efter) {
+			t.Fatalf("chunken med porten blev en annan efter omladdningen:\n%s\n%s", fore, efter)
 		}
 	})
 }
