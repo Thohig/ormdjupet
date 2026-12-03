@@ -14,4 +14,9 @@ egen karaktär, vägarna ner av fler slag, föremålen som ändrar hur man
 spelar, minikorten i journalen och talet och länken, är byggda samma dag
 ([botten.md](botten.md)).
 
-Inga idéer väntar just nu.
+Förslaget om ett djup som lever står i [levande.md](levande.md) och
+väntar på svar. Där finns också punkt 4 och 6 i [todo.md](todo.md),
+det som sover i hjärtat och hörseln.
+
+Ekon av ens egna vandringar, högen där man dog när man går ner igen med
+samma frö eller en delad länk, kom med i samtalet men inte i förslaget.

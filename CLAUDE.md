@@ -497,3 +497,6 @@ kvar som historia.
 - [docs/introscenen.md](docs/introscenen.md): trappans topp för en
   vandrare, med lagren ner genom temana, glimtarna av varelserna och
   fällorna, och försmaken av vandringen ur fröet. Allt är byggt.
+- [docs/levande.md](docs/levande.md): förslaget om ett djup som lever:
+  vandraren som hör varelserna, varelsernas sysslor, djuren, natten som
+  ändrar djupet och det som sover i hjärtat. Väntar på svar.
