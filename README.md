@@ -318,7 +318,8 @@ nyckeln, som `kronika_langst_en`.
     `src/dekor.ts`, `src/platt.ts` den platta kartan, `src/delad.ts`
     länken, `src/stamning.ts` och `src/datorvarning.ts`
   - `skal.html` och `src/skal.ts` skalet, `kortbilder.html` och
-    `dekorbilder.html` alla motiv och all dekor
+    `dekorbilder.html` alla motiv och all dekor, och `ljudbilder.html`
+    alla ljud
 - `.github/workflows/` kontrollerna och sidan på GitHub Pages
 - `verktyg/` kontrollerna, textkontrollen, webbläsarprovet,
   `vilka-prov.sh`, `bygg-sida.sh` och `servera.sh`

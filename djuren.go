@@ -55,9 +55,6 @@ func (d *Djurdata) kontrollera(k *grund.Kontroll, dj *Djupdata) {
 		if t.Chans < 0 || t.Chans > 1 || t.Flock[0] < 1 || t.Flock[1] < t.Flock[0] || t.Flock[1] > 12 || t.StegSek < 0.1 || t.StegSek > 5 {
 			k.Fel(fil, "%s: chans 0–1, flock 1–12 med den lägsta först och steg_sekunder 0,1–5", t.ID)
 		}
-		if !slices.Contains(djupljud, t.Ljud) {
-			k.Fel(fil, "%s: okänt ljud %q, ska vara ett av %v", t.ID, t.Ljud, djupljud)
-		}
 		for _, id := range t.Teman {
 			if !slices.ContainsFunc(dj.Teman, func(tm Temadata) bool { return tm.ID == id }) {
 				k.Fel(fil, "%s: okänt tema %q", t.ID, id)

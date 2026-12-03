@@ -622,7 +622,7 @@ function beratta(stycken: string[], msPerRad: number) {
   ruta.hidden = false;
   clearTimeout(introSlut);
   clearInterval(introDroppar);
-  introDroppar = window.setInterval(() => ljuden.droppe(), 2300);
+  introDroppar = window.setInterval(() => ljuden.spela("dropp"), 2300);
   introSlut = window.setTimeout(slutaBeratta, rader.length * msPerRad + 3500);
 }
 function slutaBeratta() {
@@ -638,8 +638,8 @@ window.addEventListener("keydown", () => !$("intro").hidden && slutaBeratta(), t
 // Ljudet i lobbyn: ett svagt drag uppifrån och droppar nerifrån.
 setInterval(() => {
   if ($("lobbyn").hidden || document.hidden) return;
-  if (Math.random() < 0.35) ljuden.droppe();
-  if (Math.random() < 0.1) ljuden.vind();
+  if (Math.random() < 0.35) ljuden.spela("dropp");
+  if (Math.random() < 0.1) ljuden.spela("vind");
 }, 3000);
 $("berattaIgen").onclick = () => spel?.intro?.length && beratta(spel.intro, spel.introMsPerRad ?? 2400);
 
@@ -663,7 +663,7 @@ function akte(s: Spelvy) {
   ruta.classList.remove("akte");
   void ruta.offsetWidth; // så att animationen börjar om
   ruta.classList.add("akte");
-  ljuden.mullra(2);
+  ljuden.spela("mullra", { skala: 2 });
 }
 
 // danar låter kameran skaka och djupet mullra när djupet dånar
@@ -680,7 +680,7 @@ function danar(n: Nattvy | undefined, takt: number) {
   ruta.classList.remove("skakar");
   void ruta.offsetWidth; // så att animationen börjar om
   ruta.classList.add("skakar");
-  ljuden.mullra(ms / 1000 + 2);
+  ljuden.spela("mullra", { skala: ms / 1000 + 2 });
 }
 
 let nedstigningSlut = 0;
@@ -693,7 +693,7 @@ function stigNer(rad: string, ms: number) {
   ruta.classList.add("igang");
   ruta.hidden = false;
   karta3d?.nedstigning(ms);
-  ljuden.mullra(ms / 1000 + 1);
+  ljuden.spela("mullra", { skala: ms / 1000 + 1 });
   clearTimeout(nedstigningSlut);
   nedstigningSlut = window.setTimeout(() => (ruta.hidden = true), ms + 2600);
 }

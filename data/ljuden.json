@@ -1,0 +1,136 @@
+{
+  "_om": "Ljuden (klient/src/ljuden.ts, docs/ljudet.md), gjorda i kod med Web Audio utan ljudfiler. Varje ljud har en grupp, med sitt reglage i pausmenyn (musik, stamning, ljuden eller granssnitt), en styrka (1 om den inte står), och delar. En del är ett brus (form är filtret: lowpass, highpass eller bandpass), en ton som glider (form är vågen: sine, triangle, sawtooth eller square, från hz till till, eller till hz gånger till_del, genom ett lågpassfilter på filter Hz) eller en klocka (en grundton med övertoner). vid är när delen börjar och langd hur länge den varar, i sekunder, och styrka hur stark den är, 0–1. hz_slump och vid_slump lägger till lite slump. ggr upprepar delen med mellan sekunder emellan, och hz_steg och styrka_steg ändrar den för varje gång. En del med skalas varar så många gånger längre som spelet säger, som mullret. pan_slump låter ett ljud utan håll komma från ett slumpat håll, högst så långt åt sidan. Ljuden genom väggarna hörs svagare ju längre bort, och från sitt håll.",
+  "ljuden": {
+    "ljud": {
+      "vind": {"grupp": "stamning", "styrka": 0.6, "pan_slump": 0.6, "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 380, "hz_slump": 200, "langd": 3.5, "styrka": 0.18}
+      ]},
+      "dropp": {"grupp": "stamning", "styrka": 0.35, "pan_slump": 0.8, "delar": [
+        {"typ": "ton", "form": "sine", "hz": 900, "hz_slump": 700, "till_del": 0.55, "langd": 0.12, "styrka": 0.25, "filter": 3000}
+      ]},
+      "mullra": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 85, "langd": 1, "skalas": true, "styrka": 0.55},
+        {"typ": "ton", "form": "sine", "hz": 46, "till": 31, "vid": 0.2, "langd": 0.9, "skalas": true, "styrka": 0.4, "filter": 220}
+      ]},
+
+      "strid": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "highpass", "hz": 2200, "langd": 0.08, "styrka": 0.5, "ggr": 3, "mellan": 0.22},
+        {"typ": "ton", "form": "triangle", "hz": 180, "till": 70, "vid": 0.02, "langd": 0.15, "styrka": 0.5, "filter": 900, "ggr": 3, "mellan": 0.22}
+      ]},
+      "skrik": {"grupp": "stamning", "delar": [
+        {"typ": "ton", "form": "sawtooth", "hz": 760, "till": 320, "langd": 0.6, "styrka": 0.35, "filter": 1600}
+      ]},
+      "falla": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 420, "langd": 0.7, "styrka": 0.8},
+        {"typ": "ton", "form": "square", "hz": 120, "till": 50, "langd": 0.3, "styrka": 0.4, "filter": 600}
+      ]},
+      "klocka": {"grupp": "stamning", "delar": [
+        {"typ": "klocka", "hz": 196, "styrka": 0.9},
+        {"typ": "klocka", "hz": 196, "vid": 1.4, "styrka": 0.7}
+      ]},
+      "dor": {"grupp": "stamning", "delar": [
+        {"typ": "ton", "form": "sine", "hz": 330, "till": 90, "langd": 1.3, "styrka": 0.45, "filter": 1200}
+      ]},
+
+      "damm": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 1800, "langd": 1.6, "styrka": 0.25},
+        {"typ": "ton", "form": "triangle", "hz": 90, "till": 60, "vid": 0.3, "langd": 0.5, "styrka": 0.25, "filter": 400}
+      ]},
+      "eko": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 300, "langd": 0.08, "styrka": 0.45, "ggr": 4, "mellan": 0.55, "styrka_steg": -0.08}
+      ]},
+      "knak": {"grupp": "stamning", "delar": [
+        {"typ": "ton", "form": "sawtooth", "hz": 140, "till": 90, "langd": 0.35, "styrka": 0.3, "filter": 500},
+        {"typ": "ton", "form": "sawtooth", "hz": 120, "till": 70, "vid": 0.45, "langd": 0.4, "styrka": 0.25, "filter": 500}
+      ]},
+      "vagn": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 520, "langd": 0.06, "styrka": 0.25, "ggr": 8, "mellan": 0.18, "styrka_steg": 0.03},
+        {"typ": "ton", "form": "square", "hz": 80, "till": 50, "vid": 1.5, "langd": 0.3, "styrka": 0.3, "filter": 300}
+      ]},
+      "droppe": {"grupp": "stamning", "delar": [
+        {"typ": "ton", "form": "sine", "hz": 1300, "till": 700, "langd": 0.12, "styrka": 0.25, "filter": 3000, "ggr": 3, "mellan": 0.6}
+      ]},
+      "klang": {"grupp": "stamning", "delar": [
+        {"typ": "klocka", "hz": 1318, "styrka": 0.25},
+        {"typ": "klocka", "hz": 1760, "vid": 0.25, "styrka": 0.2},
+        {"typ": "klocka", "hz": 1568, "vid": 0.6, "styrka": 0.18}
+      ]},
+      "puff": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "highpass", "hz": 900, "langd": 0.5, "styrka": 0.35}
+      ]},
+      "vag": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 420, "langd": 2.5, "styrka": 0.2}
+      ]},
+      "kedja": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 2600, "langd": 0.05, "styrka": 0.3, "ggr": 6, "mellan": 0.09, "hz_steg": -120},
+        {"typ": "ton", "form": "square", "hz": 140, "till": 90, "vid": 0.6, "langd": 0.15, "styrka": 0.2, "filter": 700}
+      ]},
+      "ras": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 600, "langd": 1.1, "styrka": 0.6},
+        {"typ": "ton", "form": "square", "hz": 110, "till": 45, "langd": 0.5, "styrka": 0.35, "filter": 500}
+      ]},
+
+      "krafs": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "highpass", "hz": 3000, "hz_slump": 1500, "vid_slump": 0.03, "langd": 0.03, "styrka": 0.22, "ggr": 5, "mellan": 0.07}
+      ]},
+      "vas": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "highpass", "hz": 4200, "langd": 0.9, "styrka": 0.3}
+      ]},
+      "tunga_steg": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 160, "langd": 0.12, "styrka": 0.6, "ggr": 3, "mellan": 0.6},
+        {"typ": "ton", "form": "sine", "hz": 70, "till": 45, "langd": 0.18, "styrka": 0.45, "filter": 300, "ggr": 3, "mellan": 0.6}
+      ]},
+      "viskning": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 2400, "hz_slump": 800, "langd": 0.25, "styrka": 0.18, "ggr": 3, "mellan": 0.35}
+      ]},
+      "skrammel": {"grupp": "stamning", "delar": [
+        {"typ": "ton", "form": "triangle", "hz": 700, "hz_slump": 500, "till": 400, "vid_slump": 0.04, "langd": 0.05, "styrka": 0.3, "filter": 2500, "ggr": 6, "mellan": 0.06}
+      ]},
+      "andas": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "lowpass", "hz": 220, "langd": 2.2, "styrka": 0.5},
+        {"typ": "brus", "form": "lowpass", "hz": 180, "vid": 2.6, "langd": 2.8, "styrka": 0.45}
+      ]},
+      "gnag": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 1500, "langd": 0.05, "styrka": 0.2, "ggr": 8, "mellan": 0.11}
+      ]},
+      "klirr": {"grupp": "stamning", "delar": [
+        {"typ": "klocka", "hz": 2093, "styrka": 0.15},
+        {"typ": "klocka", "hz": 2637, "vid": 0.12, "styrka": 0.12},
+        {"typ": "klocka", "hz": 2349, "vid": 0.3, "styrka": 0.1}
+      ]},
+      "host": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 700, "langd": 0.18, "styrka": 0.4},
+        {"typ": "brus", "form": "bandpass", "hz": 650, "vid": 0.35, "langd": 0.22, "styrka": 0.35}
+      ]},
+      "flax": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 900, "langd": 0.04, "styrka": 0.25, "ggr": 10, "mellan": 0.06},
+        {"typ": "ton", "form": "sine", "hz": 5200, "till": 4600, "vid": 0.1, "langd": 0.05, "styrka": 0.08, "filter": 9000}
+      ]},
+      "pip": {"grupp": "stamning", "delar": [
+        {"typ": "ton", "form": "sine", "hz": 3800, "till": 4400, "langd": 0.06, "styrka": 0.12, "filter": 9000, "ggr": 3, "mellan": 0.14}
+      ]},
+      "plask": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 1200, "langd": 0.3, "styrka": 0.35},
+        {"typ": "ton", "form": "sine", "hz": 900, "till": 400, "vid": 0.02, "langd": 0.15, "styrka": 0.2, "filter": 2500}
+      ]},
+      "skrap": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 2800, "langd": 0.6, "styrka": 0.18},
+        {"typ": "brus", "form": "bandpass", "hz": 2600, "vid": 0.8, "langd": 0.5, "styrka": 0.15}
+      ]},
+
+      "prov_musik": {"grupp": "musik", "delar": [
+        {"typ": "klocka", "hz": 392, "styrka": 0.6}
+      ]},
+      "prov_stamning": {"grupp": "stamning", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 420, "langd": 1.6, "styrka": 0.5}
+      ]},
+      "prov_ljuden": {"grupp": "ljuden", "delar": [
+        {"typ": "brus", "form": "highpass", "hz": 2200, "langd": 0.08, "styrka": 0.6},
+        {"typ": "ton", "form": "triangle", "hz": 180, "till": 70, "vid": 0.02, "langd": 0.15, "styrka": 0.6, "filter": 900}
+      ]},
+      "prov_granssnitt": {"grupp": "granssnitt", "delar": [
+        {"typ": "brus", "form": "bandpass", "hz": 3000, "langd": 0.12, "styrka": 0.5}
+      ]}
+    }
+  }
+}

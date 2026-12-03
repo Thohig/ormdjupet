@@ -137,9 +137,6 @@ func (d *Framlingsdata) kontrollera(k *grund.Kontroll, dj *Djupdata, motiv []str
 		if t.Chans < 0 || t.Chans > 1 || t.Nivaer[0] < 1 || t.Nivaer[1] < t.Nivaer[0] {
 			k.Fel(fil, "%s: chans 0–1 och nivaer med den översta först, från 1", t.ID)
 		}
-		if !slices.Contains(djupljud, t.Ljud) {
-			k.Fel(fil, "%s: okänt ljud %q, ska vara ett av %v", t.ID, t.Ljud, djupljud)
-		}
 		if len(t.Mote) == 0 || len(t.Halsning) == 0 || len(t.Hors) == 0 {
 			k.Fel(fil, "%s behöver minst en rad i mote, halsning och hors", t.ID)
 		}

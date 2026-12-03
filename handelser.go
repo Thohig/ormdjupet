@@ -50,9 +50,6 @@ type Handelsetyp struct {
 // handelsesorter är sorterna koden kan.
 var handelsesorter = []string{"rad", "sikt", "port"}
 
-// handelseljud är ljuden sidan kan spela för en händelse (ljuden.ts).
-var handelseljud = []string{"damm", "eko", "knak", "vagn", "droppe", "klang", "puff", "vag", "ras"}
-
 func (d *Handelsedata) kontrollera(k *grund.Kontroll, dj *Djupdata, motiv []string) {
 	const fil = "handelser.json"
 	if d.Chans < 0 || d.Chans > 1 || d.MinSek < 0 || d.MinSek > 600 || d.NattRadie < 0 || d.NattRadie > 10 {
@@ -66,9 +63,6 @@ func (d *Handelsedata) kontrollera(k *grund.Kontroll, dj *Djupdata, motiv []stri
 		sett[t.ID] = true
 		if !slices.Contains(handelsesorter, t.Sort) {
 			k.Fel(fil, "%s: okänd sort %q, ska vara en av %v", t.ID, t.Sort, handelsesorter)
-		}
-		if t.Ljud != "" && !slices.Contains(handelseljud, t.Ljud) {
-			k.Fel(fil, "%s: okänt ljud %q, ska vara ett av %v", t.ID, t.Ljud, handelseljud)
 		}
 		if t.Vikt < 0 || t.Radie < 1 || t.Radie > 12 {
 			k.Fel(fil, "%s: vikt 0 eller mer och radie 1–12", t.ID)

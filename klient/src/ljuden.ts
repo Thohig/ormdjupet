@@ -1,16 +1,49 @@
-// Ljuden genom väggarna (docs/sparen.md), gjorda i kod med grundens Web
-// Audio: strid, ett skrik, en fälla, en klocka och ett rop som tystnar, och
-// händelsernas ljud (docs/rummen.md).
-// De hörs svagare ju längre bort, och från vänster eller höger efter var de
-// är på skärmen. Webbläsaren tillåter ljud först när man har tryckt på
-// något, så ljudet startar vid första trycket.
+// Ljuden, gjorda i kod med grundens Web Audio efter recepten i
+// data/ljuden.json (docs/ljudet.md): ljuden genom väggarna (docs/sparen.md),
+// händelsernas (docs/rummen.md), djupets och stämningens. Ljuden genom
+// väggarna hörs svagare ju längre bort, och från vänster eller höger efter
+// var de är på skärmen. Webbläsaren tillåter ljud först när man har tryckt
+// på något, så ljudet startar vid första trycket.
 //
 // Varje sorts ljud går genom sin grupp, med sitt reglage i pausmenyn
 // (installningar.ts, docs/ljudet.md): musiken, stämningen, ljuden och
 // gränssnittet. Under pausen tystnar ljuden, och stämningen och musiken
 // spelar lågt.
+import ljudenData from "../../data/ljuden.json";
 import { Ljud } from "./grund/ljud";
 import { installningar, LJUDGRUPPER, vidAndring, type Ljudgrupp } from "./installningar";
+
+// Ljuddel och Ljudrecept är ett ljud ur data/ljuden.json (ljuden.go).
+type Ljuddel = {
+  typ: string;
+  form?: string;
+  hz: number;
+  hz_slump?: number;
+  till?: number;
+  till_del?: number;
+  vid?: number;
+  vid_slump?: number;
+  langd?: number;
+  styrka: number;
+  filter?: number;
+  ggr?: number;
+  mellan?: number;
+  hz_steg?: number;
+  styrka_steg?: number;
+  skalas?: boolean;
+};
+type Ljudrecept = { grupp: string; styrka?: number; pan_slump?: number; delar: Ljuddel[] };
+const RECEPT = ljudenData.ljuden.ljud as Record<string, Ljudrecept>;
+
+// ljudnamn ger namnen på ljuden i gruppen, för sidan med ljuden.
+export function ljudnamn(grupp: Ljudgrupp): string[] {
+  return Object.keys(RECEPT).filter((n) => RECEPT[n].grupp === grupp);
+}
+
+// Ljudval är hur ett ljud spelas: från vilket håll (-1 vänster, 1 höger),
+// hur starkt (0–1, gånger receptets) och hur många gånger längre de delar
+// som skalas varar.
+export type Ljudval = { pan?: number; styrka?: number; skala?: number };
 
 // Ljudvy är ett ljud vandraren hör (ljudvy i sparen.go).
 export type Ljudvy = { sort: string; takt: number; styrka: number; dx: number; dy: number };
@@ -21,6 +54,7 @@ const UNDER_PAUSEN: Record<Ljudgrupp, number> = { musik: 0.5, stamning: 0.35, lj
 export class Ljuden {
   readonly ljud = new Ljud();
   private senast = -1; // takten för det senaste ljudet som har spelats
+  private spelade = new Set<string>(); // ljuden i den takten, så att två i samma takt båda hörs
   private grupper: Partial<Record<Ljudgrupp, GainNode>> = {};
   private pausad = false;
 
@@ -64,201 +98,70 @@ export class Ljuden {
   // prov spelar ett ljud ur gruppen, när man har ställt dess reglage i
   // pausmenyn, så att man hör vad reglaget gäller.
   prov(g: Ljudgrupp | "allt") {
+    this.spela(g === "allt" ? "prov_granssnitt" : "prov_" + g);
+  }
+
+  // spela spelar ljudet med namnet ur data/ljuden.json, genom sin grupp.
+  spela(namn: string, val: Ljudval = {}) {
     const lj = this.ljud;
-    if (!lj.igang()) return;
-    const nu = lj.nu() + 0.02;
-    const till = (grupp: Ljudgrupp) => lj.riktning(0, 1, this.grupper[grupp]);
-    switch (g) {
-      case "musik":
-        lj.klocka(392, nu, 0.6, till("musik"));
-        break;
-      case "stamning":
-        lj.brus("bandpass", 420, nu, 1.6, 0.5, till("stamning"));
-        break;
-      case "ljuden":
-      case "allt":
-        lj.brus("highpass", 2200, nu, 0.08, 0.6, till(g === "allt" ? "granssnitt" : "ljuden"));
-        lj.glidton("triangle", 180, 70, nu + 0.02, 0.15, 0.6, 900, till(g === "allt" ? "granssnitt" : "ljuden"));
-        break;
-      case "granssnitt":
-        lj.brus("bandpass", 3000, nu, 0.12, 0.5, till("granssnitt"));
-        break;
+    const r = RECEPT[namn];
+    if (!r || !lj.igang()) return;
+    const pan = val.pan ?? (r.pan_slump ? (Math.random() * 2 - 1) * r.pan_slump : 0);
+    const skala = val.skala ?? 1;
+    let slut = 0;
+    for (const d of r.delar) {
+      const ggr = Math.max(1, d.ggr ?? 1);
+      slut = Math.max(slut, (d.vid ?? 0) + (ggr - 1) * (d.mellan ?? 0) + (d.langd ?? 0) * (d.skalas ? skala : 1) + (d.typ === "klocka" ? 5 : 0));
     }
+    const till = lj.riktning(pan, (r.styrka ?? 1) * (val.styrka ?? 1), this.grupper[r.grupp as Ljudgrupp], slut + 1);
+    const nu = lj.nu() + 0.02;
+    for (const d of r.delar) {
+      const ggr = Math.max(1, d.ggr ?? 1);
+      for (let i = 0; i < ggr; i++) {
+        const nar = nu + (d.vid ?? 0) + i * (d.mellan ?? 0) + Math.random() * (d.vid_slump ?? 0);
+        const hz = d.hz + i * (d.hz_steg ?? 0) + Math.random() * (d.hz_slump ?? 0);
+        const styrka = d.styrka + i * (d.styrka_steg ?? 0);
+        const langd = (d.langd ?? 0) * (d.skalas ? skala : 1);
+        if (d.typ === "brus") lj.brus(d.form as BiquadFilterType, hz, nar, langd, styrka, till);
+        else if (d.typ === "ton") lj.glidton(d.form as OscillatorType, hz, d.till ?? hz * (d.till_del ?? 1), nar, langd, styrka, d.filter ?? 2000, till);
+        else if (d.typ === "klocka") lj.klocka(hz, nar, styrka, till);
+      }
+    }
+  }
+
+  // glimt spelar ljudet till en glimt i trappans topp (lobbyglimtar.ts),
+  // med styrkan 0–1. Mullret varar några sekunder.
+  glimt(sort: string, styrka: number) {
+    if (sort === "mullra") this.spela("mullra", { skala: 4 });
+    else this.spela(sort, { pan: Math.random() - 0.5, styrka: 0.25 + 0.75 * styrka });
   }
 
   // glom glömmer vilka ljud som har spelats, när en ny vandring börjar.
-  // vind spelar ett svagt drag uppifrån, som växer och dör bort.
-  vind() {
-    const lj = this.ljud;
-    if (!lj.igang()) return;
-    const nu = lj.nu() + 0.05;
-    lj.brus("bandpass", 380 + Math.random() * 200, nu, 3.5, 0.18, lj.riktning(Math.random() * 1.2 - 0.6, 0.6, this.grupper.stamning));
-  }
-
-  // droppe spelar en droppe som faller i vatten, någonstans i mörkret.
-  droppe() {
-    const lj = this.ljud;
-    if (!lj.igang()) return;
-    const nu = lj.nu() + 0.02;
-    const till = lj.riktning(Math.random() * 1.6 - 0.8, 0.35, this.grupper.stamning);
-    const hz = 900 + Math.random() * 700;
-    lj.glidton("sine", hz, hz * 0.55, nu, 0.12, 0.25, 3000, till);
-  }
-
-  // mullra spelar ett lågt mullrande långt nere, som växer och dör bort,
-  // när vandringen börjar (docs/stamningen.md).
-  mullra(sek: number) {
-    const lj = this.ljud;
-    if (!lj.igang()) return;
-    const nu = lj.nu() + 0.05;
-    const till = lj.riktning(0, 1, this.grupper.stamning, sek + 1);
-    lj.brus("lowpass", 85, nu, sek, 0.55, till);
-    lj.glidton("sine", 46, 31, nu + 0.2, sek * 0.9, 0.4, 220, till);
-  }
-
-  // glimt spelar ljudet till en glimt i trappans topp (lobbyglimtar.ts):
-  // ett av ljuden genom väggarna, eller mullret, med styrkan 0–1.
-  glimt(sort: string, styrka: number) {
-    if (sort === "mullra") this.mullra(4);
-    else this.spela({ sort, takt: 0, styrka, dx: Math.random() - 0.5, dy: -1 });
-  }
-
   glom() {
     this.senast = -1;
+    this.spelade.clear();
   }
 
-  // nya spelar ljuden som har kommit sedan förra gången. De som redan
-  // fanns när sidan kom in spelas inte.
+  // nya spelar ljuden genom väggarna som har kommit sedan förra gången. De
+  // som redan fanns när sidan kom in spelas inte.
   nya(ljud: Ljudvy[]) {
     if (this.senast < 0) {
       this.senast = Math.max(0, ...ljud.map((l) => l.takt));
+      for (const l of ljud) if (l.takt === this.senast) this.spelade.add(nyckel(l));
       return;
     }
     for (const l of ljud) {
-      if (l.takt <= this.senast) continue;
-      this.senast = l.takt;
-      this.spela(l);
-    }
-  }
-
-  private spela(l: Ljudvy) {
-    const lj = this.ljud;
-    if (!lj.igang()) return;
-    // Kartan ses snett: öster är åt höger och söder åt vänster.
-    const a = Math.abs(l.dx) + Math.abs(l.dy) || 1;
-    const till = lj.riktning(((l.dx - l.dy) / a) * 0.8, 0.25 + 0.75 * l.styrka, this.grupper.stamning);
-    const nu = lj.nu() + 0.02;
-    switch (l.sort) {
-      case "strid":
-        for (let i = 0; i < 3; i++) {
-          lj.brus("highpass", 2200, nu + i * 0.22, 0.08, 0.5, till);
-          lj.glidton("triangle", 180, 70, nu + i * 0.22 + 0.02, 0.15, 0.5, 900, till);
-        }
-        break;
-      case "skrik":
-        lj.glidton("sawtooth", 760, 320, nu, 0.6, 0.35, 1600, till);
-        break;
-      case "falla":
-        lj.brus("lowpass", 420, nu, 0.7, 0.8, till);
-        lj.glidton("square", 120, 50, nu, 0.3, 0.4, 600, till);
-        break;
-      case "klocka":
-        lj.klocka(196, nu, 0.9, till);
-        lj.klocka(196, nu + 1.4, 0.7, till);
-        break;
-      case "dor":
-        lj.glidton("sine", 330, 90, nu, 1.3, 0.45, 1200, till);
-        break;
-      // Händelserna (handelser.go, docs/rummen.md).
-      case "damm":
-        lj.brus("bandpass", 1800, nu, 1.6, 0.25, till);
-        lj.glidton("triangle", 90, 60, nu + 0.3, 0.5, 0.25, 400, till);
-        break;
-      case "eko":
-        for (let i = 0; i < 4; i++) lj.brus("lowpass", 300, nu + i * 0.55, 0.08, 0.45 - i * 0.08, till);
-        break;
-      case "knak":
-        lj.glidton("sawtooth", 140, 90, nu, 0.35, 0.3, 500, till);
-        lj.glidton("sawtooth", 120, 70, nu + 0.45, 0.4, 0.25, 500, till);
-        break;
-      case "vagn":
-        for (let i = 0; i < 8; i++) lj.brus("lowpass", 520, nu + i * 0.18, 0.06, 0.25 + i * 0.03, till);
-        lj.glidton("square", 80, 50, nu + 1.5, 0.3, 0.3, 300, till);
-        break;
-      case "droppe":
-        for (let i = 0; i < 3; i++) lj.glidton("sine", 1300, 700, nu + i * 0.6, 0.12, 0.25, 3000, till);
-        break;
-      case "klang":
-        lj.klocka(1318, nu, 0.25, till);
-        lj.klocka(1760, nu + 0.25, 0.2, till);
-        lj.klocka(1568, nu + 0.6, 0.18, till);
-        break;
-      case "puff":
-        lj.brus("highpass", 900, nu, 0.5, 0.35, till);
-        break;
-      case "vag":
-        lj.brus("bandpass", 420, nu, 2.5, 0.2, till);
-        break;
-      // En kedja som rasslar genom väggen, som fångens.
-      case "kedja":
-        for (let i = 0; i < 6; i++) lj.brus("bandpass", 2600 - i * 120, nu + i * 0.09, 0.05, 0.3, till);
-        lj.glidton("square", 140, 90, nu + 0.6, 0.15, 0.2, 700, till);
-        break;
-      case "ras":
-        lj.brus("lowpass", 600, nu, 1.1, 0.6, till);
-        lj.glidton("square", 110, 45, nu, 0.5, 0.35, 500, till);
-        break;
-      // Djupet lever (lever.go, docs/djupet-lever.md): varelserna man hör
-      // genom väggarna, djuren som flyr och främlingarna.
-      case "krafs":
-        for (let i = 0; i < 5; i++) lj.brus("highpass", 3000 + Math.random() * 1500, nu + i * 0.07 + Math.random() * 0.03, 0.03, 0.22, till);
-        break;
-      case "vas":
-        lj.brus("highpass", 4200, nu, 0.9, 0.3, till);
-        break;
-      case "tunga_steg":
-        for (let i = 0; i < 3; i++) {
-          lj.brus("lowpass", 160, nu + i * 0.6, 0.12, 0.6, till);
-          lj.glidton("sine", 70, 45, nu + i * 0.6, 0.18, 0.45, 300, till);
-        }
-        break;
-      case "viskning":
-        for (let i = 0; i < 3; i++) lj.brus("bandpass", 2400 + Math.random() * 800, nu + i * 0.35, 0.25, 0.18, till);
-        break;
-      case "skrammel":
-        for (let i = 0; i < 6; i++) lj.glidton("triangle", 700 + Math.random() * 500, 400, nu + i * 0.06 + Math.random() * 0.04, 0.05, 0.3, 2500, till);
-        break;
-      case "andas":
-        lj.brus("lowpass", 220, nu, 2.2, 0.5, till);
-        lj.brus("lowpass", 180, nu + 2.6, 2.8, 0.45, till);
-        break;
-      case "gnag":
-        for (let i = 0; i < 8; i++) lj.brus("bandpass", 1500, nu + i * 0.11, 0.05, 0.2, till);
-        break;
-      case "klirr":
-        lj.klocka(2093, nu, 0.15, till);
-        lj.klocka(2637, nu + 0.12, 0.12, till);
-        lj.klocka(2349, nu + 0.3, 0.1, till);
-        break;
-      case "host":
-        lj.brus("bandpass", 700, nu, 0.18, 0.4, till);
-        lj.brus("bandpass", 650, nu + 0.35, 0.22, 0.35, till);
-        break;
-      case "flax":
-        for (let i = 0; i < 10; i++) lj.brus("bandpass", 900, nu + i * 0.06, 0.04, 0.25, till);
-        lj.glidton("sine", 5200, 4600, nu + 0.1, 0.05, 0.08, 9000, till);
-        break;
-      case "pip":
-        for (let i = 0; i < 3; i++) lj.glidton("sine", 3800, 4400, nu + i * 0.14, 0.06, 0.12, 9000, till);
-        break;
-      case "plask":
-        lj.brus("bandpass", 1200, nu, 0.3, 0.35, till);
-        lj.glidton("sine", 900, 400, nu + 0.02, 0.15, 0.2, 2500, till);
-        break;
-      case "skrap":
-        lj.brus("bandpass", 2800, nu, 0.6, 0.18, till);
-        lj.brus("bandpass", 2600, nu + 0.8, 0.5, 0.15, till);
-        break;
+      if (l.takt < this.senast || this.spelade.has(nyckel(l))) continue;
+      if (l.takt > this.senast) {
+        this.senast = l.takt;
+        this.spelade.clear();
+      }
+      this.spelade.add(nyckel(l));
+      // Kartan ses snett: öster är åt höger och söder åt vänster.
+      const a = Math.abs(l.dx) + Math.abs(l.dy) || 1;
+      this.spela(l.sort, { pan: ((l.dx - l.dy) / a) * 0.8, styrka: 0.25 + 0.75 * l.styrka });
     }
   }
 }
+
+const nyckel = (l: Ljudvy) => `${l.takt}:${l.sort}:${l.dx},${l.dy}`;

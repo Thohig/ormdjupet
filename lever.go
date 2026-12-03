@@ -8,13 +8,6 @@ package main
 // Allt sker nära vandraren, i de chunks där varelserna redan är vakna, och
 // allt kommer från fröet och taktslumpen.
 
-// djupljud är ljuden från djupet som sidan kan spela (ljuden.ts):
-// varelsernas läten, djurens och främlingarnas.
-var djupljud = []string{
-	"krafs", "vas", "tunga_steg", "viskning", "skrammel", "andas", "gnag",
-	"klirr", "host", "flax", "pip", "plask", "skrap", "kedja",
-}
-
 // lagVarelse lägger till en vaken varelse av typen t på p, med en syssla
 // ur typens vikter. Sysslan har en egen slump för rutan, så att samma frö
 // ger samma syssla.

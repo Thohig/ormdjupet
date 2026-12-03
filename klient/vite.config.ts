@@ -33,6 +33,7 @@ const sidor = {
   skal: "skal.html",
   kortbilder: "kortbilder.html",
   dekorbilder: "dekorbilder.html",
+  ljudbilder: "ljudbilder.html",
 };
 
 // version är byggets versionsnummer: början av commiten på GitHub, annars

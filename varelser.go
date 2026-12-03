@@ -149,8 +149,8 @@ func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
 		if len(t.Vikter) == 0 || len(t.DykerUpp) == 0 || len(t.Dor) == 0 {
 			k.Fel(fil, "%s saknar vikter, dyker_upp eller dor", t.ID)
 		}
-		if !slices.Contains(djupljud, t.Late) || len(t.Hors) == 0 {
-			k.Fel(fil, "%s: late ska vara ett av %v, och hors behöver minst en rad", t.ID, djupljud)
+		if t.Late == "" || len(t.Hors) == 0 {
+			k.Fel(fil, "%s: late ska vara ett ljud i ljuden.json, och hors behöver minst en rad", t.ID)
 		}
 		for id, v := range t.Sysslor {
 			if _, ok := d.Sysslor[id]; !ok || v < 0 {

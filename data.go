@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json", "handelser.json", "lobbyn.json", "djuren.json", "framlingarna.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json", "handelser.json", "lobbyn.json", "djuren.json", "framlingarna.json", "ljuden.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -66,6 +66,8 @@ type Data struct {
 	// Djupet lever (docs/djupet-lever.md): djuren och främlingarna.
 	Djuren       Djurdata      `json:"djuren"`
 	Framlingarna Framlingsdata `json:"framlingarna"`
+	// Ljuden är ljudens recept (ljuden.go, docs/ljudet.md).
+	Ljuden Ljuddata `json:"ljuden"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -113,7 +115,7 @@ type Namndata struct {
 // oversattning säger vilka fält som inte är texter att översätta.
 var oversattning = grund.Oversattningsregler{
 	Kod: func(s string) bool {
-		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") || strings.HasPrefix(s, ".lobbyn.") || strings.HasPrefix(s, ".djupet.uppgangar.") ||
+		return s == ".natet.relaer" || strings.HasPrefix(s, ".kartan.") || strings.HasPrefix(s, ".ljuden.") || strings.HasPrefix(s, ".lobbyn.") || strings.HasPrefix(s, ".djupet.uppgangar.") ||
 			strings.HasPrefix(s, ".handelser.typer[") && !strings.HasSuffix(s, "].text") && !strings.HasSuffix(s, "].text_sen") && !strings.HasSuffix(s, "].text_andra") ||
 			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden")) ||
 			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id") ||
@@ -234,6 +236,9 @@ func laggTill(d, del *Data) {
 	if len(del.Framlingarna.Typer) > 0 {
 		d.Framlingarna = del.Framlingarna
 	}
+	if len(del.Ljuden.Ljud) > 0 {
+		d.Ljuden = del.Ljuden
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -298,6 +303,7 @@ func (d *Data) kontrollera() error {
 	d.Fallor.kontrollera(&k)
 	d.kontrolleraForemal(&k)
 	d.kontrolleraLobbyn(&k)
+	d.kontrolleraLjuden(&k)
 	if d.Strid.Liv < 1 || d.Strid.Liv > 20 {
 		k.Fel("strid.json", "liv ska vara 1–20 (%d)", d.Strid.Liv)
 	}
