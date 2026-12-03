@@ -220,7 +220,9 @@ func (dj *Djup) arKvarterBana(cx, cy int) bool {
 
 // horSkrammel låter vandraren höra en nedfart hen inte har sett, en gång,
 // inom skrammel chunks: ett skrammel av järn från det hållet, med en rad i
-// journalen, så att hen kan gå dit (docs/provspelet-6.md, fynd 2).
+// journalen, så att hen kan gå dit (docs/provspelet-6.md, fynd 2). Bara
+// från den närmaste, och en i taget: nästa hörs först när hen har sett den
+// eller gått ifrån den, som draget (nivaer.go).
 func (l *lobby) horSkrammel(nr int, v *vandrare) {
 	dj := l.vand.djup
 	r := dj.d.Gruvbanan.Skrammel
@@ -228,6 +230,15 @@ func (l *lobby) horSkrammel(nr int, v *vandrare) {
 		return
 	}
 	cx, cy := golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)
+	if n := len(v.Skrammel); n > 0 {
+		p := v.Skrammel[n-1]
+		px, py := golvdiv(p[0], dj.n), golvdiv(p[1], dj.n)
+		if !slices.Contains(v.Nedfarter, p) && max(abs(px-cx), abs(py-cy)) <= r {
+			return
+		}
+	}
+	var bast *[2]int
+	bastAvst := 0
 	for by := cy - r; by <= cy+r; by++ {
 		for bx := cx - r; bx <= cx+r; bx++ {
 			if dj.niva(by) != dj.niva(cy) {
@@ -241,13 +252,19 @@ func (l *lobby) horSkrammel(nr int, v *vandrare) {
 			if slices.Contains(v.Nedfarter, p) || slices.Contains(v.Skrammel, p) {
 				continue
 			}
-			v.Skrammel = append(v.Skrammel, p)
-			v.later("kedja", p[0]-v.X, p[1]-v.Y)
-			hall := "hall_" + vaderstreck(p[0]-v.X, p[1]-v.Y)
-			l.loggaTill(nr, loggrad{Key: "logg_skrammel", Vars: []string{"hall", l.data.Text(hall)}})
-			return
+			if a := abs(p[0]-v.X) + abs(p[1]-v.Y); bast == nil || a < bastAvst {
+				bast, bastAvst = &p, a
+			}
 		}
 	}
+	if bast == nil {
+		return
+	}
+	p := *bast
+	v.Skrammel = append(v.Skrammel, p)
+	v.later("kedja", p[0]-v.X, p[1]-v.Y)
+	hall := "hall_" + vaderstreck(p[0]-v.X, p[1]-v.Y)
+	l.loggaTill(nr, loggrad{Key: "logg_skrammel", Vars: []string{"hall", l.data.Text(hall)}})
 }
 
 // lagRals söker rälsens väg från ett rum, gärna en ort, till nedfarten p,

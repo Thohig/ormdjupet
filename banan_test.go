@@ -287,3 +287,26 @@ func TestVagnIVarjeKvarter(t *testing.T) {
 		t.Fatalf("bara %d av %d kvarter har en nedfart", med, kvarter)
 	}
 }
+
+// TestSkramlet: vandraren hör bara en nedfart i taget, den närmaste, och
+// nästa först när hen har sett den (docs/provspelet-6.md, fynd 2).
+func TestSkramlet(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	rader := gor(k, func() []int {
+		v := l.vand.V[0]
+		var ut []int
+		for range 5 {
+			l.horSkrammel(0, v)
+			ut = append(ut, len(v.Skrammel))
+		}
+		if len(v.Skrammel) > 0 {
+			v.Nedfarter = append(v.Nedfarter, v.Skrammel[0])
+			l.horSkrammel(0, v)
+			ut = append(ut, len(v.Skrammel))
+		}
+		return ut
+	})
+	if len(rader) == 0 || rader[0] != 1 || rader[4] != 1 {
+		t.Fatalf("skramlet hördes %v gånger", rader)
+	}
+}

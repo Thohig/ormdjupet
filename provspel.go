@@ -59,10 +59,10 @@ type provspelsresultat struct {
 	// hjartaSek är sekunden då kistan i botten öppnades (docs/punkterna.md,
 	// T8), så att vägen hem därifrån kan mätas.
 	hjartaSek int
-	sek     int
-	paNiva  map[int]int // takter på varje nivå
-	akNer   int         // åkturer ner med gruvbanan
-	akUpp   int         // åkturer upp med gruvbanan
+	sek       int
+	paNiva    map[int]int // takter på varje nivå
+	akNer     int         // åkturer ner med gruvbanan
+	akUpp     int         // åkturer upp med gruvbanan
 }
 
 // provspela spelar natter nätter från fröet fro, med en natt på minuter
