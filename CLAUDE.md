@@ -539,6 +539,10 @@ kvar som historia.
   att använda dem: att kasta på en ruta, att lägga ut fällor, att fånga
   djur, att blanda och att använda föremål på djupet. Byggt i ett svep
   2026-12-03, med frågorna lösta där.
+- [docs/ljudet.md](docs/ljudet.md): förslaget om ljudet, musiken och
+  pausmenyn: vandrarens ljud, stämningen per tema, musiken i kod, en
+  paus som man väljer själv och inställningarna, i fem steg. Väntar på
+  svar på frågorna.
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål
