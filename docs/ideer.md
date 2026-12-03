@@ -35,14 +35,3 @@ spelet för två står kvar i `docs/` som historia.
   ([spelkorten.md](spelkorten.md), fråga 5).
 - **Ett tal för vandringen**, som djupet gånger guldet, och de bästa
   vandringarna delade med en länk.
-
-## Proven
-
-Förslag ur [proven.md](proven.md) som inte är valda än (2026-12-02):
-
-- **Webbläsarprovet i GitHub Actions varje natt**, med ett ärende vid ett
-  fynd.
-- **Ett kort och ett långt webbläsarprov**: vägen genom skalet på en
-  minut, och resten före en push.
-- **Provet av samma frö tillbaka**, med inspelade önskemål i stället för
-  AI:n ([ensam.md](ensam.md)).

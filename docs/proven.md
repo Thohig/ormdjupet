@@ -105,5 +105,6 @@ taktslumpen, takten och fröet. 3, 4, 6 och 7 står kvar som förslag.
 Med spelet för en ([ensam.md](ensam.md), 2026-12-03) är mötesprovet,
 provet av samma frö och robotarna borta, och webbläsarprovet är omskrivet
 för en spelare och tar ungefär tre minuter. `vilka-prov.sh` säger bara om
-webbläsarprovet behövs. Det som återstår av förslagen står i
-[ideer.md](ideer.md).
+webbläsarprovet behövs. Förslagen som inte valdes (proven i CI varje
+natt, ett kort och ett långt webbläsarprov och provet av samma frö) är
+strukna ur [ideer.md](ideer.md) (användaren 2026-12-03).
