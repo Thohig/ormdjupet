@@ -2,6 +2,92 @@
 
 Nyast först.
 
+## 2026-12-04, det levande, slagsmålen och vägen hem
+
+- **Varelserna slåss med varandra.** Benväktaren och blekkryparen,
+  fjällvakten och ormynglet, och gallgasten mot det mesta som lever: när
+  två fiender får syn på varandra slåss de. Du hör det genom väggarna,
+  och den som faller lämnar sin hög. Den som slåss jagar inte, så du kan
+  hugga den i ryggen, och den som ser dig lämnar slagsmålet och jagar dig.
+- **Det levande har fått mer:** **magen**, med stora tjärnar där facklan
+  fräser och brinner fyra gånger fortare, **strupen**, trånga gångar där
+  ett drag går fram och tillbaka som ett andetag, och **ådrorna**,
+  sprickor med senor spända tvärs över. Där bor **iglen**, som suger
+  ljuset ur facklan i stället för livet, och där kan du hitta **den
+  slagna ådern**, en kista på en ö i en tjärn.
+- **Masken till den som lyssnar:** ge henom en mask ur håven, så säger
+  hen åt vilket håll hjärtat ligger och om det som sover har vaknat, och
+  ritar en pil på pergamentet.
+- **Du går runt det som sover.** Klickar du på en ruta bortom en varelse
+  som inte jagar dig går du runt den i stället för att slå den. Ett steg
+  med piltangenterna, ett klick på varelsen eller G anfaller som förut.
+- **Kanariefågeln** säger vad den gör när du försöker använda den, och
+  kortet när du klättrar ner i en klyfta visar repet.
+- **För den som utvecklar:** `-hjartat` låter provspelaren gå direkt till
+  kistan i hjärtat och mäta vägen hem. Den tar knappt fem minuter.
+
+## 2026-12-03, natten: trappan, vagnarna och kistorna
+
+- **En trappa ner nära ingången** på nivå 1, och **draget kommer igen**
+  när du har gått en bit utan att komma närmare, med en pil på
+  minikartan en stund.
+- **En vagn i varje kvarter** på nivå 1–3, och nära en du inte har sett
+  hör du **skramlet**, järn mot järn, från det hållet.
+- **Kistorna är olika:** guld, ett föremål, tomma, facklor, en nål i
+  locket som sticker, eller ibland en rik kista med mycket guld och ett
+  föremål.
+- **De bästa vandringarna** ordnas efter talet bland dem som kom upp.
+- **Krönikans karta** drar inte längre en linje genom berget efter ett
+  hopp, en trappa eller vagnen, utan sätter en ring där du landade.
+- **Det du lägger ut** (fällor, salt, bete, eld och kritans pilar) syns
+  som små tecken på minikartan och pergamentet.
+- **Korten** flyttar upp när ett fönster står öppet nere till höger.
+- **Trappans topp** ritas skarpare på en dator som hinner med.
+- **Färre droppar** i ljudet.
+- **För den som utvecklar:** `-ge` ger vandraren föremål vid start, och
+  försmaken stämmer med `-niva`.
+
+## 2026-12-03, ljudet, musiken och pausmenyn
+
+- **Ljud:** stegen, hugget, facklan som knastrar, hjärtat som slår när
+  livet är lågt, och allt du hör genom väggarna. Allt görs i spelet,
+  efter recept.
+- **Stämningen** under ljuden, ett drön och ett brus för varje tema,
+  mörkare längre ner och när facklan nästan har brunnit ut.
+- **Musiken:** visan på trappans topp, som ibland hörs långt bort i
+  djupet, den handelsresandes visa, jakten när något jagar dig och korta
+  fraser för de stora korten.
+- **Pausmenyn:** Esc eller kugghjulet pausar, med reglage för musiken,
+  stämningen, ljuden och gränssnittet, inställningarna, tangenterna och
+  Lämna vandringen. Allt sparas i webbläsaren.
+
+## 2026-12-03, djupet lever och fler föremål
+
+- **Du hör djupet:** varelser, djur och främlingar genom väggarna, med
+  en rad om varifrån.
+- **Varelserna har sysslor** när de inte jagar: de sover, äter, vaktar
+  eller släcker väggfacklor. Efter halva natten slocknar facklorna, och
+  **det som sover** i hjärtat följer efter dig uppåt när det har vaknat.
+- **Djuren:** råttor, fladdermöss, kräftor och maskar som flyr från
+  facklan.
+- **Främlingarna:** den handelsresande, de kvarblivna, kartritaren,
+  fången och den som lyssnar. F bredvid en öppnar ett samtal.
+- **Nya sätt att använda föremål:** kasta något på en ruta, lägg ut
+  fällor, salt och krita, fånga djur med håven, blanda två föremål, och
+  använd olja och spegel på djupet. Kanariefågeln tystnar när något vaket
+  är nära.
+
+## 2026-12-03, gränssnittet, gruvbanan och trappans topp
+
+- **Kartan fyller hela webbläsaren**, med minikartan uppe till höger och
+  en rad med ritade knappar nere till höger som fäller ut ryggsäcken,
+  dockan, journalen och pergamentet. Frågetecknet visar tangenterna, och
+  det du kan göra just nu står som en knapp under vandrarens namn.
+- **Gruvbanan:** i gruvan på nivå 1–4 kan du åka vagn två eller tre
+  nivåer ner, och veva upp den igen vid vinschen.
+- **Trappans topp:** lobbyn visar vandraren överst i en trappa ner genom
+  nivåernas teman, med glimtar av det som väntar i mörkret.
+
 ## 2026-12-03, botten, ljudet och vägarna ner
 
 - **Varelserna hör dig** genom väggarna när du tar ett steg i närheten,

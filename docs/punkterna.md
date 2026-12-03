@@ -202,8 +202,9 @@ snubbeltråden, kritan, betet, timglaset, oljan och kanariefågeln
 fungerar i webbläsaren. Kanariefågeln sa "gör ingenting på egen hand";
 nu säger den vad den gör i säcken (`logg_gor_i_sacken`). Håven, spegeln,
 betet mot en varelse och repet i en klyfta behöver ett djur, en
-gallgast eller en klyfta nära, och är bara provade i Go-testerna; det
-står i [todo.md](todo.md). Webbläsarprovet fick ingen del med bruket:
+gallgast eller en klyfta nära, och var då bara provade i Go-testerna.
+Repet, håven och spegeln sågs i webbläsaren dagen efter, med ett frö där
+de ligger nära ([botten.md](botten.md), Vägen hem). Webbläsarprovet fick ingen del med bruket:
 det kör spelet som en sida i skalet, och där finns inget sätt att få
 föremål utan en genväg i spelet, som inte ska finnas.
 
@@ -214,7 +215,9 @@ minikartan, pergamentet och den platta kartan (`klient/src/utlagda.ts`).
 
 **Steg 4.** T8 mättes; det står i [botten.md](botten.md), Vägen hem.
 Provspelaren dör av det som sover och öppnar aldrig kistan, så vägen hem
-gick inte att mäta. Det står i [todo.md](todo.md).
+gick inte att mäta då. Det rättades samma dag: provspelaren anföll det
+som sover, och vägen till kistan gick genom det. Med `-hjartat` tar vägen
+hem knappt fem minuter ([botten.md](botten.md), Vägen hem).
 
 **Steg 5.** Masken: valet "Ge hen masken" hos den som lyssnar, när man
 har en levande mask i säcken (`maskensSvar` i `framlingar.go`). Hen säger

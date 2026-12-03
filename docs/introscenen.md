@@ -206,7 +206,9 @@ Allt är byggt.
   bildpunkter, och där tog en bildruta 100–117 ms mot 33 ms för den gamla
   scenen. Det är bildpunkterna som kostar, inte trianglarna (5 400) eller
   anropen: murarna och lagren fyller hela bilden. Scenen ritas därför i
-  högst 1,25 bildpunkter per punkt (67 ms i provet), och den har bara
+  högst 1,25 bildpunkter per punkt (67 ms i provet; sedan 2026-12-04
+  går den upp till 2 när de första bildrutorna är snabba, `skarpa` i
+  `data/lobbyn.json`), och den har bara
   fyra punktljus: tre som de lager som är närmast kameran lånar, och ett
   som glimtarna lånar, så att inget nytt ljus bygger om shadrarna mitt i
   en glimt. Varje lager slås ihop till ett nät per material. Med ett

@@ -173,6 +173,8 @@ under den första, och gånger 2 med hjärtstenen. 100 guld från nivå 3 ger
 200, och kistan i botten med 400 guld från nivå 8 ger 3 600. Krönikan
 skriver talet, och de bästa vandringarna har det efter raden, med "med
 hjärtstenen" för den som bar upp den. Ordningen är som förut. `TestTalet`.
+Sedan 2026-12-04 avgör talet ordningen bland dem som kom upp
+([punkterna.md](punkterna.md), T2).
 
 **Länken** (`klient/src/delad.ts`): krönikan har fröet, och knappen
 Kopiera länken lägger spelets adress med vandringen efter # i urklippet,

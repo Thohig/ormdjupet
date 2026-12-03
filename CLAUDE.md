@@ -588,8 +588,9 @@ kvar som historia.
   skramlet, och kistor som lottar vad de har.
 - [docs/punkterna.md](docs/punkterna.md): förslag på alla punkter i
   ideer.md och todo.md, fem idéer och tio lösa trådar, i sju steg. Allt
-  är byggt 2026-12-04, utom att provspelaren inte kunde mäta vägen hem
-  från hjärtat (docs/todo.md).
+  är byggt 2026-12-04. Vägen hem från hjärtat mättes sedan med
+  `-hjartat`, och repet, håven och spegeln sågs i webbläsaren
+  (docs/botten.md, Vägen hem).
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål

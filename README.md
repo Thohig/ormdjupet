@@ -37,12 +37,14 @@ I lobbyn klickar du på **Gå ner**. Det finns en vandrare, utan klass att
 välja: hen smyger, så att varelserna ser henom på närmare håll, hugger
 hårt mot en varelse som inte jagar henom, och slår på avstånd med en
 trollstav om hen hittar en. Under står dina bästa vandringar, sparade i
-webbläsaren: de som kom upp först, djupast och sedan mest guld, och sedan
-de som dog eller blev kvar.
+webbläsaren: de som kom upp först, ordnade efter vandringens tal, och
+sedan de som dog eller blev kvar.
 
 Nere går man med piltangenterna eller WASD så länge de hålls, eller till
-en ruta med ett klick, runt väggarna; Esc stannar. Man anfaller genom att
-gå mot en varelse eller klicka på den, och G anfaller den närmaste.
+en ruta med ett klick, runt väggarna och runt varelser som inte jagar
+dig; mellanslag eller Esc stannar, och Esc pausar när inget fönster är
+öppet. Man anfaller genom att gå mot en varelse med piltangenterna eller
+klicka på den, och G anfaller den närmaste.
 
 - **F** öppnar en kista, tar en fackla från väggen eller sätter upp en
   ur packningen på muren, talar med en främling, dyrkar upp ett galler
@@ -54,8 +56,12 @@ gå mot en varelse eller klicka på den, och G anfaller den närmaste.
   närmaste man har sett.
 - **N** går ner för en **trappa ner**, ett mörkt hål med en kall ring,
   till nästa nivå. Den står mitt i ett rum, som ingången, och det finns
-  en i varje kvarter av djupet. Nära en känner man ett **kallt drag**, och
-  journalen säger från vilket håll det kommer. Längre ner är varelserna
+  en i varje kvarter av djupet och en nära ingången på nivå 1. Nära en
+  känner man ett **kallt drag**, och journalen säger från vilket håll det
+  kommer, igen om man går en bit utan att komma närmare. I gruvan på nivå
+  1–4 tar N en med **vagnen** två eller tre nivåer ner, och skramlet säger
+  åt vilket håll en vagn står. Vid en **klyfta** tar N en ner, med kroken
+  längs ett rep som blir en väg upp. Längre ner är varelserna
   farligare och skatterna rikare, och det är längre hem. Nivån står i
   toppen. Vid en trappa, i rummet runt den, finns inga varelser, och där
   vilar man tre gånger fortare.
@@ -70,8 +76,9 @@ väggfacklorna, och efter halva natten slocknar facklorna och fler vaknar.
 Råttor, fladdermöss, kräftor och maskar flyr från facklan. Det finns också
 **främlingar** som inte är varelser: den handelsresande, som köper och
 säljer, de kvarblivna, kartritaren, fången och den som lyssnar. F bredvid
-en av dem öppnar ett samtal. Längst ner ligger något och sover vid
-hjärtat.
+en av dem öppnar ett samtal. Varelser som är fiender slåss med varandra
+när de möts, och du hör det. Längst ner, i det levande, ligger något och
+sover vid hjärtat, och där finns iglar som suger ljuset ur facklan.
 
 Föremålen i säcken används på fler sätt än att ha dem på sig eller dricka
 dem ([docs/fler-foremal-2.md](docs/fler-foremal-2.md)):
@@ -93,7 +100,8 @@ Liven kommer tillbaka ett i taget när man inte har stridit på en stund.
 Allt man bär väger, och över gränsen går man långsammare; det man har på
 sig väger hälften.
 
-Bara guldet du bär upp räknas. **Natten** är klockan: en båge runt
+Kistorna är olika: guld, ett föremål, facklor, en nål i locket, ibland
+tomma och ibland rika. Bara guldet du bär upp räknas. **Natten** är klockan: en båge runt
 minikartan visar hur mycket som är kvar. En stund före slutet dånar
 djupet, och ett ljusschakt, en sista väg upp, öppnas i närheten. När
 natten är slut gryr det, och den som är nere blir kvar: det hen bär
