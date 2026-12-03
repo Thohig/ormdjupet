@@ -71,7 +71,7 @@ export class Kronikan {
       const d = el("div", "kronika-namn");
       if (!v) return d;
       d.style.color = platsfarg(v.nr);
-      d.append(el("strong", "", v.namn), el("div", "svag", v.klass));
+      d.append(el("strong", "", v.namn));
       return d;
     };
     rader.classList.add("ensam");
