@@ -4,8 +4,9 @@ Det som är skjutet till senare. Inget här är bestämt; varje idé får en
 egen plan i `docs/` innan den byggs. Det som är fel eller oklart i det
 som redan finns står i [todo.md](todo.md).
 
-Spelet blev för en 2026-12-03 ([ensam.md](ensam.md)). Idéerna som bara
-gällde två spelare står sist, för om de kommer tillbaka.
+Spelet blev för en 2026-12-02 ([ensam.md](ensam.md)). Idéerna som bara
+gällde två spelare är strukna (användaren 2026-12-03); planerna för
+spelet för två står kvar i `docs/` som historia.
 
 ## Djupet
 
@@ -44,21 +45,3 @@ Förslag ur [proven.md](proven.md) som inte är valda än (2026-12-02):
   minut, och resten före en push.
 - **Provet av samma frö tillbaka**, med inspelade önskemål i stället för
   AI:n ([ensam.md](ensam.md)).
-
-## Om två spelare kommer tillbaka
-
-Grunden har kvar nätet, platserna och AI-spelarna, och planerna för spelet
-för två står kvar i `docs/`, från [forslag.md](forslag.md) till
-[motet.md](motet.md).
-
-- **Mötet i centrum** ([motet.md](motet.md)): det som kräver två, att
-  läka varandra och lägerelden byggdes och togs bort igen; AI:n som
-  samarbetar och krönikan för två byggdes aldrig.
-- **Att gå tillsammans** (2026-12-01): två ljus som skrämmer, flanken, att
-  ta smällen, kartan som ritas av, stämningen för två och tillsammans i
-  gryningen.
-- **TURN** ([grunden.md](grunden.md), Senare), **ett eget Nostr-relä**,
-  **en server som håller kvällen** och **spår från andra nätter**, som
-  behövde en server (Hetzner, 2026-12-01).
-- **Fler än två spelare** ([forslag.md](forslag.md), fråga 7).
-- **Engelskan och mobilversionen** ([bara-svenska.md](bara-svenska.md)).
