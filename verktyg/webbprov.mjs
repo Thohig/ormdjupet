@@ -458,7 +458,11 @@ if (danat) {
 if (await vantaPa("gryningen och krönikan", sida, () => window.djupet.vy()?.fas === "slut" && !document.getElementById("kronikan").hidden, null, provMinuter * 60 + 30)) {
   await vanta(1500);
   const text = await spel(() => document.getElementById("kronikan").innerText);
-  if (!text.includes("nivå")) fynna("spelaren", "krönikan säger inte hur djupt vandraren kom");
+  // Krönikan säger hur djupt vandraren kom bara från nivå 2
+  // (docs/provspelet-4.md), och bara då.
+  const djupast = await spel(() => window.djupet.spel()?.niva ?? 1);
+  if (djupast > 1 && !text.includes("nivå")) fynna("spelaren", "krönikan säger inte hur djupt vandraren kom");
+  if (djupast <= 1 && text.includes("Kom ner till nivå")) fynna("spelaren", "krönikan säger nivå 1 fast vandraren aldrig gick ner");
   await granska(dator, sida(), "krönikan");
   await bild("kronikan");
   await sida().click("#tillLobbyn");
