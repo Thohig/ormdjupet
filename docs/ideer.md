@@ -70,3 +70,5 @@ kopplar ihop vandringar så att man ser andra vandrare. Bara utredd.
 - **Repet vid en trappa**: i förslaget gjorde ett rep vid en trappa ner
   trappan upp under till en väg upp samma natt. Det byggdes i stället som
   en krok vid klyftorna.
+- **Grafiken i pausmenyn** ([ljudet.md](ljudet.md)): inställningar för
+  hur fint kartan ritas (skuggor, upplösning), för datorer som går trögt.

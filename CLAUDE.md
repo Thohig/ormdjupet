@@ -326,6 +326,26 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   säcken får stå öppna tillsammans. Esc fäller ihop dem. Man drar dem i
   **huvudet**, ett dubbelklick där ställer tillbaka dem, och var de står
   sparas i webbläsaren.
+- **pausmenyn** (`klient/src/pausmenyn.ts`, `docs/ljudet.md`): Esc
+  eller **kugghjulet** i knappraden pausar och öppnar den, med Fortsätt,
+  reglagen för ljudet, spelets inställningar, tangenterna, Berätta igen
+  och **Lämna vandringen** (`lamna`), som räknas som att bli kvar. I
+  lobbyn heter den Inställningar. **Inställningarna** sparas i
+  webbläsaren (`klient/src/installningar.ts`).
+- **ljuden** (`klient/src/ljuden.ts`, `data/ljuden.json`, `ljuden.go`):
+  allt ljud görs i kod, efter recept, i fyra **grupper** med var sitt
+  reglage: **musiken**, **stämningen**, **ljuden** och
+  **gränssnittet**. Det spelet avgör, som ett hugg, säger Go med
+  `vandrare.later`; stegen, knastret och hjärtat hör sidan själv
+  (`klient/src/vandrarljud.ts`). Alla ljud och all musik går att lyssna
+  på i `ljudbilder.html`.
+- **bädden** (`klient/src/badden.ts`, `baddar` i `data/ljuden.json`):
+  stämningen under ljuden, ett drön och ett brus per tema och för
+  hjärtat, mörkare längre ner och när facklan nästan har brunnit ut.
+- **musiken** (`klient/src/musiken.ts`, `data/musiken.json`,
+  `musiken.go`): **visan** på trappans topp, som också hörs långt bort i
+  djupet ibland, den handelsresandes visa, **jakten** när något jagar och
+  **fraserna** för de stora korten och en ny djupaste nivå.
 - **journalen**: allt som har hänt under vandringen, med tiden (J). En
   rad som kom med ett spelkort har kortets minikort framför sig. De **nya
   raderna** står också nere till vänster på kartan, högst tre, och tonar
@@ -541,8 +561,8 @@ kvar som historia.
   2026-12-03, med frågorna lösta där.
 - [docs/ljudet.md](docs/ljudet.md): förslaget om ljudet, musiken och
   pausmenyn: vandrarens ljud, stämningen per tema, musiken i kod, en
-  paus som man väljer själv och inställningarna, i fem steg. Väntar på
-  svar på frågorna.
+  paus som man väljer själv och inställningarna, i fem steg. Byggt i ett
+  svep 2026-12-03, med frågorna lösta där.
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål

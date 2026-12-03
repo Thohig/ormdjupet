@@ -1,8 +1,9 @@
 # Ljudet, musiken och pausmenyn
 
-Ett förslag, inte byggt. Användaren bad 2026-12-03 om förslag på ljud och
-musik, och om en pausmeny med inställningar för bland annat ljudet och
-musiken.
+Användaren bad 2026-12-03 om förslag på ljud och musik, och om en
+pausmeny med inställningar för bland annat ljudet och musiken. Samma kväll
+sa hen ”gör alla steg, lös problem själv”, så frågorna löstes under
+bygget (se Frågor och Det som blev). Allt är byggt.
 
 ## Det som finns nu
 
@@ -199,6 +200,17 @@ Varje steg är en commit att prova.
 
 ## Frågor
 
+Svaren, som bestämdes under bygget:
+
+1. **Lämna vandringen** finns och räknas som att bli kvar. Krönikan säger
+   att man lämnade vandringen.
+2. **Musiken i djupet** är sparsam, som ovan.
+3. **Stegen** hörs, med en ruta Stegen i menyn för den som tröttnar.
+4. **Grafiken** får inga inställningar nu; den står i ideer.md.
+5. **Ingen tangent för tyst**: Allt ljud av finns bara i menyn.
+
+Frågorna som de ställdes:
+
 1. **Lämna vandringen**: ska den finnas? Förslaget är att den räknas som
    att bli kvar, som vid gryningen, och att krönikan säger att man gick
    därifrån. Eller ska man bara kunna lämna vandringen i lobbyn innan den
@@ -212,3 +224,26 @@ Varje steg är en commit att prova.
    inte ljud, men menyn är rätt plats för det.
 5. **En tangent för tyst**, som en genväg till Allt ljud av? M är upptagen
    av minikartan; förslaget är ingen tangent, bara menyn.
+
+## Det som blev
+
+- **Pausen** är grundens: en klient som har pausat räknas som borta
+  (`pausa` i `grund/overtagande.go`), så takten står still som när fliken
+  är dold, och samma frö ger samma vandring.
+- **Lämna vandringen** är önskemålet `lamna`, som sätter `Lamnade`.
+- **Ljudens grupper** heter musiken, stämningen, ljuden och gränssnittet,
+  med var sitt reglage (`klient/src/installningar.ts`). Under pausen
+  tystnar ljuden, och musiken och stämningen spelar lågt.
+- **Vandrarens ljud** som spelet avgör (ett hugg, en klunk) kommer från Go
+  med `vandrare.later`, i samma lista som ljuden genom väggarna; stegen,
+  facklans knaster, hjärtat och klockan hör sidan själv
+  (`klient/src/vandrarljud.ts`). `ljuden.go` ser att varje ljud som spelet
+  och datan nämner finns.
+- **Bädden** (`klient/src/badden.ts`) är stämningen per tema och för
+  hjärtat, under `baddar` i `data/ljuden.json`.
+- **Musiken** (`klient/src/musiken.ts`, `data/musiken.json`, kontrollen i
+  `musiken.go`): visan i lobbyn, visan långt bort i djupet ungefär var
+  annan minut överst och oftare längre ner, den handelsresandes visa inom
+  `handlaren_rutor` rutor, jakten när en varelse jagar (`jagar` i
+  varelsens vy) och fraserna för de stora korten: uppe, döden, gryningen
+  och hjärtstenen, och en fras när man kommer djupare än förut.
