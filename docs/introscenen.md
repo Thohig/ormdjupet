@@ -214,3 +214,6 @@ Allt är byggt.
 
 Mobilen provades bara så långt att scenen inte går sönder där, eftersom
 mobilversionen är nedlagd.
+
+Det som är kvar, upplösningen på en Retina-skärm och försmaken med
+`-niva`, står i [todo.md](todo.md) (10 och 11).

@@ -57,3 +57,11 @@ som går efter vägen), och färre varelser med vilan vid trappan.
 9. **Krönikans karta efter ett hopp.** Vägen ritas som en rak linje
    mellan rutorna, så efter ett hopp ner i en klyfta eller en trappa kan
    den gå tvärs genom berget. Ingen har sett det i webbläsaren än.
+10. **Trappans topp på en Retina-skärm** ([introscenen.md](introscenen.md)):
+    scenen ritas i högst 1,25 bildpunkter per punkt, för att den tog
+    100 ms per bildruta utan grafikkort. Om den ser suddig ut kan taket
+    höjas i `klient/src/lobbyscen.ts`, på bekostnad av datorer utan bra
+    grafikkort.
+11. **Försmaken med `-niva`** ([introscenen.md](introscenen.md)): den
+    räknar alltid lagren från nivå 1, också när vandringen börjar längre
+    ner. Det märks bara när man provar.
