@@ -49,8 +49,11 @@ type Varelsedata struct {
 		Hogst        int     `json:"hogst"`
 	} `json:"per_chunk"`
 	// Koppel är hur långt från där den vaknade en varelse jagar, i rutor.
-	Koppel int          `json:"koppel"`
-	Typer  []Varelsetyp `json:"typer"`
+	Koppel int `json:"koppel"`
+	// Hor är hur många rutor bort en varelse hör ett steg genom väggarna,
+	// gånger vandrarens ljud (docs/botten.md, steg 1).
+	Hor   float64      `json:"hor"`
+	Typer []Varelsetyp `json:"typer"`
 }
 
 func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
@@ -60,6 +63,9 @@ func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
 	}
 	if d.Koppel < 1 || d.Koppel > 100 {
 		k.Fel(fil, "koppel ska vara 1–100 (%d)", d.Koppel)
+	}
+	if d.Hor < 0 || d.Hor > 20 {
+		k.Fel(fil, "hor ska vara 0–20 (%g)", d.Hor)
 	}
 	if len(d.Typer) == 0 {
 		k.Fel(fil, "inga typer")
@@ -300,6 +306,25 @@ func (w *vandring) serVandrare(e *varelse, t *Varelsetyp, d *Data) int {
 	return bast
 }
 
+// ljud är hur mycket vandraren hörs: 1, gånger det hen har på sig och
+// det hen har druckit.
+func (d *Data) ljud(v *vandrare) float64 { return d.varde(v, "ljud", 1) }
+
+// horVandrare ger rutan där varelsen hör en vandrare ta ett steg i takten,
+// inom hor rutor gånger vandrarens ljud, genom väggarna.
+func (w *vandring) horVandrare(e *varelse, takt int, d *Data) ([2]int, bool) {
+	for _, v := range w.vandrare() {
+		if v.Uppe || v.Dod || v.Steg != takt {
+			continue
+		}
+		p := [2]int{v.X, v.Y}
+		if float64(avstand([2]int{e.X, e.Y}, p)) <= d.Varelser.Hor*d.ljud(v) {
+			return p, true
+		}
+	}
+	return [2]int{}, false
+}
+
 // varelsernasTakt låter varelserna nära vandrarna se, jaga och vandra.
 func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 	takt := k.Takt()
@@ -328,6 +353,12 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 			}
 		} else if e.Jagar >= 0 && e.Mal == nil {
 			e.Jagar = -1 // tappade bort den och kom fram dit den sågs sist
+		}
+		// Den som inte jagar hör stegen genom väggarna och går dit.
+		if e.Jagar < 0 {
+			if p, ok := w.horVandrare(e, takt, d); ok && avstand(p, e.Hem) <= d.Varelser.Koppel {
+				e.Mal = &p
+			}
 		}
 		// Annars vandrar den ibland runt där den vaknade.
 		// Efter dånet är de oroliga och vandrar oftare (natten.go).

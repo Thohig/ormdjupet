@@ -1,0 +1,83 @@
+# Botten, ljudet och vägarna ner
+
+Användaren bad 2026-12-03 om förslag på idéerna i [ideer.md](ideer.md),
+utom händelserna som stänger vägar och ekot och golvet som vrider sig,
+som ströks. Sedan bad hen om alla, "testa och lös problem själv". Planen
+skrevs och byggdes i samma steg, ett i taget, med en commit för varje.
+
+## 1. Varelserna hör vandraren
+
+Värdet `ljud` lästes inte längre någonstans: det gällde hur långt den
+andra spelaren hörde stegen genom väggarna. Därför gjorde de mjuka
+stövlarna och Tystnaden ingenting, och ringbrynjan, de järnskodda
+kängorna och den viskande kronan hade en nackdel som inte fanns.
+
+- En varelse som inte jagar **hör** vandraren när hen tar ett steg inom
+  `hor` rutor gånger vandrarens ljud (`data/varelser.json`), genom
+  väggarna. Den går dit stegen hördes och ser sig om; ser den vandraren
+  kan den jaga, som förut.
+- Ljudet är 1 utan något på sig, och föremålen och dryckerna ändrar det
+  som förut (faktorer).
+
+## 2. Föremål som ändrar hur man spelar
+
+- **Lockpipan** (en gång): varelserna inom ett antal rutor som inte
+  jagar går dit vandraren stod när hen blåste. Man smyger förbi eller
+  hugger i ryggen.
+- **Rökpulvret** (en gång): varelserna som jagar tappar spåret, och en
+  stund ser de vandraren först på nära håll.
+- **Spaden**: gräver igenom en rasad port, som dyrkarna öppnar ett galler.
+- **Kompassen**: en andra, kall pil på minikartan pekar mot den närmaste
+  trappan ner.
+
+## 3. Nivåer med egen karaktär
+
+- Varje nivå får sina teman med vikter i `data/djupet.json`
+  (`nivaer.teman`), i stället för att temat lottas efter avståndet:
+  salarna och kryptorna överst, gruvan, grottorna, svampdjupet och sist
+  **det levande**.
+- **Det levande** är ett nytt tema: grottor av kött och revben, med
+  väggar som andas (en händelse) och egen dekor i 3D.
+- **Färre väggfacklor längre ner** (`nivaer.facklor`, en faktor per nivå).
+
+## 4. Det som lever längst ner
+
+- På den nedersta nivån har varje kvarter en **botten**: ett landmärke,
+  **hjärtat**, med något stort som sover och en kista med mycket guld och
+  **hjärtstenen**.
+- Öppnar man den **vaknar djupet**: dånet kommer genast, men utan
+  ljusschakt, så vägen hem är trapporna upp genom alla nivåer.
+- Krönikan och de bästa vandringarna säger när man bar upp hjärtstenen.
+
+## 5. Fler vägar ner
+
+- Vid en **klyfta** (gruvans schakt och grottornas sprickor) tar N en ner.
+  Utan kroken **hoppar** man: man landar en eller två nivåer ner och
+  förlorar ett liv, men inte det sista. Med kroken **klättrar** man ner
+  en nivå, och repet sitter kvar som en väg upp.
+- Journalen säger åt vilket håll den närmaste trappan upp ligger, och
+  pilen hem pekar bara på vägar upp på den nivå man är på.
+
+## 6. Ett tal och en länk
+
+- **Talet**: guldet man bar upp gånger 1 + en halv för varje nivå under
+  den första, och dubbelt med hjärtstenen. Det står bredvid de bästa
+  vandringarna, som behåller sin ordning.
+- **Länken**: krönikan har en knapp som kopierar en länk med fröet och
+  vandringen. Den som öppnar den ser vandringen i lobbyn och kan gå ner i
+  samma djup.
+
+## 7. Minikort i journalen
+
+En rad i journalen som kom med ett spelkort får kortets lilla motiv
+framför sig, som i krönikan, och ett klick visar kortet.
+
+## Hur det blev
+
+**Steg 1.** `horVandrare` i `varelser.go`: en varelse som inte jagar och
+hör ett steg i takten går dit, inom `hor` 4 rutor gånger ljudet. Ljudet är
+`varde(v, "ljud", 1)`: de mjuka stövlarna hörs inom 2 rutor, ringbrynjan
+inom 8 och Tystnaden knappt alls. `TestVarelsenHor`. Med provspelaren
+(100 nätter) blev det ingen skillnad, 85 dog med och utan hörseln: den
+slåss med allt den ser och smyger aldrig, så det är för en människa
+hörseln spelar roll.

@@ -97,3 +97,33 @@ func TestVarelsernaVaknarNara(t *testing.T) {
 		t.Fatalf("%d chunkar har vaknat, inte %d (ingångarna %d chunks och %d rader isär)", n, want, avst, rader)
 	}
 }
+
+// TestVarelsenHor: en varelse som inte jagar hör ett steg inom hor rutor
+// gånger ljudet, genom väggarna (docs/botten.md, steg 1).
+func TestVarelsenHor(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	k.Gor(func() {
+		w, d := l.vand, l.data
+		v := w.V[0]
+		w.V[1].Steg = -1
+		takt := 50
+		v.Steg = takt
+		hor := int(d.Varelser.Hor)
+		e := &varelse{X: v.X + hor, Y: v.Y, Jagar: -1}
+		if p, ok := w.horVandrare(e, takt, d); !ok || p != [2]int{v.X, v.Y} {
+			t.Fatalf("varelsen %d rutor bort hörde inte steget", hor)
+		}
+		if _, ok := w.horVandrare(e, takt+1, d); ok {
+			t.Fatal("varelsen hörde en vandrare som stod still")
+		}
+		v.Pa = []foremal{{ID: 1, Typ: "mjuka_stovlar"}}
+		if _, ok := w.horVandrare(e, takt, d); ok {
+			t.Fatal("varelsen hörde stegen i de mjuka stövlarna")
+		}
+		v.Pa = []foremal{{ID: 1, Typ: "ringbrynja"}}
+		e.X = v.X + 2*hor - 1
+		if _, ok := w.horVandrare(e, takt, d); !ok {
+			t.Fatal("varelsen hörde inte ringbrynjan")
+		}
+	})
+}
