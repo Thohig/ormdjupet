@@ -62,6 +62,7 @@ func (v *Vandning) fastnar() bool { return v.Nar == "buren" }
 // Foremaldata är föremålen och tyngden ur data/foremal.json.
 type Foremaldata struct {
 	TyngdGrans  float64       `json:"tyngd_grans"`
+	TyngdPa     float64       `json:"tyngd_pa"`
 	Langsammare float64       `json:"langsammare_per_tyngd"`
 	TyngdFackla float64       `json:"tyngd_fackla"`
 	TyngdGuld   float64       `json:"tyngd_per_100_guld"`
@@ -84,6 +85,9 @@ func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
 	f := d.Foremal
 	if f.TyngdGrans < 1 || f.TyngdGrans > 100 || f.Langsammare < 0 || f.Langsammare > 10 {
 		k.Fel(fil, "tyngd_grans ska vara 1–100 och langsammare_per_tyngd 0–10")
+	}
+	if f.TyngdPa < 0 || f.TyngdPa > 1 {
+		k.Fel(fil, "tyngd_pa ska vara 0–1")
 	}
 	if f.TyngdFackla < 0 || f.TyngdGuld < 0 || f.IKista < 0 || f.IKista > 1 {
 		k.Fel(fil, "tyngd_fackla och tyngd_per_100_guld ska vara 0 eller mer, i_kista 0–1")
@@ -268,15 +272,21 @@ func (w *vandring) tappar(e *varelse, t *Varelsetyp, d *Data) string {
 	return lottaForemal(d.Foremal.Typer, w.djup.Avstand(cx, cy), w.djup.Chunk(cx, cy).Tema, r)
 }
 
-// tyngd är hur mycket vandraren bär: föremålen, facklorna och guldet.
+// tyngd är hur mycket vandraren bär: föremålen, facklorna och guldet. Det
+// man har på sig väger tyngd_pa av sin tyngd (docs/djupet-och-tyngden.md).
 func (v *vandrare) tyngd(d *Data) float64 {
 	t := float64(v.Facklor)*d.Foremal.TyngdFackla + float64(v.Guld)/100*d.Foremal.TyngdGuld
 	if v.Slackt > 0 {
 		t += d.Foremal.TyngdFackla
 	}
-	for _, f := range slices.Concat(v.Ryggsack, v.Pa) {
+	for _, f := range v.Ryggsack {
 		if ft := d.foremalstyp(f.Typ); ft != nil {
 			t += ft.Tyngd
+		}
+	}
+	for _, f := range v.Pa {
+		if ft := d.foremalstyp(f.Typ); ft != nil {
+			t += ft.Tyngd * d.Foremal.TyngdPa
 		}
 	}
 	return t

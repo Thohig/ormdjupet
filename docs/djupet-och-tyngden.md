@@ -2,7 +2,8 @@
 
 Användaren bad 2026-12-03 om förslag på punkt 1 och 3 i [todo.md](todo.md)
 och om att utreda fynd 4 och 6 i [provspelet-5.md](provspelet-5.md), och
-sedan om en plan. Den här planen väntar på godkännande.
+sedan om en plan. Användaren godkände planen samma dag, och stegen byggs
+ett i taget (Hur det blev, nederst).
 
 ## Det som utreddes
 
@@ -99,3 +100,12 @@ känns fel justeras i `data/`.
    tillbaka alla liv när man kommer ner?
 3. Ska `-niva` bara finnas för den lokala servern, eller också bland
    inställningarna på spelarsidan?
+
+## Hur det blev
+
+**Steg 1** är byggt 2026-12-03. Frågorna var obesvarade, så det byggdes
+som planen säger: `tyngd_pa` 0,5 och `tyngd_grans` 12. Tyngden räknas på
+ett ställe (`tyngd` i `foremal.go`), så säcken, journalen och stegen
+följer med. `TestTyngdenGorStegenLangsammare` provar att utrustningen
+ovan väger 8 på sig och 16 i säcken, och att den inte gör stegen
+långsammare.

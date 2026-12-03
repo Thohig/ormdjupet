@@ -14,8 +14,8 @@ hitta är rättade 2026-12-03 ([trapporna.md](trapporna.md)): en trappa i
 varje kvarter, det kalla draget och en ring runt hålet.
 
 Punkt 1–3 och fynd 4 och 6 i [provspelet-5.md](provspelet-5.md) har en
-plan i [djupet-och-tyngden.md](djupet-och-tyngden.md), som väntar på
-godkännande.
+plan i [djupet-och-tyngden.md](djupet-och-tyngden.md), som byggs steg för
+steg.
 
 1. **Ingen har spelat flera nivåer ner.** Provspelaren kom till nivå 2
    med vandraren ([en-vandrare.md](en-vandrare.md)), men inte längre på
@@ -27,4 +27,6 @@ godkännande.
    den checkas in och gå efter vägen, inte fågelvägen.
 3. **Säcken blir full** (fynd 8 i [provspelet-4.md](provspelet-4.md)): säcken
    fylls fort för den som tar allt. Vandraren tog 106–120 guld och var
-   långt från gränsen, så det väntar på fler provspel.
+   långt från gränsen, så det väntar på fler provspel. Sedan steg 1 i
+   [djupet-och-tyngden.md](djupet-och-tyngden.md) väger det man har på
+   sig hälften, och gränsen är 12.

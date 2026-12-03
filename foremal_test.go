@@ -151,6 +151,21 @@ func TestTyngdenGorStegenLangsammare(t *testing.T) {
 		t.Fatalf("tyngden blev %g", v.tyngd(d))
 	}
 
+	// Det man har på sig väger mindre än i säcken
+	// (docs/djupet-och-tyngden.md): en hel utrustning gör inte vandraren
+	// långsammare.
+	pa := &vandrare{}
+	for _, typ := range []string{"jarnhjalm", "ringbrynja", "kortsvard", "rund_skold", "jarnskodda_kangor", "mork_mantel"} {
+		pa.Pa = append(pa.Pa, foremal{Typ: typ})
+	}
+	i := &vandrare{Ryggsack: pa.Pa}
+	if pa.tyngd(d) != 16*d.Foremal.TyngdPa || i.tyngd(d) != 16 {
+		t.Fatalf("utrustningen väger %g på sig och %g i säcken", pa.tyngd(d), i.tyngd(d))
+	}
+	if pa.extraTakter(d) != 0 {
+		t.Fatalf("en hel utrustning på sig ger %d takter till per steg", pa.extraTakter(d))
+	}
+
 	k, l, a, _ := provvandring(t)
 	k.Gor(func() {
 		lugn(l)

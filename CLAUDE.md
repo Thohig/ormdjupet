@@ -237,6 +237,7 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   (`p:id,x,y`) och dras ut för att **släppas** (`s:id`); facklorna ligger
   där som små facklor och guldet som **högar** av mynt. **Tyngden** står
   när man håller musen över säcken, och över gränsen går man långsammare.
+  Det man har på sig väger hälften.
 - **dockan** (`dockan.go`, `klient/src/dockan.ts`): figuren med
   platserna som **ramar** runt sig, och det man **har på sig**
   (`pa:id`, `av:id`), öppnad med P. Det lägger sina **värden** till
@@ -436,5 +437,5 @@ kvar som historia.
   är rättade; fynd 4 och 6 står i djupet-och-tyngden.md.
 - [docs/djupet-och-tyngden.md](docs/djupet-och-tyngden.md): varelserna och
   vilan längre ner, de bästa vandringarna, tyngden av det man har på sig,
-  och `-niva` och provspelaren för att pröva djupt. Väntar på
-  godkännande.
+  och `-niva` och provspelaren för att pröva djupt. Steg 1, tyngden, är
+  byggt.

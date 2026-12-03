@@ -77,8 +77,9 @@ func TestTaPaOchAvPaSammaPlats(t *testing.T) {
 	if got := v.bar(); !slices.Equal(got, []string{"jarnhjalm"}) || len(v.Ryggsack) != 4 {
 		t.Fatalf("efter att ha tagit av yxan: %v och %d i ryggsäcken", got, len(v.Ryggsack))
 	}
-	// Det man har på sig väger också, och facklan som skölden släckte.
-	if v.Slackt == 0 || v.tyngd(l.data) != 1+3+2+3+4+l.data.Foremal.TyngdFackla {
+	// Det man har på sig väger också, men mindre, och facklan som skölden
+	// släckte väger.
+	if v.Slackt == 0 || v.tyngd(l.data) != 1+3*l.data.Foremal.TyngdPa+2+3+4+l.data.Foremal.TyngdFackla {
 		t.Fatalf("tyngden blev %g", v.tyngd(l.data))
 	}
 }
