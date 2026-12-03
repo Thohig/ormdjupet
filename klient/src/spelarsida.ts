@@ -401,7 +401,7 @@ for (const id of ["toppen", "botten", "kartrad", "loggen"]) matHojd.observe($(id
 // och vad de gör, när man håller musen över frågetecknet. Ett klick på
 // det, eller ?, låter den stå kvar tills man trycker igen eller Esc.
 // Raderna står i spelarsidan.json som tangent_<id> och tangent_<id>_gor.
-const TANGENTER = ["ga", "anfall", "stanna", "f", "facklor", "upp_ner", "fonster", "kameran", "nalar", "fragan"];
+const TANGENTER = ["ga", "anfall", "stanna", "f", "facklor", "upp_ner", "fonster", "sacken", "kameran", "nalar", "fragan"];
 let tangenterFasta = false;
 let tangenterByggda = false;
 function visaTangenterna(ja: boolean) {

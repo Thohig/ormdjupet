@@ -45,8 +45,10 @@ en ruta med ett klick, runt väggarna; Esc stannar. Man anfaller genom att
 gå mot en varelse eller klicka på den, och G anfaller den närmaste.
 
 - **F** öppnar en kista, tar en fackla från väggen eller sätter upp en
-  ur packningen på muren. **T** tänder en ny fackla, och **L** lägger en
-  på golvet.
+  ur packningen på muren, talar med en främling, dyrkar upp ett galler
+  och gräver igenom ett ras. Med fackelolja i säcken tänder F en släckt
+  väggfackla, och med spegeln håller du upp den. **T** tänder en ny
+  fackla, och **L** lägger en på golvet.
 - **U** går upp på en väg upp: ingången, en gammal trappa, ett rep, rötter
   eller trappan man kom ner för. Pilen hem på minikartan pekar mot den
   närmaste man har sett.
@@ -61,6 +63,31 @@ gå mot en varelse eller klicka på den, och G anfaller den närmaste.
   journalen, **K** pergamentet med allt du har utforskat och **M**
   minikartan. Z, + och − byter hur nära kartan går, och **?** visar alla
   tangenterna.
+
+Djupet lever. Du hör varelserna genom väggarna, och journalen säger
+varifrån. De som inte jagar dig sover, äter, vaktar eller släcker
+väggfacklorna, och efter halva natten slocknar facklorna och fler vaknar.
+Råttor, fladdermöss, kräftor och maskar flyr från facklan. Det finns också
+**främlingar** som inte är varelser: den handelsresande, som köper och
+säljer, de kvarblivna, kartritaren, fången och den som lyssnar. F bredvid
+en av dem öppnar ett samtal. Längst ner ligger något och sover vid
+hjärtat.
+
+Föremålen i säcken används på fler sätt än att ha dem på sig eller dricka
+dem ([docs/fler-foremal-2.md](docs/fler-foremal-2.md)):
+
+- **Kasta.** Dra kastkniven, betet, brandflaskan, lockpipan eller
+  rökpulvret ur säcken till en ruta på kartan som du ser. Släpper du det
+  utanför kartan faller det vid dina fötter.
+- **Lägga ut.** Dubbelklicka på snubbeltråden, björnsaxen, bjällran,
+  saltet eller kritan, så läggs den på rutan där du står. Fällorna är för
+  varelserna, och du går inte i dina egna.
+- **Fånga.** Med håven i höger hand fångar du ett djur bredvid dig. Det
+  lever en stund i säcken, och du släpper det genom att dra ut det.
+  Kanariefågeln i sin bur tystnar när något vaket är nära.
+- **Blanda.** Dra ett föremål på ett annat i säcken. Recepten står
+  ingenstans i spelet, och journalen säger till när en blandning blir
+  något.
 
 Liven kommer tillbaka ett i taget när man inte har stridit på en stund.
 Allt man bär väger, och över gränsen går man långsammare; det man har på
@@ -237,7 +264,10 @@ nyckeln, som `kronika_langst_en`.
 - `klasser.json` vandraren
 - `varelser.json`, `strid.json`, `skatter.json` och `fallor.json`
   varelserna, striden, kistorna och fällorna
-- `foremal.json` föremålen och dryckerna
+- `foremal.json` föremålen, dryckerna och recepten
+- `djuren.json` och `framlingarna.json` djuren och främlingarna, med
+  samtalen
+- `lobbyn.json` trappans topp i lobbyn, med lagren och glimtarna
 - `platser.json`, `rummen.json` och `handelser.json` landmärkena,
   rumsrollerna och händelserna
 - `natten.json` natten, dånet och ljusschaktet
@@ -259,7 +289,7 @@ nyckeln, som `kronika_langst_en`.
   `djupsimulering.go` (`-simulera`); `nivaer.go` nivåerna och trapporna;
   `teman.go`, `terrang.go`, `rummen.go`, `platser.go`, `handelser.go` och
   `uppgangar.go` temana, terrängen, rummen, landmärkena, händelserna och
-  vägarna upp
+  vägarna upp; `banan.go` gruvbanan
 - `vandring.go` vandringen: önskemålen, stegen, vägen runt väggarna,
   facklan och `taktslump`, slumpen per takt
 - `sikt.go` sikten, `natten.go` natten, `sparen.go` facklorna man sätter
@@ -267,7 +297,12 @@ nyckeln, som `kronika_langst_en`.
 - `klasser.go`, `varelser.go`, `strid.go`, `skatter.go`, `fallor.go`,
   `foremal.go`, `dockan.go`, `drycker.go` och `verkan.go` vandraren,
   varelserna, striden, kistorna, fällorna, föremålen, dockan, dryckerna och
-  föremålens egna regler
+  föremålens egna regler; `bruket.go` att kasta, lägga ut, fånga, blanda
+  och använda föremålen på djupet
+- `lever.go`, `djuren.go` och `framlingar.go` djupet som lever: det man
+  hör, sysslorna, djuren och främlingarna med samtalet
+- `forsmak.go` försmaken i lobbyn, `provspel.go` provspelaren och
+  `stridsimulering.go` (`-strid`)
 - `spelkort.go`, `kronika.go`, `stamningen.go` och `pergamentet.go`
   spelkorten, krönikan, stämningen och det kartorna behöver
 - `data.go`, `namn.go`, `installningar.go` datafilerna, namnen och
@@ -277,8 +312,11 @@ nyckeln, som `kronika_langst_en`.
   - `index.html` och `src/spelarsida.ts` spelarsidan, `src/karta3d.ts`
     kartan, `src/minikartan.ts` och `src/pergamentet.ts`,
     `src/ryggsacken.ts`, `src/dockan.ts`, `src/kronikan.ts`,
-    `src/basta.ts` de bästa vandringarna, `src/lobbyscen.ts`,
-    `src/spelkort.ts` och `src/kortbilder.ts`, och `src/datorvarning.ts`
+    `src/basta.ts` de bästa vandringarna, `src/lobbyscen.ts` och
+    `src/lobbyglimtar.ts`, `src/spelkort.ts` och `src/kortbilder.ts`,
+    `src/samtalet.ts`, `src/ikoner.ts`, `src/modeller.ts` och
+    `src/dekor.ts`, `src/platt.ts` den platta kartan, `src/delad.ts`
+    länken, `src/stamning.ts` och `src/datorvarning.ts`
   - `skal.html` och `src/skal.ts` skalet, `kortbilder.html` och
     `dekorbilder.html` alla motiv och all dekor
 - `.github/workflows/` kontrollerna och sidan på GitHub Pages

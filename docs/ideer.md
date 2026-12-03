@@ -61,3 +61,12 @@ kopplar ihop vandringar så att man ser andra vandrare. Bara utredd.
 - **Ekon av ens egna vandringar:** högen där man dog ligger kvar när man
   går ner igen med samma frö eller en delad länk. Med servern blir det en
   del av dagens djup.
+- **Masken till den som lyssnar** ([fler-foremal-2.md](fler-foremal-2.md)):
+  förslaget var att den som lyssnar säger något om det som sover när man
+  ger henom en mask. Nu kan masken bara säljas.
+- **Facklan och oljan**, det femte receptet: en fackla som brinner i nio
+  minuter. Det kom inte med, eftersom facklorna i packningen inte är
+  föremål i säcken.
+- **Repet vid en trappa**: i förslaget gjorde ett rep vid en trappa ner
+  trappan upp under till en väg upp samma natt. Det byggdes i stället som
+  en krok vid klyftorna.

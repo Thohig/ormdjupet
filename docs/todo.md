@@ -75,3 +75,20 @@ som går efter vägen), och färre varelser med vilan vid trappan.
     nivå 1 har använt det mesta av natten innan hen kommer dit. Mät hur
     många minuter vägen från hjärtat till ytan tar med `-provspel`, och
     om det går att hinna från nivå 1 med en natt på 60 minuter.
+13. **Bruket är bara delvis sett i webbläsaren** ([fler-foremal-2.md](fler-foremal-2.md),
+    2026-12-03): att blanda en brandflaska, att kasta den och kritans pil
+    är provade där. Kastkniven, betet mot varelser, fällorna, håven,
+    kanariefågeln, spegeln, oljan, timglaset och repet vid en klyfta är
+    bara provade i `bruket_test.go`. Webbläsarprovet och provspelaren
+    använder inga föremål.
+14. **Det utlagda syns inte överallt.** Fällorna, saltet, kritans pilar,
+    betena och elden ritas på kartan i 3D, men inte på minikartan,
+    pergamentet eller den platta kartan. Kritan skulle hjälpa mest på
+    pergamentet.
+15. **Siffrorna i bruket är gissade**: kastknivens kraft, hur länge betet
+    håller varelserna, björnsaxens tio sekunder, kanariefågelns åtta rutor,
+    att den dör en gång av fyra och vikterna i kistorna. De står i
+    `data/foremal.json` och behöver ett provspel.
+16. **Djupet lever är inte provspelat** ([djupet-lever.md](djupet-lever.md),
+    2026-12-03): hur ofta man hör något, om väggfacklorna slocknar för
+    fort efter halva natten, och om främlingarna står i vägen för ofta.
