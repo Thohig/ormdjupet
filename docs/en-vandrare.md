@@ -69,3 +69,32 @@ kontrollen. Webbläsarprovet körs före en push.
    −3), eller lika starkt?
 3. **Namnet:** vandraren har ett namn som slumpas (som "Jorun Lättfot");
    ska det stå kvar, eller heter hen bara vandraren?
+
+## Hur det blev
+
+Användaren godkände planen 2026-12-03, med förslagen i Frågor: Tjuvens
+kappa och luva med en sköld på ryggen, smygandet `syn_mot` −2 och det
+slumpade namnet kvar. Allt är byggt.
+
+- **Datan och reglerna** (`8140a90`): `data/klasser.json` har vandraren,
+  med liv +1, kraft 3, försvar 2, slag på 0,9 sekunder, `syn_mot` −2 och
+  `ryggstot` 2. Anfallet på avstånd gäller den som har räckvidd från det
+  hen har på sig. Trollstaven sitter i höger hand med räckvidd 4, så att
+  den byts mot svärdet men facklan står kvar. Föremålens straff för
+  klasser, `narstrid` och undanflykten är borta; ringbrynjan skramlar i
+  stället för alla (`syn_mot` +2).
+- **Lobbyn och figuren** (`753a1e9`): inga klasskort, bara Gå ner.
+  Vandraren har en figur och ett motiv; klassernas motiv är borta.
+- **Texterna** (`fb72b34`): inget om klasser i lobbyn eller krönikan.
+- **Mätningen:** `-strid` mäter vandraren med och utan trollstaven.
+  Med `ryggstot` 3 vann vandraren 97 % mot benväktaren, för starkt, så det
+  blev 2. Utan hugg i ryggen vinner hen 66 % mot benväktaren, som
+  Legoknekten; med ett hugg först 88 %, och med staven 86–97 %. De
+  svagare varelserna vinner hen nästan alltid.
+- **Provspelen:** två nätter på 12 minuter med provspelaren. Med frö 11
+  kände den draget, gick ner till nivå 2 efter fyra minuter och gick upp
+  genom ljusschaktet med 120 guld och alla liv. Med frö 23 kände den
+  draget men hittade inte trappan och gick upp med 106 guld och 4 av 5
+  liv. Ingen dog. Den närmaste trappan ner ligger 100–135 steg från
+  ingången i åtta frön, 30–40 sekunders gång, så det var provspelaren
+  som letade dåligt, inte trappan som låg fel.

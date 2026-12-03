@@ -33,8 +33,9 @@ omladdning gör inget: man kommer tillbaka där man var.
 
 ## Spela
 
-I lobbyn väljer du klass, **Legoknekten**, **Tjuven** eller **Magikern**,
-och trycker **Gå ner**. Under står dina bästa vandringar, sparade i
+I lobbyn trycker du **Gå ner**. Det finns en vandrare, som smyger och
+hugger i ryggen, och som slår på avstånd med en trollstav om hen hittar
+en. Under står dina bästa vandringar, sparade i
 webbläsaren: djupast först, och sedan mest guld.
 
 Nere går man med piltangenterna eller WASD så länge de hålls, eller till
@@ -83,8 +84,9 @@ varning och kan spela ändå.
   en bild och avslutar; `-rader` säger hur många chunkrader åt varje håll
 - `-simulera 500` bygger djupet för så många frön från `-fro` och skriver
   hur det blev, och nivåerna (se Simulera)
-- `-strid 2000` låter varje klass möta varje varelse så många gånger och
-  skriver hur ofta den vinner och hur många liv det kostar
+- `-strid 2000` låter vandraren möta varje varelse så många gånger, med
+  och utan trollstaven, och skriver hur ofta hen vinner och hur många liv
+  det kostar
 
 ## Sidan på GitHub Pages
 
@@ -131,8 +133,9 @@ finns, nivå för nivå.
 go run . -strid 2000
 ```
 
-ställer varje klass mot varje varelse, en mot en, med samma regler som i
-spelet, och skriver hur ofta klassen vinner och hur många liv det kostar.
+ställer vandraren mot varje varelse, en mot en, med och utan trollstaven
+och med samma regler som i spelet, och skriver hur ofta hen vinner och hur
+många liv det kostar.
 
 ### Kontrollerna
 
@@ -189,7 +192,7 @@ nyckeln, som `kronika_langst_en`.
 - `kartan.json` kartan, minikartan och pergamentet
 - `sikten.json` facklan och sikten
 - `kronikan.json` krönikan
-- `klasser.json` de tre klasserna
+- `klasser.json` vandraren
 - `varelser.json`, `strid.json`, `skatter.json` och `fallor.json`
   varelserna, striden, kistorna och fällorna
 - `foremal.json` föremålen och dryckerna
@@ -220,7 +223,7 @@ nyckeln, som `kronika_langst_en`.
 - `sikt.go` sikten, `natten.go` natten, `sparen.go` facklorna man sätter
   upp och lägger
 - `klasser.go`, `varelser.go`, `strid.go`, `skatter.go`, `fallor.go`,
-  `foremal.go`, `dockan.go`, `drycker.go` och `verkan.go` klasserna,
+  `foremal.go`, `dockan.go`, `drycker.go` och `verkan.go` vandraren,
   varelserna, striden, kistorna, fällorna, föremålen, dockan, dryckerna och
   föremålens egna regler
 - `spelkort.go`, `kronika.go`, `stamningen.go` och `pergamentet.go`

@@ -13,10 +13,14 @@ Trappan ner som syns dåligt under figuren och trapporna som är svåra att
 hitta är rättade 2026-12-03 ([trapporna.md](trapporna.md)): en trappa i
 varje kvarter, det kalla draget och en ring runt hålet.
 
-1. **Siffrorna är mätta, inte spelade.** `-simulera` mäter nivåerna och
-   `-strid` dueller med varelserna, men ingen har spelat flera nivåer ner
-   på riktigt. Provspelen avbröts när spelet skulle få en enda vandrare;
-   de görs med vandraren ([en-vandrare.md](en-vandrare.md), steg 4).
-2. **Fynd 7 och 8 i det fjärde provspelet** ([provspelet-4.md](provspelet-4.md)):
-   Magikern som dog för benväktaren och Tjuvens säck som blev full.
-   Med en vandrare blir fynd 7 en fråga om vandraren och staven.
+1. **Ingen har spelat flera nivåer ner.** Provspelaren kom till nivå 2
+   med vandraren ([en-vandrare.md](en-vandrare.md)), men inte längre på
+   en natt på 12 minuter. Hur nivå 3–8 känns, och om varelserna där är
+   för svåra eller för lätta, vet bara den som spelar.
+2. **Provspelaren utforskar dåligt.** Den följer draget men går vilse i
+   gångarna, och med frö 23 hittade den inte en trappa 35 sekunder bort.
+   Den ligger bara i sessionen; vill man mäta nivåerna med den behöver
+   den checkas in och gå efter vägen, inte fågelvägen.
+3. **Tjuvens säck** (fynd 8 i [provspelet-4.md](provspelet-4.md)): säcken
+   fylls fort för den som tar allt. Vandraren tog 106–120 guld och var
+   långt från gränsen, så det väntar på fler provspel.

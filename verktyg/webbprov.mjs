@@ -7,7 +7,7 @@
 //
 // - sidan kommer till skalet, som visar spelarsidan direkt,
 // - introt i mörkret första gången, som ett tryck går vidare från,
-// - lobbyn: klassen och Gå ner,
+// - lobbyn: Gå ner, utan klass att välja (docs/en-vandrare.md),
 // - att kartan ritas i 3D, att kolumnen står bredvid och ikonerna syns,
 // - att gå med piltangenten och med ett klick på golvet,
 // - att ta en fackla från väggen, med ett spelkort,
@@ -319,10 +319,9 @@ if (await vantaPa("introt", sida, () => !document.getElementById("intro")?.hidde
   }
 }
 
-logga("spelaren väljer klass och går ner");
-await vantaPa("lobbyn", sida, () => !document.getElementById("lobbyn").hidden && document.querySelectorAll(".klasskort").length > 0);
-if (!(await spel(() => document.getElementById("gaNer").disabled))) fynna("spelaren", "Gå ner går innan klassen är vald");
-await sida().click('.klasskort[data-klass="tjuv"]');
+logga("spelaren går ner");
+await vantaPa("lobbyn", sida, () => !document.getElementById("lobbyn").hidden);
+if (await spel(() => document.querySelectorAll(".klasskort").length > 0)) fynna("spelaren", "lobbyn visar klasskort fast det bara finns en vandrare");
 await vantaPa("Gå ner", sida, () => !document.getElementById("gaNer").disabled && !document.getElementById("gaNer").hidden);
 await granska(dator, sida(), "lobbyn");
 await bild("lobbyn");

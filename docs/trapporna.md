@@ -56,4 +56,6 @@ den närmaste trappan ner 1,5–2,2 chunks från där man kommer in
 Det första provspelet med Legoknekten kände tre drag åt olika håll i
 samma ögonblick, så nu känns bara ett i taget. Provspelen avbröts sedan
 av användaren, när spelet skulle få en enda vandrare
-([en-vandrare.md](en-vandrare.md)); D görs med vandraren.
+([en-vandrare.md](en-vandrare.md)). D gjordes med vandraren: med frö 11
+kom provspelaren ner till nivå 2 efter fyra minuter, och den närmaste
+trappan ligger 30–40 sekunders gång från ingången i åtta frön.

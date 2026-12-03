@@ -54,7 +54,7 @@ och bygger.
   att det behövs. Kör proven **ett i taget**, aldrig samtidigt i flera
   sessioner. README säger hur.
 - Allt innehåll (texter, namn, siffror, djupet, varelserna, fällorna,
-  klasserna och föremålen) ligger i `data/` och ska kunna ändras utan att
+  vandraren och föremålen) ligger i `data/` och ska kunna ändras utan att
   röra koden. Ingenting i spelet får bygga på att något i `data/` är
   hemligt, eftersom repot är publikt. Variationen kommer från fröet.
 - Inget byggt checkas in: inte `klient/dist/`, inte `sida/`, inte wasm och
@@ -78,10 +78,13 @@ och bygger.
   knapparna som ritade ikoner. Loggen blir en journal. Allt kan dras ut
   över spelfönstret, minimeras och expanderas
   ([docs/kolumnen.md](docs/kolumnen.md)).
-- **Tre genomtänkta klasser hellre än många oklara** (användaren
-  2026-11-29): Legoknekten håller fronten, Tjuven hittar guld och fällor,
-  Magikern slår på avstånd. Varje klass ska ha en tydlig roll och en
-  tydlig svaghet. Fler läggs bara till när användaren ber om det.
+- **En vandrare utan klass** (användaren 2026-12-03,
+  [docs/en-vandrare.md](docs/en-vandrare.md)): ersätter de tre klasserna
+  från 2026-11-29. Vandraren står emot som Legoknekten och smyger och
+  hugger i ryggen som Tjuven, och Magikerns slag på avstånd är ett
+  föremål, trollstaven. Det som skiljer vandringarna åt är det man
+  hittar. Mekaniken för klasser står kvar i koden, men inga fler läggs
+  till om inte användaren ber om det.
 
 ## Grunden
 
@@ -115,11 +118,11 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   ner till trappan genom mörkret och facklan tänds sist. **Introt** är
   några rader i mörkret första gången spelarsidan öppnas, och **Berätta
   igen** i lobbyn visar det på nytt.
-- **lobbyn**: det som syns innan en vandring börjar: klassen, **Gå ner**
+- **lobbyn**: det som syns innan en vandring börjar: **Gå ner**
   och **de bästa vandringarna** (`klient/src/basta.ts`), de fem djupaste
   som är sparade i webbläsaren. Bakom står **trappans topp**
-  (`klient/src/lobbyscen.ts`, `docs/lobbyn.md`): vandraren i 3D i sin
-  klass, med en fackla, som går ner för trappan.
+  (`klient/src/lobbyscen.ts`, `docs/lobbyn.md`): vandraren i 3D, i kappa
+  och luva med en sköld på ryggen och en fackla, som går ner för trappan.
 - **platsen** och **platsnyckeln**: kvällens enda plats, och nyckeln som
   ger den tillbaka efter en omladdning. En andra flik får ingen plats.
 - **vandraren**: den man spelar i djupet.
@@ -209,18 +212,19 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   en tom mur (F) och **lägger** en på golvet (L).
 - **den platta kartan** (`klient/src/platt.ts`): djupet platt ovanifrån,
   bara när WebGL saknas. `go run . -karta` ritar djupet som en bild,
-  `-simulera` mäter det och nivåerna, och `-strid` mäter klasserna mot
-  varelserna (`stridsimulering.go`).
-- **klassen** (`data/klasser.json`): **Legoknekten**, **Tjuven** eller
-  **Magikern**, vald på kortet i lobbyn. Tjuven **smyger**, gör ett
-  **hugg i ryggen** och har **undanflykt** (`docs/tjuven.md`).
+  `-simulera` mäter det och nivåerna, och `-strid` mäter vandraren, med
+  och utan trollstaven, mot varelserna (`stridsimulering.go`).
+- **vandraren** som klass (`data/klasser.json`, `docs/en-vandrare.md`):
+  den enda klassen, som ingen väljer. Hen **smyger**, så att varelserna
+  ser henom på närmare håll, och gör ett **hugg i ryggen** mot en varelse
+  som inte jagar henom. **Trollstaven** i höger hand slår på avstånd.
 - **varelserna** (`varelser.go`, `data/varelser.json`): läggs ut per
   chunk, fler och farligare längre bort och längre ner, **vaknar** när
   vandraren kommer inom två chunks, **jagar** den de ser och ger upp
   `koppel` rutor hemifrån. Aldrig i ett ingångsrum.
 - **striden** (`strid.go`, `data/strid.json`): man **anfaller** genom att
-  gå mot en varelse, med ett klick på den eller G (`a:ID`); Magikern på
-  avstånd. **Liven** är hjärtan; **vilan** ger tillbaka ett i taget, och
+  gå mot en varelse, med ett klick på den eller G (`a:ID`); med
+  trollstaven på avstånd. **Liven** är hjärtan; **vilan** ger tillbaka ett i taget, och
   **mörkret** ger varelserna övertag. Den som **dör** lämnar en **hög**
   med guldet och facklorna.
 - **kistorna** och **guldet** (`skatter.go`, `data/skatter.json`): F
@@ -236,7 +240,7 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
 - **dockan** (`dockan.go`, `klient/src/dockan.ts`): figuren med
   platserna som **ramar** runt sig, och det man **har på sig**
   (`pa:id`, `av:id`), öppnad med P. Det lägger sina **värden** till
-  klassens, med **straff** för vissa klasser. **Facklan sitter i vänster
+  vandrarens. **Facklan sitter i vänster
   hand**: en sköld eller ett vapen för båda händerna **släcker** den.
 - **dryckerna** och föremålens egna regler (`drycker.go`, `verkan.go`,
   `docs/fler-foremal.md`): en **dryck** dricks med `pa:id` och kan
@@ -272,8 +276,7 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   `data/spelkort.json`): kortet som vänds upp när något ändrar vandraren,
   med **motivet** (`klient/src/kortbilder.ts`), rubriken och siffrorna.
   Kort nära varandra hamnar i **raden**; de **stora korten** (döden, uppe,
-  dånet och gryningen) står mitt på kartan. **Klasskorten** i lobbyn är
-  spelkort. Alla motiv syns på `kortbilder.html`, och all dekor i 3D på
+  dånet och gryningen) står mitt på kartan. Alla motiv syns på `kortbilder.html`, och all dekor i 3D på
   `dekorbilder.html`.
 - **krönikan** (`kronika.go`, `klient/src/kronikan.ts`,
   `data/kronikan.json`): det som står över spelarsidan när vandringen är
@@ -427,4 +430,4 @@ kvar som historia.
   görs med vandraren.
 - [docs/en-vandrare.md](docs/en-vandrare.md): en vandrare utan klass, med
   Legoknektens styrka, Tjuvens smygande och Magikerns stav som ett
-  föremål. Väntar på att användaren godkänner planen.
+  föremål. Allt är byggt.

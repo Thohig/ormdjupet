@@ -1,13 +1,13 @@
 package main
 
-// Simuleringen av striden (go run . -strid 2000): varje klass möter varje
+// Simuleringen av striden (go run . -strid 2000): vandraren möter varje
 // varelse många gånger, en mot en, med siffrorna i data/klasser.json,
 // data/varelser.json och data/strid.json och samma regler som i spelet
 // (strid.go): träffchansen, en träff tar ett liv av varelsen och varelsens
-// skada av vandraren, Magikern slår på avstånd medan varelsen kommer
-// närmare, och Tjuven börjar med ett hugg i ryggen. Den skriver hur ofta
-// klassen vinner och hur många liv det kostar, så att klasserna går att
-// jämföra utan AI:n (docs/ensam.md).
+// skada av vandraren, och den som slår på avstånd, med trollstaven, slår
+// medan varelsen kommer närmare, och hugget i ryggen kommer först. Den
+// skriver hur ofta vandraren vinner och hur många liv det kostar, med och
+// utan staven (docs/en-vandrare.md).
 
 import (
 	"fmt"
@@ -27,8 +27,8 @@ func (d *Data) duell(c *Klass, t *Varelsetyp, r *rand.Rand) (bool, int) {
 		chans := max(tr.Min, min(tr.Max, tr.Bas+tr.PerSteg*float64(kraft-forsvar)))
 		return r.Float64()*100 < chans
 	}
-	// Magikern ser varelsen på avstånd och slår medan den kommer; de andra
-	// möter den när den står bredvid.
+	// Med staven ser vandraren varelsen på avstånd och slår medan den
+	// kommer; utan den möter hen den när den står bredvid.
 	avst := 1
 	if c.varde("avstand", 0) > 0 {
 		avst = max(1, min(t.Syn, int(c.varde("avstand", 0))))
@@ -72,14 +72,33 @@ func (d *Data) duell(c *Klass, t *Varelsetyp, r *rand.Rand) (bool, int) {
 func simuleraStrid(d *Data, antal int, fro uint64, ut io.Writer) {
 	r := rand.New(rand.NewPCG(fro, 1))
 	fmt.Fprintf(ut, "Striden, %d dueller per klass och varelse (vinner %%, liv förlorade i snitt):\n", antal)
-	fmt.Fprintf(ut, "%-12s", "")
+	fmt.Fprintf(ut, "%-20s", "")
 	for _, t := range d.Varelser.Typer {
 		fmt.Fprintf(ut, " %16s", t.ID)
 	}
 	fmt.Fprintln(ut)
-	for i := range d.Klasser {
-		c := &d.Klasser[i]
-		fmt.Fprintf(ut, "%-12s", c.ID)
+	// Varje klass, och med varje föremål som slår på avstånd, som
+	// trollstaven (docs/en-vandrare.md).
+	var klasser []Klass
+	for _, c := range d.Klasser {
+		klasser = append(klasser, c)
+		for _, f := range d.Foremal.Typer {
+			if a := f.Varden["avstand"]; a > 0 {
+				m := Klass(c)
+				m.ID = c.ID + "+" + f.ID
+				m.Varden = map[string]float64{"avstand": c.varde("avstand", 0) + a}
+				for k, v := range c.Varden {
+					if k != "avstand" {
+						m.Varden[k] = v
+					}
+				}
+				klasser = append(klasser, m)
+			}
+		}
+	}
+	for i := range klasser {
+		c := &klasser[i]
+		fmt.Fprintf(ut, "%-20s", c.ID)
 		for j := range d.Varelser.Typer {
 			t := &d.Varelser.Typer[j]
 			vann, liv := 0, 0
