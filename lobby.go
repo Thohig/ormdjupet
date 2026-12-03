@@ -665,6 +665,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	l.vand.skramla(l.data)
 	l.slackarna(takt)
 	l.vand.varelsernasTakt(k, l.data)
+	l.slagsmalen(k)
 	l.utlagdasTakt(k)
 	l.loggaKom()
 	l.djurensTakt(k)

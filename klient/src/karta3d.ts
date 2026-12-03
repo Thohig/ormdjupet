@@ -1133,9 +1133,12 @@ export class Karta3d implements Kartvy {
       const f = Math.max(0, Math.min(1, (takt - e.steg) / e.tps));
       const p = new THREE.Vector3(e.franX + (e.x - e.franX) * f + 0.5, 0, e.franY + (e.y - e.franY) * f + 0.5);
       const gar = f < 1 && (e.x !== e.franX || e.y !== e.franY);
-      // Den vänder sig åt det håll den går, eller mot vandraren den slår.
+      // Den vänder sig åt det håll den går, mot fienden den slåss med eller
+      // mot vandraren den slår.
       let mal: THREE.Vector3 | null = null;
+      const fiende = e.slass ? l.varelser.find((u) => u.id === e.slass) : undefined;
       if (gar && v.forra) mal = p.clone().sub(v.forra);
+      else if (fiende) mal = new THREE.Vector3(fiende.x + 0.5 - p.x, 0, fiende.y + 0.5 - p.z);
       else {
         const narmast = l.vandrare.filter((w) => !w.uppe && !w.dod).sort((a, b) => Math.abs(a.x - e.x) + Math.abs(a.y - e.y) - (Math.abs(b.x - e.x) + Math.abs(b.y - e.y)))[0];
         if (narmast && Math.abs(narmast.x - e.x) + Math.abs(narmast.y - e.y) <= 2) mal = new THREE.Vector3(narmast.x + 0.5 - p.x, 0, narmast.y + 0.5 - p.z);

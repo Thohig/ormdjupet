@@ -50,6 +50,9 @@ type Varelsetyp struct {
 	// Fruktar är det varelsen inte går över eller flyr från (bruket.go):
 	// salt, spegel och vigt (vatten).
 	Fruktar []string `json:"fruktar,omitempty"`
+	// Fiender är varelserna den slåss med när de ser varandra
+	// (slagsmal.go).
+	Fiender []string `json:"fiender,omitempty"`
 }
 
 // Syssla är det en varelse gör medan den inte jagar (lever.go): Hor är
@@ -99,7 +102,13 @@ type Varelsedata struct {
 	Sysslor      map[string]Syssla `json:"sysslor"`
 	SlackerRadie int               `json:"slacker_radie"`
 	FoljerSek    float64           `json:"foljer_sekunder"`
-	Typer        []Varelsetyp      `json:"typer"`
+	// Slagsmal är hur nära två fiender ser varandra och hur långt
+	// slagsmålet hörs, i rutor (slagsmal.go).
+	Slagsmal struct {
+		Syn  int `json:"syn"`
+		Hors int `json:"hors"`
+	} `json:"slagsmal"`
+	Typer []Varelsetyp `json:"typer"`
 }
 
 func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
@@ -131,6 +140,9 @@ func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
 	if len(d.Typer) == 0 {
 		k.Fel(fil, "inga typer")
 	}
+	if d.Slagsmal.Syn < 1 || d.Slagsmal.Syn > 20 || d.Slagsmal.Hors < 1 || d.Slagsmal.Hors > 60 {
+		k.Fel(fil, "slagsmal: syn ska vara 1–20 och hors 1–60")
+	}
 	sett := map[string]bool{}
 	for _, t := range d.Typer {
 		if t.ID == "" || sett[t.ID] {
@@ -155,6 +167,11 @@ func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
 		for id, v := range t.Sysslor {
 			if _, ok := d.Sysslor[id]; !ok || v < 0 {
 				k.Fel(fil, "%s: sysslan %q finns inte under sysslor, eller har en vikt under 0", t.ID, id)
+			}
+		}
+		for _, f := range t.Fiender {
+			if !slices.ContainsFunc(d.Typer, func(u Varelsetyp) bool { return u.ID == f && !u.Hjartat }) || f == t.ID || t.Hjartat {
+				k.Fel(fil, "%s: fienden %q finns inte, är den själv eller det som sover", t.ID, f)
 			}
 		}
 		if t.HorsRutor < 0 || t.HorsRutor > 100 {
@@ -289,6 +306,8 @@ type varelse struct {
 	// från spegeln till (bruket.go).
 	Fast int `json:"fast,omitempty"`
 	Radd int `json:"radd,omitempty"`
+	// Slass är id:t på fienden den slåss med, annars 0 (slagsmal.go).
+	Slass int `json:"slass,omitempty"`
 }
 
 // vakna väcker varelserna i chunkarna nära vandrarna som inte har vaknat.
@@ -457,7 +476,9 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 		r := taktslump(k, slumpVarelse, int64(e.ID))
 		// Ser den någon, jagar den kanske; den som redan jagar fortsätter.
 		if nr := w.serVandrare(e, t, d); nr >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) <= d.Varelser.Koppel {
-			if e.Jagar == nr || e.Jagar < 0 && r.Float64() < t.Jagar/float64(d.Takt.TakterISekunden) {
+			// Den som slåss och ser vandraren lämnar slagsmålet och jagar
+			// henom (slagsmal.go).
+			if e.Jagar == nr || e.Jagar < 0 && (e.Slass > 0 || r.Float64() < t.Jagar/float64(d.Takt.TakterISekunden)) {
 				if e.Jagar < 0 {
 					// Den skriker när den börjar jaga (docs/ljudet.md).
 					v := w.V[nr]
@@ -465,6 +486,7 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 				}
 				e.Jagar = nr
 				e.Syssla = "" // den som jagar har lämnat det den gjorde
+				e.Slass = 0
 			}
 			if e.Jagar == nr {
 				v := w.V[nr]
@@ -475,7 +497,7 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 		}
 		// Den som inte jagar hör stegen genom väggarna och går dit.
 		// Det som sover i hjärtat vaknar bara när djupet vaknar.
-		if e.Jagar < 0 && !(t.Hjartat && e.Syssla == "sover") {
+		if e.Jagar < 0 && e.Slass == 0 && !(t.Hjartat && e.Syssla == "sover") {
 			if p, ok := w.horVandrare(e, takt, d); ok && avstand(p, e.Hem) <= d.Varelser.Koppel {
 				e.Mal = &p
 				// Den som sover eller äter vaknar av stegen; den som vaktar
@@ -506,6 +528,7 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 				}
 			}
 		}
+		w.slassMal(e)
 		w.stegaVarelse(e, t, takt, d)
 	}
 }
@@ -517,7 +540,7 @@ func (w *vandring) stegaVarelse(e *varelse, t *Varelsetyp, takt int, d *Data) {
 		return
 	}
 	har := [2]int{e.X, e.Y}
-	if e.Jagar >= 0 && avstand(har, *e.Mal) <= 1 {
+	if (e.Jagar >= 0 || e.Slass > 0) && avstand(har, *e.Mal) <= 1 {
 		return
 	}
 	if har == *e.Mal {
@@ -568,6 +591,8 @@ type varelsevy struct {
 	Syssla string `json:"syssla,omitempty"`
 	// Jagar är sant när den jagar, för musiken (docs/ljudet.md).
 	Jagar bool `json:"jagar,omitempty"`
+	// Slass är fienden den slåss med (slagsmal.go), som den vänder sig mot.
+	Slass int `json:"slass,omitempty"`
 }
 
 // syndaVarelser ger varelserna vandraren ser.
@@ -579,7 +604,7 @@ func (l *lobby) syndaVarelser(jag *vandrare, takt int) []varelsevy {
 			continue
 		}
 		if t := l.data.varelsetyp(e.Typ); t != nil {
-			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.vand.varelsensSteg(e, t, l.data), e.Liv, t.Liv, e.Slag, e.Traffad, e.Dog, e.Syssla, e.Jagar >= 0 && e.Liv > 0})
+			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.vand.varelsensSteg(e, t, l.data), e.Liv, t.Liv, e.Slag, e.Traffad, e.Dog, e.Syssla, e.Jagar >= 0 && e.Liv > 0, e.Slass})
 		}
 	}
 	return ut

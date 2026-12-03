@@ -53,6 +53,7 @@ export type Varelsevy = {
   traffad: number;
   dog?: number; // takten då den dog
   syssla?: string; // det den gör medan den inte jagar: sover, ater, vaktar eller slacker (lever.go)
+  slass?: number; // fienden den slåss med (slagsmal.go)
   jagar?: boolean; // den jagar vandraren (docs/ljudet.md)
 };
 
