@@ -6,6 +6,7 @@
 // kameran följer den egna pricken och glider mjukt efter.
 //
 // Kartan snett ovanifrån, med three.js, kommer i steg 4 (docs/forslag.md).
+import { ritaUtlagda } from "./utlagda";
 import type { Dekorvy } from "./dekor";
 import { platsfarg } from "./farger";
 import type { Minne } from "./minne";
@@ -371,6 +372,8 @@ export class PlattKarta implements Kartvy {
       c.stroke();
     }
     c.globalAlpha = 1;
+    // Det man har lagt ut (utlagda.ts).
+    ritaUtlagda(c, l.bruk, skarm, r * 0.2, "#e8e4d8");
 
     // Varelserna man ser, som röda prickar.
     for (const e of l.varelser) {

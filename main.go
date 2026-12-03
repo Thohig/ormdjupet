@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/exec"
 	"slices"
+	"strings"
 
 	"djupet/grund"
 )
@@ -29,6 +30,7 @@ func main() {
 	oppna := flag.Bool("oppna", false, "öppna spelet i webbläsaren när servern har startat")
 	karta := flag.String("karta", "", "rita djupet runt ingångarna för fröet (-fro) som en PNG i filen och avsluta")
 	strid := flag.Int("strid", 0, "låt varje klass möta varje varelse så många gånger och skriv hur det gick, och avsluta")
+	ge := flag.String("ge", "", "föremål vandraren har i säcken från början, med komma emellan (som krok,dyrkar), för att pröva dem; sparas inte bland de bästa")
 	niva := flag.Int("niva", 1, "nivån vandringen börjar på, för att pröva djupet (1 överst); sparas inte bland de bästa")
 	provspel := flag.Int("provspel", 0, "låt provspelaren spela så många nätter från -fro, med -natt och -niva, och skriv hur det gick, och avsluta")
 	sim := flag.Int("simulera", 0, "bygg djupet för så många frön från -fro och skriv hur det blev")
@@ -102,6 +104,16 @@ func main() {
 		l.natt, l.nattLast = *nattFlagga, true
 	}
 	l.niva = *niva
+	for _, typ := range strings.Split(*ge, ",") {
+		if typ = strings.TrimSpace(typ); typ == "" {
+			continue
+		}
+		if d.foremalstyp(typ) == nil {
+			fmt.Fprintf(os.Stderr, "-ge: föremålet %q finns inte\n", typ)
+			os.Exit(2)
+		}
+		l.ge = append(l.ge, typ)
+	}
 	k := grund.NyKvall(l, l.regler(0), *fro)
 
 	srv := grund.NyServer(k, *klient)

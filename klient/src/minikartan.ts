@@ -7,6 +7,7 @@
 // pil i kanten hem.
 import kartan from "../../data/kartan.json";
 import { platsfarg } from "./farger";
+import { ritaUtlagda } from "./utlagda";
 import type { Kartlage } from "./platt";
 import { ritaNal } from "./pergamentet";
 
@@ -205,6 +206,8 @@ export class Minikartan {
       c.stroke();
     }
     c.globalAlpha = 1;
+    // Det man har lagt ut (utlagda.ts).
+    ritaUtlagda(c, l.bruk, skarm, Math.max(2, r * 0.5), F.kant);
 
     // Nålarna.
     for (const nl of l.nalar ?? []) {

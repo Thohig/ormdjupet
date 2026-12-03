@@ -34,6 +34,7 @@ type KronVandrare = {
   guld: number;
   djupast?: number; // den djupaste nivån, 1 överst (nivaer.go)
   borjan?: number; // nivån vandringen började på med -niva (docs/djupet-och-tyngden.md)
+  gavs?: boolean; // föremål från början med -ge (docs/punkterna.md)
   hjarta?: boolean; // bar upp hjärtstenen från botten (docs/botten.md)
   tal?: number; // vandringens tal, för den som kom upp (docs/botten.md, steg 6)
   langstBort: number;

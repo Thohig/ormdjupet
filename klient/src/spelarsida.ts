@@ -546,9 +546,10 @@ const kanal = oppnaKanal({
           // Vandringen sparas bland de bästa, en gång (basta.ts). Bara
           // guldet man bar upp räknas.
           const jag = spel.kronika.vandrare.find((w) => w.nr === vy?.du);
-          // En vandring som började längre ner med -niva är ett prov och
-          // sparas inte (docs/djupet-och-tyngden.md, steg 3).
-          if (jag && !jag.borjan) {
+          // En vandring som började längre ner med -niva, eller med
+          // föremål från -ge, är ett prov och sparas inte
+          // (docs/djupet-och-tyngden.md, steg 3).
+          if (jag && !jag.borjan && !jag.gavs) {
             sparaVandring({
               id: [spel.kronika.takter, jag.namn, jag.ingang.join(",")].join(":"), niva: jag.djupast ?? 1,
               guld: jag.uppe ? jag.guld : 0, hur: jag.uppe ? "uppe" : jag.dod ? "dod" : "kvar", tid: Date.now(),

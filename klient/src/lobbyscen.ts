@@ -182,7 +182,9 @@ export class Lobbyscen {
     // den ritas i högst 1,25 bildpunkter per punkt: den är mörk och full
     // av dimma, och det skarpa namnet står i HTML. Utan grafikkort tog en
     // bildruta 100 ms med 2 och 67 ms med 1,25 (docs/introscenen.md).
-    this.renderer.setPixelRatio(Math.min(1.25, window.devicePixelRatio || 1));
+    // Den som har ett bra grafikkort får den skarp (docs/punkterna.md,
+    // T5): se rita.
+    this.renderer.setPixelRatio(Math.min(LB.skarpa.bildpunkter[0], window.devicePixelRatio || 1));
     const mork = new THREE.Color(L.mork);
     this.scene.background = mork;
     this.scene.fog = new THREE.Fog(mork, LB.dimma[0], LB.dimma[1]);
@@ -568,6 +570,20 @@ export class Lobbyscen {
     return skak;
   }
 
+  // skarp ritar scenen i full upplösning en gång, när de första
+  // bildrutorna har gått fort nog (data/lobbyn.json, skarpa).
+  private skarpProvad = false;
+  private skarp() {
+    const s = LB.skarpa;
+    if (this.skarpProvad || this.tider.length < s.rutor) return;
+    this.skarpProvad = true;
+    const t = [...this.tider].sort((a, b) => a - b);
+    const full = Math.min(s.bildpunkter[1], window.devicePixelRatio || 1);
+    if (t[t.length >> 1] < s.ms && full > this.renderer.getPixelRatio()) {
+      this.renderer.setPixelRatio(full); // storleken sätts om i rita
+    }
+  }
+
   private rita(t: number) {
     if (!this.syns || document.hidden) {
       this.igang = false;
@@ -576,6 +592,7 @@ export class Lobbyscen {
     if (this.forra) {
       this.tider.push(t - this.forra);
       if (this.tider.length > 120) this.tider.shift();
+      this.skarp();
     }
     this.forra = t;
     const w = this.yta.clientWidth, h = this.yta.clientHeight;

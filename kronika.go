@@ -72,9 +72,11 @@ type kronvandrare struct {
 	Niva    int `json:"niva"`
 	// Borjan är nivån vandringen började på med -niva, 1 överst, och 0
 	// för en vandring från toppen (docs/djupet-och-tyngden.md, steg 3).
-	Borjan     int `json:"borjan,omitempty"`
-	LangstBort int `json:"langstBort"`
-	Takter     int `json:"takter"` // hur länge hen var nere
+	Borjan int `json:"borjan,omitempty"`
+	// Gavs är sant när hen fick föremål från början med -ge.
+	Gavs       bool `json:"gavs,omitempty"`
+	LangstBort int  `json:"langstBort"`
+	Takter     int  `json:"takter"` // hur länge hen var nere
 	// Foremal är föremålen hen bar upp, i ryggsäcken och på sig.
 	Foremal []foremalvy `json:"foremal,omitempty"`
 	// UppVid säger var hen gick upp, och UppX och UppY rutan, för kartan
@@ -134,6 +136,7 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 		if v.Borjan > 0 {
 			kv.Borjan = v.Borjan + 1
 		}
+		kv.Gavs = v.Gavs
 		for _, s := range v.Vag {
 			if w.djup.nivaFor(s[1]) == niva {
 				kv.Vag = append(kv.Vag, [2]int{s[0], s[1]})

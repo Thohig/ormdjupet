@@ -7,6 +7,7 @@
 // blir halvt genomskinligt när en varelse syns eller man blir träffad. Ett
 // långt tryck eller högerklick sätter en nål, och ett tryck på en nål tar
 // bort den. Var man senast såg den andra står med hur länge sedan.
+import { ritaUtlagda } from "./utlagda";
 import kartan from "../../data/kartan.json";
 import { platsfarg } from "./farger";
 import { t } from "./grund/texter";
@@ -367,6 +368,8 @@ export class Pergamentet {
       c.stroke();
     }
     c.globalAlpha = 1;
+    // Det man har lagt ut, med kritans pilar i bläck (utlagda.ts).
+    ritaUtlagda(c, l.bruk, (x, y) => skarm(x + 0.5, y + 0.5), Math.max(2.5, r * 0.3), F.black);
 
     // Den egna ingången och var man står.
     const jag = l.vandrare.find((v) => v.nr === l.du);

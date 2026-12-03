@@ -156,6 +156,8 @@ type vandrare struct {
 	// lika länge.
 	Ryggsack   []foremal `json:"ryggsack,omitempty"`
 	StegTakter int       `json:"stegTakter,omitempty"`
+	// Gavs är sant när vandraren fick föremål från början med -ge.
+	Gavs bool `json:"gavs,omitempty"`
 	// Pa är det vandraren har på sig (dockan.go), Slackt takterna som är
 	// kvar på facklan som släcktes när vänster hand togs, och Brann hur
 	// långt facklan har kommit mot nästa takt när den brinner långsammare.

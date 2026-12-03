@@ -55,6 +55,12 @@ type Lobbydata struct {
 		} `json:"typer"`
 	} `json:"glimtar"`
 	Dimma [2]float64 `json:"dimma"`
+	// Skarpa är upplösningen i trappans topp (docs/punkterna.md, T5).
+	Skarpa struct {
+		Bildpunkter [2]float64 `json:"bildpunkter"`
+		Ms          float64    `json:"ms"`
+		Rutor       int        `json:"rutor"`
+	} `json:"skarpa"`
 }
 
 // glimtGor är det en glimt kan göra (lobbyglimtar.ts).
@@ -88,6 +94,9 @@ func (d *Data) kontrolleraLobbyn(k *grund.Kontroll) {
 	}
 	if c := l.Kameran; c.NerSek <= 0 || c.StannaSek <= 0 || c.TomVar < 0 {
 		k.Fel(fil, "kameran: ner_sek och stanna_sek ska vara mer än 0, och tom_var 0 eller mer")
+	}
+	if s := l.Skarpa; s.Bildpunkter[0] < 0.5 || s.Bildpunkter[1] < s.Bildpunkter[0] || s.Bildpunkter[1] > 3 || s.Ms <= 0 || s.Rutor < 5 || s.Rutor > 120 {
+		k.Fel(fil, "skarpa: bildpunkter 0,5–3 med det minsta först, ms över 0 och rutor 5–120")
 	}
 	if l.Dimma[0] <= 0 || l.Dimma[1] <= l.Dimma[0] {
 		k.Fel(fil, "dimma ska vara två tal, det minsta först (%v)", l.Dimma)

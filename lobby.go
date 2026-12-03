@@ -35,6 +35,9 @@ type lobby struct {
 	// niva är nivån vandringen börjar på, 1 överst, med -niva för att
 	// pröva djupet (docs/djupet-och-tyngden.md, steg 3).
 	niva int
+	// ge är föremålen vandraren har i säcken från början, med -ge
+	// (docs/punkterna.md, T1).
+	ge []string
 	// ai är provspelaren (provspel.go), som spelar en AI-plats. Spelet
 	// har annars ingen AI.
 	ai func(*grund.Kvall, *grund.Plats, *lobby) string
@@ -418,6 +421,12 @@ func (l *lobby) BorjaOmgang(k *grund.Kvall) {
 	if l.niva > 1 {
 		for _, v := range l.vand.vandrare() {
 			l.vand.borjaPa(v, l.niva-1, k.Takt())
+		}
+	}
+	for _, v := range l.vand.vandrare() {
+		for _, typ := range l.ge {
+			v.Ryggsack = append(v.Ryggsack, l.vand.nyttForemal(typ))
+			v.Gavs = true
 		}
 	}
 	// Sikten från början, så att den första takten inte beror på om en

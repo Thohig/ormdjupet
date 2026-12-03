@@ -56,6 +56,9 @@ type provspelsresultat struct {
 	orsak   string
 	guld    int
 	hjarta  bool // öppnade kistan i botten
+	// hjartaSek är sekunden då kistan i botten öppnades (docs/punkterna.md,
+	// T8), så att vägen hem därifrån kan mätas.
+	hjartaSek int
 	sek     int
 	paNiva  map[int]int // takter på varje nivå
 	akNer   int         // åkturer ner med gruvbanan
@@ -82,7 +85,7 @@ func provspela(d *Data, natter int, fro uint64, niva int, minuter float64, ut io
 			rad += fmt.Sprintf(" med %d guld", r.guld)
 		}
 		if r.hjarta {
-			rad += ", väckte djupet"
+			rad += fmt.Sprintf(", väckte djupet efter %d:%02d", r.hjartaSek/60, r.hjartaSek%60)
 		}
 		fmt.Fprintf(ut, "%s efter %d:%02d\n", rad, r.sek/60, r.sek%60)
 	}
@@ -118,6 +121,14 @@ func skrivProvspel(alla []provspelsresultat, ut io.Writer, tps int) {
 	}
 	fmt.Fprintf(ut, "Uppe %d, dog %d, blev kvar %d av %d. Djupast i snitt nivå %.1f.\n",
 		hur["uppe"], hur["dog"], hur["kvar"], len(alla), float64(summa)/float64(len(alla)))
+	// Vägen hem från hjärtat, för dem som kom upp med hjärtstenen.
+	hem := 0
+	for _, r := range alla {
+		if r.hjarta && r.hur == "uppe" {
+			hem += r.sek - r.hjartaSek
+		}
+	}
+
 	akNer, akUpp, dogEfter := 0, 0, 0
 	for _, r := range alla {
 		akNer += r.akNer
@@ -131,6 +142,10 @@ func skrivProvspel(alla []provspelsresultat, ut io.Writer, tps int) {
 	}
 	if vackte > 0 {
 		fmt.Fprintf(ut, "Öppnade kistan i botten %d gånger och kom upp med den %d.\n", vackte, vackteUppe)
+		if vackteUppe > 0 {
+			snitt := hem / vackteUppe
+			fmt.Fprintf(ut, "Vägen hem från hjärtat tog %d:%02d i snitt.\n", snitt/60, snitt%60)
+		}
 	}
 	if len(dog) > 0 {
 		fmt.Fprint(ut, "Dog på nivå:")
@@ -183,6 +198,9 @@ func provspelaNatt(d *Data, fro uint64, niva int, minuter float64) provspelsresu
 		k.Gor(func() {
 			k.TaktNu()
 			slut = k.Fas() != grund.FasOmgang
+			if l.vand != nil && l.vand.Vaknat && res.hjartaSek == 0 {
+				res.hjartaSek = max(1, k.Takt()/max(1, d.Takt.TakterISekunden))
+			}
 		})
 		if slut {
 			break
