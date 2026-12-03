@@ -563,6 +563,9 @@ kvar som historia.
   pausmenyn: vandrarens ljud, stämningen per tema, musiken i kod, en
   paus som man väljer själv och inställningarna, i fem steg. Byggt i ett
   svep 2026-12-03, med frågorna lösta där.
+- [docs/provspelet-6.md](docs/provspelet-6.md): användarens provspel:
+  trappan ner som är svår att nå, vagnarna som inte syns och kistorna som
+  alltid har guld, i tre steg. Väntar på svar på frågorna.
 - [docs/punkterna.md](docs/punkterna.md): förslag på alla punkter i
   ideer.md och todo.md, fem idéer och tio lösa trådar, i sju steg.
   Väntar på svar på frågorna.
