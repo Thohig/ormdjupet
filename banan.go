@@ -25,6 +25,12 @@ type Banadata struct {
 	Nivaer []int    `json:"nivaer"`
 	Teman  []string `json:"teman"`
 	Chans  float64  `json:"chans"`
+	// KvarterNivaer är nivåerna där varje kvarter har en nedfart, i en
+	// chunk med temana om det finns en, annars i någon annan, och Skrammel
+	// hur många chunks bort man hör en nedfart man inte har sett
+	// (docs/provspelet-6.md, fynd 2).
+	KvarterNivaer []int `json:"kvarter_nivaer"`
+	Skrammel      int   `json:"skrammel"`
 	// Steg är hur ofta en nedfart tar en så många nivåer ner.
 	Steg map[string]float64 `json:"steg"`
 	// Rals är hur lång rälsen fram till nedfarten minst och högst är, i
@@ -54,6 +60,14 @@ func (d *Banadata) kontrollera(k *grund.Kontroll, dj *Djupdata) {
 		if !slices.ContainsFunc(dj.Teman, func(m Temadata) bool { return m.ID == t }) {
 			k.Fel(fil, "gruvbanan.teman: %q är inget tema", t)
 		}
+	}
+	for _, n := range d.KvarterNivaer {
+		if n < 1 || n > dj.Nivaer.Max-2 {
+			k.Fel(fil, "gruvbanan.kvarter_nivaer: nivå %d kan inte ha en nedfart (1–%d)", n, dj.Nivaer.Max-2)
+		}
+	}
+	if d.Skrammel < 0 || d.Skrammel > 4 {
+		k.Fel(fil, "gruvbanan.skrammel ska vara 0–4")
 	}
 	if d.Chans < 0 || d.Chans > 1 {
 		k.Fel(fil, "gruvbanan.chans ska vara 0–1")
@@ -112,11 +126,12 @@ type station struct {
 func (dj *Djup) banaFor(b *bygget, t *tema, upptagen func(x, y int) bool) *ChunkBana {
 	d := dj.d.Gruvbanan
 	niva := dj.niva(b.cy)
-	if d.Chans <= 0 || !slices.Contains(d.Nivaer, niva+1) || !slices.Contains(d.Teman, t.ID) || dj.arIngang(b.cx, b.cy) {
+	tvingad := dj.arKvarterBana(b.cx, b.cy)
+	if !tvingad && (d.Chans <= 0 || !slices.Contains(d.Nivaer, niva+1) || !slices.Contains(d.Teman, t.ID)) || dj.arIngang(b.cx, b.cy) {
 		return nil
 	}
 	r := dj.slump(delBana, int64(b.cx), int64(b.cy))
-	if r.Float64() >= d.Chans {
+	if r.Float64() >= d.Chans && !tvingad {
 		return nil
 	}
 	// Hur många nivåer ner, men aldrig under botten (docs/vagnen.md).
@@ -153,7 +168,7 @@ func (dj *Djup) banaFor(b *bygget, t *tema, upptagen func(x, y int) bool) *Chunk
 	}
 	r.Shuffle(len(kand), func(i, j int) { kand[i], kand[j] = kand[j], kand[i] })
 	for i, k := range kand {
-		if i >= 40 {
+		if i >= 40 && !tvingad {
 			break
 		}
 		rals := dj.lagRals(b, r, [2]int{k.x, k.y}, k.h, fri)
@@ -172,6 +187,67 @@ func (dj *Djup) banaFor(b *bygget, t *tema, upptagen func(x, y int) bool) *Chunk
 		return bana
 	}
 	return nil
+}
+
+// arKvarterBana är sant för chunken som har kvarterets nedfart på en nivå
+// i kvarter_nivaer (docs/provspelet-6.md, fynd 2): den första i en ordning
+// som fröet lottar som har ett av gruvbanans teman, och annars den första
+// där en nedfart kan stå.
+func (dj *Djup) arKvarterBana(cx, cy int) bool {
+	d := dj.d.Gruvbanan
+	niva := dj.niva(cy)
+	k := dj.d.Nivaer.Kvarter
+	if k <= 0 || !slices.Contains(d.KvarterNivaer, niva+1) || niva+2 >= dj.d.Nivaer.Max {
+		return false
+	}
+	bx, by := golvdiv(cx, k), golvdiv(cy, k)
+	ordning := dj.slump(delKvarterBana, int64(bx), int64(by)).Perm(k * k)
+	kan := func(x, y int) bool { return dj.niva(y) == niva && !dj.arIngang(x, y) }
+	for _, i := range ordning {
+		x, y := bx*k+i%k, by*k+i/k
+		if kan(x, y) && slices.Contains(d.Teman, dj.temaFor(x, y).ID) {
+			return x == cx && y == cy
+		}
+	}
+	for _, i := range ordning {
+		x, y := bx*k+i%k, by*k+i/k
+		if kan(x, y) {
+			return x == cx && y == cy
+		}
+	}
+	return false
+}
+
+// horSkrammel låter vandraren höra en nedfart hen inte har sett, en gång,
+// inom skrammel chunks: ett skrammel av järn från det hållet, med en rad i
+// journalen, så att hen kan gå dit (docs/provspelet-6.md, fynd 2).
+func (l *lobby) horSkrammel(nr int, v *vandrare) {
+	dj := l.vand.djup
+	r := dj.d.Gruvbanan.Skrammel
+	if r <= 0 {
+		return
+	}
+	cx, cy := golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)
+	for by := cy - r; by <= cy+r; by++ {
+		for bx := cx - r; bx <= cx+r; bx++ {
+			if dj.niva(by) != dj.niva(cy) {
+				continue
+			}
+			b := dj.Chunk(bx, by).Bana
+			if b == nil {
+				continue
+			}
+			p := [2]int{bx*dj.n + b.X, by*dj.n + b.Y}
+			if slices.Contains(v.Nedfarter, p) || slices.Contains(v.Skrammel, p) {
+				continue
+			}
+			v.Skrammel = append(v.Skrammel, p)
+			v.later("kedja", p[0]-v.X, p[1]-v.Y)
+			hall := "hall_" + vaderstreck(p[0]-v.X, p[1]-v.Y)
+			l.loggaTill(nr, loggrad{Key: "logg_skrammel", Vars: []string{"hall", l.data.Text(hall)}})
+			return
+		}
+	}
 }
 
 // lagRals söker rälsens väg från ett rum, gärna en ort, till nedfarten p,

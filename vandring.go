@@ -88,6 +88,8 @@ type vandrare struct {
 	Nertrappor [][2]int `json:"nertrappor,omitempty"`
 	// Nedfarter är gruvbanans nedfarter hen har sett (banan.go).
 	Nedfarter [][2]int `json:"nedfarter,omitempty"`
+	// Skrammel är nedfarterna hen har hört innan hen såg dem (banan.go).
+	Skrammel [][2]int `json:"skrammel,omitempty"`
 	// Drag är trapporna ner hen har känt draget från (docs/trapporna.md).
 	Drag [][2]int `json:"drag,omitempty"`
 	// DragFran är chunken där hen kände draget senast, DragAvst hur långt

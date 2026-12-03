@@ -81,6 +81,8 @@ const (
 	delHandlare
 	// Trappan ner bredvid ingångarna (nivaer.go, docs/provspelet-6.md).
 	delNerVidIngang
+	// Kvarterens nedfarter till gruvbanan (banan.go).
+	delKvarterBana
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.

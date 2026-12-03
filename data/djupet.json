@@ -170,6 +170,7 @@
       "nivaer": [1, 2, 3, 4],
       "teman": ["gruvan"],
       "chans": 0.18,
+      "kvarter_nivaer": [1, 2, 3], "skrammel": 2,
       "steg": { "2": 2, "3": 1 },
       "rals": [5, 22],
       "ljud": 12,

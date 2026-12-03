@@ -249,6 +249,7 @@ func (l *lobby) loggaNertrappor() {
 			}
 		}
 		l.loggaNedfarter(nr, v)
+		l.horSkrammel(nr, v)
 		l.kannDraget(nr, v)
 	}
 }

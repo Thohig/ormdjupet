@@ -108,7 +108,7 @@ var tonformer = []string{"sine", "triangle", "sawtooth", "square"}
 var spelLjud = []string{
 	"skrik", "hugg", "stav", "rygg", "miss", "traff", "parerad", "traffad", "vila", "dor",
 	"kast", "duns", "klunk", "ta", "slapp", "dyrka", "grava", "krok", "klader", "klick",
-	"hav", "blanda", "tand", "knarr",
+	"hav", "blanda", "tand", "knarr", "kedja",
 }
 
 // sidansLjud är ljuden som spelarsidan spelar med namn (ljuden.ts).

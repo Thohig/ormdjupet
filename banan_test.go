@@ -42,7 +42,7 @@ func TestNedfarterna(t *testing.T) {
 						continue
 					}
 					hittade++
-					if c.Tema != "gruvan" || dj.niva(cy) != niva {
+					if c.Tema != "gruvan" && !dj.arKvarterBana(cx, cy) || dj.niva(cy) != niva {
 						t.Fatalf("frö %d: nedfart i %s på nivå %d", fro, c.Tema, dj.niva(cy)+1)
 					}
 					if b.Steg < 2 || b.Steg > 3 {
@@ -257,5 +257,33 @@ func TestVinschen(t *testing.T) {
 	takter(k, l.data.takter(l.data.Djupet.Gruvbanan.Slapp)+2)
 	if !gor(k, func() bool { return l.vand.lageNere(c) }) {
 		t.Fatal("vagnen kom inte ner")
+	}
+}
+
+// TestVagnIVarjeKvarter: på nivåerna i kvarter_nivaer har nästan varje
+// kvarter en nedfart (docs/provspelet-6.md, fynd 2).
+func TestVagnIVarjeKvarter(t *testing.T) {
+	d := provdata(t, "sv")
+	k, band := d.Djupet.Nivaer.Kvarter, d.Djupet.Nivaer.Band
+	kvarter, med := 0, 0
+	for fro := uint64(1); fro <= 3; fro++ {
+		dj := nyttDjup(fro, &d.Djupet, motesStandard)
+		for _, n := range d.Djupet.Gruvbanan.KvarterNivaer {
+			for by := -1; by <= 1; by++ {
+				for bx := -2; bx <= 1; bx++ {
+					kvarter++
+					for i := range k * k {
+						cx, cy := bx*k+i%k, (n-1)*band+by*k+i/k
+						if dj.arKvarterBana(cx, cy) && dj.Chunk(cx, cy).Bana != nil {
+							med++
+							break
+						}
+					}
+				}
+			}
+		}
+	}
+	if med*10 < kvarter*9 {
+		t.Fatalf("bara %d av %d kvarter har en nedfart", med, kvarter)
 	}
 }
