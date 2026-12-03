@@ -112,3 +112,74 @@ func TestNivaernasTeman(t *testing.T) {
 		t.Fatalf("nivå %d har %d väggfacklor och nivå 1 %d", nv.Max, facklorNere, facklorOverst)
 	}
 }
+
+// TestBotten: på den nedersta nivån har varje kvarter hjärtat, med
+// hjärtstenen och guldet i kistan, och den som öppnar den väcker djupet
+// utan ljusschakt (docs/botten.md, steg 4).
+func TestBotten(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	k.Gor(func() {
+		w, d := l.vand, l.data
+		dj := w.djup
+		nv := d.Djupet.Nivaer
+		b := d.Platser.botten()
+		if b == nil {
+			t.Fatal("ingen botten i platser.json")
+		}
+		// Kvarteret med chunkarna 0–3 längst ner har en botten.
+		var kista [2]int
+		hittad := 0
+		for cy := 0; cy < nv.Kvarter; cy++ {
+			for cx := 0; cx < nv.Kvarter; cx++ {
+				y := cy + (nv.Max-1)*nv.Band
+				if !dj.arBotten(cx, y) {
+					continue
+				}
+				hittad++
+				c := dj.Chunk(cx, y)
+				if c.Plats == nil || c.Plats.ID != b.ID {
+					t.Fatalf("chunken med botten har platsen %+v", c.Plats)
+				}
+				for i, kk := range c.Kistor {
+					p := [2]int{cx*dj.n + kk[0], y*dj.n + kk[1]}
+					if dj.iBotten(p) {
+						kista = p
+						if kk[2] != b.KistGuld || c.KistForemal[i] != b.KistForemal {
+							t.Fatalf("bottens kista har %d guld och %q", kk[2], c.KistForemal[i])
+						}
+					}
+				}
+			}
+		}
+		if hittad != 1 || kista == [2]int{} {
+			t.Fatalf("%d bottnar i kvarteret, kistan %v", hittad, kista)
+		}
+		if dj.arBotten(0, 0) {
+			t.Fatal("botten på den översta nivån")
+		}
+		// Vandraren öppnar kistan.
+		w.Natt = d.nyNatt(60)
+		v := w.V[0]
+		for _, h := range [][2]int{{0, 1}, {1, 0}, {-1, 0}, {0, -1}} {
+			if dj.Gangbar(kista[0]+h[0], kista[1]+h[1]) {
+				v.X, v.Y = kista[0]+h[0], kista[1]+h[1]
+				break
+			}
+		}
+		if !w.borjaOppna(v, 10, d) {
+			t.Fatal("vandraren kan inte öppna bottens kista")
+		}
+		l.oppna(0, v, v.Oppnar.Klar)
+		if !w.Vaknat || w.Natt.Danat == 0 || w.Natt.Schakt != nil {
+			t.Fatalf("djupet vaknade inte rätt: vaknat %v, dånat %d, schakt %v", w.Vaknat, w.Natt.Danat, w.Natt.Schakt)
+		}
+		if v.Guld < b.KistGuld {
+			t.Fatalf("vandraren fick %d guld", v.Guld)
+		}
+	})
+	// Natten dånar inte igen, och inget ljusschakt kommer.
+	takter(k, 1)
+	if gor(k, func() bool { return l.vand.Natt.Schakt != nil }) {
+		t.Fatal("ljusschaktet öppnades")
+	}
+}

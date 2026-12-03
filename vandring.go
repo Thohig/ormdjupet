@@ -167,6 +167,9 @@ type vandring struct {
 	// har vaknat, och NastaID numret nästa varelse får.
 	Varelser []*varelse      `json:"varelser,omitempty"`
 	Vakna    map[string]bool `json:"vakna,omitempty"`
+	// Vaknat är sant när någon har tagit ur kistan längst ner och djupet
+	// har vaknat (docs/botten.md, steg 4).
+	Vaknat bool `json:"vaknat,omitempty"`
 	// Hogar är guld och packningar som ligger på golvet (strid.go), och
 	// Utlosta fällorna som har slagit till (fallor.go).
 	Hogar   []*hog          `json:"hogar,omitempty"`

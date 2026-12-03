@@ -19,6 +19,7 @@
     "extra_sekunder": 2,
     "samla_sekunder": 2,
     "motiv": [
+      "hjartstenen",
       "spade",
       "kompass",
       "lockpipan",
@@ -140,6 +141,11 @@
       "danet": {
         "slag": "natten",
         "bild": "danet",
+        "stor": true
+      },
+      "vaknar": {
+        "slag": "natten",
+        "bild": "hjartstenen",
         "stor": true
       },
       "gryningen": {

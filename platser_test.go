@@ -75,7 +75,8 @@ func TestPlatserna(t *testing.T) {
 		}
 	}
 	for _, typ := range provdata(t, "sv").Platser.Typer {
-		if sedda[typ.ID] == 0 {
+		// Hjärtat ligger bara på den nedersta nivån (TestBotten).
+		if sedda[typ.ID] == 0 && !typ.Botten {
 			t.Fatalf("platsen %s kom aldrig: %v", typ.ID, sedda)
 		}
 	}

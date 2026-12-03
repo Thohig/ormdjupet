@@ -337,6 +337,15 @@
         "dryck": {"slappa": true, "sekunder": 10, "varden": {"syn_mot": -6}, "ord": "kasta", "logg": "logg_strodde", "text": "Det som jagade dig tappar spåret, och en stund ser det dig bara på nära håll."}
       },
       {
+        "id": "hjartstenen",
+        "namn": "hjärtstenen",
+        "kort": "En sten, varm och mjuk som något levande. Den slår, långsamt, mot handen.",
+        "plats": "halsen",
+        "tyngd": 3,
+        "vikter": [{ "fran": 0, "vikt": 0 }],
+        "varden": {"liv": 1}
+      },
+      {
         "id": "lagan",
         "namn": "lågan",
         "bild": "laga",

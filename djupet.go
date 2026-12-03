@@ -66,6 +66,8 @@ const (
 	delNer
 	// Väggfacklorna som tas bort längre ner (docs/botten.md).
 	delNivaFacklor
+	// Botten, hjärtat, på den nedersta nivån (docs/botten.md).
+	delBotten
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -585,6 +587,18 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	c.Rum = b.chunkRum()
 	c.Dekor = append(dj.lottaDekor(b, t, losa, c.Fallor), platsDekor...)
 	c.Plats = plats
+	if b := dj.platser.bottenTyp(); plats != nil && b != nil && plats.ID == b.ID {
+		// Bottens kista har hjärtstenen och mycket guld.
+		for i, k := range c.Kistor {
+			if k[0] >= plats.X && k[1] >= plats.Y && k[0] < plats.X+plats.W && k[1] < plats.Y+plats.H {
+				c.Kistor[i][2] = b.KistGuld
+				for len(c.KistForemal) <= i {
+					c.KistForemal = append(c.KistForemal, "")
+				}
+				c.KistForemal[i] = b.KistForemal
+			}
+		}
+	}
 	c.Uppgang = uppgang
 	c.Handelser = dj.lottaHandelse(b, t.ID)
 	return c

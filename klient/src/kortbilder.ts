@@ -390,6 +390,13 @@ B.blyhandsken = () => `${ljus}
 <path d="M34 80V46q0 -6 5 -6v-12q0 -4 4 -4t4 4v-4q0 -4 4 -4t4 4v4q0 -4 4 -4t4 4v28q4 -6 8 -2l-8 16v10z" fill="#6c7078" stroke="${BLAECK}" stroke-width="1.6"/>
 <path d="M34 80h32" stroke="${BLAECK}" stroke-width="3"/>`;
 
+// --- Det som lever längst ner (docs/botten.md) ---
+
+B.hjartstenen = () => `${ljus}
+<path d="M50 80q-30 -20 -26 -40q4 -14 18 -10q6 2 8 8q2 -6 8 -8q14 -4 18 10q4 20 -26 40z" fill="#8a2c2a" stroke="${BLAECK}" stroke-width="1.8"/>
+<path d="M38 40q4 -6 10 -2" stroke="#e8a090" stroke-width="2.4" fill="none" opacity="0.7"/>
+<path d="M14 54q-6 0 -8 -6M86 54q6 0 8 -6M12 62q-8 2 -10 -4M88 62q8 2 10 -4" stroke="#b85a52" stroke-width="2" fill="none" opacity="0.6"/>`;
+
 // --- Föremål som ändrar hur man spelar (docs/botten.md) ---
 
 B.spade = () => `${ljus}

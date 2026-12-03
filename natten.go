@@ -123,6 +123,23 @@ func (l *lobby) nattensTakt(k *grund.Kvall) {
 	}
 }
 
+// djupetVaknar är när vandraren har öppnat kistan längst ner, i hjärtat
+// (docs/botten.md, steg 4): djupet dånar genast, men inget ljusschakt
+// öppnas, så vägen hem är trapporna upp. Har det redan dånat säger det
+// bara till.
+func (l *lobby) djupetVaknar(v *vandrare, takt int) {
+	w := l.vand
+	if w.Vaknat {
+		return
+	}
+	w.Vaknat = true
+	l.logga("logg_vaknar")
+	l.kortUr(v, "vaknar")
+	if n := w.Natt; n != nil && n.Danat == 0 {
+		n.Danat = max(1, takt)
+	}
+}
+
 // dana låter djupet dåna: ett stort kort för den som är nere, varelserna
 // blir oroliga, och ljusschaktet öppnas.
 func (l *lobby) dana(k *grund.Kvall) {

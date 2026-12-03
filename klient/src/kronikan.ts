@@ -33,6 +33,7 @@ type KronVandrare = {
   guld: number;
   djupast?: number; // den djupaste nivån, 1 överst (nivaer.go)
   borjan?: number; // nivån vandringen började på med -niva (docs/djupet-och-tyngden.md)
+  hjarta?: boolean; // bar upp hjärtstenen från botten (docs/botten.md)
   langstBort: number;
   takter: number;
   foremal?: { namn: string; bild: string; kort: string; rader?: { text: string; ton?: string }[] }[]; // det hen bar upp
@@ -107,6 +108,7 @@ export class Kronikan {
       d.append(el("div", "", hur));
       if (v.uppVid) d.append(el("div", "svag", v.uppVid));
       if (v.djupast && v.djupast > 1) d.append(el("div", "", t("kronika_djupast", { niva: v.djupast })));
+      if (v.hjarta) d.append(el("div", "", t("kronika_hjarta")));
       if (v.borjan) d.append(el("div", "svag", t("kronika_borjan", { niva: v.borjan })));
       d.append(el("div", "svag", t("kronika_langst", { n: v.langstBort, tid: tid(v.takter) })));
       // Det hen bar upp, som små motiv som visar kortet.

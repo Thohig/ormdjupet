@@ -50,6 +50,7 @@ type provspelsresultat struct {
 	niva    int // nivån det slutade på
 	orsak   string
 	guld    int
+	hjarta  bool // öppnade kistan i botten
 	sek     int
 	paNiva  map[int]int // takter på varje nivå
 }
@@ -73,6 +74,9 @@ func provspela(d *Data, natter int, fro uint64, niva int, minuter float64, ut io
 		if r.hur == "uppe" {
 			rad += fmt.Sprintf(" med %d guld", r.guld)
 		}
+		if r.hjarta {
+			rad += ", väckte djupet"
+		}
 		fmt.Fprintf(ut, "%s efter %d:%02d\n", rad, r.sek/60, r.sek%60)
 	}
 	skrivProvspel(alla, ut, d.Takt.TakterISekunden)
@@ -86,9 +90,15 @@ func skrivProvspel(alla []provspelsresultat, ut io.Writer, tps int) {
 	hur := map[string]int{}
 	dog := map[int]int{}
 	orsak := map[string]int{}
-	summa := 0
+	summa, vackte, vackteUppe := 0, 0, 0
 	paNiva := map[int]int{}
 	for _, r := range alla {
+		if r.hjarta {
+			vackte++
+			if r.hur == "uppe" {
+				vackteUppe++
+			}
+		}
 		for n, t := range r.paNiva {
 			paNiva[n] += t
 		}
@@ -101,6 +111,9 @@ func skrivProvspel(alla []provspelsresultat, ut io.Writer, tps int) {
 	}
 	fmt.Fprintf(ut, "Uppe %d, dog %d, blev kvar %d av %d. Djupast i snitt nivå %.1f.\n",
 		hur["uppe"], hur["dog"], hur["kvar"], len(alla), float64(summa)/float64(len(alla)))
+	if vackte > 0 {
+		fmt.Fprintf(ut, "Öppnade kistan i botten %d gånger och kom upp med den %d.\n", vackte, vackteUppe)
+	}
 	if len(dog) > 0 {
 		fmt.Fprint(ut, "Dog på nivå:")
 		for _, n := range slices.Sorted(maps.Keys(dog)) {
@@ -158,6 +171,7 @@ func provspelaNatt(d *Data, fro uint64, niva int, minuter float64) provspelsresu
 		}
 	}
 	k.Gor(func() {
+		res.hjarta = l.vand.Vaknat
 		for _, v := range l.vand.vandrare() {
 			res.djupast = v.Djupast + 1
 			res.niva = l.vand.djup.nivaFor(v.Y) + 1
@@ -214,8 +228,9 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 		}
 		return gaTill(*w.Natt.Schakt)
 	}
-	// När halva natten har gått vänder den hem, trappa för trappa.
-	hem := w.Natt != nil && takt*2 >= w.Natt.Langd
+	// När halva natten har gått, eller djupet har vaknat, vänder den hem,
+	// trappa för trappa.
+	hem := w.Natt != nil && takt*2 >= w.Natt.Langd || w.Vaknat
 
 	// Läkedrycken med halva liven.
 	if v.Liv*2 <= v.MaxLiv {
@@ -311,6 +326,21 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 			return "upp"
 		}
 		return gaTill(s.vagUpp(w, v))
+	}
+
+	// På den nedersta nivån går den till hjärtat och öppnar kistan
+	// (docs/botten.md).
+	if s.niva == d.Djupet.Nivaer.Max-1 && takt-s.nivaTakt > s.utforska {
+		if m, ok := w.djup.narmasteBotten(v.X, v.Y); ok {
+			if _, _, nara := w.kistaNara(v); nara {
+				return "ta"
+			}
+			for _, h := range [][2]int{{0, 1}, {1, 0}, {-1, 0}, {0, -1}} {
+				if q := [2]int{m[0] + h[0], m[1] + h[1]}; w.djup.Gangbar(q[0], q[1]) {
+					return gaTill(q)
+				}
+			}
+		}
 	}
 
 	// Efter en stund på nivån går den ner.

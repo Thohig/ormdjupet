@@ -144,6 +144,9 @@ func (l *lobby) oppna(nr int, v *vandrare, takt int) {
 	v.Guld += guld
 	l.loggaTill(nr, loggrad{Key: "logg_kista"})
 	l.kortUr(v, "kista", l.radGuld(v, guld))
+	if l.vand.djup.iBotten(p) {
+		l.djupetVaknar(v, takt)
+	}
 	// Föremålet ligger kvar i den öppna kistan, och fönstret visar det
 	// (foremal.go).
 	if typ := l.vand.djup.kistansForemal(p); typ != "" {

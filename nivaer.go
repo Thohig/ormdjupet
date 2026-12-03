@@ -287,16 +287,35 @@ func (w *vandring) borjaPa(v *vandrare, niva, takt int) bool {
 // narmasteNer ger trappan ner närmast rutan (x, y) på samma nivå, sökt i
 // ringar av chunks.
 func (dj *Djup) narmasteNer(x, y int) ([2]int, bool) {
+	return dj.narmasteChunk(x, y, dj.arNer, dj.mitten)
+}
+
+// narmasteBotten ger kistan i botten närmast rutan (x, y) på den nedersta
+// nivån (docs/botten.md).
+func (dj *Djup) narmasteBotten(x, y int) ([2]int, bool) {
+	return dj.narmasteChunk(x, y, dj.arBotten, func(cx, cy int) [2]int {
+		for _, k := range dj.Chunk(cx, cy).Kistor {
+			if p := [2]int{cx*dj.n + k[0], cy*dj.n + k[1]}; dj.iBotten(p) {
+				return p
+			}
+		}
+		return dj.mitten(cx, cy)
+	})
+}
+
+// narmasteChunk ger rutan i den chunk där ar är sant som ligger närmast
+// rutan (x, y) på samma nivå.
+func (dj *Djup) narmasteChunk(x, y int, ar func(cx, cy int) bool, ruta func(cx, cy int) [2]int) ([2]int, bool) {
 	cx, cy := golvdiv(x, dj.n), golvdiv(y, dj.n)
 	niva := dj.niva(cy)
 	for r := 0; r <= 4*dj.d.Nivaer.Kvarter; r++ {
 		bast, bastAvst := [2]int{}, -1
 		for by := cy - r; by <= cy+r; by++ {
 			for bx := cx - r; bx <= cx+r; bx++ {
-				if max(abs(bx-cx), abs(by-cy)) != r || dj.niva(by) != niva || !dj.arNer(bx, by) {
+				if max(abs(bx-cx), abs(by-cy)) != r || dj.niva(by) != niva || !ar(bx, by) {
 					continue
 				}
-				p := dj.mitten(bx, by)
+				p := ruta(bx, by)
 				if a := avstand(p, [2]int{x, y}); bastAvst < 0 || a < bastAvst {
 					bast, bastAvst = p, a
 				}
@@ -307,4 +326,27 @@ func (dj *Djup) narmasteNer(x, y int) ([2]int, bool) {
 		}
 	}
 	return [2]int{}, false
+}
+
+// arBotten är sant för chunken med botten, hjärtat, på den nedersta
+// nivån (docs/botten.md, steg 4): en i varje kvarter, i en chunk som
+// fröet lottar och som inte är ett ingångsrum.
+func (dj *Djup) arBotten(cx, cy int) bool {
+	nv := dj.d.Nivaer
+	k := nv.Kvarter
+	if k <= 0 || nv.Band <= 0 || dj.niva(cy) != nv.Max-1 {
+		return false
+	}
+	kan := func(x, y int) bool { return !dj.arAnkomst(x, y) && !dj.arHuvudingang(x, y) }
+	if !kan(cx, cy) {
+		return false
+	}
+	bx, by := golvdiv(cx, k), golvdiv(cy, k)
+	for _, i := range dj.slump(delBotten, int64(bx), int64(by)).Perm(k * k) {
+		x, y := bx*k+i%k, by*k+i/k
+		if kan(x, y) {
+			return x == cx && y == cy
+		}
+	}
+	return false
 }

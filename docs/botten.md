@@ -127,3 +127,19 @@ siffrorna, 0,3 väggfacklor på nivå 8 och benväktaren ×1,5 i det levande,
 djupet för mörkt och farligt: 6 kom upp, och benväktaren dödade 62. Med
 siffrorna i tabellen och benväktaren ×0,5 kom 11 upp, och nivå 8 är ungefär
 som förut (0,76 döda per tio minuter mot 0,64).
+
+**Steg 4.** På nivå 8 har varje kvarter en **botten** (`arBotten` i
+`nivaer.go`, med en egen slump), inte i chunken med trappan upp. Där
+ligger landmärket **hjärtat** (`data/platser.json`, `botten: true`): kött,
+revben och varblåsor runt en kista med 400 guld och **hjärtstenen**
+(halsen, ett liv till, tyngd 3). Öppnar man kistan **vaknar djupet**
+(`djupetVaknar` i `natten.go`): journalen och ett stort kort säger det,
+och dånet kommer genast om det inte redan har kommit, men inget
+ljusschakt öppnas. Krönikan skriver "Bar upp hjärtstenen" för den som kom
+upp med den. `TestBotten`.
+
+Provspelaren går till den närmaste kistan i botten när den har utforskat
+nivå 8 en stund (`narmasteBotten`), och vänder hem när djupet har vaknat.
+Med 30 nätter på 30 minuter från nivå 8 öppnade den kistan 22 gånger och
+kom upp med hjärtstenen 20 gånger; 21 av 30 kom upp. Vägen hem genom sju
+nivåer är alltså möjlig, men det är den längsta vandringen i spelet.

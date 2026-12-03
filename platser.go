@@ -33,6 +33,30 @@ type Platstyp struct {
 	Vikt    float64           `json:"vikt"`
 	Ritning []string          `json:"ritning"`
 	Dekor   map[string]string `json:"dekor"`
+	// Botten är platsen längst ner, en i varje kvarter på den nedersta
+	// nivån, som aldrig lottas (docs/botten.md, steg 4). KistForemal och
+	// KistGuld är det som ligger i dess kista.
+	Botten      bool   `json:"botten,omitempty"`
+	KistForemal string `json:"kist_foremal,omitempty"`
+	KistGuld    int    `json:"kist_guld,omitempty"`
+}
+
+// bottenTyp ger platsen längst ner, eller nil, också utan platser.
+func (d *Platsdata) bottenTyp() *Platstyp {
+	if d == nil {
+		return nil
+	}
+	return d.botten()
+}
+
+// botten ger platsen längst ner, eller nil.
+func (d *Platsdata) botten() *Platstyp {
+	for i := range d.Typer {
+		if d.Typer[i].Botten {
+			return &d.Typer[i]
+		}
+	}
+	return nil
 }
 
 // ChunkPlats är platsen i en chunk och rutan den har.
@@ -63,7 +87,10 @@ func (dj *Djup) lottaPlats(cx, cy int) platsLott {
 	}
 	l := platsLott{}
 	d := dj.platser
-	if d != nil && !dj.arIngang(cx, cy) {
+	if b := d.bottenTyp(); b != nil && dj.arBotten(cx, cy) {
+		// Botten går före grannarnas platser.
+		l = platsLott{b, -1}
+	} else if d != nil && !dj.arIngang(cx, cy) {
 		r := dj.slump(delPlats, int64(cx), int64(cy))
 		if tal := r.Float64(); tal < d.Chans {
 			a, tema := dj.Avstand(cx, cy), dj.temaFor(cx, cy).ID
@@ -374,7 +401,14 @@ func (d *Platsdata) kontrollera(k *grund.Kontroll, dj *Djupdata) {
 			k.Fel(fil, "varje plats behöver ett eget id och ett namn (%q)", t.ID)
 		}
 		sett[t.ID] = true
-		if t.Fran < 1 || t.Vikt < 0 || len(t.Teman) == 0 {
+		if t.Botten {
+			if d.botten().ID != t.ID {
+				k.Fel(fil, "%s: bara en plats kan vara botten", t.ID)
+			}
+			if t.KistGuld < 0 || strings.Count(strings.Join(t.Ritning, ""), "k") != 1 {
+				k.Fel(fil, "%s: botten ska ha en kista och kist_guld 0 eller mer", t.ID)
+			}
+		} else if t.Fran < 1 || t.Vikt < 0 || len(t.Teman) == 0 {
 			k.Fel(fil, "%s: fran ska vara minst 1, vikt 0 eller mer, och teman får inte saknas", t.ID)
 		}
 		for _, tema := range t.Teman {
@@ -418,6 +452,13 @@ func (d *Platsdata) kontrollera(k *grund.Kontroll, dj *Djupdata) {
 			k.Fel(fil, "%s: ritningen behöver minst en öppning (+)", t.ID)
 		}
 	}
+}
+
+// iBotten är sant när rutan ligger i botten, hjärtat.
+func (dj *Djup) iBotten(p [2]int) bool {
+	b := dj.platser.bottenTyp()
+	pv := dj.platsVid(p[0], p[1])
+	return b != nil && pv != nil && pv.ID == b.ID
 }
 
 // platsvy är platsen som sidan får den, med namnet.

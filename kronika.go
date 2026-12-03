@@ -72,8 +72,11 @@ type kronvandrare struct {
 	// Kvar är sant för den som blev kvar i djupet när natten tog slut
 	// (natten.go).
 	Kvar bool `json:"kvar,omitempty"`
-	UppX int  `json:"uppX,omitempty"`
-	UppY int  `json:"uppY,omitempty"`
+	// Hjarta är sant för den som bar upp det som låg längst ner
+	// (docs/botten.md, steg 4).
+	Hjarta bool `json:"hjarta,omitempty"`
+	UppX   int  `json:"uppX,omitempty"`
+	UppY   int  `json:"uppY,omitempty"`
 }
 
 // kronika är krönikan som den byggdes när vandringen tog slut.
@@ -130,6 +133,9 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 		case v.Uppe:
 			kv.Takter = v.UppeTakt
 			kv.Foremal = l.data.foremalvyer(slices.Concat(v.Pa, v.Ryggsack))
+			if b := l.data.Platser.botten(); b != nil && b.KistForemal != "" {
+				kv.Hjarta = slices.ContainsFunc(slices.Concat(v.Pa, v.Ryggsack), func(f foremal) bool { return f.Typ == b.KistForemal })
+			}
 			kv.UppVid, kv.UppX, kv.UppY = l.uppVid(v), v.X, v.Y
 		}
 		c.Vandrare = append(c.Vandrare, kv)
