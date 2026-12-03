@@ -1,88 +1,120 @@
-# Förslag: gruvvagnen
+# Förslag: gruvbanan
 
 Användaren frågade 2026-12-03 vad rälsen gör, och den gör ingenting: den
 är dekor i gruvan, lagd längs en mur i **orten** (`data/rummen.json`)
-bredvid en vagn som inte går att röra. Användaren bad sedan om förslag på
-en vagn som går att åka med.
+bredvid en vagn som inte går att röra. Användaren bad om förslag på en
+vagn som går att åka med, och sa sedan att vagnen ska vara **en genväg
+till lägre nivåer**, och att det ska gå att få den att åka upp igen.
+Det första förslaget, en vagn som åker inom en chunk, är ersatt av det
+här.
 
 ## Hur det är nu
 
-- **Gruvan** är ett tema på nivå 1–4 (`nivaer.teman` i
-  `data/djupet.json`), med långa raka gångar, små orter, stöttor och
-  schakt.
-- **Rälsen** och **vagnen** är dekortyper (`rals`, `vagn`), låga, så att
-  de inte skymmer sikten. Rälsen följer en mur i orten och slutar där
-  rummet slutar.
-- Ett steg tar tre takter, i grunt vatten sex.
+Det finns tre sätt att komma ner:
+
+- **Trappan ner** (N): en nivå, en trappa i varje kvarter, och nära en
+  känner man draget. Trappan upp rakt under är en väg hem.
+- **Klyftan** utan kroken: man **hoppar** en eller två nivåer, lottat, och
+  förlorar ett liv (`nerIKlyftan` i `nivaer.go`).
+- **Klyftan** med kroken: man **klättrar** ner en nivå, och repet blir en
+  väg upp.
+
+**Gruvan** är ett tema på nivå 1–4 (`nivaer.teman` i `data/djupet.json`),
+med långa gångar, orter, stöttor och schakt.
 
 ## Förslaget
 
-**Ett spår** är rälsen som en väg: en rad rutor genom gruvans gångar,
-från en ort till ett annat rum i samma chunk, med kurvor där gången
-svänger. I ena änden står **vagnen**.
+Några orter i gruvan har en **nedfart**: en brant ort som går ner i
+mörkret, med en **vagn** på rälsen överst. Vagnen tar en **två eller tre
+nivåer** ner på en gång, utan att man förlorar ett liv, och med
+**vinschen** går den att få upp igen. Det är den snabbaste vägen ner i
+djupet och tillbaka, men den finns sällan och bara högt upp.
 
-1. **Kliv i** (F, eller handlingen **Kliv i vagnen (F)** under namnet)
-   när man står vid vagnen. Vagnen rullar då längs spåret till andra
-   änden, **en ruta per takt**, tre gånger så fort som att gå, och
-   vandraren kliver ur där. Vagnen står kvar i den änden, så att man kan
-   åka tillbaka.
-2. **Det låter.** Vagnen skramlar: varelserna hör den som steg med mycket
-   högre ljud (`ljud` för vagnen i datan), så att de kommer till änden där
-   man kliver ur. Det är priset för farten: man kommer fort fram, men inte
-   tyst. Att smyga hjälper inte i vagnen.
-3. **Sikten och facklan** går som när man går: man ser det facklan når
-   från varje ruta, och minnet, minikartan och pergamentet fylls i på
-   vägen. Natten och facklan räknas i takter, så en åktur kostar mindre
-   av båda än att gå.
-4. **Något på spåret.** En varelse på rälsen stoppar vagnen rutan före,
-   och man kliver ur där (fråga 2). En fälla på spåret utlöses inte,
-   eftersom vagnen rullar över den.
-5. **I vagnen** kan man inte anfalla, ta något eller tända en fackla.
-   Fönstren går att öppna. Den som tar skada kliver inte ur.
-6. **Hur det ser ut**: rälsen ritas längs spåret med raka bitar och
-   kurvor, vandraren sitter i vagnen och glider med den, och
-   minikartan och pergamentet ritar spåret som en tunn streckad linje,
-   så att man kan se var det går.
-7. **Första åkturen** ger ett spelkort, **Vagnen**, och en rad i
-   journalen. Krönikan räknar åkturerna bland höjdpunkterna.
+1. **Rälsen leder dit.** I en chunk med en nedfart går rälsen från orten,
+   genom gångarna, till nedfarten. Den som ser räls kan följa den till
+   vagnen. Rälsen i de andra orterna är kvar som dekor, men leder inte
+   någonstans.
+2. **Nedfarten** står där rälsen slutar: ett mörkt sluttande hål i
+   muren, med vagnen framför. När man ser den säger journalen det, och
+   minikartan och pergamentet ritar den med ett eget tecken.
+3. **Kliv i** (N, eller handlingen **Åk ner (N)** under namnet) när man
+   står vid vagnen. Kameran följer vagnen en kort bit in i mörkret, och
+   man kommer ut på **ändstationen** två eller tre nivåer längre ner, där
+   rälsen slutar vid en bock. Hur många nivåer avgörs av nedfarten, från
+   fröet, och journalen säger det när man ser den: ”Rälsen går brant ner,
+   långt ner.”
+4. **Ändstationen** ligger rakt under nedfarten, på golv, som när man
+   hoppar i en klyfta (`landning`). Vagnen står kvar där, så nedfarten är
+   tom tills vagnen har dragits upp igen. Vagnen står alltid där den
+   åkte senast, och det kommer med i bilden.
+5. **Det låter.** Vagnen kommer med ett dån, och varelserna som hör
+   (`hor` gånger vagnens `ljud`) går mot ändstationen. Man kommer fort
+   ner, men alla där vet det.
+6. **Vinschen.** Ner rullar vagnen av sig själv, men upp måste den
+   **vevas**. Vid båda ändarna står en vinsch. Man står vid den och håller
+   F (handlingen **Veva upp (F)**), och en mätare under namnet fylls på
+   ungefär en halv minut (`vevning` i takter). Under tiden skramlar
+   kedjan, så att varelserna hör det som vagnens dån, fast svagare, gång
+   på gång. Den som släpper, går därifrån eller blir anfallen slutar
+   veva, men det som är vevat står kvar, så att man kan fortsätta.
+   - **Vid ändstationen**, med vagnen där: när mätaren är full åker man
+     **upp** med vagnen till nedfarten. Ändstationen räknas då som en
+     **väg upp** (`uppgangar.go`), och pilen hem pekar dit när man har
+     sett den, som mot trappan upp.
+   - **Vid nedfarten**, när vagnen står nere: vinschen drar upp den tom,
+     så att man kan åka ner igen. Det händer om man har gått upp på något
+     annat sätt.
 
-Allt som går att ändra ligger i `data/djupet.json` under `vagnar`: hur
-ofta en gruvchunk får ett spår, hur långt det minst ska vara, takterna
-per ruta och ljudet. Texterna ligger i `data/spelarsidan.json` och
-`data/spelkort.json`. Vagnens läge kommer med i bilden, så att en
-omladdning inte flyttar den.
+   Det gör genvägen till ett val åt båda hållen: ner går fort och kostar
+   bara ljudet, men upp kostar tid i ett rum där varelserna vet var man
+   är. Den som har åkt ner och vill hem kan också leta upp trappan upp i
+   stället, och journalen säger åt vilket håll den närmaste ligger, som
+   efter ett hopp (`trappaUppHall`).
+7. **Kortet** **Gruvbanan** visar nivån man kom till, ner eller upp, och
+   krönikan har åkturerna bland höjdpunkterna.
+8. **Inte för långt.** Nedfarten tar en aldrig under botten. Där två eller
+   tre nivåer inte finns kvar tar den en till den nedersta, och på nivån
+   närmast över botten finns inga nedfarter.
 
-Spåret byggs bara av chunken själv, från fröet och chunkens läge, som
-resten av djupet. Samma frö ger samma spår, och `go run . -karta` ritar
-dem.
+Allt som går att ändra ligger i `data/djupet.json` under `gruvbanan`: på
+vilka nivåer nedfarterna finns, hur ofta en ort får en, hur många nivåer
+den tar en (vikter för 2 och 3), vagnens ljud, och vinschens
+`vevning` och ljud. Texterna ligger i
+`data/spelarsidan.json`, `data/handelser.json` och `data/spelkort.json`,
+och tecknen i `data/kartan.json`. Var vagnarna står och hur långt
+vinscharna är vevade kommer med i bilden.
+
+Nedfarten byggs av chunken själv, från fröet och chunkens läge, som
+resten av djupet. Samma frö ger samma nedfarter, och `go run . -karta`
+ritar dem. Provspelaren får använda vagnen, så att `-provspel` mäter hur
+farligt det är att komma ner fort.
 
 ## Stegen
 
-1. **Spåren i djupet**: generatorn lägger ett spår genom gruvans gångar
-   från en ort, med vagnen i ena änden (`vagnar.go`), och kartan ritar
-   rälsen med kurvor. Rälsen längs muren i orten blir början på spåret.
-   Ett test att spåren hänger ihop, går på golv och är desamma med samma
-   frö, och `-simulera` säger hur många det blir och hur långa.
-2. **Åkturen**: att kliva i, rulla och kliva ur, ljudet, det som stoppar
-   vagnen, vagnens läge i bilden, och ett test som åker fram och tillbaka.
-3. **I webbläsaren**: vandraren i vagnen, handlingen, kortet, journalen,
-   spåret på minikartan och pergamentet, och webbläsarprovet som letar
-   upp en vagn och åker.
+1. **Nedfarten och rälsen i djupet**: generatorn lägger nedfarter i
+   gruvans orter, med räls genom gångarna dit och en ändstation under, och
+   kartan ritar rälsen, nedfarten, vagnen och bocken. Ett test att
+   rälsen hänger ihop och går på golv, att ändstationen finns, och att det
+   blir samma med samma frö. `-simulera` säger hur många nedfarter det
+   finns per nivå.
+2. **Åkturen ner**: att kliva i och komma ut längre ner, ljudet, var
+   vagnen står, bilden, journalen och kortet, och ett test som åker.
+3. **Vinschen**: att veva vid båda ändarna, mätaren, kedjans ljud, att
+   sluta och fortsätta, åkturen upp, ändstationen som väg upp, och ett
+   test som åker ner och upp igen.
+4. **I webbläsaren**: handlingarna och mätaren, kameran som följer vagnen
+   in i mörkret, tecknen på minikartan och pergamentet, och
+   webbläsarprovet som letar upp en vagn, åker ner och vevar upp. Sedan ett provspel, och provspelaren mäter.
 
 Varje steg får en commit och väntar på att användaren provar.
 
 ## Frågor
 
-1. Ska vagnen alltid **rulla hela vägen**, eller ska man kunna **bromsa**
-   med Esc och kliva ur mitt på spåret?
-2. Ska en varelse på spåret **stoppa** vagnen, eller ska vagnen **köra
-   på** den, så att den tar skada och man själv blir stoppad?
-3. Ska spåren bara gå **inom en chunk** först, eller också **mellan
-   chunks** genom portarna, så att en lång gång kan åkas genom flera?
-   Mellan chunks är svårare, eftersom båda chunkarna måste vara överens
-   om spåret, som de är om portarna.
-4. Ska några spår vara **farliga**, med ett ras eller ett schakt i änden
-   där vagnen välter och man förlorar ett liv, om man inte har sett det
-   förut?
-5. Ska vagnen bara finnas i **gruvan**, eller också i något annat tema,
-   som ett gammalt spår genom kryptorna?
+1. Är **en halv minut** vid vinschen lagom, eller ska upp gå fortare
+   eller ta längre?
+2. **Två eller tre nivåer**, eller ska man kunna komma ännu längre, ända
+   till botten, med en sällsynt lång bana?
+3. Ska nedfarterna bara finnas **i gruvan** (nivå 1–4), eller också
+   djupare, där gruvan inte finns, som en gammal övergiven bana?
+4. Ska **kompassen** peka mot den närmaste nedfarten också, eller bara mot
+   trappan ner som nu?

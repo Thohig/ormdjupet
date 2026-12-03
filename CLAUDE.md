@@ -432,9 +432,9 @@ kvar som historia.
 - [docs/granssnittet.md](docs/granssnittet.md): ett enklare gränssnitt,
   med kartan i hela webbläsaren, knappar som fäller ut fönstren och ett
   frågetecken med tangenterna, i fyra steg. Allt är byggt.
-- [docs/vagnen.md](docs/vagnen.md): förslaget om gruvvagnen, ett spår
-  genom gruvans gångar och en vagn man åker med, i tre steg. Väntar på
-  svar på frågorna.
+- [docs/vagnen.md](docs/vagnen.md): förslaget om gruvbanan, en vagn i
+  gruvan som tar en två eller tre nivåer ner och som vinschen får upp
+  igen, i fyra steg. Väntar på svar på frågorna.
 - [docs/kolumnen.md](docs/kolumnen.md): förslaget om en kolumn till
   höger med minikartan, dockan, ryggsäcken och ritade ikoner, journalen,
   och fönster som kan dras ut, minimeras och expanderas. Steg 1–3 och
