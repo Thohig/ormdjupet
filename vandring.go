@@ -143,6 +143,8 @@ type vandrare struct {
 	Verkan []verkan `json:"verkan,omitempty"`
 	// Dyrkar är gallret vandraren dyrkar upp (verkan.go).
 	Dyrkar *dyrkning `json:"dyrkar,omitempty"`
+	// Vevar är vinschen vandraren vevar vid gruvbanan (banan.go).
+	Vevar *vevning `json:"vevar,omitempty"`
 	// nu är takten just nu, för det som verkar en stund.
 	nu int
 	// vag är vägen till målet, som söks en gång och följs steg för steg,

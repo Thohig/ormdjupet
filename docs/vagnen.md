@@ -170,3 +170,22 @@ nivå 1–4, och kompassen pekar bara mot trappan ner.
 - Sidan får vad man kan göra där man står (`paBana`) och vagnarna nära
   (`vagnar`), som steg 4 ritar.
 - `TestAkturenNer`.
+
+**Steg 3**, vinschen och åkturen upp:
+
+- **F vid vinschen** (`borjaVeva` i `banan.go`) börjar veva: vid
+  ändstationen med vagnen, där också U gör det, och vid nedfarten när
+  vagnen står nere. Man håller inte F; man vevar tills mätaren är full
+  (`vevning`, 30 sekunder), tills man går därifrån, trycker Esc, anfaller
+  eller blir träffad. Det som är vevat står kvar i vagnens läge, så att
+  man kan fortsätta.
+- **Kedjan skramlar** var tredje sekund (`vevljud_var`), och varelserna
+  inom `vevljud` (9) rutor som inte jagar går dit.
+- När vinschen är klar vid ändstationen åker man upp med vagnen till
+  nedfarten, med kortet **Uppför banan**. Vid nedfarten kommer den tomma
+  vagnen upp.
+- **F vid ändstationen** när vagnen står överst lossar bromsen, och efter
+  `slapp` (4) sekunder kommer den ner med ett dån som varelserna hör.
+- Sidan får hur långt vinschen har kommit (`vevar`, 0–1).
+- `TestVinschen` vevar, avbryter med Esc, fortsätter med U, åker upp,
+  drar upp den tomma vagnen och släpper ner den igen.

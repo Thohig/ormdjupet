@@ -11,6 +11,7 @@ package main
 // ovanför, eftersom en chunk inte får bygga en annan medan den byggs.
 
 import (
+	"fmt"
 	"slices"
 	"strconv"
 
@@ -626,5 +627,132 @@ func (w *vandring) paBana(v *vandrare) string {
 		return "upp"
 	default:
 		return "slapp"
+	}
+}
+
+// vevning är vinschen vandraren vevar: nedfarten den hör till, rutan hen
+// står på, och takten hen började.
+type vevning struct {
+	Bana  [2]int `json:"bana"`
+	Fran  [2]int `json:"fran"`
+	Start int    `json:"start"`
+}
+
+// borjaVeva låter vandraren börja veva vid vinschen där hen står, eller
+// släppa ner vagnen från ändstationen när den står överst. Svarar falskt
+// när det inte finns något att göra med gruvbanan där.
+func (l *lobby) borjaVeva(p *grund.Plats, v *vandrare, takt int) bool {
+	w, d, nr := l.vand, l.data, p.Nr
+	c, _, ok := w.djup.banaVid(v.X, v.Y)
+	if !ok {
+		return false
+	}
+	lage := w.lage(c)
+	switch w.paBana(v) {
+	case "upp", "upp_tom":
+		if v.Vevar != nil {
+			return true
+		}
+		v.Vevar = &vevning{Bana: c, Fran: [2]int{v.X, v.Y}, Start: takt}
+		v.Hall, v.Mal, v.Minst, v.Anfaller = "", nil, "", 0
+		l.loggaTill(nr, loggrad{Key: "logg_vevar"})
+		return true
+	case "slapp":
+		if lage.Slapps > 0 {
+			l.svara(p, v, takt, "logg_vagnen_kommer")
+			return true
+		}
+		lage.Slapps = takt + max(1, d.takter(d.Djupet.Gruvbanan.Slapp))
+		l.loggaTill(nr, loggrad{Key: "logg_slapper"})
+		return true
+	}
+	return false
+}
+
+// slutaVeva gör att vandraren slutar veva, och säger det.
+func (l *lobby) slutaVeva(nr int, v *vandrare) {
+	if v.Vevar == nil {
+		return
+	}
+	v.Vevar = nil
+	l.loggaTill(nr, loggrad{Key: "logg_slutar_veva"})
+}
+
+// veva vevar ett varv till i takten. Den som har gått, anfaller eller har
+// blivit träffad slutar, men det som är vevat står kvar. När vinschen är
+// klar åker vandraren upp med vagnen från ändstationen, eller så kommer
+// den tomma vagnen upp till nedfarten.
+func (l *lobby) veva(nr int, v *vandrare, takt int) {
+	g := v.Vevar
+	if g == nil {
+		return
+	}
+	w, d := l.vand, l.data
+	b := d.Djupet.Gruvbanan
+	if [2]int{v.X, v.Y} != g.Fran || v.Anfaller != 0 || v.Traffad > g.Start {
+		l.slutaVeva(nr, v)
+		return
+	}
+	lage := w.lage(g.Bana)
+	_, nere, _ := w.djup.banaVid(v.X, v.Y)
+	if !lage.Nere {
+		v.Vevar = nil
+		return
+	}
+	lage.Vevat++
+	if var_ := max(1, d.takter(b.VevljudVar)); (takt-g.Start)%var_ == 0 && b.Vevljud > 0 {
+		w.ljudet = append(w.ljudet, skrammel{g.Fran, b.Vevljud})
+	}
+	if lage.Vevat < max(1, d.takter(b.Vevning)) {
+		return
+	}
+	v.Vevar = nil
+	lage.Nere, lage.Vevat = false, 0
+	if !nere {
+		l.loggaTill(nr, loggrad{Key: "logg_vagnen_uppe"})
+		return
+	}
+	topp, ok := w.djup.nedfarten(g.Bana)
+	if !ok {
+		return
+	}
+	w.flyttaTill(v, topp, takt)
+	niva := strconv.Itoa(w.djup.nivaFor(v.Y) + 1)
+	l.loggaTill(nr, loggrad{Key: "logg_vagnen_upp", Vars: []string{"niva", niva}})
+	l.kortUr(v, "gruvbanan_upp", kortrad{Text: d.Text("rad_niva", "niva", niva)})
+	w.sikten(v, d)
+}
+
+// vevat ger hur långt vinschen vandraren vevar har kommit, 0–1, och 0 när
+// hen inte vevar.
+func (l *lobby) vevat(v *vandrare) float64 {
+	if v.Vevar == nil {
+		return 0
+	}
+	alla := max(1, l.data.takter(l.data.Djupet.Gruvbanan.Vevning))
+	return float64(l.vand.lage(v.Vevar.Bana).Vevat) / float64(alla)
+}
+
+// banornasTakt låter vagnarna som har släppts från ändstationerna komma
+// ner med ett dån.
+func (l *lobby) banornasTakt(takt int) {
+	w := l.vand
+	for k, lage := range w.Banor {
+		if lage.Slapps == 0 || takt < lage.Slapps {
+			continue
+		}
+		lage.Slapps, lage.Nere, lage.Vevat = 0, true, 0
+		var c [2]int
+		if _, err := fmt.Sscanf(k, "%d,%d", &c[0], &c[1]); err != nil {
+			continue
+		}
+		if s, ok := w.djup.stationen(c); ok {
+			w.ljudet = append(w.ljudet, skrammel{s.P, l.data.Djupet.Gruvbanan.Ljud})
+			for nr, v := range w.vandrare() {
+				if !v.Uppe && !v.Dod && avstand([2]int{v.X, v.Y}, s.P) <= 2*w.djup.n {
+					l.loggaTill(nr, loggrad{Key: "logg_vagnen_nere"})
+				}
+			}
+		}
 	}
 }

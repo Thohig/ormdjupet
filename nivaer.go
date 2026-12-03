@@ -166,6 +166,7 @@ func (w *vandring) flyttaTill(v *vandrare, p [2]int, takt int) {
 	v.Steg = takt
 	v.Hall, v.Mal, v.Minst, v.vag = "", nil, "", nil
 	v.Anfaller = 0
+	v.Vevar = nil
 	v.laggVag(takt)
 	// Avståndet räknas från ingången överst, och längre ner från trappan
 	// man kom in genom.

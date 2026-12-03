@@ -139,6 +139,10 @@
         "slag": "uppe",
         "bild": "vagn"
       },
+      "gruvbanan_upp": {
+        "slag": "uppe",
+        "bild": "vagn"
+      },
       "klattrar_ner": {
         "slag": "uppe",
         "bild": "morker"

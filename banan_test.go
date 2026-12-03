@@ -178,3 +178,84 @@ func TestAkturenNer(t *testing.T) {
 		}
 	})
 }
+
+// TestVinschen: vid ändstationen vevar F (eller U) upp vagnen med
+// vandraren i, och Esc avbryter utan att det vevade går förlorat. Vid
+// nedfarten drar vinschen upp den tomma vagnen, och från ändstationen går
+// en vagn som står överst att släppa ner.
+func TestVinschen(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	var c [2]int
+	var s station
+	var topp [2]int
+	var alla int
+	k.Gor(func() {
+		lugn(l)
+		w := l.vand
+		dj := w.djup
+		v := w.V[0]
+		start := [2]int{golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)}
+		c = banaNara(t, dj, start[0], start[1]+dj.d.Nivaer.Band)
+		topp, _ = dj.nedfarten(c)
+		s, _ = dj.stationen(c)
+		v.X, v.Y = topp[0], topp[1]
+		if !l.akNer(0, v, c, 5) {
+			t.Fatal("åkte inte ner")
+		}
+		lugn(l)
+		alla = l.data.takter(l.data.Djupet.Gruvbanan.Vevning)
+	})
+	// Börja veva, och sluta efter en stund.
+	onska(t, a, k, "ta")
+	takter(k, 20)
+	onska(t, a, k, "sta")
+	takter(k, 1)
+	vevat := gor(k, func() int {
+		v := l.vand.V[0]
+		if v.Vevar != nil {
+			t.Fatal("vevar fortfarande efter Esc")
+		}
+		return l.vand.lage(c).Vevat
+	})
+	if vevat < 15 || vevat > 21 {
+		t.Fatalf("vevade %d varv", vevat)
+	}
+	// U fortsätter där det slutade, och vandraren åker upp.
+	onska(t, a, k, "upp")
+	takter(k, alla-vevat+2)
+	k.Gor(func() {
+		w := l.vand
+		v := w.V[0]
+		if [2]int{v.X, v.Y} != topp || v.Uppe || w.lageNere(c) {
+			t.Fatalf("efter vinschen: (%d, %d), uppe %v, vagnen nere %v", v.X, v.Y, v.Uppe, w.lageNere(c))
+		}
+		if !slices.ContainsFunc(v.Hojd, func(h hojd) bool { return h.Kort.Rubrik == l.data.Text("kort_gruvbanan_upp") }) {
+			t.Fatal("inget kort för åkturen upp")
+		}
+		// Vagnen står nere igen, och vandraren vid nedfarten.
+		w.lage(c).Nere = true
+		if w.paBana(v) != "upp_tom" {
+			t.Fatalf("vid nedfarten utan vagn: %q", w.paBana(v))
+		}
+	})
+	onska(t, a, k, "ta")
+	takter(k, alla+2)
+	k.Gor(func() {
+		w := l.vand
+		v := w.V[0]
+		if w.lageNere(c) || [2]int{v.X, v.Y} != topp || w.paBana(v) != "ner" {
+			t.Fatal("vinschen drog inte upp den tomma vagnen")
+		}
+		// Vid ändstationen när vagnen står överst släpper F ner den.
+		v.X, v.Y = s.P[0], s.P[1]
+		lugn(l)
+		if w.paBana(v) != "slapp" {
+			t.Fatalf("vid ändstationen utan vagn: %q", w.paBana(v))
+		}
+	})
+	onska(t, a, k, "ta")
+	takter(k, l.data.takter(l.data.Djupet.Gruvbanan.Slapp)+2)
+	if !gor(k, func() bool { return l.vand.lageNere(c) }) {
+		t.Fatal("vagnen kom inte ner")
+	}
+}

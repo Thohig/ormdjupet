@@ -247,6 +247,7 @@ type spelarvy struct {
 	Ner      *[2]int     `json:"ner,omitempty"`
 	Natt     *nattvy     `json:"natt,omitempty"`     // natten, nil utan gräns (natten.go)
 	Oppnar   float64     `json:"oppnar,omitempty"`   // hur långt den har kommit med kistan, 0–1
+	Vevar    float64     `json:"vevar,omitempty"`    // hur långt vinschen har kommit, 0–1 (banan.go)
 	Nalar    []nal       `json:"nalar,omitempty"`    // nålarna man har satt på pergamentet
 	Uppsatta []uppsattvy `json:"uppsatta,omitempty"` // facklorna vandrarna har satt upp, nära
 	KanSatta bool        `json:"kanSatta,omitempty"` // F sätter upp en fackla på muren
@@ -487,9 +488,11 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 			}
 			switch o {
 			case "ta":
-				// F öppnar en kista bredvid, tar en väggfackla, eller sätter
-				// upp en fackla ur packningen på muren.
-				if l.vand.borjaOppna(v, takt, l.data) {
+				// F vevar vid gruvbanans vinsch (banan.go), öppnar en kista
+				// bredvid, tar en väggfackla, eller sätter upp en fackla ur
+				// packningen på muren.
+				if l.borjaVeva(p, v, takt) {
+				} else if l.vand.borjaOppna(v, takt, l.data) {
 				} else if _, vagg := l.vand.vaggfackla(v); vagg && l.taVaggfackla(v) {
 					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
 				} else if l.borjaDyrka(p.Nr, v, takt) {
@@ -518,6 +521,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 					} else {
 						l.svara(p, v, takt, "logg_inte_ner")
 					}
+				} else if o == "upp" && l.vand.paBana(v) == "upp" && l.borjaVeva(p, v, takt) {
+					// U vid ändstationen vevar upp vagnen, som F (banan.go).
 				} else if o == "upp" && l.vand.djup.nivatrappaVid(v.X, v.Y) {
 					l.bytNiva(p, v, -1, takt)
 				} else if upp, ok := l.vand.djup.rep[[2]int{v.X, v.Y}]; o == "upp" && ok {
@@ -552,6 +557,9 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 					v.Hall, v.Minst = "", ""
 				} else {
 					v.Anfaller = 0
+					if o == "sta" {
+						l.slutaVeva(p.Nr, v)
+					}
 					kanUpp := l.vand.paUppgang(v)
 					if o == "upp" && !kanUpp {
 						l.svara(p, v, takt, "logg_inte_ingangen")
@@ -583,6 +591,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		}
 		v.vila(takt, l.data, l.vand.djup.iIngangsrum(v.X, v.Y))
 		l.oppna(p.Nr, v, takt)
+		l.veva(p.Nr, v, takt)
 		if l.vand.plocka(v, l.data) {
 			l.kortUr(v, "fackla_hittad", l.radFacklor(v))
 		}
@@ -595,6 +604,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		l.kannaTyngden(p, v)
 	}
 	l.vand.slocknaUppsatta(takt)
+	l.banornasTakt(takt)
 	l.vand.vakna(l.data)
 	l.vand.skramla(l.data)
 	l.vand.varelsernasTakt(k, l.data)
@@ -742,6 +752,7 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 	}
 	v.Natt = l.nattvy(takt)
 	_, _, v.KanOppna = l.vand.kistaNara(jag)
+	v.Vevar = l.vevat(jag)
 	if o := jag.Oppnar; o != nil && o.Klar > o.Start {
 		v.Oppnar = float64(takt-o.Start) / float64(o.Klar-o.Start)
 	}
