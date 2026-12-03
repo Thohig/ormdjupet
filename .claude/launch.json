@@ -116,11 +116,13 @@
         "-installningar",
         "",
         "-fro",
-        "3",
+        "2",
+        "-niva",
+        "2",
         "-natt",
         "30",
         "-ge",
-        "kastkniv,bete,snubbeltrad,bjornsax,saltpase,krita,haven,kanarie,spegel,fackelolja,timglas,rep,klatterkrok,dyrkar,spade"
+        "haven,spegel,bete,klatterkrok,rep,kastkniv,saltpase"
       ],
       "port": 8097
     }

@@ -24,16 +24,11 @@ provspelar när hen bedömer det lämpligt (2026-12-03). Då ströks hur nivå
 siffrorna i bruket och om djupet lever känns rätt.
 
 De tio punkterna som stod här 2026-12-03 är gjorda samma natt
-([punkterna.md](punkterna.md), Hur det blev).
+([punkterna.md](punkterna.md), Hur det blev). De två som blev kvar är
+gjorda 2026-12-04: provspelaren mäter vägen hem från hjärtat
+([botten.md](botten.md), Vägen hem), och repet, håven och spegeln är
+sedda i webbläsaren med ett frö där de ligger nära (`prova` i
+`.claude/launch.json`: `-fro 2 -niva 2`).
 
-1. **Provspelaren dör av det som sover.** Med `-provspel 30 -natt 60`
-   från nivå 1 kom den ner till botten på ungefär tio minuter, men dog
-   där, oftast av det som sover, och öppnade aldrig kistan i hjärtat.
-   Hur lång vägen hem från hjärtat är går därför inte att mäta med den
-   ([botten.md](botten.md), Vägen hem). Den behöver lära sig att gå runt
-   det som sover, eller ett eget läge som börjar vid kistan.
-2. **Repet i en klyfta är inte sett i webbläsaren.** Klättringen ner med
-   kroken och repet upp är provade i `TestKlyftan`, och hoppet ner i
-   webbläsaren, men det behövs en klyfta nära ingången för att se repet
-   där. Samma sak med håven, spegeln och betet mot en varelse: de är
-   provade i `bruket_test.go`, inte i webbläsaren.
+Det finns inga lösa trådar just nu. Betet mot en varelse är bara provat
+i `TestBetet`.

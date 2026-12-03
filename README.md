@@ -138,6 +138,8 @@ spelet med en telefon får en varning och kan spela ändå.
   en sådan vandring sparas inte heller bland de bästa
 - `-provspel 20` låter provspelaren spela så många nätter från `-fro`,
   med `-natt` och `-niva`, och skriver hur det gick (se Simulera)
+- `-hjartat` med `-provspel`: provspelaren börjar på den nedersta nivån
+  och går direkt till kistan i hjärtat, för att mäta vägen hem
 
 ## Sidan på GitHub Pages
 
@@ -200,7 +202,9 @@ slutade, och sedan hur många minuter den var på varje nivå och hur många
 gånger den dog där per tio minuter. Den går runt en minut på varje nivå,
 tar ur kistorna, slåss med det som jagar den och går sedan ner, och när
 djupet dånar går den till ljusschaktet. 20 nätter på en timme tar ungefär
-20 sekunder. Med `-niva` börjar den längre ner.
+20 sekunder. Med `-niva` börjar den längre ner, och med `-hjartat` går
+den direkt till kistan i hjärtat och skriver hur lång tid vägen hem tog.
+Det som sover vid kistan låter den vara, och när det har vaknat flyr den.
 
 För att spela själv längre ner:
 

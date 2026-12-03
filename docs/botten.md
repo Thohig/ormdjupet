@@ -206,8 +206,38 @@ så det tar runt tio minuter att komma ner till botten; natten räcker
 alltså. Från nivå 8 (`-niva 8`) dog 29 av 30, 23 av dem av det som
 sover.
 
-Provspelaren öppnade aldrig kistan i hjärtat: den slåss med det som
-jagar den, och det som sover vid kistan vinner. Därför går vägen hem
-inte att mäta än. Det står i [todo.md](todo.md). Siffrorna ändrades
-inte, eftersom det som sover ska vara farligt och provspelaren inte gör
-som en människa, som går runt det.
+Provspelaren öppnade aldrig kistan i hjärtat. Det berodde på två fel,
+som rättades samma dag (förslag 1 B i todo.md, användaren 2026-12-04):
+
+- **Provspelaren anföll det som sover.** Den anföll allt den såg inom
+  tre rutor. Nu låter den det som sover vara, och när det har vaknat
+  flyr den hemåt i stället för att slåss eller vila; den är snabbare
+  (ett steg på 0,3 sekunder mot 0,75).
+- **Vägen till kistan gick genom det som sover.** Ett steg mot en
+  varelse är ett slag, också på väg till en annan ruta. Det gällde
+  spelaren också: den som klickade på en ruta bortom en sovande varelse
+  anföll den. Nu går vägen runt en varelse som inte jagar och inte är
+  målet (`nastaRuta` och `stega` i `vandring.go`). Ett steg med
+  piltangenterna, ett klick på varelsen och G anfaller som förut.
+  `TestGaForbiDetSomSover`.
+
+`-hjartat` (med `-provspel`) börjar på den nedersta nivån och går direkt
+till kistan. Med `go run . -provspel 30 -hjartat -natt 60` öppnade
+provspelaren kistan 26 gånger av 30 och kom upp med hjärtstenen 10
+gånger. **Vägen hem tog 4:42 i snitt**, från nivå 8 till ytan. De flesta
+som dog, dog av det som sover alldeles efter kistan, när de redan hade
+förlorat liv.
+
+Från nivå 1 (`-provspel 30 -natt 60`) kom provspelaren till hjärtat
+efter ungefär tolv minuter, öppnade kistan 19 gånger och kom upp med den
+3 gånger; vägen hem tog 5:52 i snitt. Natten på 60 minuter räcker alltså
+gott: det svåra är det som sover och varelserna på vägen, inte tiden.
+Siffrorna ändrades inte.
+
+Repet, håven och spegeln sågs samma dag i webbläsaren, med ett frö där
+en klyfta, djur och en gallgast ligger nära där vandringen börjar
+(`-fro 2 -niva 2 -ge haven,spegel,klatterkrok,...`, `prova` i
+`.claude/launch.json`). Håven fångade en råtta, kroken och repet tog
+vandraren ner till nivå 3 och upp igen, och repet syns som en lina i
+ljuset från klyftan. Kortet när man klättrar ner hade mörkrets motiv;
+nu har det repets.

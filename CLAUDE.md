@@ -251,7 +251,9 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   webbläsare och mäter hur farlig varje nivå är, och `-niva` låter
   vandringen börja längre ner (`docs/djupet-och-tyngden.md`). `-ge`
   ger vandraren föremål vid start, för att prova dem; som med `-niva`
-  sparas vandringen inte bland de bästa (`docs/punkterna.md`).
+  sparas vandringen inte bland de bästa (`docs/punkterna.md`), och
+  `-hjartat` låter provspelaren gå direkt till kistan i hjärtat och mäta
+  vägen hem (`docs/botten.md`, Vägen hem).
 - **vandraren** som klass (`data/klasser.json`, `docs/en-vandrare.md`):
   den enda klassen, som ingen väljer. Hen **smyger**, så att varelserna
   ser henom på närmare håll, och gör ett **hugg i ryggen** mot en varelse
@@ -264,7 +266,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   väggarna, och går dit.
 - **striden** (`strid.go`, `data/strid.json`): man **anfaller** genom att
   gå mot en varelse, med ett klick på den eller G (`a:ID`); med
-  trollstaven på avstånd. **Liven** är hjärtan; **vilan** ger tillbaka ett i taget, fortare i
+  trollstaven på avstånd. På väg till en annan ruta går man runt en
+  varelse som inte jagar, i stället för att slå den. **Liven** är hjärtan; **vilan** ger tillbaka ett i taget, fortare i
   ett ingångsrum, och
   **mörkret** ger varelserna övertag. Den som **dör** lämnar en **hög**
   med guldet och facklorna.
