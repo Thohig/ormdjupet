@@ -63,3 +63,18 @@ func TestKronikanByggsEnGang(t *testing.T) {
 		}
 	})
 }
+
+// TestTalet: talet är guldet gånger 1 + en halv för varje nivå under den
+// första, och dubbelt med hjärtstenen (docs/botten.md, steg 6).
+func TestTalet(t *testing.T) {
+	c := provdata(t, "sv").Kronikan
+	for _, f := range []struct {
+		guld, niva int
+		hjarta     bool
+		tal        int
+	}{{100, 1, false, 100}, {100, 3, false, 200}, {400, 8, true, 3600}} {
+		if got := c.tal(f.guld, f.niva, f.hjarta); got != f.tal {
+			t.Fatalf("%d guld på nivå %d: %d, ska vara %d", f.guld, f.niva, got, f.tal)
+		}
+	}
+}

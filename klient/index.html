@@ -36,6 +36,12 @@
       <span id="redoText" class="svag"></span>
       <button id="berattaIgen" class="andra liten" data-t="beratta_igen" style="margin-left:auto"></button>
     </div>
+    <!-- En vandring någon har delat med en länk (delad.ts). -->
+    <div id="delad" class="basta" hidden>
+      <h2 data-t="delad_rubrik"></h2>
+      <p id="deladText"></p>
+      <button id="deladNer" data-t="delad_ner"></button>
+    </div>
     <!-- De bästa vandringarna, sparade i webbläsaren (basta.ts). -->
     <div id="basta" class="basta" hidden>
       <h2 data-t="basta_rubrik"></h2>
@@ -159,7 +165,12 @@
     <div id="slutet" class="slutet" hidden>
       <h2 data-t="slut_rubrik"></h2>
       <p class="svag" data-t="slut_text"></p>
-      <button id="tillLobbyn" data-t="till_lobbyn" hidden></button>
+      <div class="rad">
+        <button id="tillLobbyn" data-t="till_lobbyn" hidden></button>
+        <!-- Länken med fröet och vandringen (delad.ts). -->
+        <button id="delaVandring" class="andra" data-t="dela_vandring" hidden></button>
+        <span id="delaText" class="svag"></span>
+      </div>
       <div id="kronikan" class="kronikan"></div>
     </div>
   </section>

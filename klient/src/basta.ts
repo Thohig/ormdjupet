@@ -8,7 +8,8 @@ import { el } from "./grund/vy";
 const NYCKEL = "djupet-basta";
 const ANTAL = 5;
 
-export type Vandring = { id: string; niva: number; guld: number; hur: "uppe" | "dod" | "kvar"; tid: number };
+// tal och hjarta finns från docs/botten.md, steg 6.
+export type Vandring = { id: string; niva: number; guld: number; hur: "uppe" | "dod" | "kvar"; tid: number; tal?: number; hjarta?: boolean };
 
 // battre ordnar två vandringar: den bästa först.
 function battre(a: Vandring, b: Vandring): number {
@@ -49,6 +50,11 @@ export function visaBasta(rot: HTMLElement, lista: HTMLElement, t: (key: string,
   senast = nyckel;
   rot.hidden = alla.length === 0;
   lista.replaceChildren(
-    ...alla.map((v) => el("li", "", t("basta_rad", { niva: v.niva, guld: v.guld, hur: t("basta_" + v.hur) }))),
+    ...alla.map((v) => {
+      let text = t("basta_rad", { niva: v.niva, guld: v.guld, hur: t("basta_" + v.hur) });
+      if (v.hjarta) text += t("basta_hjarta");
+      if (v.tal) text += t("basta_tal", { tal: v.tal });
+      return el("li", "", text);
+    }),
   );
 }

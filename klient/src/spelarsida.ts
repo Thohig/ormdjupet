@@ -11,6 +11,7 @@ import { el, skriv, type PlatsVy, type Vy } from "./grund/vy";
 import { platsfarg } from "./farger";
 import { visaDatorvarning } from "./datorvarning";
 import { sparaVandring, visaBasta } from "./basta";
+import { glomDelad, lankFor, lasDelad } from "./delad";
 import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Nattvy, type Uppsattvy, type Vandrarvy, type Varelsevy } from "./platt";
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
@@ -494,6 +495,7 @@ const kanal = oppnaKanal({
             sparaVandring({
               id: [spel.kronika.takter, jag.namn, jag.ingang.join(",")].join(":"), niva: jag.djupast ?? 1,
               guld: jag.uppe ? jag.guld : 0, hur: jag.uppe ? "uppe" : jag.dod ? "dod" : "kvar", tid: Date.now(),
+              tal: jag.tal, hjarta: jag.hjarta,
             });
           }
         }
@@ -643,6 +645,29 @@ window.addEventListener("keydown", hoppaOver, true);
 $("redo").onclick = () => kanal.skicka({ t: "redo" });
 $("gaNer").onclick = () => atgard("/spelledare/ner").catch(() => {});
 $("tillLobbyn").onclick = () => atgard("/spelledare/lobby").catch(() => {});
+// Länken med fröet och vandringen (delad.ts, docs/botten.md, steg 6).
+$("delaVandring").onclick = () => {
+  const k = kronika?.k;
+  const jag = k?.vandrare.find((w) => w.nr === vy?.du);
+  if (!k?.fro || !jag) return;
+  const lank = lankFor({
+    fro: k.fro, niva: jag.djupast ?? 1, guld: jag.uppe ? jag.guld : 0, hur: jag.uppe ? "uppe" : jag.dod ? "dod" : "kvar",
+    tal: jag.tal ?? 0, hjarta: !!jag.hjarta,
+  });
+  navigator.clipboard.writeText(lank).then(
+    () => skriv($("delaText"), t("dela_kopierad")),
+    () => skriv($("delaText"), lank),
+  );
+};
+// Gå ner i samma djup som den delade vandringen: fröet först.
+$("deladNer").onclick = () => {
+  const d = lasDelad();
+  if (!d) return;
+  atgard("/spelledare/fro", { fro: d.fro })
+    .then(() => atgard("/spelledare/ner"))
+    .then(() => glomDelad())
+    .catch(() => {});
+};
 
 // Önskemålen till kvällen. En åskådare har ingen vandrare att önska åt.
 const askadare = () => !!vy && vy.du < 0;
@@ -847,6 +872,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   document.body.classList.toggle("slut", slut);
   if (slut && kronika) kronikan.visa(kronika.k, kronika.chunkar, s.chunkSida!, v.taktMs);
   $("tillLobbyn").hidden = !slut || !s.spelledare;
+  $("delaVandring").hidden = !slut || !kronika?.k.fro;
   // Ikonerna står kvar, och en som inte går att använda just nu är grå.
   const nere = !slut && !!jag && !jag.uppe && !jag.dod;
   $("ikonerna").hidden = slut || !jag || !!jag.uppe;
@@ -958,6 +984,16 @@ function ritaLobbyn(v: Vy, s: Spelvy) {
   skriv($("redoText"), s.allaRedo ? t("alla_redo_ensam") : "");
   $("gaNer").hidden = !s.spelledare;
   $<HTMLButtonElement>("gaNer").disabled = !s.allaRedo;
+  // En vandring någon har delat med en länk (delad.ts).
+  const d = s.spelledare ? lasDelad() : null;
+  $("delad").hidden = !d;
+  if (d) {
+    let text = t("basta_rad", { niva: d.niva, guld: d.guld, hur: t("basta_" + d.hur) });
+    if (d.hjarta) text += t("basta_hjarta");
+    if (d.tal) text += t("basta_tal", { tal: d.tal });
+    skriv($("deladText"), text);
+    $<HTMLButtonElement>("deladNer").disabled = !s.allaRedo;
+  }
 }
 
 // Webbläsarprovet läser tillståndet härifrån (verktyg/webbprov.mjs).

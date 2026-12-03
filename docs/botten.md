@@ -165,3 +165,20 @@ då "Ner i klyftan". Man landar på golvrutan närmast rakt under
 Nedersta nivån har ingen botten under sig: där säger journalen att
 klyftan tar slut i berget. `TestKlyftan`. Provspelaren använder inte
 klyftorna.
+
+**Steg 6.** **Talet** räknas i krönikan (`tal` i `kronika.go`, siffrorna i
+`talet` i `data/kronikan.json`): guldet gånger 1 + 0,5 för varje nivå
+under den första, och gånger 2 med hjärtstenen. 100 guld från nivå 3 ger
+200, och kistan i botten med 400 guld från nivå 8 ger 3 600. Krönikan
+skriver talet, och de bästa vandringarna har det efter raden, med "med
+hjärtstenen" för den som bar upp den. Ordningen är som förut. `TestTalet`.
+
+**Länken** (`klient/src/delad.ts`): krönikan har fröet, och knappen
+Kopiera länken lägger spelets adress med vandringen efter # i urklippet,
+som `#fro=123&niva=3&guld=500&hur=uppe&tal=1000`. Den som öppnar länken
+ser vandringen i lobbyn med en knapp, Gå ner i samma djup, som sätter
+fröet (`/spelledare/fro`) innan den går ner, och sedan tar bort # ur
+adressen. Spelarsidan ligger i skalets ram, så den läser adressen i
+fönstret överst, och grunden behåller nu # när den skickar sidan till
+skalet. Samma frö ger samma djup; varelserna och slumpen i striden
+beror också på vad man gör, så vandringen blir inte likadan.

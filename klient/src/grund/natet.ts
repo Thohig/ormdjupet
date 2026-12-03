@@ -380,7 +380,7 @@ export function tillSkalet(skalsida: string): void {
   if (!sida || fjarr || window.top !== window) return;
   vag();
   setTimeout(() => {
-    if (!vag().harHort()) location.replace(bas + skalsida + location.search);
+    if (!vag().harHort()) location.replace(bas + skalsida + location.search + location.hash);
   }, 1200);
 }
 

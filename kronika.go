@@ -7,6 +7,7 @@ package main
 // den är slut och sparas som den är.
 
 import (
+	"math"
 	"slices"
 	"sort"
 	"strconv"
@@ -19,6 +20,13 @@ type Kronikdata struct {
 	HojdMax int      `json:"hojdpunkter_max"`
 	Alltid  []string `json:"alltid"`
 	Utan    []string `json:"utan"`
+	// Talet för en vandring som kom upp (docs/botten.md, steg 6): guldet
+	// gånger 1 + per_niva för varje nivå under den första, och gånger
+	// hjarta med hjärtstenen.
+	Talet struct {
+		PerNiva float64 `json:"per_niva"`
+		Hjarta  float64 `json:"hjarta"`
+	} `json:"talet"`
 }
 
 func (d *Data) kontrolleraKronikan(k *grund.Kontroll) {
@@ -26,6 +34,9 @@ func (d *Data) kontrolleraKronikan(k *grund.Kontroll) {
 	c := d.Kronikan
 	if c.HojdMax < 1 || c.HojdMax > 30 {
 		k.Fel(fil, "hojdpunkter_max ska vara 1–30")
+	}
+	if c.Talet.PerNiva < 0 || c.Talet.PerNiva > 10 || c.Talet.Hjarta < 1 || c.Talet.Hjarta > 10 {
+		k.Fel(fil, "talet: per_niva ska vara 0–10 och hjarta 1–10")
 	}
 	for _, s := range append(slices.Clone(c.Alltid), c.Utan...) {
 		if !slices.Contains(d.Spelkort.Ordning, s) {
@@ -75,13 +86,18 @@ type kronvandrare struct {
 	// Hjarta är sant för den som bar upp det som låg längst ner
 	// (docs/botten.md, steg 4).
 	Hjarta bool `json:"hjarta,omitempty"`
-	UppX   int  `json:"uppX,omitempty"`
-	UppY   int  `json:"uppY,omitempty"`
+	// Tal är vandringens tal, för den som kom upp (talet).
+	Tal  int `json:"tal,omitempty"`
+	UppX int `json:"uppX,omitempty"`
+	UppY int `json:"uppY,omitempty"`
 }
 
 // kronika är krönikan som den byggdes när vandringen tog slut.
 type kronika struct {
-	Takter   int            `json:"takter"`
+	Takter int `json:"takter"`
+	// Fro är vandringens frö, för länken som delar den (docs/botten.md,
+	// steg 6).
+	Fro      uint64         `json:"fro"`
 	Vandrare []kronvandrare `json:"vandrare"`
 }
 
@@ -97,7 +113,7 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 		return
 	}
 	takt := k.Takt()
-	c := &kronika{Takter: takt}
+	c := &kronika{Takter: takt, Fro: k.Fro.Nu}
 	nr := make([]int, 0, len(w.V))
 	for n := range w.vandrare() {
 		nr = append(nr, n)
@@ -137,6 +153,7 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 				kv.Hjarta = slices.ContainsFunc(slices.Concat(v.Pa, v.Ryggsack), func(f foremal) bool { return f.Typ == b.KistForemal })
 			}
 			kv.UppVid, kv.UppX, kv.UppY = l.uppVid(v), v.X, v.Y
+			kv.Tal = l.data.Kronikan.tal(kv.Guld, kv.Djupast, kv.Hjarta)
 		}
 		c.Vandrare = append(c.Vandrare, kv)
 	}
@@ -258,4 +275,14 @@ func (d *Data) tidText(takter int) string {
 		return d.Text("kronika_sek", "n", strconv.Itoa(s))
 	}
 	return d.Text("kronika_min", "n", strconv.Itoa(s/60))
+}
+
+// tal ger vandringens tal: guldet gånger 1 + per_niva för varje nivå under
+// den första, och gånger hjarta med hjärtstenen (docs/botten.md, steg 6).
+func (c *Kronikdata) tal(guld, djupast int, hjarta bool) int {
+	f := 1 + c.Talet.PerNiva*float64(max(0, djupast-1))
+	if hjarta {
+		f *= c.Talet.Hjarta
+	}
+	return int(math.Round(float64(guld) * f))
 }
