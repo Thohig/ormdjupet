@@ -1,6 +1,6 @@
 # Förslag: idéerna och todo-punkterna
 
-Ett förslag, inte byggt. Användaren bad 2026-12-03 om förslag på alla
+Byggt 2026-12-04 (Hur det blev, längst ner). Användaren bad 2026-12-03 om förslag på alla
 punkter i [ideer.md](ideer.md) och [todo.md](todo.md): fem idéer och tio
 lösa trådar. Varje punkt har ett förslag och det jag rekommenderar.
 Inget här bygger på att användaren provspelar.
@@ -175,3 +175,75 @@ I4 och I5 stryks ur ideer.md när planen är godkänd.
    finns det något annat du hellre vill se där?
 5. **`-ge` (T1):** går det bra med en flagga till för att prova, som
    `-niva`?
+
+**Svar** (användaren 2026-12-04): "gör alla förslag. lös problem själv."
+Jag valde det som rekommendationerna säger: I4 och I5 stryks, talet
+avgör bara bland dem som kom upp, fienderna är paren ovan, det levande
+får magen, strupen, ådrorna och iglen, och `-ge` är en flagga.
+
+## Hur det blev
+
+Byggt 2026-12-04, en commit för varje steg.
+
+**Steg 1.** T2: bland dem som kom upp avgör talet ordningen
+(`battre` i `basta.ts`). T4: krönikans väg bryts där vandraren flyttade
+mer än en ruta, med en liten ring där den landade (`hopp` i
+`kronikan.ts`). Det blev inget test i TypeScript, eftersom klienten inte
+har några; `hopp` är en liten funktion för sig. T6: `forsmak` får nivån
+vandringen börjar på. T7: lågan, `Laga`, `Slocknar`, `Dod`, irrblossen,
+motivet och `rad_laga` är borta.
+
+**Steg 2.** `-ge` ger föremål när vandringen börjar (`main.go`,
+`lobby.go`), och vandringen sparas då inte bland de bästa (`gavs`). T3:
+korten i raden flyttar upp över ett öppet fönster nere till höger
+(`placeraKorten` i `spelarsida.ts`). T9 och T1 provades med
+`.claude/launch.json` (`prova`, port 8097, med `-ge`): kastkniven,
+snubbeltråden, kritan, betet, timglaset, oljan och kanariefågeln
+fungerar i webbläsaren. Kanariefågeln sa "gör ingenting på egen hand";
+nu säger den vad den gör i säcken (`logg_gor_i_sacken`). Håven, spegeln,
+betet mot en varelse och repet i en klyfta behöver ett djur, en
+gallgast eller en klyfta nära, och är bara provade i Go-testerna; det
+står i [todo.md](todo.md). Webbläsarprovet fick ingen del med bruket:
+det kör spelet som en sida i skalet, och där finns inget sätt att få
+föremål utan en genväg i spelet, som inte ska finnas.
+
+**Steg 3.** T5: trappans topp börjar i 1,25 bildpunkter per punkt, mäter
+de första bildrutorna och går upp till 2 om de är snabba (`skarpa` i
+`data/lobbyn.json`). T10: det man lägger ut ritas som små tecken på
+minikartan, pergamentet och den platta kartan (`klient/src/utlagda.ts`).
+
+**Steg 4.** T8 mättes; det står i [botten.md](botten.md), Vägen hem.
+Provspelaren dör av det som sover och öppnar aldrig kistan, så vägen hem
+gick inte att mäta. Det står i [todo.md](todo.md).
+
+**Steg 5.** Masken: valet "Ge hen masken" hos den som lyssnar, när man
+har en levande mask i säcken (`maskensSvar` i `framlingar.go`). Hen säger
+åt vilket håll hjärtat ligger och om det som sover har vaknat, och sätter
+en nål (×) två chunks bort åt det hållet. `TestMaskenTillDenSomLyssnar`.
+
+**Steg 6.** Varelserna slåss (`slagsmal.go`, `fiender` och `slagsmal` i
+`data/varelser.json`): benväktaren och blekkryparen, fjällvakten och
+ormynglet, och gallgasten mot blekkryparen, ormynglet, fjällvakten och
+iglen. Två fiender som är vakna, inte jagar och ser varandra inom sex
+rutor slåss med stridens regler och taktslumpen. Den som faller lämnar
+sin hög. Vandraren ser det med en rad i journalen, eller hör det genom
+väggarna inom 18 rutor (`strid`). Den som slåss vänder sig mot fienden på
+kartan. En varelse som ser vandraren lämnar slagsmålet och jagar henom;
+ingen slåss i ett ingångsrum, och det som sover har inga fiender.
+`TestSlagsmalet`, `TestIngetSlagsmal`. Med `-provspel 10 -natt 30` blev
+det ungefär som förut.
+
+**Steg 7.** Det levande fick tre varianter i `data/djupet.json`: **magen**
+med stora tjärnar, där facklan brinner fyra gånger fortare i det grunda
+vattnet (`frater`), **strupen** med trånga gångar och händelsen
+**andetaget**, ett drag med ljudet `vind` som bara sker där (händelserna
+fick `varianter`), och **ådrorna** med sprickor i varje chunk och senor
+som dekor. Broarna ser ut som de andra broarna, inte som senor; det
+hade krävt egen ritkod. **Iglen** (`igel`) finns bara där ett tema nämner
+den (`bara_teman`), i det levande och mest i magen, och dess slag tar 25
+sekunder av facklan i stället för ett liv så länge facklan brinner
+(`fackla`), med en modell och ett motiv. **Den slagna ådern** är ett
+landmärke i det levande, åtta chunks eller mer från ingången, en sal med en kista på en ö i en
+tjärn och senor i väggarna; ljudet som hörs långt är pulsen, som redan
+finns i hela det levande. `TestIglenBaraIDetLevande`,
+`TestIglenTarFacklan`, `TestAndetagetBaraIStrupen`, `TestMagenFrater`.

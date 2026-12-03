@@ -104,6 +104,25 @@
         "30"
       ],
       "port": 8096
+    },
+    {
+      "name": "prova",
+      "runtimeExecutable": "go",
+      "runtimeArgs": [
+        "run",
+        ".",
+        "-addr",
+        "0.0.0.0:8097",
+        "-installningar",
+        "",
+        "-fro",
+        "3",
+        "-natt",
+        "30",
+        "-ge",
+        "kastkniv,bete,snubbeltrad,bjornsax,saltpase,krita,haven,kanarie,spegel,fackelolja,timglas,rep,klatterkrok,dyrkar,spade"
+      ],
+      "port": 8097
     }
   ]
 }

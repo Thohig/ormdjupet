@@ -133,6 +133,9 @@ spelet med en telefon får en varning och kan spela ändå.
   ofta hen vinner och hur många liv det kostar
 - `-niva 5` låter vandringen börja vid trappan upp på den nivån, för att
   pröva djupet; den sparas inte bland de bästa
+- `-ge kastkniv,klatterkrok,dyrkar` ger vandraren föremålen i säcken när
+  vandringen börjar, med id:n ur `data/foremal.json`, för att prova dem;
+  en sådan vandring sparas inte heller bland de bästa
 - `-provspel 20` låter provspelaren spela så många nätter från `-fro`,
   med `-natt` och `-niva`, och skriver hur det gick (se Simulera)
 
@@ -203,6 +206,12 @@ För att spela själv längre ner:
 
 ```bash
 go run . -niva 5 -natt 30 -oppna
+```
+
+och för att prova föremålen utan att leta efter dem:
+
+```bash
+go run . -fro 3 -natt 30 -ge kastkniv,bete,haven,kanarie,spegel,klatterkrok -oppna
 ```
 
 ### Kontrollerna

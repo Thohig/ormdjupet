@@ -20,28 +20,10 @@ egen karaktär, vägarna ner av fler slag, föremålen som ändrar hur man
 spelar, minikorten i journalen och talet och länken, är byggda samma dag
 ([botten.md](botten.md)).
 
-## Skjutet till senare 2026-12-03
+Förslagen i [punkterna.md](punkterna.md) är byggda 2026-12-04:
+varelserna som slåss med varandra, det levande med magen, strupen,
+ådrorna, iglen och den slagna ådern, och masken till den som lyssnar.
+Facklan och oljan och repet vid en trappa ströks (användaren bad om alla
+förslag, och förslaget var att stryka dem).
 
-Användaren bad samma dag om förslaget nedan och sköt det sedan till
-senare. Det är inte byggt.
-
-### Varelserna slåss med varandra
-
-Steg 8 i [djupet-lever.md](djupet-lever.md), som inte byggdes med resten
-2026-12-03: varelser av olika slag som möts slåss, så att man kan höra
-det och gå runt. Där står också krusningen i kanten för det man hör.
-
-### Mindre idéer
-
-- **Det levande är tunnare än de andra temana:** inga rumsroller, inga
-  grottvarianter och bara hjärtat som landmärke. Det kunde få varianter
-  (en mage, en strupe) och en egen varelse.
-- **Masken till den som lyssnar** ([fler-foremal-2.md](fler-foremal-2.md)):
-  förslaget var att den som lyssnar säger något om det som sover när man
-  ger henom en mask. Nu kan masken bara säljas.
-- **Facklan och oljan**, det femte receptet: en fackla som brinner i nio
-  minuter. Det kom inte med, eftersom facklorna i packningen inte är
-  föremål i säcken.
-- **Repet vid en trappa**: i förslaget gjorde ett rep vid en trappa ner
-  trappan upp under till en väg upp samma natt. Det byggdes i stället som
-  en krok vid klyftorna.
+Det finns inga idéer kvar just nu.

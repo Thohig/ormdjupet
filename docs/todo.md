@@ -23,48 +23,17 @@ provspelar när hen bedömer det lämpligt (2026-12-03). Då ströks hur nivå
 3–8 känns, nivå 5 och benväktaren, säcken som blir full, hörseln,
 siffrorna i bruket och om djupet lever känns rätt.
 
-1. **Repet är inte sett i webbläsaren.** Hoppet ner i en klyfta är provat
-   där, och klättringen med kroken och repet upp är provade i
-   `TestKlyftan`, men repet som syns i chunken har ingen sett.
-2. **De bästa vandringarna ordnas inte efter talet.** Talet står efter
-   raden, men ordningen är som förut: uppe först, sedan nivån och guldet.
-   Ska talet avgöra ordningen bland dem som kom upp?
-3. **Kistans fönster i det nya gränssnittet** ([granssnittet.md](granssnittet.md)):
-   i provspelet i steg 4 hade kistan bara guld, så fönstret med föremålen
-   syns inte där. Korten i raden kan också hamna under ett öppet fönster
-   nere till höger.
-4. **Krönikans karta efter ett hopp.** Vägen ritas som en rak linje
-   mellan rutorna, så efter ett hopp ner i en klyfta eller en trappa kan
-   den gå tvärs genom berget. Ingen har sett det i webbläsaren än.
-5. **Trappans topp på en Retina-skärm** ([introscenen.md](introscenen.md)):
-   scenen ritas i högst 1,25 bildpunkter per punkt, för att den tog
-   100 ms per bildruta utan grafikkort. Om den ser suddig ut kan taket
-   höjas i `klient/src/lobbyscen.ts`, på bekostnad av datorer utan bra
-   grafikkort.
-6. **Försmaken med `-niva`** ([introscenen.md](introscenen.md)): den
-   räknar alltid lagren från nivå 1, också när vandringen börjar längre
-   ner. Det märks bara när man provar.
-7. **Lågan och väckelsen är kvar i koden** (sett 2026-12-03): lågan står
-   bland föremålen i `data/foremal.json` med vikten 0, så att den aldrig
-   går att få, sedan `vackelsen.go` togs bort med spelet för två
-   (`35926b0`). Kvar är också `Laga` i `foremal.go`, `dockan.go` och
-   `varelser.go`, `Slocknar` och `Dod` på föremålen, irrblossen i
-   `karta3d.ts`, motivet i `kortbilder.ts` och texten `rad_laga`. Det
-   kan tas bort: främlingarna i [djupet-lever.md](djupet-lever.md)
-   behövde det inte.
-8. **Hur lång är vägen hem från hjärtat?** Provspelaren kom upp med
-   hjärtstenen 20 gånger av 30 ([botten.md](botten.md)), men nätterna
-   började på nivå 8 och vägen upp tog en okänd tid. Den som börjar på
-   nivå 1 har använt det mesta av natten innan hen kommer dit. Mät hur
-   många minuter vägen från hjärtat till ytan tar med `-provspel`, och
-   om det går att hinna från nivå 1 med en natt på 60 minuter.
-9. **Bruket är bara delvis sett i webbläsaren** ([fler-foremal-2.md](fler-foremal-2.md),
-   2026-12-03): att blanda en brandflaska, att kasta den och kritans pil
-   är provade där. Kastkniven, betet mot varelser, fällorna, håven,
-   kanariefågeln, spegeln, oljan, timglaset och repet vid en klyfta är
-   bara provade i `bruket_test.go`. Webbläsarprovet och provspelaren
-   använder inga föremål.
-10. **Det utlagda syns inte överallt.** Fällorna, saltet, kritans pilar,
-    betena och elden ritas på kartan i 3D, men inte på minikartan,
-    pergamentet eller den platta kartan. Kritan skulle hjälpa mest på
-    pergamentet.
+De tio punkterna som stod här 2026-12-03 är gjorda samma natt
+([punkterna.md](punkterna.md), Hur det blev).
+
+1. **Provspelaren dör av det som sover.** Med `-provspel 30 -natt 60`
+   från nivå 1 kom den ner till botten på ungefär tio minuter, men dog
+   där, oftast av det som sover, och öppnade aldrig kistan i hjärtat.
+   Hur lång vägen hem från hjärtat är går därför inte att mäta med den
+   ([botten.md](botten.md), Vägen hem). Den behöver lära sig att gå runt
+   det som sover, eller ett eget läge som börjar vid kistan.
+2. **Repet i en klyfta är inte sett i webbläsaren.** Klättringen ner med
+   kroken och repet upp är provade i `TestKlyftan`, och hoppet ner i
+   webbläsaren, men det behövs en klyfta nära ingången för att se repet
+   där. Samma sak med håven, spegeln och betet mot en varelse: de är
+   provade i `bruket_test.go`, inte i webbläsaren.

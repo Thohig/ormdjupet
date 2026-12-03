@@ -191,3 +191,23 @@ korten när raden kommer och sparar det med raden i journalen, så att en
 omladdning har kvar det. Raden visar kortets motiv som ett litet
 minikort efter tiden, och ett klick visar kortet stort, som i krönikan.
 `TestKortIJournalen`.
+
+## Vägen hem (2026-12-04)
+
+T8 i [punkterna.md](punkterna.md): hur lång är vägen hem från hjärtat?
+Provspelaren skriver nu när den väcker djupet (`väckte djupet efter
+m:ss`) och hur lång tid vägen hem från hjärtat tog i snitt, för dem som
+kom upp med hjärtstenen.
+
+Med `go run . -provspel 30 -natt 60` från nivå 1 kom en upp och 29 dog.
+Den kom i snitt ner till nivå 6,9, och 17 dog på nivå 8, 14 av dem av
+det som sover. Tiden på nivå 1–7 var ungefär 280 minuter på 30 nätter,
+så det tar runt tio minuter att komma ner till botten; natten räcker
+alltså. Från nivå 8 (`-niva 8`) dog 29 av 30, 23 av dem av det som
+sover.
+
+Provspelaren öppnade aldrig kistan i hjärtat: den slåss med det som
+jagar den, och det som sover vid kistan vinner. Därför går vägen hem
+inte att mäta än. Det står i [todo.md](todo.md). Siffrorna ändrades
+inte, eftersom det som sover ska vara farligt och provspelaren inte gör
+som en människa, som går runt det.

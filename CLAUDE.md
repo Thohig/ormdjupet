@@ -166,7 +166,11 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   teman (`nivaer.teman`) och färre väggfacklor längre ner
   (`nivaer.facklor`). Vid en **klyfta** tar N en ner: utan kroken
   **hoppar** man en eller två nivåer, med kroken **klättrar** man ner och
-  **repet** blir en väg upp (`docs/botten.md`).
+  **repet** blir en väg upp (`docs/botten.md`). På nivå 1 har varje
+  ingång också en **trappa vid ingången** i en granne till
+  ingångschunken (`trappa_vid_ingangen`), och **draget kommer igen**
+  när man har gått två chunks utan att komma närmare (`drag_igen`,
+  `docs/provspelet-6.md`).
 - **gruvbanan** (`banan.go`, `gruvbanan` i `data/djupet.json`,
   `docs/vagnen.md`): en genväg ner i gruvan på nivå 1–4. **Rälsen** leder
   till en **nedfart**, ett sluttande hål i muren med en **vagn**, och N
@@ -174,7 +178,10 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   med ett dån som varelserna hör. Vid båda ändarna står en **vinsch**: F
   **vevar** upp vagnen på en halv minut, med vandraren i från
   ändstationen, så att den är en väg upp. Var vagnarna står och hur långt
-  de är vevade kommer med i bilden.
+  de är vevade kommer med i bilden. På nivå 1–3 har varje kvarter en
+  nedfart (`kvarter_nivaer`), i gruvan om kvarteret har den, och nära en
+  som man inte har sett hör man **skramlet**, järn mot järn, med en rad
+  om varifrån (`docs/provspelet-6.md`).
 - **botten** och **hjärtat** (`arBotten` i `nivaer.go`,
   `data/platser.json`, `docs/botten.md`): på den nedersta nivån har varje
   kvarter landmärket hjärtat, med en kista med **hjärtstenen**. Öppnar man
@@ -183,7 +190,9 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
 - **temana** (`teman.go`, `data/djupet.json`, `docs/miljoerna.md`):
   djupets karaktär i ett område, **de gamla salarna**, **kryptorna**,
   **gruvan**, **de våta grottorna**, **svampdjupet** eller **det
-  levande**. Djupet delas i
+  levande**, med varianterna **magen** (där facklan **fräter** i
+  vattnet), **strupen** och **ådrorna**, **iglen** som suger ur facklan
+  och landmärket **den slagna ådern** (`docs/punkterna.md`). Djupet delas i
   **trakter**; varje trakt lottar ett tema efter avståndet, och en chunk
   får det från den närmaste. Ingången har alltid salarna. Temat avgör
   sorten, rummens **former**, **dekoren** (`klient/src/dekor.ts`),
@@ -240,7 +249,9 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   och utan trollstaven, mot varelserna (`stridsimulering.go`).
   **Provspelaren** (`provspel.go`, `-provspel`) spelar nätter utan
   webbläsare och mäter hur farlig varje nivå är, och `-niva` låter
-  vandringen börja längre ner (`docs/djupet-och-tyngden.md`).
+  vandringen börja längre ner (`docs/djupet-och-tyngden.md`). `-ge`
+  ger vandraren föremål vid start, för att prova dem; som med `-niva`
+  sparas vandringen inte bland de bästa (`docs/punkterna.md`).
 - **vandraren** som klass (`data/klasser.json`, `docs/en-vandrare.md`):
   den enda klassen, som ingen väljer. Hen **smyger**, så att varelserna
   ser henom på närmare håll, och gör ett **hugg i ryggen** mot en varelse
@@ -258,7 +269,9 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   **mörkret** ger varelserna övertag. Den som **dör** lämnar en **hög**
   med guldet och facklorna.
 - **kistorna** och **guldet** (`skatter.go`, `data/skatter.json`): F
-  öppnar en kista man står vid, och bara guldet man bär upp räknas.
+  öppnar en kista man står vid, och bara guldet man bär upp räknas. En
+  kista lottar sitt **innehåll** (`innehall`): guld, ett föremål, tom,
+  facklor, en nål i locket eller rik (`docs/provspelet-6.md`).
 - **ryggsäcken** och **föremålen** (`foremal.go`, `data/foremal.json`,
   `klient/src/ryggsacken.ts`): det man hittar i kistorna, hos varelserna
   och i högarna. **Kistans fönster** visar det som ligger i en öppen kista
@@ -288,7 +301,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   **vaktar** eller **släcker** väggfacklor. Efter halva natten slocknar
   väggfacklorna och fler varelser vaknar. **Det som sover** (`sovaren`)
   ligger vid kistan i hjärtat och följer efter uppåt när djupet har
-  vaknat.
+  vaknat. **Fienderna** (`fiender`, `slagsmal.go`) **slåss** med
+  varandra när de ser varandra, och vandraren hör det genom väggarna.
 - **bruket** (`bruket.go`, `docs/fler-foremal-2.md`): de andra sätten
   att använda föremålen. Man **kastar** ett föremål med `kast` genom att
   dra det ur säcken till en ruta på kartan (`kk:id,x,y`), **lägger ut**
@@ -308,7 +322,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   **den som lyssnar**. De står still och i vägen, och varelserna rör dem
   inte. F bredvid öppnar **samtalet**, med valen som önskemålet `t:val`;
   man betalar med guld, och den handelsresande köper också facklans
-  minuter och ett hjärta.
+  minuter och ett hjärta. Den som lyssnar äter en **mask** och säger åt
+  vilket håll hjärtat ligger, med en nål (`docs/punkterna.md`).
 - **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång.
@@ -565,10 +580,13 @@ kvar som historia.
   svep 2026-12-03, med frågorna lösta där.
 - [docs/provspelet-6.md](docs/provspelet-6.md): användarens provspel:
   trappan ner som är svår att nå, vagnarna som inte syns och kistorna som
-  alltid har guld, i tre steg. Väntar på svar på frågorna.
+  alltid har guld, i tre steg. Allt är byggt 2026-12-04: en trappa ner
+  vid ingången, draget som kommer igen, en vagn i varje kvarter med
+  skramlet, och kistor som lottar vad de har.
 - [docs/punkterna.md](docs/punkterna.md): förslag på alla punkter i
-  ideer.md och todo.md, fem idéer och tio lösa trådar, i sju steg.
-  Väntar på svar på frågorna.
+  ideer.md och todo.md, fem idéer och tio lösa trådar, i sju steg. Allt
+  är byggt 2026-12-04, utom att provspelaren inte kunde mäta vägen hem
+  från hjärtat (docs/todo.md).
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål

@@ -1,6 +1,7 @@
 # Provspelet 6: trappan ner, vagnarna och kistorna
 
-En plan, inte byggd. Användaren spelade 2026-12-03 och sa tre saker:
+Byggd 2026-12-04, efter svaret på fråga 1 och "gör alla förslag, lös
+problem själv" (Hur det blev, längst ner). Användaren spelade 2026-12-03 och sa tre saker:
 det verkar svårt att gå ner till nivå 2, hen såg inga vagnar att åka på,
 och varje kista hen öppnade hade guld i sig.
 
@@ -98,3 +99,46 @@ från nivå 1. Samma frö ger ett annat djup efter steg 1 och 2.
 3. **Kistorna:** är listan rätt, och ska fällan i locket vara med?
 4. **Guldet:** ska det man får av kistorna vara ungefär som i dag, eller
    får det bli mindre?
+
+**Svar på resten** (användaren 2026-12-04): "gör alla förslag. lös
+problem själv." Jag valde det som rekommendationerna säger.
+
+## Hur det blev
+
+Byggt 2026-12-04, i tre commits.
+
+**Fynd 1, trappan nära ingången** (A och B). Varje ingång på nivå 1 får
+en trappa ner i en granne till ingångschunken (`lottaNerVidIngang` i
+`nivaer.go`, `trappa_vid_ingangen` i `nivaer`), utöver den i kvarteret.
+Den närmaste trappan ligger nu i snitt 1,0 chunks bort på nivå 1, mot
+2,2 förut. Draget kommer igen (`drag_igen`): när man har gått två chunks
+utan att komma närmare säger journalen åt vilket håll det drar, kallare,
+och pilen på minikartan syns i `drag_sek` sekunder, också utan kompass.
+Det blev inte ett tal `forsta_trappan`, utan en trappa i ingångens granne,
+eftersom trapporna står mitt i ett ingångsrum och ingångschunken redan
+har sitt. Samma frö ger ett annat djup än förut.
+
+**Fynd 2, vagnarna** (A, och C på annat sätt). Varje kvarter på nivå 1–3
+(`kvarter_nivaer` i `gruvbanan`) har en nedfart (`arKvarterBana` i
+`banan.go`): i en chunk med gruvan om kvarteret har en, annars i en annan
+chunk som inte är en ingång, som en gammal gruvort. Nedfarterna per 100
+chunks på nivå 1–3 blev 8,9, 10,7 och 13,2, mot 3,4, 5,5 och 8,0.
+Rälsen går inte över chunkgränsen, för en chunk kan inte bygga en annan
+medan den byggs. I stället hör man **skramlet** (`horSkrammel`,
+`skrammel` i `gruvbanan`): järn som skramlar från den närmaste nedfarten
+man inte har sett, inom två chunks, med en rad i journalen om varifrån.
+
+**Fynd 3, kistorna.** En kista lottar vad den har (`lottaKistorna` i
+`skatter.go`, `innehall` i `data/skatter.json`): guld (5), ett föremål
+utan guld (1,5), tom (1), en eller två facklor (1), en nål i locket som
+tar ett liv om man har fler än ett (1), och rik, med tre gånger guldet
+och ett föremål (1). Giftig ånga kom inte med; nålen räcker som fälla.
+Kistan i hjärtat har alltid guld. För att guldet ska bli ungefär
+detsamma blev det fler kistor längre bort (`kista` 0,17 och
+`kista_per_chunk_bort` 0,057): guld per chunk på nivå 1–4 blev 33, 66,
+111 och 92, mot 35, 71, 114 och 99 förut.
+
+Allt provades i webbläsaren med en vandring från nivå 1 (`-fro 3`):
+trappan ner nära ingången, draget som kommer igen, skramlet (som först
+kom från tre vagnar på en gång och nu kommer från en i taget) och
+kistorna.
