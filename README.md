@@ -37,7 +37,8 @@ I lobbyn klickar du på **Gå ner**. Det finns en vandrare, utan klass att
 välja: hen smyger, så att varelserna ser henom på närmare håll, hugger
 hårt mot en varelse som inte jagar henom, och slår på avstånd med en
 trollstav om hen hittar en. Under står dina bästa vandringar, sparade i
-webbläsaren: djupast först, och sedan mest guld.
+webbläsaren: de som kom upp först, djupast och sedan mest guld, och sedan
+de som dog eller blev kvar.
 
 Nere går man med piltangenterna eller WASD så länge de hålls, eller till
 en ruta med ett klick, runt väggarna; Esc stannar. Man anfaller genom att
@@ -54,10 +55,15 @@ gå mot en varelse eller klicka på den, och G anfaller den närmaste.
   en i varje kvarter av djupet. Nära en känner man ett **kallt drag**, och
   journalen säger från vilket håll det kommer. Längre ner är varelserna
   farligare och skatterna rikare, och det är längre hem. Nivån står i
-  toppen.
+  toppen. Vid en trappa, i rummet runt den, finns inga varelser, och där
+  vilar man tre gånger fortare.
 - **I** öppnar ryggsäcken, **P** dockan med det du har på dig, **J**
   journalen, **K** pergamentet med allt du har utforskat och **M**
   minikartan. Z, + och − byter hur nära kartan går.
+
+Liven kommer tillbaka ett i taget när man inte har stridit på en stund.
+Allt man bär väger, och över gränsen går man långsammare; det man har på
+sig väger hälften.
 
 Bara guldet du bär upp räknas. **Natten** är klockan: en båge runt
 minikartan visar hur mycket som är kvar. En stund före slutet dånar

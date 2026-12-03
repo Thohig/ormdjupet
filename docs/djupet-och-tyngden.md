@@ -2,8 +2,8 @@
 
 Användaren bad 2026-12-03 om förslag på punkt 1 och 3 i [todo.md](todo.md)
 och om att utreda fynd 4 och 6 i [provspelet-5.md](provspelet-5.md), och
-sedan om en plan. Användaren godkände planen samma dag, och stegen byggs
-ett i taget (Hur det blev, nederst).
+sedan om en plan. Användaren godkände planen samma dag och bad om alla
+fyra stegen, "lös problem själv". Allt är byggt (Hur det blev, nederst).
 
 ## Det som utreddes
 

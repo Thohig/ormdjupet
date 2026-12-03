@@ -2,6 +2,23 @@
 
 Nyast först.
 
+## 2026-12-03, djupet och tyngden
+
+- **Det du har på dig väger hälften**, och gränsen är 12. En hel
+  rustning gör dig inte längre långsammare.
+- **De bästa vandringarna:** de som kom upp står först, sedan de som dog
+  eller blev kvar.
+- **Färre varelser längre ner**, högst tre i en chunk.
+- **Vid trappan vilar du tre gånger fortare**, i rummet runt den där inga
+  varelser finns.
+- **Läkedrycken** är dubbelt så vanlig från nivå 4.
+- **Det femte provspelet:** en chunk med en öppnad port byggs likadant
+  efter en omladdning, spelkortens nummer börjar inte om, och trappan upp
+  längre ner har inget dagsljus.
+- **För den som utvecklar:** `-niva` börjar en vandring längre ner, och
+  `-provspel` låter en provspelare spela nätter utan webbläsare och mäta
+  hur farlig varje nivå är.
+
 ## 2026-12-03, en vandrare och trapporna ner
 
 - **En vandrare.** Det finns inga klasser att välja: vandraren står

@@ -438,9 +438,8 @@ kvar som historia.
   föremål. Allt är byggt.
 - [docs/provspelet-5.md](docs/provspelet-5.md): det femte provspelet, med
   bilden efter en omladdning och djupet nivå för nivå. Fynd 1, 2, 3 och 5
-  är rättade; fynd 4 och 6 står i djupet-och-tyngden.md.
+  är rättade, och fynd 4 och 6 byggdes i djupet-och-tyngden.md.
 - [docs/djupet-och-tyngden.md](docs/djupet-och-tyngden.md): varelserna och
   vilan längre ner, de bästa vandringarna, tyngden av det man har på sig,
-  och `-niva` och provspelaren för att pröva djupt. Steg 1, tyngden, och
-  steg 2, de bästa vandringarna, steg 3, `-niva` och provspelaren, och
-  steg 4, varelserna och vilan, är byggda.
+  och `-niva` och provspelaren för att pröva djupt. Allt är byggt, och
+  mätningarna med provspelaren står där.

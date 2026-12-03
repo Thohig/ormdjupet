@@ -4,7 +4,8 @@ Användaren bad 2026-12-03 om ett provspel och att leta efter buggar,
 efter en vandrare utan klass ([en-vandrare.md](en-vandrare.md)) och
 trapporna ner ([trapporna.md](trapporna.md)). Användaren godkände
 rättelserna av fynd 1, 2, 3 och 5 samma dag, och de är byggda (Hur det
-blev, nederst). Fynd 4 och 6 väntar.
+blev, nederst). Fynd 4 och 6 byggdes samma dag i
+[djupet-och-tyngden.md](djupet-och-tyngden.md).
 
 ## Hur det provades
 
@@ -125,3 +126,12 @@ Fynd 1, 2, 3 och 5 är rättade 2026-12-03:
 - **`-strid`** skriver också raderna "jagad", utan hugget i ryggen.
 - **Trappan upp längre ner** har inget dagsljus; bara ingångarna på den
   översta nivån har pelaren av ljus.
+
+Fynd 4 och 6 byggdes samma dag i [djupet-och-tyngden.md](djupet-och-tyngden.md):
+
+- **Djupet är dödligt** (fynd 4): färre varelser längre ner, vilan tre
+  gånger fortare vid trappan och läkedrycken oftare djupt nere.
+  Provspelaren från det här provspelet är nu incheckad som `-provspel`,
+  och med den dör vandraren ungefär hälften så ofta per minut på de flesta
+  nivåerna. Nivå 5 och benväktaren är kvar att se över.
+- **De bästa vandringarna** (fynd 6): de som kom upp står först.
