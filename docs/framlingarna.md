@@ -3,7 +3,8 @@
 Användaren bad 2026-12-03 om förslag på npc:er i djupet, efter förslaget
 om ett djup som lever ([levande.md](levande.md)).
 
-Det här är ett förslag. Inget byggs innan användaren har svarat.
+Förslaget är samlat med det andra i [djupet-lever.md](djupet-lever.md),
+med användarens svar. Det här står kvar som underlag.
 
 ## Hur det är i dag
 

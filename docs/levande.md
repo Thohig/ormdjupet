@@ -3,7 +3,8 @@
 Användaren frågade 2026-12-03 hur spelet kan göras mer levande och ville
 sedan ha förslag.
 
-Det här är ett förslag. Inget byggs innan användaren har svarat.
+Förslaget är samlat med det andra i [djupet-lever.md](djupet-lever.md),
+med användarens svar. Det här står kvar som underlag.
 
 ## Hur det är i dag
 

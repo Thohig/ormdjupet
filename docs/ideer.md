@@ -14,10 +14,15 @@ egen karaktär, vägarna ner av fler slag, föremålen som ändrar hur man
 spelar, minikorten i journalen och talet och länken, är byggda samma dag
 ([botten.md](botten.md)).
 
-Förslaget om ett djup som lever står i [levande.md](levande.md) och
-väntar på svar. Där finns också punkt 4 och 6 i [todo.md](todo.md),
-det som sover i hjärtat och hörseln. Förslaget om främlingarna, de i
-djupet som inte är varelser, står i [framlingarna.md](framlingarna.md).
+Förslagen om ett djup som lever ([levande.md](levande.md)) och om
+främlingarna ([framlingarna.md](framlingarna.md)) är samlade i
+[djupet-lever.md](djupet-lever.md), som väntar på svar. Där finns också
+punkt 4 och 6 i [todo.md](todo.md), det som sover i hjärtat och hörseln.
+
+Förslaget om en server som minns andras vandringar står i
+[servern.md](servern.md) och väntar på svar. Om servern också kan
+koppla ihop vandringar så att man ser andra vandrare är utrett i
+[flera-vandrare.md](flera-vandrare.md).
 
 Ekon av ens egna vandringar, högen där man dog när man går ner igen med
 samma frö eller en delad länk, kom med i samtalet men inte i förslaget.

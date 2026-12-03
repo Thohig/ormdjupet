@@ -497,10 +497,21 @@ kvar som historia.
 - [docs/introscenen.md](docs/introscenen.md): trappans topp för en
   vandrare, med lagren ner genom temana, glimtarna av varelserna och
   fällorna, och försmaken av vandringen ur fröet. Allt är byggt.
-- [docs/levande.md](docs/levande.md): förslaget om ett djup som lever:
-  vandraren som hör varelserna, varelsernas sysslor, djuren, natten som
-  ändrar djupet och det som sover i hjärtat. Väntar på svar.
-- [docs/framlingarna.md](docs/framlingarna.md): förslaget om
-  främlingarna, de i djupet som inte är varelser: samtalet, de
-  kvarblivna, den handelsresande, kartritaren, fången och den som
-  lyssnar. Väntar på svar.
+- [docs/levande.md](docs/levande.md) och
+  [docs/framlingarna.md](docs/framlingarna.md): förslagen om ett djup som
+  lever och om främlingarna, de i djupet som inte är varelser, samlade i
+  djupet-lever.md.
+- [docs/djupet-lever.md](docs/djupet-lever.md): det samlade förslaget:
+  vandraren som hör djupet, varelsernas sysslor, djuren, natten, det som
+  sover i hjärtat, och främlingarna med samtalet, den handelsresande, de
+  kvarblivna, kartritaren, fången och den som lyssnar. Användaren har
+  svarat att främlingarna går ihop med att AI:n togs bort och att man kan
+  betala med guld; resten väntar på svar.
+- [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
+  som minns andras vandringar: den handelsresandes packning, de
+  kvarblivna från andra spelare och dagens djup, med inspelade önskemål
+  och uppspelning mot fusk. Väntar på svar.
+- [docs/flera-vandrare.md](docs/flera-vandrare.md): utredningen om att
+  servern kopplar ihop vandringar så att man ser andra vandrare: servern
+  kör vandringen, en flik är värd, skuggor eller spöken. Bara utredd,
+  inget är kodat.
