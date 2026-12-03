@@ -178,3 +178,26 @@ raden om nivå 7 med sitt minikort nere till vänster.
 Provat i webbläsaren: ? visar rutan med tio rader, Esc fäller ihop den,
 och den syns när musen står över frågetecknet och försvinner när musen
 går därifrån.
+
+**Steg 4** är gjort 2026-12-03: provspel i webbläsaren på 1366 × 768 och
+2560 × 1440, med fönstren, pergamentet, tangenterna, handlingen vid en
+kista och kamerans nivåer.
+
+- **Knapparna tog fokus** efter ett klick. Då såg pergamentets knapp ut
+  att stå öppen sedan Esc hade stängt det, och Enter kunde trycka på en
+  knapp igen. Knapparna i raden och handlingen tar nu inte fokus från
+  musen, men går fortfarande att nå med Tab.
+- **Minikartan blev liten** på en stor skärm, eftersom allt annat har
+  samma storlek i punkter. Den växer nu med fönstrets höjd, från 0,9 på en
+  laptop till 1,4 (`minikartansSkala` i `spelarsida.ts`), och kamerans
+  nivå står under den hur stor den än är.
+- Raden för G i tangenterna slutade med ”eller den”; den säger nu ”eller
+  den du klickar på”.
+- **Webbläsarprovet** var rättat efter knapparna i steg 1–3. Det klickar nu
+  också på journalens knapp och ser att journalen fälls ihop och att
+  knappen inte har fokus efteråt.
+
+Det som fungerade utan ändring: säcken och dockan bredvid varandra utan
+att täcka vandraren, journalen ovanför knapparna, pergamentet under
+knapparna, rutan med tangenterna, Öppna kistan (F) under namnet och
+raden med minikortet nere till vänster när kistan var öppnad.

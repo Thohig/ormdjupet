@@ -25,7 +25,7 @@ export class Minikartan {
   private vantar = 0; // en timer när en ritning väntar
   private hall: [number, number] = [0, -1]; // hållet den egna vandraren gick senast
   private dold = localStorage.getItem("minikartan") === "dold";
-  // skala är 2 när kartans fönster är expanderat (docs/kolumnen.md).
+  // skala följer fönstrets höjd (docs/granssnittet.md).
   skala = 1;
 
   constructor(

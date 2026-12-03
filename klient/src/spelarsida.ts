@@ -5,6 +5,7 @@
 import "./stil.css";
 import "./installning";
 import spelarsidan from "../../data/spelarsidan.json";
+import kartan from "../../data/kartan.json";
 import { atgard, oppnaKanal, tillSkalet, type Lage, type Meddelande } from "./grund/natet";
 import { byttSprak, forval, laddade, laddaTexter, t } from "./grund/texter";
 import { el, skriv, type PlatsVy, type Vy } from "./grund/vy";
@@ -191,10 +192,17 @@ const minikartan = new Minikartan($<HTMLCanvasElement>("minikartan"), () => {
   stangAndra("pergamentet");
   pergamentet.oppna();
 });
-// Minikartan står uppe till höger över kartan, lite mindre än förut
-// (docs/granssnittet.md).
-minikartan.skala = 0.9;
-minikartan.rita();
+// Minikartan står uppe till höger över kartan och växer med fönstrets
+// höjd, så att den inte blir liten på en stor skärm (docs/granssnittet.md,
+// steg 4).
+function minikartansSkala() {
+  minikartan.skala = Math.round(Math.max(0.9, Math.min(1.4, window.innerHeight / 900)) * 20) / 20;
+  minikartan.rita();
+  // Kamerans nivå står under minikartan, hur stor den än är.
+  $("zoomNiva").style.top = (minikartan.syns ? 24 + kartan.kartan.minikartan.storlek * minikartan.skala : 12) + "px";
+}
+window.addEventListener("resize", minikartansSkala);
+minikartansSkala();
 
 // Fönstren (grund/fonster.ts, docs/granssnittet.md): kartan fyller hela
 // fönstret, och dockan, ryggsäcken och journalen fälls ut
@@ -391,6 +399,13 @@ function visaTangenterna(ja: boolean) {
 }
 $("hjalpen").onmouseenter = () => visaTangenterna(true);
 $("hjalpen").onmouseleave = () => visaTangenterna(tangenterFasta);
+// Knapparna på kartan tar inte fokus från musen: då ser de inte ut att stå
+// öppna efter ett klick, och Enter trycker inte på dem igen.
+for (const id of ["knappraden", "handlingen"]) {
+  $(id).addEventListener("mousedown", (e) => {
+    if ((e.target as HTMLElement).closest("button")) e.preventDefault();
+  });
+}
 $("hjalpen").onclick = () => {
   tangenterFasta = !tangenterFasta;
   visaTangenterna(tangenterFasta);
@@ -733,6 +748,7 @@ window.addEventListener("keydown", (e) => {
     vaxlaFonster("journalen");
   } else if (e.key === "m" || e.key === "M") {
     minikartan.vaxla();
+    minikartansSkala();
   } else if (e.key === "z" || e.key === "Z") {
     karta3d?.byt(0);
   } else if (e.key === "+") {

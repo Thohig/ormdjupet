@@ -431,7 +431,7 @@ kvar som historia.
   byggs om efter ett klick. Allt är byggt.
 - [docs/granssnittet.md](docs/granssnittet.md): ett enklare gränssnitt,
   med kartan i hela webbläsaren, knappar som fäller ut fönstren och ett
-  frågetecken med tangenterna, i fyra steg. Steg 1–3 är byggda.
+  frågetecken med tangenterna, i fyra steg. Allt är byggt.
 - [docs/kolumnen.md](docs/kolumnen.md): förslaget om en kolumn till
   höger med minikartan, dockan, ryggsäcken och ritade ikoner, journalen,
   och fönster som kan dras ut, minimeras och expanderas. Steg 1–3 och

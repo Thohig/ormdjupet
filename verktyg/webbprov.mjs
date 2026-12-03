@@ -423,6 +423,12 @@ await vantaPa("journalen med raderna", sida, () => !document.getElementById("jou
 if (await spel(() => window.djupet.ryggsacken() || window.djupet.dockan())) fynna("spelaren", "journalen fällde inte ihop säcken och dockan");
 await granska(dator, sida(), "fönstren");
 await bild("fonstren");
+// Ett klick på knappen fäller ihop journalen, och knappen tar inte fokus,
+// så att den inte ser öppen ut efteråt (docs/granssnittet.md, steg 4).
+await sida().click("#oppnaJournalen");
+await vanta(300);
+if (!(await spel(() => document.getElementById("journalen").hidden))) fynna("spelaren", "knappen fällde inte ihop journalen");
+if (await spel(() => !!document.activeElement?.closest?.("#knappraden"))) fynna("spelaren", "knappen för journalen har fokus efter ett klick");
 
 // En trappa ner nära ingången (`>` mitt i ett ingångsrum, nivaer.go).
 logga("spelaren letar efter en trappa ner");
