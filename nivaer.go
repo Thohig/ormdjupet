@@ -33,6 +33,13 @@ type Nivadata struct {
 	Drag    int `json:"drag"`
 	Avstand int `json:"avstand"`
 	Max     int `json:"max"`
+	// TrappaVidIngangen ger varje ingång en trappa ner i en chunk
+	// bredvid, DragIgen hur många chunks man ska ha gått för att känna
+	// draget igen, och DragSek hur länge den kalla pilen pekar dit
+	// (docs/provspelet-6.md, fynd 1).
+	TrappaVidIngangen bool `json:"trappa_vid_ingangen"`
+	DragIgen          int  `json:"drag_igen"`
+	DragSek           int  `json:"drag_sek"`
 	// Teman är temanas vikter på varje nivå, överst först, i stället för
 	// vikterna efter avståndet, och Facklor en faktor per nivå på hur
 	// många väggfacklor salarna får (docs/botten.md, steg 3). En nivå
@@ -44,6 +51,9 @@ type Nivadata struct {
 func (d *Nivadata) kontrollera(k *grund.Kontroll) {
 	if d.Band < 64 || d.Band > 4096 || d.Kvarter < 2 || d.Kvarter > 16 || d.Drag < 0 || d.Drag > 8 || d.Avstand < 0 || d.Avstand > 50 || d.Max < 1 || d.Max > 50 {
 		k.Fel("djupet.json", "nivaer: band ska vara 64–4096, kvarter 2–16, drag 0–8, avstand 0–50 och max 1–50")
+	}
+	if d.DragIgen < 0 || d.DragIgen > 8 || d.DragSek < 0 || d.DragSek > 120 {
+		k.Fel("djupet.json", "nivaer: drag_igen ska vara 0–8 och drag_sek 0–120")
 	}
 	if len(d.Teman) > d.Max || len(d.Facklor) > d.Max {
 		k.Fel("djupet.json", "nivaer: teman och facklor har fler nivåer än max")
@@ -91,6 +101,9 @@ func (dj *Djup) nivaFor(y int) int { return dj.niva(golvdiv(y, dj.n)) }
 // kvarter av kvarter × kvarter chunks har en, i den första chunken i en
 // ordning som fröet lottar där en trappa kan stå.
 func (dj *Djup) arNer(cx, cy int) bool {
+	if slices.Contains(dj.nerVidIngang, [2]int{cx, cy}) {
+		return true
+	}
 	k := dj.d.Nivaer.Kvarter
 	if k <= 0 || !dj.kanNer(cx, cy) {
 		return false
@@ -103,6 +116,28 @@ func (dj *Djup) arNer(cx, cy int) bool {
 		}
 	}
 	return false
+}
+
+// lottaNerVidIngang lägger en trappa ner i en chunk bredvid varje ingång,
+// med en kant gemensam så att en port leder dit (docs/provspelet-6.md,
+// fynd 1). Den står där x är jämnt, som de andra trapporna ner överst.
+func (dj *Djup) lottaNerVidIngang() {
+	nv := dj.d.Nivaer
+	if !nv.TrappaVidIngangen || nv.Band <= 0 || nv.Max < 2 {
+		return
+	}
+	for i := range dj.ingangX {
+		ix, iy := dj.ingangX[i], dj.ingangY[i]
+		granne := [][2]int{{ix, iy - 1}, {ix + 1, iy}, {ix, iy + 1}, {ix - 1, iy}}
+		r := dj.slump(delNerVidIngang, int64(i))
+		r.Shuffle(len(granne), func(a, b int) { granne[a], granne[b] = granne[b], granne[a] })
+		for _, c := range granne {
+			if c[0]%2 == 0 && dj.niva(c[1]) == 0 && !dj.arHuvudingang(c[0], c[1]) && !slices.Contains(dj.nerVidIngang, c) {
+				dj.nerVidIngang = append(dj.nerVidIngang, c)
+				break
+			}
+		}
+	}
 }
 
 // kanNer är sant för en chunk där en trappa ner kan stå: aldrig på den
@@ -233,6 +268,15 @@ func (l *lobby) kannDraget(nr int, v *vandrare) {
 		p := v.Drag[n-1]
 		px, py := golvdiv(p[0], dj.n), golvdiv(p[1], dj.n)
 		if !slices.Contains(v.Nertrappor, p) && max(abs(px-cx), abs(py-cy)) <= r {
+			// Draget känns igen när hen har gått drag_igen chunks utan att
+			// komma närmare.
+			igen := dj.d.Nivaer.DragIgen
+			avst := abs(p[0]-v.X) + abs(p[1]-v.Y)
+			if igen > 0 && max(abs(v.DragFran[0]-cx), abs(v.DragFran[1]-cy)) >= igen && avst >= v.DragAvst {
+				v.DragFran, v.DragAvst, v.DragTakt = [2]int{cx, cy}, avst, v.nu
+				hall := "hall_" + vaderstreck(p[0]-v.X, p[1]-v.Y)
+				l.loggaTill(nr, loggrad{Key: "logg_drag_igen", Vars: []string{"hall", l.data.Text(hall)}})
+			}
 			return
 		}
 	}
@@ -256,6 +300,7 @@ func (l *lobby) kannDraget(nr int, v *vandrare) {
 		return
 	}
 	v.Drag = append(v.Drag, *bast)
+	v.DragFran, v.DragAvst, v.DragTakt = [2]int{cx, cy}, bastAvst, v.nu
 	// Texterna hall_n … hall_nv i spelarsidan.json.
 	hall := "hall_" + vaderstreck(bast[0]-v.X, bast[1]-v.Y)
 	l.loggaTill(nr, loggrad{Key: "logg_drag", Vars: []string{"hall", l.data.Text(hall)}})

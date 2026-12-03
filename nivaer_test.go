@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // nerNara ger en chunk med en trappa ner nära den första ingången.
 func nerNara(t *testing.T, dj *Djup) [2]int {
@@ -91,6 +94,9 @@ func TestKvarteren(t *testing.T) {
 					for y := by * k; y < by*k+k; y++ {
 						for x := bx * k; x < bx*k+k; x++ {
 							cy := y + niva*b
+							if slices.Contains(dj.nerVidIngang, [2]int{x, cy}) {
+								continue // trappan bredvid ingången räknas för sig
+							}
 							if dj.arNer(x, cy) {
 								trappor++
 								if dj.arAnkomst(x, cy) {
@@ -104,6 +110,28 @@ func TestKvarteren(t *testing.T) {
 						t.Fatalf("frö %d nivå %d: kvarteret %d,%d har %d trappor (kan %v)", fro, niva, bx, by, trappor, kan)
 					}
 				}
+			}
+		}
+	}
+}
+
+// TestTrappanVidIngangen: varje ingång har en trappa ner i en chunk med
+// en kant gemensam, och nivån under har trappan upp rakt under den
+// (docs/provspelet-6.md, fynd 1).
+func TestTrappanVidIngangen(t *testing.T) {
+	d := provdata(t, "sv")
+	for fro := uint64(1); fro <= 20; fro++ {
+		dj := nyttDjup(fro, &d.Djupet, motesStandard)
+		if len(dj.nerVidIngang) != 2 {
+			t.Fatalf("frö %d: %d trappor vid ingångarna", fro, len(dj.nerVidIngang))
+		}
+		for i, c := range dj.nerVidIngang {
+			if abs(c[0]-dj.ingangX[i])+abs(c[1]-dj.ingangY[i]) != 1 || !dj.arNer(c[0], c[1]) || !dj.arIngang(c[0], c[1]) {
+				t.Fatalf("frö %d: trappan %v ligger inte bredvid ingången %d", fro, c, i)
+			}
+			under := c[1] + d.Djupet.Nivaer.Band
+			if !dj.arAnkomst(c[0], under) || dj.arNer(c[0], under) {
+				t.Fatalf("frö %d: ingen trappa upp under %v", fro, c)
 			}
 		}
 	}
@@ -140,6 +168,48 @@ func TestDraget(t *testing.T) {
 	})
 	if rader != 1 {
 		t.Fatalf("%d rader om draget från öster", rader)
+	}
+}
+
+// TestDragetIgen: den som går ifrån trappan efter draget känner det igen,
+// en gång för varje drag_igen chunks, och den kalla pilen pekar dit en
+// stund (docs/provspelet-6.md, fynd 1).
+func TestDragetIgen(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	c := gor(k, func() [2]int { return nerNara(t, l.vand.djup) })
+	ner := gor(k, func() [2]int { return l.vand.djup.mitten(c[0], c[1]) })
+	n := gor(k, func() int { return l.vand.djup.n })
+	igen := func() int {
+		r := 0
+		for _, g := range l.logg {
+			if g.Key == "logg_drag_igen" {
+				r++
+			}
+		}
+		return r
+	}
+	rader := gor(k, func() []int {
+		v := l.vand.V[0]
+		v.Nertrappor, v.Drag = nil, nil
+		v.X, v.Y = ner[0]-n, ner[1]
+		l.kannDraget(0, v)
+		ut := []int{igen()}
+		// Ett steg bort räcker inte.
+		v.X -= n / 2
+		l.kannDraget(0, v)
+		ut = append(ut, igen())
+		// Två chunks bort, längre från trappan.
+		v.X = ner[0] - 3*n
+		l.kannDraget(0, v)
+		l.kannDraget(0, v)
+		return append(ut, igen())
+	})
+	if rader[0] != 0 || rader[1] != 0 || rader[2] != 1 {
+		t.Fatalf("draget kändes igen %v gånger, inte 0, 0, 1", rader)
+	}
+	v := vandrareNr(k, l, 0)
+	if v.DragFran != [2]int{c[0] - 3, c[1]} {
+		t.Fatalf("draget kändes igen från %v", v.DragFran)
 	}
 }
 

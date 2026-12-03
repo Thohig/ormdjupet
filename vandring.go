@@ -90,6 +90,12 @@ type vandrare struct {
 	Nedfarter [][2]int `json:"nedfarter,omitempty"`
 	// Drag är trapporna ner hen har känt draget från (docs/trapporna.md).
 	Drag [][2]int `json:"drag,omitempty"`
+	// DragFran är chunken där hen kände draget senast, DragAvst hur långt
+	// det var till trappan då, och DragTakt takten (docs/provspelet-6.md):
+	// draget känns igen när hen har gått ifrån utan att komma närmare.
+	DragFran [2]int `json:"dragFran,omitempty"`
+	DragAvst int    `json:"dragAvst,omitempty"`
+	DragTakt int    `json:"dragTakt,omitempty"`
 	// På en nivå längre ner är NivaStart trappan hen kom ner för, som
 	// avståndet räknas från (nivaer.go).
 	NivaStart *[2]int `json:"nivaStart,omitempty"`

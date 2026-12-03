@@ -6,6 +6,7 @@ package main
 
 import (
 	"encoding/json"
+	"slices"
 	"sort"
 	"strconv"
 	"time"
@@ -807,6 +808,11 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 			if p, ok := l.vand.djup.narmasteNer(jag.X, jag.Y); ok {
 				v.Ner = &p
 			}
+		} else if n := len(jag.Drag); n > 0 && !slices.Contains(jag.Nertrappor, jag.Drag[n-1]) && takt-jag.DragTakt < l.data.takter(float64(l.data.Djupet.Nivaer.DragSek)) {
+			// En stund efter draget pekar den kalla pilen dit
+			// (docs/provspelet-6.md).
+			p := jag.Drag[n-1]
+			v.Ner = &p
 		}
 	}
 	v.Natt = l.nattvy(takt)

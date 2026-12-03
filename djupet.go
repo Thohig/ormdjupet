@@ -79,6 +79,8 @@ const (
 	delDjur
 	delFramling
 	delHandlare
+	// Trappan ner bredvid ingångarna (nivaer.go, docs/provspelet-6.md).
+	delNerVidIngang
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -255,6 +257,9 @@ type Djup struct {
 	// till kanten uppe (nivaer.go).
 	rep        map[[2]int][2]int
 	schaktSken int
+	// nerVidIngang är chunkarna med trappan ner bredvid ingångarna
+	// (nivaer.go).
+	nerVidIngang [][2]int
 }
 
 // nyttDjup lägger ut ingångarna och rämnan för fröet. Chunkarna byggs när
@@ -286,6 +291,7 @@ func nyttDjup(fro uint64, d *Djupdata, mote string) *Djup {
 		rader = -rader
 	}
 	dj.ingangY = [2]int{0, rader}
+	dj.lottaNerVidIngang()
 	return dj
 }
 
