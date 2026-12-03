@@ -17,6 +17,18 @@ const laga = (x: number, y: number, h: number) =>
 // Ett facklskaft från (x, y) neråt, h långt.
 const skaft = (x: number, y: number, h: number) => `<path d="M${x} ${y}v${h}"/><path d="M${x - 7} ${y}h14l-3 7h-8z" fill="currentColor"/>`;
 
+// kuggar ger vägen runt ett kugghjul med åtta kuggar, mitt i bilden.
+function kuggar(): string {
+  const p: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    for (const [da, r] of [[-0.24, 26], [-0.15, 36], [0.15, 36], [0.24, 26]]) {
+      const a = (Math.PI * 2 * i) / 8 + da;
+      p.push(`${(50 + r * Math.cos(a)).toFixed(1)} ${(50 + r * Math.sin(a)).toFixed(1)}`);
+    }
+  }
+  return "M" + p.join("L") + "Z";
+}
+
 const I: Record<string, string> = {
   // Ta en fackla från väggen: facklan i sitt fäste, och en pil ut.
   ta: `<path d="M20 14v72"/><path d="M20 50h14"/>${skaft(46, 44, 40)}${laga(46, 40, 24)}<path d="M66 60h22M80 52l8 8 -8 8"/>`,
@@ -74,6 +86,8 @@ const I: Record<string, string> = {
   narmare: `<circle cx="42" cy="42" r="24"/><path d="M60 60l24 24"/><path d="M30 42h24M42 30v24"/>`,
   langre: `<circle cx="42" cy="42" r="24"/><path d="M60 60l24 24"/><path d="M30 42h24"/>`,
   // Hjälpen: ett frågetecken i en ring.
+  // Pausmenyn: ett kugghjul (docs/ljudet.md).
+  kugghjul: `<path d="${kuggar()}"/><circle cx="50" cy="50" r="10"/>`,
   hjalp: `<circle cx="50" cy="50" r="36"/><path d="M38 40q0 -12 12 -12q12 0 12 11q0 8 -12 12v8"/><circle cx="50" cy="72" r="4" fill="currentColor" stroke="none"/>`,
 };
 

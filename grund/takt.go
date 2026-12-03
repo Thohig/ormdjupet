@@ -31,7 +31,7 @@ type omgangsdata struct {
 	nasta  time.Time        // när nästa takt ska avgöras
 	timer  *time.Timer
 	gang   int  // ökar när klockan startas om, så att en gammal timer inget gör
-	pausad bool // ingen människa är ansluten
+	pausad bool // ingen människa är ansluten, eller alla har pausat
 	fel    error
 }
 
@@ -41,7 +41,8 @@ func (k *Kvall) Fas() Fas { return k.omgang.fas }
 // Takt ger takten under omgången, 0 innan den första och utanför.
 func (k *Kvall) Takt() int { return k.omgang.takt }
 
-// Pausad är sant när takten står still för att ingen människa är ansluten.
+// Pausad är sant när takten står still för att ingen människa är ansluten
+// eller alla har pausat.
 func (k *Kvall) Pausad() bool { return k.omgang.pausad }
 
 // Fel ger varför den senaste omgången stoppades, eller nil.

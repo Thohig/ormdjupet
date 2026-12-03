@@ -48,8 +48,9 @@ func (k *Kvall) TaOverNu(nr int) bool {
 	return true
 }
 
-// skaPausa är sant när ingen människa är ansluten men någon människas
-// plats fortfarande är med i omgången och inte spelas av AI:n.
+// skaPausa är sant när ingen människa är ansluten, eller alla som är
+// anslutna har pausat, men någon människas plats fortfarande är med i
+// omgången och inte spelas av AI:n.
 func (k *Kvall) skaPausa() bool {
 	if k.omgang.fas != FasOmgang {
 		return false
@@ -59,7 +60,7 @@ func (k *Kvall) skaPausa() bool {
 		if p.AI {
 			continue
 		}
-		if p.Ansluten() {
+		if p.Ansluten() && !p.klient.paus {
 			return false
 		}
 		if k.spel.ArKvar(k, p) {
@@ -69,8 +70,23 @@ func (k *Kvall) skaPausa() bool {
 	return vantar
 }
 
-// kollaPaus pausar takten när den sista människan har gått, och låter den
-// gå igen när någon kommer tillbaka.
+// pausa låter en sida be om paus, eller fortsätta (docs/ljudet.md). En
+// paus ändrar inte vad som räknas i takter, så samma frö och samma
+// önskemål ger samma vandring.
+func (k *Kvall) pausa(kl *Klient, paus bool) {
+	if kl.paus == paus {
+		return
+	}
+	kl.paus = paus
+	if kl.plats == nil {
+		return
+	}
+	k.kollaPaus()
+	k.Sand()
+}
+
+// kollaPaus pausar takten när den sista människan har gått eller pausat,
+// och låter den gå igen när någon kommer tillbaka.
 func (k *Kvall) kollaPaus() {
 	o := &k.omgang
 	switch ska := k.skaPausa(); {

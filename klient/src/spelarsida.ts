@@ -28,6 +28,8 @@ import { Dockan } from "./dockan";
 import { Samtalet, type Samtalvy } from "./samtalet";
 import { ikon } from "./ikoner";
 import { Fonstren } from "./grund/fonster";
+import { Pausmenyn } from "./pausmenyn";
+import { installningar, vidAndring } from "./installningar";
 
 // Spelvy är Ormdjupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -173,6 +175,49 @@ const spelkort = new Spelkort($("spelkort"), $("storkort"));
 // Samtalet med en främling (samtalet.ts): F bredvid öppnar det, och Esc
 // eller ett steg bort stänger det.
 const samtalet = new Samtalet($("samtalet"), $("samtalMotiv"), $("samtalNamn"), $("samtalRad"), $("samtalVal"), (o) => onska(o));
+
+// Pausmenyn (pausmenyn.ts, docs/ljudet.md): Esc eller kugghjulet under
+// vandringen, där takten står still, och Inställningar i lobbyn.
+const pausmenyn = new Pausmenyn({
+  ljud: ljuden.ljud,
+  prov: (g) => ljuden.prov(g),
+  pausa: (ja) => {
+    kanal.skicka({ t: "paus", paus: ja });
+    ljuden.pausa(ja);
+  },
+  kameran: () => (karta3d ? kartan.kartan.nivaer.map((n) => ({ namn: n.namn, vald: n.namn === karta3d!.nivaNamn() })) : []),
+  valjKameran: (namn) => {
+    if (!karta3d) return;
+    const nv = kartan.kartan.nivaer.map((n) => n.namn);
+    const d = nv.indexOf(namn) - nv.indexOf(karta3d.nivaNamn());
+    if (d) karta3d.byt(d);
+  },
+  minikartan: () => minikartan.syns,
+  vaxlaMinikartan: () => {
+    minikartan.vaxla();
+    minikartansSkala();
+  },
+  tangenter: () => tangentRader(),
+  beratta: () => spel?.intro?.length && beratta(spel.intro, spel.introMsPerRad ?? 2400),
+  lamna: () => onska("lamna"),
+});
+// oppnaPausen öppnar pausmenyn under vandringen.
+function oppnaPausen() {
+  if (vy?.fas !== "omgang" || $("vandringen").hidden) return;
+  hallna = [];
+  onska("sta");
+  pausmenyn.oppna(true);
+}
+$("oppnaPausen").onclick = () => oppnaPausen();
+$("installningarna").onclick = () => pausmenyn.oppna(false);
+// Inställningarna som gäller sidan (installningar.ts).
+function tillampa() {
+  spelkort.visa = installningar.spelkort;
+  document.body.classList.toggle("utan-skak", !installningar.skaka);
+  if (!installningar.nyaRader) $("nyaRader").replaceChildren();
+}
+vidAndring(tillampa);
+tillampa();
 
 // Ryggsäcken (I) och kistans fönster (ryggsacken.ts). Ett tryck på ett
 // föremål visar dess kort stort.
@@ -401,16 +446,17 @@ for (const id of ["toppen", "botten", "kartrad", "loggen"]) matHojd.observe($(id
 // och vad de gör, när man håller musen över frågetecknet. Ett klick på
 // det, eller ?, låter den stå kvar tills man trycker igen eller Esc.
 // Raderna står i spelarsidan.json som tangent_<id> och tangent_<id>_gor.
-const TANGENTER = ["ga", "anfall", "stanna", "f", "facklor", "upp_ner", "fonster", "sacken", "kameran", "nalar", "fragan"];
+const TANGENTER = ["ga", "anfall", "stanna", "paus", "f", "facklor", "upp_ner", "fonster", "sacken", "kameran", "nalar", "fragan"];
 let tangenterFasta = false;
 let tangenterByggda = false;
+const tangentRader = (): [string, string][] => TANGENTER.map((id) => [t("tangent_" + id), t("tangent_" + id + "_gor")]);
 function visaTangenterna(ja: boolean) {
   if (ja && !tangenterByggda) {
     tangenterByggda = true;
     $("tangentTabell").replaceChildren(
-      ...TANGENTER.map((id) => {
+      ...tangentRader().map(([tangent, gor]) => {
         const tr = el("tr");
-        tr.append(el("th", "", t("tangent_" + id)), el("td", "", t("tangent_" + id + "_gor")));
+        tr.append(el("th", "", tangent), el("td", "", gor));
         return tr;
       }),
     );
@@ -530,6 +576,8 @@ const kanal = oppnaKanal({
   },
   vidLage: (l) => {
     if (l === "ansluten" && tittar >= 0) setTimeout(() => kanal.skicka({ t: "titta", nr: tittar }), 0);
+    // En paus gäller sidan, så den som ansluter igen ber om den på nytt.
+    if (l === "ansluten" && lage !== "ansluten" && pausmenyn.pausar) setTimeout(() => kanal.skicka({ t: "paus", paus: true }), 0);
     // Den som ansluter igen får djupet på nytt.
     if (l === "ansluten" && lage !== "ansluten") {
       karta.glom();
@@ -739,6 +787,14 @@ const tangenter: Record<string, string> = {
 let hallna: string[] = [];
 const iVandringen = () => vy?.fas === "omgang" && !$("vandringen").hidden;
 window.addEventListener("keydown", (e) => {
+  // Med pausmenyn öppen går tangenterna till den, och Esc stänger den.
+  if (pausmenyn.oppen) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      pausmenyn.stang();
+    }
+    return;
+  }
   if (!iVandringen() || e.metaKey || e.ctrlKey || e.altKey) return;
   const hall = tangenter[e.key];
   // Med pergamentet öppet zoomar + och − det, och Esc och K stänger det.
@@ -763,12 +819,15 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     hallna = [];
     onska("sta");
-    // Esc fäller också ihop fönstren och tangenterna (docs/granssnittet.md).
+    // Esc fäller också ihop fönstren och tangenterna (docs/granssnittet.md),
+    // och när inget är öppet öppnar den pausmenyn (docs/ljudet.md).
     if (e.key === "Escape") {
+      const nagot = !!spel?.samtal || tangenterFasta || (["dockan", "ryggsacken", "journalen"] as const).some((f) => oppen(f));
       samtalet.stang();
       for (const f of ["dockan", "ryggsacken", "journalen"] as const) if (oppen(f)) stang(f);
       tangenterFasta = false;
       visaTangenterna(false);
+      if (!nagot) oppnaPausen();
     }
   } else if (e.key === "n" || e.key === "N") {
     onska("ner");
@@ -961,7 +1020,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   $<HTMLButtonElement>("oppnaSacken").disabled = !nere;
   $<HTMLButtonElement>("oppnaDockan").disabled = !nere;
   // De nya raderna syns inte när hela journalen är öppen.
-  $("nyaRader").hidden = !nere || oppen("journalen");
+  $("nyaRader").hidden = !nere || oppen("journalen") || !installningar.nyaRader;
   if (jag) dockan.uppdatera({ pa: s.pa ?? [], klass: jag.klass, farg: platsfarg(jag.nr), nere });
   ryggsacken.uppdatera({
     ryggsack: s.ryggsack ?? [], bredvid: s.bredvid ?? [], tyngd: s.tyngd ?? 0, grans: s.tyngdGrans ?? 0,
@@ -970,7 +1029,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   const plats = v.platser.find((p) => p.nr === v.du);
   let text = "";
   if (slut) text = "";
-  else if (v.pausad) text = t("pausad");
+  else if (v.pausad && !pausmenyn.pausar) text = t("pausad");
   else if (jag?.dod) text = t("du_ar_dod");
   else if (s.oppnar) text = t("oppnar") + " " + Math.round(s.oppnar * 100) + " %";
   else if (s.vevar) text = t("vevar") + " " + Math.round(s.vevar * 100) + " %";

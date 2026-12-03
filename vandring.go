@@ -49,8 +49,10 @@ type vandrare struct {
 	Mal   *[2]int `json:"mal,omitempty"` // går mot den här rutan
 	Uppe  bool    `json:"uppe,omitempty"`
 	Dod   bool    `json:"dod,omitempty"`
-	// Kvar är sant för den som var nere när natten tog slut (natten.go).
-	Kvar bool `json:"kvar,omitempty"`
+	// Kvar är sant för den som var nere när natten tog slut (natten.go),
+	// eller som lämnade vandringen i pausmenyn (Lamnade, docs/ljudet.md).
+	Kvar    bool `json:"kvar,omitempty"`
+	Lamnade bool `json:"lamnade,omitempty"`
 	// Sporer är takterna facklan lyser kortare för sporerna, och
 	// HandelseTakt takten för den senaste händelsen (handelser.go).
 	Sporer       int `json:"sporer,omitempty"`
@@ -467,7 +469,7 @@ func lotta(r *rand.Rand, mellan [2]float64) float64 {
 // vilken: g (gå åt hall), m (gå till rutan), sta eller upp.
 func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	switch {
-	case o == "sta" || o == "upp" || o == "ta" || o == "tand" || o == "l" || o == "ner":
+	case o == "sta" || o == "upp" || o == "ta" || o == "tand" || o == "l" || o == "ner" || o == "lamna":
 		return o, "", ruta, true
 	case strings.HasPrefix(o, "nal:"):
 		_, ok := tolkaNal(o)

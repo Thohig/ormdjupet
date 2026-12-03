@@ -87,20 +87,26 @@ export class Spelkort {
     this.doljStort();
   }
 
-  // nya visar korten som har kommit sedan förra gången. De som redan fanns
-  // när sidan kom in visas inte.
-  nya(kort: Kortvy[]) {
+  // visa är vilka kort som visas på kartan (pausmenyn, docs/ljudet.md):
+  // alla, bara de stora eller inga. De står i journalen ändå.
+  visa: "alla" | "stora" | "inga" = "alla";
+
+  // nya visar korten som har kommit sedan förra gången, och ger dem. De
+  // som redan fanns när sidan kom in visas inte.
+  nya(kort: Kortvy[]): Kortvy[] {
     if (this.senast < 0) {
       this.senast = Math.max(0, ...kort.map((k) => k.nr));
-      return;
+      return [];
     }
     const nya = kort.filter((k) => k.nr > this.senast);
-    if (!nya.length) return;
+    if (!nya.length) return [];
     this.senast = Math.max(...nya.map((k) => k.nr));
     for (const k of nya) {
+      if (this.visa === "inga") continue;
       if (k.stor) this.visaStort(k);
-      else this.lagg(k);
+      else if (this.visa === "alla") this.lagg(k);
     }
+    return nya;
   }
 
   // lagg lägger kortet i raden, eller börjar en ny rad om den förra är

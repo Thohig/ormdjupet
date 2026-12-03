@@ -505,6 +505,13 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 				continue
 			}
 			switch o {
+			case "lamna":
+				// Att lämna vandringen i pausmenyn räknas som att bli kvar
+				// när det gryr (docs/ljudet.md).
+				v.Kvar, v.Lamnade = true, true
+				v.Hall, v.Mal, v.Minst, v.Anfaller = "", nil, "", 0
+				v.FranX, v.FranY = v.X, v.Y
+				l.logga("logg_lamnade", "namn", p.Namn)
 			case "ta":
 				// F vevar vid gruvbanans vinsch (banan.go), öppnar en kista
 				// bredvid, tar en väggfackla, eller sätter upp en fackla ur
@@ -655,7 +662,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		}
 	}
 	for _, v := range l.vand.vandrare() {
-		slut = slut && (v.Uppe || v.Dod)
+		slut = slut && (v.Uppe || v.Dod || v.Lamnade)
 	}
 	l.loggaSedda()
 	l.loggaFramlingar()

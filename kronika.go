@@ -83,6 +83,9 @@ type kronvandrare struct {
 	// Kvar är sant för den som blev kvar i djupet när natten tog slut
 	// (natten.go).
 	Kvar bool `json:"kvar,omitempty"`
+	// Lamnade är sant för den som lämnade vandringen i pausmenyn
+	// (docs/ljudet.md).
+	Lamnade bool `json:"lamnade,omitempty"`
 	// Hjarta är sant för den som bar upp det som låg längst ner
 	// (docs/botten.md, steg 4).
 	Hjarta bool `json:"hjarta,omitempty"`
@@ -121,7 +124,7 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 	sort.Ints(nr)
 	for _, n := range nr {
 		v := w.V[n]
-		kv := kronvandrare{Nr: n, Klass: l.data.klass(v.Klass).Namn, Ingang: v.Ingang, Uppe: v.Uppe, Dod: v.Dod, Kvar: v.Kvar, Guld: v.Guld, LangstBort: v.LangstBort, Takter: takt}
+		kv := kronvandrare{Nr: n, Klass: l.data.klass(v.Klass).Namn, Ingang: v.Ingang, Uppe: v.Uppe, Dod: v.Dod, Kvar: v.Kvar, Lamnade: v.Lamnade, Guld: v.Guld, LangstBort: v.LangstBort, Takter: takt}
 		if p := k.Plats(n); p != nil {
 			kv.Namn = p.Namn
 		}

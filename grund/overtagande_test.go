@@ -153,3 +153,38 @@ func TestOmgangensSlutSlapperOvertagna(t *testing.T) {
 		t.Fatal("den som gick står kvar i lobbyn")
 	}
 }
+
+func TestSpelarenPausar(t *testing.T) {
+	k, s := provkvall(t, Regler{})
+	a := ny(t, k, false).anslut("")
+	starta(t, k)
+	takter(k, 2)
+	a.skicka(`{"t":"paus","paus":true}`)
+	if !gor(k, k.Pausad) {
+		t.Fatal("takten pausades inte när spelaren bad om det")
+	}
+	fore := len(s.historia)
+	takter(k, 5)
+	if gor(k, k.Takt) != 2 || len(s.historia) != fore {
+		t.Fatal("takten gick under pausen")
+	}
+	a.skicka(`{"t":"paus"}`)
+	if gor(k, k.Pausad) {
+		t.Fatal("pausen släppte inte när spelaren fortsatte")
+	}
+	takter(k, 1)
+	if gor(k, k.Takt) != 3 {
+		t.Fatal("takten gick inte efter pausen")
+	}
+}
+
+func TestPausenGallerBaraDenSomPausar(t *testing.T) {
+	k, _ := provkvall(t, Regler{})
+	a := ny(t, k, false).anslut("")
+	ny(t, k, false).anslut("")
+	starta(t, k)
+	a.skicka(`{"t":"paus","paus":true}`)
+	if gor(k, k.Pausad) {
+		t.Fatal("takten stod still fast den andra inte hade pausat")
+	}
+}

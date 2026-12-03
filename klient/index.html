@@ -34,7 +34,8 @@
       <button id="gaNer" data-t="ga_ner" hidden></button>
       <button id="redo" data-t="redo"></button>
       <span id="redoText" class="svag"></span>
-      <button id="berattaIgen" class="andra liten" data-t="beratta_igen" style="margin-left:auto"></button>
+      <button id="installningarna" class="andra liten" data-t="installningar" style="margin-left:auto"></button>
+      <button id="berattaIgen" class="andra liten" data-t="beratta_igen"></button>
     </div>
     <!-- En vandring någon har delat med en länk (delad.ts). -->
     <div id="delad" class="basta" hidden>
@@ -161,6 +162,7 @@
       <button id="oppnaJournalen" class="ikon" data-ikon="journal"><span class="ikon-bild"></span><span class="ikon-tangent">J</span></button>
       <button id="oppnaPergamentet" class="ikon" data-ikon="pergament"><span class="ikon-bild"></span><span class="ikon-tangent">K</span></button>
       <button id="hjalpen" class="ikon" data-ikon="hjalp" data-t-title="hjalpen"><span class="ikon-bild"></span></button>
+      <button id="oppnaPausen" class="ikon" data-ikon="kugghjul" data-t-title="paus_knapp"><span class="ikon-bild"></span><span class="ikon-tangent">Esc</span></button>
     </nav>
     <div id="slutet" class="slutet" hidden>
       <h2 data-t="slut_rubrik"></h2>
@@ -185,6 +187,66 @@
     <ul class="logg" id="logg"></ul>
   </section>
 </main>
+<!-- Pausmenyn (src/pausmenyn.ts, docs/ljudet.md): Esc eller kugghjulet
+     under vandringen, där takten står still, och Inställningar i lobbyn. -->
+<div id="pausmenyn" class="pausmenyn" hidden>
+  <div class="pm-ruta" role="dialog" aria-modal="true" aria-labelledby="pmRubrik">
+    <div class="pm-huvud">
+      <h2 id="pmRubrik"></h2>
+      <button id="pmStang" class="andra liten" data-t-title="stang" aria-label="×">×</button>
+    </div>
+    <button id="pmFortsatt" class="pm-fortsatt" data-t="paus_fortsatt"></button>
+    <h3 data-t="paus_ljudet"></h3>
+    <div class="pm-reglage">
+      <label for="pmAllt" data-t="paus_allt"></label>
+      <input id="pmAllt" type="range" min="0" max="100" step="1">
+      <label class="pm-ruta-val"><input id="pmAv" type="checkbox"> <span data-t="paus_av"></span></label>
+      <label for="pmMusik" data-t="paus_musik"></label>
+      <input id="pmMusik" data-grupp="musik" type="range" min="0" max="100" step="1">
+      <span class="svag" data-t="paus_musik_om"></span>
+      <label for="pmStamning" data-t="paus_stamning"></label>
+      <input id="pmStamning" data-grupp="stamning" type="range" min="0" max="100" step="1">
+      <span class="svag" data-t="paus_stamning_om"></span>
+      <label for="pmLjuden" data-t="paus_ljuden"></label>
+      <input id="pmLjuden" data-grupp="ljuden" type="range" min="0" max="100" step="1">
+      <label class="pm-ruta-val"><input id="pmSteg" type="checkbox"> <span data-t="paus_steg"></span></label>
+      <label for="pmGranssnitt" data-t="paus_granssnitt"></label>
+      <input id="pmGranssnitt" data-grupp="granssnitt" type="range" min="0" max="100" step="1">
+      <span class="svag" data-t="paus_granssnitt_om"></span>
+    </div>
+    <h3 data-t="paus_spelet"></h3>
+    <div class="pm-reglage">
+      <label for="pmKameran" data-t="paus_kameran"></label>
+      <select id="pmKameran"></select>
+      <span></span>
+      <label for="pmSpelkort" data-t="paus_spelkort"></label>
+      <select id="pmSpelkort">
+        <option value="alla" data-t="paus_spelkort_alla"></option>
+        <option value="stora" data-t="paus_spelkort_stora"></option>
+        <option value="inga" data-t="paus_spelkort_inga"></option>
+      </select>
+      <span></span>
+    </div>
+    <div class="pm-val">
+      <label><input id="pmSkaka" type="checkbox"> <span data-t="paus_skaka"></span></label>
+      <label><input id="pmMinikartan" type="checkbox"> <span data-t="paus_minikartan"></span></label>
+      <label><input id="pmNyaRader" type="checkbox"> <span data-t="paus_nya_rader"></span></label>
+    </div>
+    <details id="pmTangenterna" class="pm-tangenter">
+      <summary data-t="tangenterna_rubrik"></summary>
+      <table id="pmTangentTabell"></table>
+    </details>
+    <div class="rad pm-knappar">
+      <button id="pmBeratta" class="andra liten" data-t="beratta_igen"></button>
+      <button id="pmLamna" class="andra liten pm-lamna" data-t="paus_lamna"></button>
+      <span id="pmLamnaFraga" class="pm-fraga" hidden>
+        <span data-t="paus_lamna_fraga"></span>
+        <button id="pmLamnaJa" class="liten" data-t="paus_lamna_ja"></button>
+        <button id="pmLamnaNej" class="andra liten" data-t="paus_lamna_nej"></button>
+      </span>
+    </div>
+  </div>
+</div>
 <div id="lage" role="status" hidden></div>
 <script type="module" src="./src/spelarsida.ts"></script>
 </body>

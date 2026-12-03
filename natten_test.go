@@ -155,3 +155,29 @@ func TestDanet(t *testing.T) {
 		t.Fatal("krönikan säger inte att vandraren gick upp vid schaktet")
 	}
 }
+
+// TestLamnaVandringen: den som lämnar vandringen i pausmenyn blir kvar,
+// som vid gryningen, och vandringen slutar när ingen annan är nere
+// (docs/ljudet.md).
+func TestLamnaVandringen(t *testing.T) {
+	k, l, a, b := provnatt(t)
+	onska(t, a, k, "lamna")
+	takter(k, 1)
+	if gor(k, k.Fas) != grund.FasOmgang {
+		t.Fatal("vandringen slutade fast b är kvar nere")
+	}
+	onska(t, b, k, "upp")
+	takter(k, 1)
+	if gor(k, k.Fas) != grund.FasSlut {
+		t.Fatalf("fasen är %s", gor(k, k.Fas))
+	}
+	k.Gor(func() {
+		v := l.vand.V[0]
+		if !v.Kvar || !v.Lamnade || v.Uppe || v.Dod {
+			t.Fatalf("a: kvar %v lämnade %v uppe %v död %v", v.Kvar, v.Lamnade, v.Uppe, v.Dod)
+		}
+		if kv := l.vand.Kronika.Vandrare[0]; !kv.Kvar || !kv.Lamnade {
+			t.Fatal("krönikan säger inte att a lämnade vandringen")
+		}
+	})
+}

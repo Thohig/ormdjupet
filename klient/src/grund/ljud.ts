@@ -153,14 +153,25 @@ export class Ljud {
     p.linearRampToValueAtTime(mal, t + Math.max(0.01, sek));
   }
 
-  // kanal skapar en väg till högtalarna med styrka, filter och panorering.
-  kanal(): Kanal | null {
+  // grupp skapar en väg till högtalarna med egen styrka, som spelet kan
+  // skicka en sorts ljud genom, som musiken, och reglera för sig.
+  grupp(styrka = 1): GainNode | null {
+    if (!this.ctx || !this.huvud) return null;
+    const g = this.ctx.createGain();
+    g.gain.value = styrka;
+    g.connect(this.huvud);
+    return g;
+  }
+
+  // kanal skapar en väg till högtalarna (eller genom en grupp) med styrka,
+  // filter och panorering.
+  kanal(genom?: AudioNode): Kanal | null {
     if (!this.ctx || !this.huvud) return null;
     const c = this.ctx;
     const k: Kanal = { in: c.createGain(), styrka: c.createGain(), filter: c.createBiquadFilter(), pan: c.createStereoPanner() };
     k.filter.type = "lowpass";
     k.filter.frequency.value = 20000;
-    k.in.connect(k.filter).connect(k.styrka).connect(k.pan).connect(this.huvud);
+    k.in.connect(k.filter).connect(k.styrka).connect(k.pan).connect(genom ?? this.huvud);
     return k;
   }
 
@@ -233,17 +244,18 @@ export class Ljud {
     s.stop(nar + langd + 0.05);
   }
 
-  // riktning ger en väg till högtalarna från ett håll, -1 (vänster) till 1
-  // (höger), med styrkan, för ett ljud som hörs därifrån.
-  riktning(pan: number, styrka: number): AudioNode | undefined {
+  // riktning ger en väg till högtalarna (eller genom en grupp) från ett
+  // håll, -1 (vänster) till 1 (höger), med styrkan, för ett ljud som hörs
+  // därifrån. Vägen kopplas bort efter sek sekunder.
+  riktning(pan: number, styrka: number, genom?: AudioNode, sek = 5): AudioNode | undefined {
     if (!this.ctx || !this.huvud) return undefined;
     const p = this.ctx.createStereoPanner();
     p.pan.value = Math.max(-1, Math.min(1, pan));
     const g = this.ctx.createGain();
     g.gain.value = styrka;
-    g.connect(p).connect(this.huvud);
+    g.connect(p).connect(genom ?? this.huvud);
     // Vägen kopplas bort när ljuden i den har klingat ut.
-    window.setTimeout(() => p.disconnect(), 5000);
+    window.setTimeout(() => p.disconnect(), sek * 1000);
     return g;
   }
 
