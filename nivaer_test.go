@@ -75,3 +75,82 @@ func TestNerOchUpp(t *testing.T) {
 		t.Fatalf("vandraren kom inte tillbaka till trappan ner: %d,%d uppe %v", v.X, v.Y, v.Uppe)
 	}
 }
+
+// TestKvarteren: varje kvarter har högst en trappa ner, och ett kvarter
+// där en trappa kan stå har en. Ingen trappa ner står där man kommer in
+// på en nivå (docs/trapporna.md).
+func TestKvarteren(t *testing.T) {
+	d := provdata(t, "sv")
+	k, b := d.Djupet.Nivaer.Kvarter, d.Djupet.Nivaer.Band
+	for fro := uint64(1); fro <= 3; fro++ {
+		dj := nyttDjup(fro, &d.Djupet, motesStandard)
+		for niva := 0; niva < 3; niva++ {
+			for by := -4; by < 4; by++ {
+				for bx := -4; bx < 4; bx++ {
+					trappor, kan := 0, false
+					for y := by * k; y < by*k+k; y++ {
+						for x := bx * k; x < bx*k+k; x++ {
+							cy := y + niva*b
+							if dj.arNer(x, cy) {
+								trappor++
+								if dj.arAnkomst(x, cy) {
+									t.Fatalf("frö %d: trappa ner där man kommer in, %d,%d", fro, x, cy)
+								}
+							}
+							kan = kan || dj.kanNer(x, cy)
+						}
+					}
+					if trappor > 1 || kan != (trappor == 1) {
+						t.Fatalf("frö %d nivå %d: kvarteret %d,%d har %d trappor (kan %v)", fro, niva, bx, by, trappor, kan)
+					}
+				}
+			}
+		}
+	}
+}
+
+// TestDraget: nära en trappa ner hen inte har sett känner vandraren
+// draget en gång, från den närmaste och bara från en i taget, med
+// väderstrecket mot trappan.
+func TestDraget(t *testing.T) {
+	k, l, _, _ := provvandring(t)
+	c := gor(k, func() [2]int { return nerNara(t, l.vand.djup) })
+	ner := gor(k, func() [2]int { return l.vand.djup.mitten(c[0], c[1]) })
+	n := gor(k, func() int { return l.vand.djup.n })
+	stall(k, l, 0, [2]int{ner[0] - n, ner[1]})
+	gor(k, func() bool {
+		v := l.vand.V[0]
+		v.Nertrappor, v.Drag = nil, nil
+		l.kannDraget(0, v)
+		l.kannDraget(0, v)
+		return true
+	})
+	v := vandrareNr(k, l, 0)
+	if len(v.Drag) != 1 || v.Drag[0] != ner {
+		t.Fatalf("draget från trappan %v känns inte en gång: %v", ner, v.Drag)
+	}
+	rader := gor(k, func() int {
+		r := 0
+		for _, g := range l.logg {
+			if g.Key == "logg_drag" && len(g.Vars) == 2 && g.Vars[1] == l.data.Text("hall_o") {
+				r++
+			}
+		}
+		return r
+	})
+	if rader != 1 {
+		t.Fatalf("%d rader om draget från öster", rader)
+	}
+}
+
+// TestVaderstreck: de åtta väderstrecken, med y söderut.
+func TestVaderstreck(t *testing.T) {
+	for _, f := range []struct {
+		dx, dy int
+		ut     string
+	}{{0, -5, "n"}, {5, -5, "no"}, {5, 0, "o"}, {4, 5, "so"}, {0, 3, "s"}, {-3, 3, "sv"}, {-9, 1, "v"}, {-2, -2, "nv"}} {
+		if g := vaderstreck(f.dx, f.dy); g != f.ut {
+			t.Errorf("%d,%d ger %s, inte %s", f.dx, f.dy, g, f.ut)
+		}
+	}
+}

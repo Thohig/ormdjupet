@@ -9,13 +9,14 @@ har ett eget utseende, nivåernas och Tjuvens siffror är mätta och
 justerade, ritkoden och texterna för det som är borta är borttagna, och
 journalen säger inte längre när man själv laddar om.
 
+Trappan ner som syns dåligt under figuren och trapporna som är svåra att
+hitta är rättade 2026-12-03 ([trapporna.md](trapporna.md)): en trappa i
+varje kvarter, det kalla draget och en ring runt hålet.
+
 1. **Siffrorna är mätta, inte spelade.** `-simulera` mäter nivåerna och
-   `-strid` dueller mellan klasserna och varelserna, men ingen har spelat
-   flera nivåer ner på riktigt. Ett provspel kan visa om det känns rätt.
-2. **Trappan ner syns dåligt när man står på den**: figuren täcker hålet.
-   Kanske ett svagt mörker som stiger ur hålet, eller en kant som lyser.
-3. **Trapporna ner är svåra att hitta** ([provspelet-4.md](provspelet-4.md),
-   fynd 1): ingen av provspelarna hittade en, och spelet ger ingen
-   ledtråd. Ett luftdrag som visar åt vilket håll, eller en trappa nära
-   ingången, behöver ett beslut. Fynd 7 (Magikern och benväktaren) och 8
-   (Tjuvens säck) väntar på fler provspel; resten är rättat.
+   `-strid` dueller med varelserna, men ingen har spelat flera nivåer ner
+   på riktigt. Provspelen avbröts när spelet skulle få en enda vandrare;
+   de görs med vandraren ([en-vandrare.md](en-vandrare.md), steg 4).
+2. **Fynd 7 och 8 i det fjärde provspelet** ([provspelet-4.md](provspelet-4.md)):
+   Magikern som dog för benväktaren och Tjuvens säck som blev full.
+   Med en vandrare blir fynd 7 en fråga om vandraren och staven.

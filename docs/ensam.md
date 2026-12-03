@@ -219,6 +219,8 @@ Användaren bad samma natt om alla sex trådarna i todo.md:
    varelser. Nu är det 0,03 och 2: trappan ligger cirka tre chunks bort,
    ungefär en halv minuts gång, och nivå 4 har tre gånger så många
    varelser (1,8 per chunk) och 2,6 gånger så mycket guld som nivå 1.
+   `ner_chans` ersattes senare av kvarteren och draget
+   ([trapporna.md](trapporna.md)).
 3. **Ritkoden för det som är borta** är borttagen: tecknen, skenet från
    den andras fackla, irrblosset, eldstäderna, det avritade, var man
    senast såg den andra, krönikans mitt, åskådaren, ge-fältet, det tunga

@@ -27,15 +27,17 @@ en trappa aldrig mer än ett kvarter bort.
 
 När vandraren kommer inom `drag` chunks från en trappa ner hen inte har
 sett, säger journalen det en gång för den trappan: "Ett kallt drag kommer
-underifrån, från öster." Riktningen är ett av åtta väderstreck från
+underifrån, från öster." Bara ett drag i taget, från den närmaste:
+nästa känns först när man har sett den trappan eller gått ifrån den.
+Riktningen är ett av åtta väderstreck från
 vandraren till trappan, med texterna i `data/spelarsidan.json`. Dragen hen
 har känt sparas i vandraren (`Drag`) och i bilden.
 
 ## C. Trappan under figuren
 
-Runt hålet ritas en svag, kall ring på golvet som syns utanför figuren,
-och ett svagt mörker stiger ur hålet. Det man står på syns då också när
-figuren täcker själva hålet.
+Runt hålet ritas en svag, kall ring på golvet som syns utanför figuren.
+Det man står på syns då också när figuren täcker själva hålet. (Ett
+mörker som steg ur hålet provades, men det gjorde figuren mörk.)
 
 ## D. Provspelet ner
 
@@ -43,3 +45,15 @@ Provspelaren (ett skript i sessionen) följer draget och går ner så snart
 den har varit en stund på nivån. Med en längre natt ska den komma flera
 nivåer ner med varje klass. Det som visar sig fel justeras i `data/`:
 nivåernas avstånd, varelserna och natten.
+
+## Hur det blev
+
+A, B och C är byggda 2026-12-03, med testerna `TestKvarteren`,
+`TestDraget` och `TestVaderstreck`. Med `kvarter` 4 och `drag` 3 ligger
+den närmaste trappan ner 1,5–2,2 chunks från där man kommer in
+(`-simulera`, 20 frön).
+
+Det första provspelet med Legoknekten kände tre drag åt olika håll i
+samma ögonblick, så nu känns bara ett i taget. Provspelen avbröts sedan
+av användaren, när spelet skulle få en enda vandrare
+([en-vandrare.md](en-vandrare.md)); D görs med vandraren.

@@ -1370,6 +1370,15 @@ function trappaNer(x: number, z: number, sten: THREE.Material): THREE.Group {
     k.castShadow = k.receiveShadow = true;
     g.add(k);
   }
+  // En svag, kall ring på golvet runt hålet, så att trappan syns också när
+  // figuren står på den (docs/trapporna.md).
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.5, 0.74, 32),
+    new THREE.MeshBasicMaterial({ color: 0x7fa6cc, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }),
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(x + 0.5, 0.07, z + 0.5);
+  g.add(ring);
   return g;
 }
 

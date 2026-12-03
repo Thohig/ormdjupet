@@ -81,6 +81,8 @@ type vandrare struct {
 	// Nertrappor trapporna ner hen har sett (nivaer.go).
 	Djupast    int      `json:"djupast,omitempty"`
 	Nertrappor [][2]int `json:"nertrappor,omitempty"`
+	// Drag är trapporna ner hen har känt draget från (docs/trapporna.md).
+	Drag [][2]int `json:"drag,omitempty"`
 	// På en nivå längre ner är NivaStart trappan hen kom ner för, som
 	// avståndet räknas från (nivaer.go).
 	NivaStart *[2]int `json:"nivaStart,omitempty"`

@@ -14,6 +14,7 @@ package main
 // ner är trappan man kom ner för, och ljusschaktet efter dånet, vägen upp.
 
 import (
+	"math"
 	"slices"
 	"strconv"
 
@@ -22,18 +23,21 @@ import (
 
 // Nivadata är nivåernas siffror ur data/djupet.json.
 type Nivadata struct {
-	// Band är hur många chunkrader isär nivåerna ligger, NerChans chansen
-	// för en trappa ner i en chunk, Avstand hur många chunks längre bort en
-	// nivå längre ner räknas som, och Max hur många nivåer det finns.
-	Band     int     `json:"band"`
-	NerChans float64 `json:"ner_chans"`
-	Avstand  int     `json:"avstand"`
-	Max      int     `json:"max"`
+	// Band är hur många chunkrader isär nivåerna ligger, Kvarter sidan i
+	// chunks på kvarteren som har en trappa ner var (docs/trapporna.md),
+	// Drag hur många chunks bort vandraren känner draget från en trappa
+	// ner, Avstand hur många chunks längre bort en nivå längre ner räknas
+	// som, och Max hur många nivåer det finns.
+	Band    int `json:"band"`
+	Kvarter int `json:"kvarter"`
+	Drag    int `json:"drag"`
+	Avstand int `json:"avstand"`
+	Max     int `json:"max"`
 }
 
 func (d *Nivadata) kontrollera(k *grund.Kontroll) {
-	if d.Band < 64 || d.Band > 4096 || d.NerChans <= 0 || d.NerChans > 0.5 || d.Avstand < 0 || d.Avstand > 50 || d.Max < 1 || d.Max > 50 {
-		k.Fel("djupet.json", "nivaer: band ska vara 64–4096, ner_chans över 0 och högst 0,5, avstand 0–50 och max 1–50")
+	if d.Band < 64 || d.Band > 4096 || d.Kvarter < 2 || d.Kvarter > 16 || d.Drag < 0 || d.Drag > 8 || d.Avstand < 0 || d.Avstand > 50 || d.Max < 1 || d.Max > 50 {
+		k.Fel("djupet.json", "nivaer: band ska vara 64–4096, kvarter 2–16, drag 0–8, avstand 0–50 och max 1–50")
 	}
 }
 
@@ -52,19 +56,36 @@ func (dj *Djup) niva(cy int) int {
 // nivaFor ger nivån för rutan (x, y).
 func (dj *Djup) nivaFor(y int) int { return dj.niva(golvdiv(y, dj.n)) }
 
-// arNer är sant för en chunk med en trappa ner: lottad ur fröet, aldrig på
-// den nedersta nivån, aldrig nära där man kommer in på nivån och aldrig i
-// ett ingångsrum.
+// arNer är sant för en chunk med en trappa ner (docs/trapporna.md): varje
+// kvarter av kvarter × kvarter chunks har en, i den första chunken i en
+// ordning som fröet lottar där en trappa kan stå.
 func (dj *Djup) arNer(cx, cy int) bool {
+	k := dj.d.Nivaer.Kvarter
+	if k <= 0 || !dj.kanNer(cx, cy) {
+		return false
+	}
+	bx, by := golvdiv(cx, k), golvdiv(cy, k)
+	for _, i := range dj.slump(delNer, int64(bx), int64(by)).Perm(k * k) {
+		x, y := bx*k+i%k, by*k+i/k
+		if dj.kanNer(x, y) {
+			return x == cx && y == cy
+		}
+	}
+	return false
+}
+
+// kanNer är sant för en chunk där en trappa ner kan stå: aldrig på den
+// nedersta nivån, aldrig nära ingången överst och aldrig i ett
+// ingångsrum. Trappan upp står rakt under en trappa ner, där x plus nivån
+// är udda, så en trappa ner står bara där det är jämnt. Då krockar de
+// aldrig, och ingen trappa behöver fråga nivån ovanför.
+func (dj *Djup) kanNer(cx, cy int) bool {
 	nv := dj.d.Nivaer
 	niva := dj.niva(cy)
-	if nv.Band <= 0 || niva < 0 || niva >= nv.Max-1 || dj.arHuvudingang(cx, cy) || dj.arAnkomst(cx, cy) {
+	if nv.Band <= 0 || niva < 0 || niva >= nv.Max-1 || (cx+niva)%2 != 0 || dj.arHuvudingang(cx, cy) {
 		return false
 	}
-	if dj.Avstand(cx, cy)-niva*nv.Avstand < 2 {
-		return false
-	}
-	return dj.slump(delNer, int64(cx), int64(cy)).Float64() < nv.NerChans
+	return dj.Avstand(cx, cy)-niva*nv.Avstand >= 2
 }
 
 // arAnkomst är sant för chunken rakt under en trappa ner, där man kommer
@@ -155,5 +176,61 @@ func (l *lobby) loggaNertrappor() {
 				l.loggaTill(nr, loggrad{Key: "logg_trappa_ner"})
 			}
 		}
+		l.kannDraget(nr, v)
 	}
+}
+
+// kannDraget säger en gång i loggen när vandraren kommer inom drag chunks
+// från en trappa ner hen inte har sett, och åt vilket håll den är
+// (docs/trapporna.md). Bara ett drag i taget, från den närmaste: nästa
+// känns först när hen har sett den trappan eller gått ifrån den.
+func (l *lobby) kannDraget(nr int, v *vandrare) {
+	dj := l.vand.djup
+	r := dj.d.Nivaer.Drag
+	if r <= 0 {
+		return
+	}
+	cx, cy := golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)
+	if n := len(v.Drag); n > 0 {
+		p := v.Drag[n-1]
+		px, py := golvdiv(p[0], dj.n), golvdiv(p[1], dj.n)
+		if !slices.Contains(v.Nertrappor, p) && max(abs(px-cx), abs(py-cy)) <= r {
+			return
+		}
+	}
+	var bast *[2]int
+	bastAvst := 0
+	for by := cy - r; by <= cy+r; by++ {
+		for bx := cx - r; bx <= cx+r; bx++ {
+			if !dj.arNer(bx, by) {
+				continue
+			}
+			p := dj.mitten(bx, by)
+			if slices.Contains(v.Nertrappor, p) || slices.Contains(v.Drag, p) {
+				continue
+			}
+			if a := abs(p[0]-v.X) + abs(p[1]-v.Y); bast == nil || a < bastAvst {
+				bast, bastAvst = &p, a
+			}
+		}
+	}
+	if bast == nil {
+		return
+	}
+	v.Drag = append(v.Drag, *bast)
+	// Texterna hall_n … hall_nv i spelarsidan.json.
+	hall := "hall_" + vaderstreck(bast[0]-v.X, bast[1]-v.Y)
+	l.loggaTill(nr, loggrad{Key: "logg_drag", Vars: []string{"hall", l.data.Text(hall)}})
+}
+
+// vaderstreck ger ett av de åtta väderstrecken för steget (dx, dy), där y
+// växer söderut: n, no, o, so, s, sv, v eller nv.
+func vaderstreck(dx, dy int) string {
+	if dx == 0 && dy == 0 {
+		return "n"
+	}
+	// En åttondel av varvet, med norr först och medsols.
+	v := math.Atan2(float64(dx), float64(-dy))
+	i := int(math.Round(v/(math.Pi/4))+8) % 8
+	return [...]string{"n", "no", "o", "so", "s", "sv", "v", "nv"}[i]
 }

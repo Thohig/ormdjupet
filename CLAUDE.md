@@ -147,7 +147,9 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
 - **nivåerna** (`nivaer.go`, `data/djupet.json`, `docs/ensam.md`): djupet
   går nedåt. Varje nivå är ett eget **band** av chunks i samma djup,
   `band` chunkrader söder om nivån ovanför. En **trappa ner** (`>`, ett
-  mörkt hål) står mitt i ett ingångsrum; **N** tar en ner till **trappan upp** rakt under, och
+  mörkt hål med en kall ring) står mitt i ett ingångsrum, en i varje
+  **kvarter** av chunks, och nära en känner man **draget** från den
+  (`docs/trapporna.md`); **N** tar en ner till **trappan upp** rakt under, och
   **U** där tar en tillbaka. Längre ner räknas djupet som längre bort
   (`avstand` chunks per nivå), så att varelserna, skatterna och temana
   blir farligare och rikare. Repet och rötterna finns bara överst. Nivån
@@ -419,5 +421,10 @@ kvar som historia.
   Allt är byggt.
 - [docs/provspelet-4.md](docs/provspelet-4.md): det fjärde provspelet,
   med spelet för en: trapporna som är svåra att hitta, texter om två,
-  lobbyn och dockan på små skärmar. Fynd 2–6 är rättade; trapporna
-  (fynd 1) väntar på ett beslut.
+  lobbyn och dockan på små skärmar. Fynd 1–6 är rättade.
+- [docs/trapporna.md](docs/trapporna.md): en trappa ner i varje kvarter,
+  det kalla draget och ringen runt hålet. A–C är byggda; provspelet (D)
+  görs med vandraren.
+- [docs/en-vandrare.md](docs/en-vandrare.md): en vandrare utan klass, med
+  Legoknektens styrka, Tjuvens smygande och Magikerns stav som ett
+  föremål. Väntar på att användaren godkänner planen.
