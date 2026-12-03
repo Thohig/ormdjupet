@@ -27,9 +27,10 @@ spelet för två står kvar i `docs/` som historia.
 
 - **Ekot och golvet som vrider sig** ([varelserna.md](varelserna.md),
   fråga 5): de två fällorna som passade sämre i realtid.
-- **Tjuven dyrkar fortare** (2026-12-01, [fler-foremal.md](fler-foremal.md)):
-  behöver ett sätt att visa en klassbonus.
-- **Fler klasser**, men bara när användaren ber om det.
+- **Föremål som ändrar hur man spelar**, som trollstaven: med en
+  vandrare utan klass ([en-vandrare.md](en-vandrare.md)) är det föremålen
+  som skiljer vandringarna åt. Dyrkarna kunde göra en snabbare på
+  gallren, och mjuka skor tystare.
 - **Minikort framför loggens rader** under vandringen
   ([spelkorten.md](spelkorten.md), fråga 5).
 - **Ett tal för vandringen**, som djupet gånger guldet, och de bästa

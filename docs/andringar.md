@@ -2,6 +2,22 @@
 
 Nyast först.
 
+## 2026-12-03, en vandrare och trapporna ner
+
+- **En vandrare.** Det finns inga klasser att välja: vandraren står
+  emot som Legoknekten, smyger och hugger i ryggen som Tjuven, och slår på
+  avstånd med en **trollstav** i höger hand om hen hittar en. Lobbyn är
+  bara Gå ner och de bästa vandringarna.
+- **Ringbrynjan skramlar**, så att varelserna ser en på längre håll.
+- **En trappa ner i varje kvarter**, så att den närmaste aldrig är långt
+  bort, och ett **kallt drag** i journalen när man är nära en, med
+  väderstrecket den ligger åt.
+- **En kall ring** runt hålet syns när man står på trappan.
+- **Det fjärde provspelet:** inga texter om två längre, krönikan säger
+  nivån först från nivå 2, Gå ner syns på en laptop, nedstigningens rad
+  står mitt över kartan, dockan börjar minimerad på en låg skärm, och
+  hjälpen säger klicka.
+
 ## 2026-12-03, lösa trådar
 
 - **Trappan ner** ser ut som ett mörkt hål med steg nedåt, och syns på

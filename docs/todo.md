@@ -21,6 +21,6 @@ varje kvarter, det kalla draget och en ring runt hålet.
    gångarna, och med frö 23 hittade den inte en trappa 35 sekunder bort.
    Den ligger bara i sessionen; vill man mäta nivåerna med den behöver
    den checkas in och gå efter vägen, inte fågelvägen.
-3. **Tjuvens säck** (fynd 8 i [provspelet-4.md](provspelet-4.md)): säcken
+3. **Säcken blir full** (fynd 8 i [provspelet-4.md](provspelet-4.md)): säcken
    fylls fort för den som tar allt. Vandraren tog 106–120 guld och var
    långt från gränsen, så det väntar på fler provspel.

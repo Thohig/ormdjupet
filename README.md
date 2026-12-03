@@ -33,9 +33,10 @@ omladdning gör inget: man kommer tillbaka där man var.
 
 ## Spela
 
-I lobbyn trycker du **Gå ner**. Det finns en vandrare, som smyger och
-hugger i ryggen, och som slår på avstånd med en trollstav om hen hittar
-en. Under står dina bästa vandringar, sparade i
+I lobbyn klickar du på **Gå ner**. Det finns en vandrare, utan klass att
+välja: hen smyger, så att varelserna ser henom på närmare håll, hugger
+hårt mot en varelse som inte jagar henom, och slår på avstånd med en
+trollstav om hen hittar en. Under står dina bästa vandringar, sparade i
 webbläsaren: djupast först, och sedan mest guld.
 
 Nere går man med piltangenterna eller WASD så länge de hålls, eller till
@@ -48,9 +49,12 @@ gå mot en varelse eller klicka på den, och G anfaller den närmaste.
 - **U** går upp på en väg upp: ingången, en gammal trappa, ett rep, rötter
   eller trappan man kom ner för. Pilen hem på minikartan pekar mot den
   närmaste man har sett.
-- **N** går ner för en **trappa ner**, till nästa nivå. Den står mitt i
-  ett rum, som ingången. Längre ner är varelserna farligare och skatterna
-  rikare, och det är längre hem. Nivån står i toppen.
+- **N** går ner för en **trappa ner**, ett mörkt hål med en kall ring,
+  till nästa nivå. Den står mitt i ett rum, som ingången, och det finns
+  en i varje kvarter av djupet. Nära en känner man ett **kallt drag**, och
+  journalen säger från vilket håll det kommer. Längre ner är varelserna
+  farligare och skatterna rikare, och det är längre hem. Nivån står i
+  toppen.
 - **I** öppnar ryggsäcken, **P** dockan med det du har på dig, **J**
   journalen, **K** pergamentet med allt du har utforskat och **M**
   minikartan. Z, + och − byter hur nära kartan går.
