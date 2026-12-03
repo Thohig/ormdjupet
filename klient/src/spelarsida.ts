@@ -23,6 +23,7 @@ import { Ljuden, type Ljudvy } from "./ljuden";
 import { Vandrarljud } from "./vandrarljud";
 import { Badden } from "./badden";
 import { Musiken } from "./musiken";
+import ljudenData from "../../data/ljuden.json";
 import { bild } from "./kortbilder";
 import { Spelkort, type Kortvy } from "./spelkort";
 import { Kronikan, type Kronika } from "./kronikan";
@@ -657,12 +658,18 @@ function slutaBeratta() {
 }
 $("intro").addEventListener("pointerdown", slutaBeratta);
 window.addEventListener("keydown", () => !$("intro").hidden && slutaBeratta(), true);
-// Ljudet i lobbyn: ett svagt drag uppifrån och droppar nerifrån.
+// Ljudet i lobbyn: ett svagt drag uppifrån och droppar nerifrån, då och
+// då (lobbyn i data/ljuden.json).
+const LOBBYLJUD = ljudenData.ljuden.lobbyn;
+const nastaLobbyljud = LOBBYLJUD.map(() => 0);
 setInterval(() => {
   if ($("lobbyn").hidden || document.hidden) return;
-  if (Math.random() < 0.35) ljuden.spela("dropp");
-  if (Math.random() < 0.1) ljuden.spela("vind");
-}, 3000);
+  const nu = performance.now();
+  LOBBYLJUD.forEach((l, i) => {
+    if (nastaLobbyljud[i] && nu >= nastaLobbyljud[i]) ljuden.spela(l.ljud);
+    if (!nastaLobbyljud[i] || nu >= nastaLobbyljud[i]) nastaLobbyljud[i] = nu + (l.sek[0] + Math.random() * (l.sek[1] - l.sek[0])) * 1000;
+  });
+}, 1000);
 $("berattaIgen").onclick = () => spel?.intro?.length && beratta(spel.intro, spel.introMsPerRad ?? 2400);
 
 // Nedstigningen (docs/stamningen.md): när vandringen börjar tonar mörkret

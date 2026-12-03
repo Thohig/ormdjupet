@@ -36,6 +36,15 @@ type Ljuddata struct {
 		Ljud string     `json:"ljud"`
 		Sek  [2]float64 `json:"sek"`
 	} `json:"vaknat"`
+	// Lobbyn är ljuden som kommer då och då i lobbyn (spelarsida.ts).
+	Lobbyn []Stund `json:"lobbyn"`
+}
+
+// Stund är ett ljud som kommer då och då, mellan sek[0] och sek[1]
+// sekunder isär.
+type Stund struct {
+	Ljud string     `json:"ljud"`
+	Sek  [2]float64 `json:"sek"`
 }
 
 // Badd är ett temas stämning: ett drön, ett brus, en puls och ljud som
@@ -47,10 +56,7 @@ type Badd struct {
 	DronStyrka float64   `json:"dron_styrka"`
 	Brus       Bruslinga `json:"brus"`
 	PulsSek    float64   `json:"puls_sek"`
-	Stunder    []struct {
-		Ljud string     `json:"ljud"`
-		Sek  [2]float64 `json:"sek"`
-	} `json:"stunder"`
+	Stunder    []Stund   `json:"stunder"`
 }
 
 // Bruslinga är ett brus utan slut.
@@ -247,12 +253,7 @@ func (d *Data) kontrolleraBaddarna(k *grund.Kontroll, finns func(vem, ljud strin
 		if b.PulsSek != 0 && (b.PulsSek < 0.4 || b.PulsSek > 10) {
 			k.Fel(fil, "baddar.%s: puls_sek ska vara 0.4–10 (%g)", n, b.PulsSek)
 		}
-		for _, st := range b.Stunder {
-			finns("bädden "+n, st.Ljud)
-			if st.Sek[0] < 1 || st.Sek[1] < st.Sek[0] {
-				k.Fel(fil, "baddar.%s: stundernas sek ska vara två tal, minst 1, det minsta först (%v)", n, st.Sek)
-			}
-		}
+		kontrolleraStunder(k, "baddar."+n, b.Stunder, finns)
 	}
 	if l.BytSek < 0.2 || l.BytSek > 20 {
 		k.Fel(fil, "byt_sek ska vara 0.2–20 (%g)", l.BytSek)
@@ -264,6 +265,7 @@ func (d *Data) kontrolleraBaddarna(k *grund.Kontroll, finns func(vem, ljud strin
 		k.Fel(fil, "fackla: under 0–1 och filter 40–20000")
 	}
 	kontrolleraBruslinga(k, fil, "efter_danet", l.EfterDanet)
+	kontrolleraStunder(k, "lobbyn", l.Lobbyn, finns)
 	finns("vaknat", l.Vaknat.Ljud)
 	if s := l.Vaknat.Sek; s[1] < 0.4 || s[0] < s[1] {
 		k.Fel(fil, "vaknat.sek ska vara två tal, det största först och det minsta minst 0.4 (%v)", s)
@@ -273,5 +275,15 @@ func (d *Data) kontrolleraBaddarna(k *grund.Kontroll, finns func(vem, ljud strin
 func kontrolleraBruslinga(k *grund.Kontroll, fil, vad string, b Bruslinga) {
 	if !slices.Contains(brusformer, b.Form) || b.Hz < 20 || b.Hz > 16000 || b.Q < 0.1 || b.Q > 30 || b.Styrka < 0 || b.Styrka > 0.3 {
 		k.Fel(fil, "%s: form en av %v, hz 20–16000, q 0.1–30 och styrka 0–0.3", vad, brusformer)
+	}
+}
+
+// kontrolleraStunder ser att ljuden finns och att tiderna går att spela.
+func kontrolleraStunder(k *grund.Kontroll, vad string, stunder []Stund, finns func(vem, ljud string)) {
+	for _, st := range stunder {
+		finns(vad, st.Ljud)
+		if st.Sek[0] < 1 || st.Sek[1] < st.Sek[0] {
+			k.Fel("ljuden.json", "%s: stundernas sek ska vara två tal, minst 1, det minsta först (%v)", vad, st.Sek)
+		}
 	}
 }

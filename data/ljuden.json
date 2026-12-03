@@ -321,12 +321,12 @@
         {"typ": "brus", "form": "bandpass", "hz": 3000, "langd": 0.12, "styrka": 0.5}
       ]}
     },
-    "_baddar": "Bäddarna är stämningen under ljuden, en per tema och en för hjärtat: dron är tonerna i ett drön (Hz) med vågen vag, genom ett lågpassfilter på filter Hz, och dron_styrka; brus är ett brus utan slut med filtrets form, hz och q, och styrka; puls_sek låter ljudet puls slå så ofta; stunder är ljud som kommer då och då, mellan sek[0] och sek[1] sekunder isär. byt_sek är hur länge bädden tonar över när temat byts. djup gör bädden mörkare längre ner: filtret börjar på filter Hz och blir per_niva gånger lägre för varje nivå, men aldrig under min. fackla sluter ljudet runt vandraren när facklan har mindre än under kvar, ner till filter Hz när den har slocknat. efter_danet är mullret som ligger kvar efter dånet. vaknat är hjärtat som slår långt nere när djupet har vaknat, från sek[0] sekunder isär ner till sek[1].",
+    "_baddar": "Bäddarna är stämningen under ljuden, en per tema och en för hjärtat: dron är tonerna i ett drön (Hz) med vågen vag, genom ett lågpassfilter på filter Hz, och dron_styrka; brus är ett brus utan slut med filtrets form, hz och q, och styrka; puls_sek låter ljudet puls slå så ofta; stunder är ljud som kommer då och då, mellan sek[0] och sek[1] sekunder isär. byt_sek är hur länge bädden tonar över när temat byts. djup gör bädden mörkare längre ner: filtret börjar på filter Hz och blir per_niva gånger lägre för varje nivå, men aldrig under min. fackla sluter ljudet runt vandraren när facklan har mindre än under kvar, ner till filter Hz när den har slocknat. efter_danet är mullret som ligger kvar efter dånet. vaknat är hjärtat som slår långt nere när djupet har vaknat, från sek[0] sekunder isär ner till sek[1]. lobbyn är ljuden som kommer då och då i lobbyn, som stunderna.",
     "baddar": {
       "salarna": {"dron": [55, 82.5], "vag": "triangle", "filter": 300, "dron_styrka": 0.05, "brus": {"form": "bandpass", "hz": 380, "q": 0.7, "styrka": 0.06}, "stunder": [{"ljud": "vind", "sek": [14, 30]}]},
       "kryptorna": {"dron": [41.2, 61.7, 82.4], "vag": "sine", "filter": 400, "dron_styrka": 0.07, "brus": {"form": "lowpass", "hz": 200, "q": 0.5, "styrka": 0.03}, "stunder": [{"ljud": "eko", "sek": [25, 50]}]},
       "gruvan": {"dron": [36.7, 73.4], "vag": "sawtooth", "filter": 180, "dron_styrka": 0.03, "brus": {"form": "lowpass", "hz": 120, "q": 1, "styrka": 0.08}, "stunder": [{"ljud": "metall", "sek": [10, 25]}]},
-      "grottorna": {"dron": [49], "vag": "sine", "filter": 200, "dron_styrka": 0.03, "brus": {"form": "bandpass", "hz": 900, "q": 0.4, "styrka": 0.05}, "stunder": [{"ljud": "dropp", "sek": [3, 9]}]},
+      "grottorna": {"dron": [49], "vag": "sine", "filter": 200, "dron_styrka": 0.03, "brus": {"form": "bandpass", "hz": 900, "q": 0.4, "styrka": 0.05}, "stunder": [{"ljud": "dropp", "sek": [12, 30]}]},
       "svampdjupet": {"dron": [392, 587], "vag": "sine", "filter": 1500, "dron_styrka": 0.012, "brus": {"form": "highpass", "hz": 3000, "q": 0.5, "styrka": 0.015}, "stunder": [{"ljud": "skimmer", "sek": [12, 24]}]},
       "levande": {"dron": [32.7, 49], "vag": "triangle", "filter": 150, "dron_styrka": 0.06, "brus": {"form": "lowpass", "hz": 300, "q": 1, "styrka": 0.05}, "puls_sek": 1.6, "stunder": [{"ljud": "andas", "sek": [20, 40]}]},
       "hjartat": {"dron": [], "vag": "sine", "filter": 200, "dron_styrka": 0, "brus": {"form": "lowpass", "hz": 250, "q": 0.5, "styrka": 0.03}, "stunder": [{"ljud": "andas", "sek": [6, 10]}]}
@@ -336,6 +336,7 @@
     "fackla": {"under": 0.25, "filter": 500},
     "efter_danet": {"form": "lowpass", "hz": 70, "q": 0.7, "styrka": 0.06},
     "vaknat": {"ljud": "hjarta_djup", "sek": [4, 1.2]},
+    "lobbyn": [{"ljud": "dropp", "sek": [15, 40]}, {"ljud": "vind", "sek": [30, 70]}],
     "kort": {
       "fackla_tagen": "fackla_ta",
       "fackla_hittad": "ta",
