@@ -19,7 +19,6 @@ import { Pergamentet } from "./pergamentet";
 import { Lobbyscen } from "./lobbyscen";
 import { Ljuden, type Ljudvy } from "./ljuden";
 import { Spelkort, type Kortvy } from "./spelkort";
-import { bild } from "./kortbilder";
 import { Kronikan, type Kronika } from "./kronikan";
 import { Ryggsacken, type Foremalvy } from "./ryggsacken";
 import { Dockan } from "./dockan";
@@ -737,7 +736,7 @@ $("taTillbaka").onclick = () => {
 
 // prickar ritar en prick för var och en. fylld säger när pricken är fylld:
 // redo i lobbyn.
-function prickar(rot: HTMLElement, platser: PlatsVy[], du: number, fylld: (p: PlatsVy) => boolean, s?: Spelvy) {
+function prickar(rot: HTMLElement, platser: PlatsVy[], du: number, fylld: (p: PlatsVy) => boolean) {
   rot.replaceChildren(
     ...platser.map((p) => {
       const kort = el("div", "prick");
@@ -750,8 +749,6 @@ function prickar(rot: HTMLElement, platser: PlatsVy[], du: number, fylld: (p: Pl
       text.append(el("div", "namn", p.namn));
       const marken: string[] = [];
       if (p.nr === du) marken.push(t("du"));
-      const klass = s?.klasser?.find((c) => c.id === s.klass?.[String(p.nr)]);
-      if (klass) marken.push(klass.namn);
       if (p.ai) marken.push(t("ai"));
       if (!p.ansluten) marken.push(t("borta"));
       if (fylld(p) && vy?.fas === "lobby") marken.push(t("ar_redo"));
@@ -793,7 +790,7 @@ function rita() {
       vy.platser.map((p) => ({
         nr: p.nr,
         namn: p.namn,
-        klass: spel!.klass?.[String(p.nr)] ?? "",
+        klass: spel!.klass?.[String(p.nr)] || "vandraren",
         lage: !p.ai && !p.ansluten ? "slocknad" : redo.has(p.nr) ? "tand" : "osar",
       })),
     );
@@ -945,50 +942,13 @@ function ritaVandringen(v: Vy, s: Spelvy) {
 
 function ritaLobbyn(v: Vy, s: Spelvy) {
   const redo = new Set(s.redo);
-  prickar($("prickar"), v.platser, v.du, (p) => redo.has(p.nr), s);
-  // Klasserna att välja mellan.
-  const min = s.klass?.[String(v.du)];
-  // Korten byggs bara om när de ändras, så att ett klick på ett kort inte
-  // släpps av Safari (skriv i grund/vy.ts).
-  const nyckel = JSON.stringify([s.klasser, min, t("styrka")]);
-  if ($("klasser").dataset.nyckel !== nyckel) {
-    $("klasser").dataset.nyckel = nyckel;
-    $("klasser").replaceChildren(
-      ...(s.klasser ?? []).map((c) => {
-        // Klassen som ett spelkort: namnet, bilden, texten, styrkan och
-        // svagheten.
-        const k = el("button", "klasskort okort" + (c.id === min ? " vald" : ""));
-        k.dataset.klass = c.id;
-        const fram = el("div", "ok-front");
-        const b = el("div", "ok-bild");
-        b.innerHTML = bild(c.bild);
-        const rader = el("div", "ok-rader");
-        rader.append(el("div", "styrka", t("styrka") + ": " + c.styrka), el("div", "svaghet", t("svaghet") + ": " + c.svaghet));
-        fram.append(el("div", "ok-namn", c.namn), b, el("div", "ok-text", c.text), rader);
-        k.append(fram);
-        k.onclick = () => kanal.skicka({ t: "klass", klass: c.id });
-        return k;
-      }),
-    );
-  }
-  // Spelet är för en (docs/ensam.md): klassen är det enda valet, och Gå
-  // ner tar en ner när den är vald. Redo finns inte längre.
+  prickar($("prickar"), v.platser, v.du, (p) => redo.has(p.nr));
+  // Spelet är för en, med en enda vandrare (docs/ensam.md,
+  // docs/en-vandrare.md): inget att välja, och Gå ner tar en ner.
   $("redo").hidden = true;
   skriv($("lobbyText"), t("lobby_text_ensam"));
   visaBasta($("basta"), $("bastaLista"), t);
-  let text = "";
-  if (!min) text = t("valj_forst");
-  else if (s.allaRedo) text = t("alla_redo_ensam");
-  // Åskådaren med två AI-vandrare (docs/sallskapet.md) ser vandrarna vid
-  // trappan men väljer inget.
-  const askar = v.du < 0;
-  $("valjKlass").hidden = askar;
-  $("klasser").hidden = askar;
-  if (askar) {
-    skriv($("lobbyText"), t("tva_ai"));
-    text = s.allaRedo && !s.spelledare ? t("alla_redo") : "";
-  }
-  skriv($("redoText"), text);
+  skriv($("redoText"), s.allaRedo ? t("alla_redo_ensam") : "");
   $("gaNer").hidden = !s.spelledare;
   $<HTMLButtonElement>("gaNer").disabled = !s.allaRedo;
 }

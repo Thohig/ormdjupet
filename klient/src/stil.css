@@ -413,21 +413,6 @@ body.nere #loggen { bottom: calc(var(--botten, 0px) + 26px); }
    behåller sin höjd (docs/provspelet-2.md). */
 body.nere.pergamentet-oppen #loggen { visibility: hidden; }
 
-/* Klasserna i lobbyn: ett spelkort för var och en (src/spelkort.ts), med
-   styrkan i grönt och svagheten i rött. */
-.klasser { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin: 8px 0 14px; }
-.klasskort {
-  text-align: left; padding: 0; background: none; border: 0; border-radius: 10px; font: inherit;
-  transition: transform .2s;
-}
-.klasskort .ok-front { height: 100%; box-shadow: 0 4px 14px rgba(0, 0, 0, .6); border-radius: 10px; }
-.klasskort .ok-text { font-size: 12px; }
-.klasskort .ok-rader { font-size: 12px; }
-.klasskort:hover { transform: translateY(-3px); background: none; }
-.klasskort.vald .ok-front { outline: 3px solid var(--guld2); outline-offset: 2px; }
-.klasskort .styrka { color: #2e4a1a; }
-.klasskort .svaghet { color: #8a2a18; }
-
 .logg { list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--svag); }
 .logg li { padding: 2px 0; }
 .logg li:last-child { color: var(--text); }

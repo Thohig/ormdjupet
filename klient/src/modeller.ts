@@ -235,29 +235,16 @@ export function vandrare(klass: string, farg: string, foremal: string[] = [], kl
   };
 
   switch (klass) {
-    case "legoknekt": {
-      // Bred, med hjälm och axelskydd av järn.
+    case "vandraren": {
+      // Vandraren (docs/en-vandrare.md): Tjuvens kappa och luva, för att hen
+      // smyger, med Legoknektens sköld på ryggen och ett kort svärd.
       const metall = lam(METALL);
-      kropp.add(del(geo("storHjälm", () => new THREE.SphereGeometry(0.23, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2)), metall, 0, HUVUD + 0.01, 0));
-      kropp.add(del(geo("hjälmkant", () => new THREE.CylinderGeometry(0.245, 0.245, 0.04, 9)), metall, 0, HUVUD + 0.02, 0));
-      kropp.add(del(geo("näsa", () => new THREE.BoxGeometry(0.035, 0.13, 0.03)), metall, 0, HUVUD - 0.03, 0.22));
-      [-1, 1].forEach((s) => {
-        const p = del(geo("axelskydd", () => new THREE.SphereGeometry(0.14, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2)), metall, s * 0.27, 1.02, 0);
-        p.rotation.z = -s * 0.35;
-        kropp.add(p);
-      });
-      const skold = del(geo("sköld", () => new THREE.CylinderGeometry(0.28, 0.28, 0.05, 8)), lam(kf(0x7a5a32)), -0.42, 0.78, 0.06);
-      skold.rotation.z = Math.PI / 2;
-      kropp.add(skold);
-      kropp.add(del(geo("buckla", () => new THREE.IcosahedronGeometry(0.06, 0)), metall, -0.46, 0.78, 0.06));
-      bar.add(del(geo("svärd", () => new THREE.BoxGeometry(0.04, 0.55, 0.06)), metall, 0, -0.64, 0.08));
-      break;
-    }
-    case "tjuv": {
-      // Smal och framåtböjd, med en lång kappa och säcken på ryggen.
       luva(lam(kf(0x2a2a30)));
-      kropp.add(del(geo("säck", () => new THREE.IcosahedronGeometry(0.17, 0)), lam(0x6a5434), 0.1, 0.78, -0.3));
-      bar.add(del(geo("dolk", () => new THREE.BoxGeometry(0.03, 0.22, 0.05)), lam(METALL), 0, -0.52, 0.06));
+      const skold = del(geo("sköld", () => new THREE.CylinderGeometry(0.26, 0.26, 0.05, 8)), lam(kf(0x7a5a32)), 0, 0.8, -0.3);
+      skold.rotation.x = Math.PI / 2;
+      kropp.add(skold);
+      kropp.add(del(geo("buckla", () => new THREE.IcosahedronGeometry(0.06, 0)), metall, 0, 0.8, -0.34));
+      bar.add(del(geo("kortsvärd", () => new THREE.BoxGeometry(0.035, 0.38, 0.05)), metall, 0, -0.56, 0.07));
       break;
     }
     case "ortkvinna":
@@ -313,16 +300,6 @@ export function vandrare(klass: string, farg: string, foremal: string[] = [], kl
       lykta.add(del(geo("lyktram", () => new THREE.BoxGeometry(0.17, 0.22, 0.17)), lam(0x3a3530)));
       lykta.add(new THREE.Mesh(geo("lågan", () => new THREE.BoxGeometry(0.13, 0.16, 0.18)), lysande(kf(0xffd36b))));
       bar.add(lykta);
-      break;
-    }
-    case "magiker": {
-      // En lång kåpa, en spetsig hatt och en stav med ett ljus i toppen.
-      const hattM = lam(kf(0x2c2e5a));
-      const bratte = del(geo("magiker brätte", () => new THREE.CylinderGeometry(0.3, 0.3, 0.03, 12)), hattM, 0, HUVUD + 0.1, 0);
-      const topp = del(geo("magiker topp", () => new THREE.ConeGeometry(0.17, 0.55, 10)), hattM, 0, HUVUD + 0.38, -0.03);
-      topp.rotation.x = -0.15;
-      kropp.add(bratte, topp);
-      stav(1.6, del(geo("magiker ljus", () => new THREE.IcosahedronGeometry(0.08, 1)), lysande(kf(0x9fd0ff))));
       break;
     }
     case "pilgrim":
