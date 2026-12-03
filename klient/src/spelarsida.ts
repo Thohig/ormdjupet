@@ -25,7 +25,7 @@ import { Kronikan, type Kronika } from "./kronikan";
 import { Ryggsacken, type Foremalvy } from "./ryggsacken";
 import { Dockan } from "./dockan";
 import { ikon } from "./ikoner";
-import { Fonstren, type Fonsterlage } from "./grund/fonster";
+import { Fonstren } from "./grund/fonster";
 
 // Spelvy är Ormdjupets del av tillståndet (spelarvy i lobby.go).
 type Spelvy = {
@@ -166,7 +166,7 @@ $("oppnaDockan").onclick = () => vaxlaFonster("dockan");
 $("stangSacken").onclick = () => ryggsacken.stang();
 $("oppnaSacken").onclick = () => vaxlaFonster("ryggsacken");
 $("taAllt").onclick = () => onska("k:alla");
-$("oppnaPergamentet").onclick = () => pergamentet.vaxla();
+$("oppnaPergamentet").onclick = () => vaxlaPergamentet();
 
 // Ikonerna (ikoner.ts, docs/kolumnen.md) ritas en gång. Bilden byts bara
 // när den ändras, och namnet bara när det ändras, så att Safari inte
@@ -184,89 +184,70 @@ function namnge(b: HTMLElement, namn: string) {
   if (b.title !== namn) b.title = namn;
   if (b.getAttribute("aria-label") !== ren) b.setAttribute("aria-label", ren);
 }
-// Kolumnen (docs/kolumnen.md) står alltid där, också på en smal skärm
-// (docs/bara-svenska.md), och dockan och ryggsäcken står öppna i den när
-// en vandring börjar.
-let kolumnenOppnad = false;
 // Krönikan när vandringen är slut; den kommer en gång och sparas här.
 const kronikan = new Kronikan($("kronikan"), (k) => spelkort.visaStort(k));
 let kronika: { k: Kronika; chunkar: Chunkvy[] } | null = null;
-const minikartan = new Minikartan($<HTMLCanvasElement>("minikartan"), () => pergamentet.oppna());
+const minikartan = new Minikartan($<HTMLCanvasElement>("minikartan"), () => {
+  stangAndra("pergamentet");
+  pergamentet.oppna();
+});
+// Minikartan står uppe till höger över kartan, lite mindre än förut
+// (docs/granssnittet.md).
+minikartan.skala = 0.9;
+minikartan.rita();
 
-// Fönstren (grund/fonster.ts, docs/kolumnen.md): kartan, ryggsäcken,
-// dockan, journalen och ikonerna kan stå i kolumnen eller listen
-// under spelfönstret, eller flyta, och minimeras och göras större. Säcken
-// står före dockan, så att det är dockan som hamnar under ikonerna när
-// kolumnen inte räcker på en låg skärm.
-const fonstren = new Fonstren(
-  $("vandringen"), $("kolumnen"), $("listen"), document.body, "djupet-fonster", () => true,
-  () => ({ minimera: t("fonster_minimera"), visa: t("fonster_visa"), dra: t("fonster_dra"), delare: t("fonster_delare") }),
-);
-const borjan = (plats: Fonsterlage["plats"], ordning: number, x = 0, y = 0): Fonsterlage => ({ plats, ordning, x, y, min: false, stor: false });
+// Fönstren (grund/fonster.ts, docs/granssnittet.md): kartan fyller hela
+// fönstret, och dockan, ryggsäcken, journalen och handlingarna fälls ut
+// från raden med knappar nere till höger, ett i taget. Dockan och säcken
+// får stå öppna tillsammans, så att man kan dra ett föremål mellan dem.
+// Journalen står öppen när en vandring börjar.
+let journalenOppnad = false;
+const fonstren = new Fonstren($("vandringen"), "djupet-fonster-2", () => ({ dra: t("fonster_dra") }));
 const huvudI = (id: string) => $(id).querySelector<HTMLElement>(".rs-huvud")!;
-fonstren.lagg({
-  id: "kartan", el: $("kartfonster"), huvud: $("kartHuvud"), bredd: 190, start: borjan("kolumnen", 0),
-  vidAndring: () => kartansSkala(),
-});
-// kartansSkala gör minikartan dubbelt så stor när fönstret är större, och
-// lite mindre i kolumnen på en låg skärm, så att säcken får plats.
-const lagSkarm = matchMedia("(max-height: 960px)");
-function kartansSkala() {
-  const l = fonstren.lage("kartan");
-  minikartan.skala = l?.stor ? 2 : l?.plats === "kolumnen" && lagSkarm.matches ? 0.8 : 1;
-  minikartan.rita();
-}
-lagSkarm.addEventListener("change", kartansSkala);
-kartansSkala();
-// På en låg skärm börjar dockan minimerad, så att den inte trycks ihop
-// under ikonerna (docs/provspelet-4.md); P visar den.
-fonstren.lagg({
-  id: "dockan", el: $("dockan"), huvud: huvudI("dockan"), bredd: 300,
-  start: { ...borjan("kolumnen", 2), min: innerHeight < 760 }, stang: () => dockan.stang(),
-});
-fonstren.lagg({
-  id: "ryggsacken", el: $("ryggsacken"), huvud: huvudI("ryggsacken"), bredd: 300, start: borjan("kolumnen", 1),
-  // Ett dubbelklick på säcken knyter ihop den till en liten säck, och ett
-  // på den lilla öppnar den igen (docs/kolumnen.md).
-  dubbelklick: $("ryggsacken"), dubbelMinimerar: true, stang: () => ryggsacken.stang(),
-});
-// Den lilla stängda säcken, som syns när säcken är minimerad på datorn.
-{
-  const knuten = document.createElement("span");
-  knuten.className = "rs-knuten";
-  knuten.innerHTML = ikon("sack");
-  huvudI("ryggsacken").append(knuten);
-}
-fonstren.lagg({ id: "journalen", el: $("journalen"), huvud: $("journalHuvud"), bredd: 380, start: borjan("fri", 3, 14, 84), stang: () => stangJournalen() });
-fonstren.lagg({ id: "ikonerna", el: $("ikonfot"), huvud: $("ikonHuvud"), bredd: 300, start: borjan("kolumnen", 9) });
-fonstren.delare($("delareKolumn"), "kolumn");
-fonstren.delare($("delareListen"), "listen");
-$("stallTillbaka").onclick = () => {
-  fonstren.stallTillbaka();
-  if (!ryggsacken.oppet) ryggsacken.oppna();
-  if (!dockan.oppet) dockan.oppna();
-  oppnaJournalen();
-};
+fonstren.lagg({ id: "dockan", el: $("dockan"), huvud: huvudI("dockan"), bredd: 300 });
+fonstren.lagg({ id: "ryggsacken", el: $("ryggsacken"), huvud: huvudI("ryggsacken"), bredd: 300 });
+fonstren.lagg({ id: "journalen", el: $("journalen"), huvud: $("journalHuvud"), bredd: 380 });
+fonstren.lagg({ id: "handlingar", el: $("handlingar"), huvud: $("handlingHuvud"), bredd: 220 });
 
-// vaxlaFonster öppnar ett fönster som är stängt och visar ett som är
-// minimerat; annars stänger det.
-function vaxlaFonster(id: "dockan" | "ryggsacken" | "journalen") {
-  const oppet = id === "dockan" ? dockan.oppet : id === "ryggsacken" ? ryggsacken.oppet : !$("journalen").hidden;
-  if (oppet && fonstren.lage(id)?.min) {
-    fonstren.minimera(id, false);
+type Fonsternamn = "dockan" | "ryggsacken" | "journalen" | "handlingar";
+const oppen = (id: Fonsternamn) =>
+  id === "dockan" ? dockan.oppet : id === "ryggsacken" ? ryggsacken.oppet : !$(id).hidden;
+function stang(id: Fonsternamn) {
+  if (id === "dockan") dockan.stang();
+  else if (id === "ryggsacken") ryggsacken.stang();
+  else if (id === "journalen") stangJournalen();
+  else $("handlingar").hidden = true;
+}
+// stangAndra stänger de andra fönstren och pergamentet när ett öppnas.
+function stangAndra(id: Fonsternamn | "pergamentet") {
+  const par: Fonsternamn[] = id === "dockan" ? ["ryggsacken"] : id === "ryggsacken" ? ["dockan"] : [];
+  for (const f of ["dockan", "ryggsacken", "journalen", "handlingar"] as Fonsternamn[]) {
+    if (f !== id && !par.includes(f) && oppen(f)) stang(f);
+  }
+  if (id !== "pergamentet" && pergamentet.oppet) pergamentet.stang();
+}
+// vaxlaFonster öppnar ett fönster som är stängt, och stänger de andra;
+// annars stänger det.
+function vaxlaFonster(id: Fonsternamn) {
+  if (oppen(id)) {
+    stang(id);
     return;
   }
-  if (oppet) {
-    if (id === "dockan") dockan.stang();
-    else if (id === "ryggsacken") ryggsacken.stang();
-    else stangJournalen();
-    return;
-  }
+  stangAndra(id);
   if (id === "dockan") dockan.oppna();
   else if (id === "ryggsacken") ryggsacken.oppna();
-  else oppnaJournalen();
+  else if (id === "journalen") oppnaJournalen();
+  else $("handlingar").hidden = false;
+  fonstren.overst(id);
   fonstren.ordna();
 }
+// vaxlaPergamentet öppnar pergamentet och stänger fönstren, eller stänger det.
+function vaxlaPergamentet() {
+  if (!pergamentet.oppet) stangAndra("pergamentet");
+  pergamentet.vaxla();
+}
+$("oppnaHandlingar").onclick = () => vaxlaFonster("handlingar");
+$("stangHandlingar").onclick = () => stang("handlingar");
 
 // Journalen (docs/kolumnen.md): allt som har hänt under vandringen, med
 // tiden. Kvällen skickar de senaste raderna med deras nummer, och sidan
@@ -337,7 +318,7 @@ function samlaJournalen(s: Spelvy, iVandring: boolean) {
     while (rader.children.length > 400) rader.firstElementChild!.remove();
   }
   if (nere) rader.scrollTop = rader.scrollHeight;
-  const syns = !$("journalen").hidden && !fonstren.lage("journalen")?.min;
+  const syns = !$("journalen").hidden;
   if (!syns) olasta += nya.length;
   try {
     sessionStorage.setItem(JOURNAL, JSON.stringify(journal));
@@ -357,39 +338,6 @@ function stangJournalen() {
 }
 $("stangJournalen").onclick = () => stangJournalen();
 $("oppnaJournalen").onclick = () => vaxlaFonster("journalen");
-
-// Ikonerna man har använt mest står kvar när ikonernas fönster är
-// minimerat (docs/kolumnen.md).
-const IKONER = "djupet-ikoner";
-const ikonRakning: Record<string, number> = (() => {
-  try {
-    return JSON.parse(localStorage.getItem(IKONER) ?? "{}") ?? {};
-  } catch {
-    return {};
-  }
-})();
-const forvalOfta = ["taFacklan", "oppnaSacken", "gaUpp", "gaNerTrappa"];
-function markeraOfta() {
-  const knappar = [...document.querySelectorAll<HTMLElement>("#ikonerna button.ikon")];
-  const topp = knappar
-    .map((b, i) => ({ id: b.id, v: (ikonRakning[b.id] ?? 0) * 100 + (forvalOfta.includes(b.id) ? 50 - forvalOfta.indexOf(b.id) : 0) - i * 0.01 }))
-    .sort((a, b) => b.v - a.v)
-    .slice(0, 4)
-    .map((a) => a.id);
-  for (const b of knappar) b.classList.toggle("ofta", topp.includes(b.id));
-}
-for (const b of document.querySelectorAll<HTMLElement>("#ikonerna button.ikon")) {
-  b.addEventListener("click", () => {
-    ikonRakning[b.id] = (ikonRakning[b.id] ?? 0) + 1;
-    try {
-      localStorage.setItem(IKONER, JSON.stringify(ikonRakning));
-    } catch {
-      // räkningen gäller bara den här gången
-    }
-    markeraOfta();
-  });
-}
-markeraOfta();
 
 // visaNiva skriver kamerans nivå mellan knapparna, en stund efter bytet.
 let nivaTimer = 0;
@@ -490,7 +438,7 @@ const kanal = oppnaKanal({
           spelkort.glom();
           kronikan.glom();
           kronika = null;
-          kolumnenOppnad = false;
+          journalenOppnad = false;
           glomJournalen();
           nedstigen = false;
           sistaDanat = 0;
@@ -732,6 +680,8 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     hallna = [];
     onska("sta");
+    // Esc fäller också ihop fönstren (docs/granssnittet.md).
+    if (e.key === "Escape") for (const f of ["dockan", "ryggsacken", "journalen", "handlingar"] as const) if (oppen(f)) stang(f);
   } else if (e.key === "n" || e.key === "N") {
     onska("ner");
   } else if (e.key === "u" || e.key === "U") {
@@ -747,7 +697,9 @@ window.addEventListener("keydown", (e) => {
   } else if (e.key === "l" || e.key === "L") {
     onska("l");
   } else if (e.key === "k" || e.key === "K") {
-    pergamentet.vaxla();
+    vaxlaPergamentet();
+  } else if (e.key === "h" || e.key === "H") {
+    vaxlaFonster("handlingar");
   } else if (e.key === "i" || e.key === "I") {
     vaxlaFonster("ryggsacken");
   } else if (e.key === "p" || e.key === "P") {
@@ -893,7 +845,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   $("delaVandring").hidden = !slut || !kronika?.k.fro;
   // Ikonerna står kvar, och en som inte går att använda just nu är grå.
   const nere = !slut && !!jag && !jag.uppe && !jag.dod;
-  $("ikonerna").hidden = slut || !jag || !!jag.uppe;
+  $("knappraden").hidden = slut || !jag || !!jag.uppe;
   const kanF = nere && !!(s.kanTa || s.kanOppna || s.kanSatta) && !s.oppnar;
   const fNamn = s.kanOppna ? "oppna_kistan" : s.kanTa ? "ta_facklan" : "satt_upp_facklan";
   ritaIkon($("taFacklan"), s.kanOppna ? "kista" : s.kanTa || !kanF ? "ta" : "satt");
@@ -911,7 +863,8 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   namnge($("oppnaDockan"), t("dockan_knapp"));
   namnge($("oppnaPergamentet"), t("pergamentet_knapp"));
   namnge($("oppnaJournalen"), t("journalen_knapp"));
-  namnge($("stallTillbaka"), t("stall_tillbaka"));
+  namnge($("oppnaHandlingar"), t("handlingar_knapp"));
+  $("oppnaHandlingar").classList.toggle("oppen", !$("handlingar").hidden);
   $("oppnaJournalen").classList.toggle("oppen", !$("journalen").hidden);
   // Nya rader i journalen när den är stängd eller minimerad.
   $("oppnaJournalen").classList.toggle("nytt", olasta > 0);
@@ -939,11 +892,9 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   $<HTMLButtonElement>("laggFackla").disabled = !nere || !(s.facklor ?? 0);
   $<HTMLButtonElement>("oppnaSacken").disabled = !nere;
   $<HTMLButtonElement>("oppnaDockan").disabled = !nere;
-  if (nere && !kolumnenOppnad) {
-    kolumnenOppnad = true;
-    if (!ryggsacken.oppet) ryggsacken.oppna();
-    if (!dockan.oppet) dockan.oppna();
-    oppnaJournalen();
+  if (nere && !journalenOppnad) {
+    journalenOppnad = true;
+    if (!oppen("journalen")) vaxlaFonster("journalen");
   }
   if (jag) dockan.uppdatera({ pa: s.pa ?? [], klass: jag.klass, farg: platsfarg(jag.nr), nere });
   ryggsacken.uppdatera({

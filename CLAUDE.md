@@ -72,11 +72,12 @@ och bygger.
   läggs ut på <https://thohig.github.io/ormdjupet/> av GitHub Actions vid
   varje push till `main` (användaren 2026-11-29). Fråga innan du pushar,
   eftersom det syns utåt direkt. Allt provas först med en lokal server.
-- **Spelfönstret och kolumnen** (användaren 2026-12-02): kameran är nära
-  vandraren, och kartan fyller spelfönstret med korten ovanpå. Till
-  höger står alltid en kolumn med minikartan, dockan, ryggsäcken och
-  knapparna som ritade ikoner. Loggen blir en journal. Allt kan dras ut
-  över spelfönstret, minimeras och expanderas
+- **Spelfönstret och knapparna** (användaren 2026-12-03,
+  [docs/granssnittet.md](docs/granssnittet.md)): kameran är nära
+  vandraren, och kartan fyller hela webbläsaren. Det andra ligger ovanpå
+  utan att dölja den: toppen uppe till vänster, minikartan uppe till
+  höger och en rad med ritade knappar nere till höger, som fäller ut
+  fönstren ett i taget. Det ersätter kolumnen från 2026-12-02
   ([docs/kolumnen.md](docs/kolumnen.md)).
 - **En vandrare utan klass** (användaren 2026-12-03,
   [docs/en-vandrare.md](docs/en-vandrare.md)): ersätter de tre klasserna
@@ -270,22 +271,23 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
 - **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång.
-- **spelfönstret** och **kolumnen** (`klient/index.html`, `stil.css`,
-  `docs/kolumnen.md`): spelfönstret är kartan med toppen, botten, korten
-  och kistan, och kolumnen till höger har minikartan, ryggsäcken, dockan
-  och **ikonerna** (`klient/src/ikoner.ts`), ritade knappar som står kvar
-  och är grå när de inte går att använda.
-- **fönstren** (`klient/src/grund/fonster.ts`): minikartan, dockan,
-  ryggsäcken, journalen och ikonerna (**handlingarna**), som står i
-  kolumnen, i **listen** under spelfönstret eller **flyter**. Man drar dem
-  i **huvudet**, **minimerar** och **expanderar** dem, och drar i
-  **delarna** för att ändra kolumnens bredd och listens höjd. Allt sparas
-  i webbläsaren; **Ställ tillbaka** ställer tillbaka det.
+- **spelfönstret** och **knappraden** (`klient/index.html`, `stil.css`,
+  `docs/granssnittet.md`): spelfönstret är kartan i hela webbläsaren med
+  toppen, botten, korten, kistan och minikartan, och knappraden nere till
+  höger har **ikonerna** (`klient/src/ikoner.ts`), ritade knappar för
+  ryggsäcken (I), dockan (P), journalen (J), pergamentet (K),
+  **handlingarna** (H) och hjälpen.
+- **fönstren** (`klient/src/grund/fonster.ts`): dockan, ryggsäcken,
+  journalen och handlingarna, som **fälls ut** ovanför knappraden, ett i
+  taget; dockan och säcken får stå öppna tillsammans. Esc fäller ihop
+  dem. Man drar dem i **huvudet**, ett dubbelklick där ställer tillbaka
+  dem, och var de står sparas i webbläsaren. Handlingarna är knappar som
+  är grå när de inte går att använda.
 - **journalen**: allt som har hänt under vandringen, med tiden (J). En
   rad som kom med ett spelkort har kortets minikort framför sig.
-- **minikartan** (`klient/src/minikartan.ts`): det runda fältet i
-  kolumnen, med det man har sett runt vandraren, **pilen hem** och
-  **bågen**. M döljer och visar den i sitt fönster.
+- **minikartan** (`klient/src/minikartan.ts`): det runda fältet uppe
+  till höger, med det man har sett runt vandraren, **pilen hem** och
+  **bågen**. M döljer och visar den.
 - **pergamentet** (`klient/src/pergamentet.ts`, `pergamentet.go`): allt
   man har utforskat med bläck på papper, öppnat med K eller ett klick på
   minikartan, med **nålarna** man sätter med ett högerklick.
@@ -423,6 +425,9 @@ kvar som historia.
 - [docs/provspelet-3.md](docs/provspelet-3.md): det tredje provspelet:
   favicon i webbläsarprovet, varningarna från three.js och säcken som
   byggs om efter ett klick. Allt är byggt.
+- [docs/granssnittet.md](docs/granssnittet.md): ett enklare gränssnitt,
+  med kartan i hela webbläsaren, knappar som fäller ut fönstren och ett
+  frågetecken med tangenterna, i fyra steg. Steg 1 är byggt.
 - [docs/kolumnen.md](docs/kolumnen.md): förslaget om en kolumn till
   höger med minikartan, dockan, ryggsäcken och ritade ikoner, journalen,
   och fönster som kan dras ut, minimeras och expanderas. Steg 1–3 och

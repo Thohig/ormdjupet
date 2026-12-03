@@ -8,7 +8,8 @@
 // - sidan kommer till skalet, som visar spelarsidan direkt,
 // - introt i mörkret första gången, som ett tryck går vidare från,
 // - lobbyn: Gå ner, utan klass att välja (docs/en-vandrare.md),
-// - att kartan ritas i 3D, att kolumnen står bredvid och ikonerna syns,
+// - att kartan ritas i 3D och fyller fönstret, och att knapparna syns
+//   (docs/granssnittet.md),
 // - att gå med piltangenten och med ett klick på golvet,
 // - att ta en fackla från väggen, med ett spelkort,
 // - minikartan, pergamentet (K), ryggsäcken (I), dockan (P) och
@@ -219,7 +220,7 @@ async function granska(w, fran, fas) {
         };
         const delar = {
           facklan: ["#facklan"], status: [".status"], header: ["main > header"], zoom: ["#zoomknappar"],
-          styrning: ["#styrning"], kartrad: ["#kartrad"], minikartan: ["#minikartan"], ikonerna: ["#ikonerna"],
+          styrning: ["#styrning"], kartrad: ["#kartrad"], minikartan: ["#minikartan"], knapparna: ["#knappraden"],
         };
         const rutor = {};
         for (const [namn, sel] of Object.entries(delar)) {
@@ -255,22 +256,21 @@ let bildnr = 0;
 async function bild(fas) {
   bildnr++;
   await dator.page.screenshot({ path: path.join(mapp, `${String(bildnr).padStart(2, "0")}-${fas}.png`) }).catch(() => {});
-  // Nere på datorn står kolumnen till höger om spelfönstret, utan att de
-  // ligger på varandra, och ikonerna syns i den (docs/kolumnen.md).
+  // Nere fyller spelfönstret hela fönstret, och raden med knappar syns
+  // nere till höger utan att något ligger över den (docs/granssnittet.md).
   const kol = await ramen(dator).evaluate(() => {
-    const k = document.getElementById("kolumnen"), sf = document.getElementById("spelfonstret");
-    if (!k || !sf || !document.body.classList.contains("nere") || document.body.classList.contains("slut") || document.getElementById("vandringen").hidden) return "";
-    const a = k.getBoundingClientRect(), b = sf.getBoundingClientRect();
-    if (a.width < 200) return `kolumnen är ${Math.round(a.width)} punkter bred`;
-    if (b.right > a.left + 1) return `spelfönstret slutar vid ${Math.round(b.right)} och kolumnen börjar vid ${Math.round(a.left)}`;
-    const ik = document.getElementById("ikonerna");
+    const sf = document.getElementById("spelfonstret");
+    if (!sf || !document.body.classList.contains("nere") || document.body.classList.contains("slut") || document.getElementById("vandringen").hidden) return "";
+    const b = sf.getBoundingClientRect();
+    if (b.width < window.innerWidth - 1 || b.height < window.innerHeight - 1) return `spelfönstret är ${Math.round(b.width)} × ${Math.round(b.height)} i ett fönster som är ${window.innerWidth} × ${window.innerHeight}`;
+    const ik = document.getElementById("knappraden");
     if (ik.hidden) return "";
     const r = ik.getBoundingClientRect();
-    if (r.bottom > window.innerHeight + 1 || r.top < 0) return `ikonerna står utanför fönstret (${Math.round(r.top)}–${Math.round(r.bottom)})`;
+    if (r.bottom > window.innerHeight + 1 || r.top < 0 || r.right > window.innerWidth + 1) return `knapparna står utanför fönstret (${Math.round(r.top)}–${Math.round(r.bottom)})`;
     // Nedstigningens mörker ligger över allt en stund i början.
     if (!document.getElementById("nedstigning").hidden) return "";
-    const mitt = document.elementFromPoint(r.left + r.width / 2, r.top + 4);
-    if (!mitt || !ik.contains(mitt)) return `${mitt ? mitt.id || mitt.className || mitt.tagName : "inget"} ligger över ikonerna`;
+    const mitt = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (!mitt || !ik.contains(mitt)) return `${mitt ? mitt.id || mitt.className || mitt.tagName : "inget"} ligger över knapparna`;
     return "";
   }).catch(() => "");
   if (kol) fynna("spelaren", `${fas}: ${kol}`);
@@ -373,7 +373,11 @@ if (!fackla) {
   // facklan (kanTa).
   if (await vantaPa("vid facklan", sida, () => !!window.djupet.spel()?.kanTa && !document.getElementById("taFacklan").disabled, null, 40)) {
     const borta = await spel(() => window.djupet.spel().borta?.length ?? 0);
+    // Handlingarna fälls ut från sin knapp (H), och journalen fälls ihop.
+    await dator.page.keyboard.press("h");
+    await vantaPa("handlingarna", sida, () => !document.getElementById("handlingar").hidden && document.getElementById("journalen").hidden, null, 5);
     await sida().click("#taFacklan");
+    await dator.page.keyboard.press("h");
     if (await vantaPa("facklan tagen", sida, (n) => (window.djupet.spel().borta?.length ?? 0) > n && window.djupet.spel().fackla > 0.99, borta)) logga("facklan är tagen och den egna är full");
     if (await vantaPa("spelkortet för facklan", sida, () => !document.getElementById("spelkort").hidden && !!document.querySelector("#spelkort .okort"), null, 5)) logga("ett spelkort vändes upp");
   }
@@ -393,17 +397,19 @@ if (await vantaPa("pergamentet", sida, () => window.djupet.pergamentet(), null, 
   await dator.page.keyboard.press("k");
 }
 for (const [tangent, namn, fn] of [["i", "ryggsäcken", () => window.djupet.ryggsacken()], ["p", "dockan", () => window.djupet.dockan()]]) {
-  // I kolumnen står ryggsäcken och dockan öppna när vandringen börjar.
-  if (!(await spel(fn))) fynna("spelaren", `${namn} stod inte öppen i kolumnen`);
-  await dator.page.keyboard.press(tangent);
-  await vanta(300);
-  if (await spel(fn)) fynna("spelaren", `${tangent.toUpperCase()} stängde inte ${namn}`);
+  // Fönstren är stängda tills de fälls ut från sin knapp.
+  if (await spel(fn)) fynna("spelaren", `${namn} stod öppen innan den fälldes ut`);
   await dator.page.keyboard.press(tangent);
   await vanta(300);
   if (!(await spel(fn))) fynna("spelaren", `${tangent.toUpperCase()} öppnade inte ${namn}`);
 }
+// Säcken och dockan får stå öppna tillsammans, men journalen stänger dem.
+if (!(await spel(() => window.djupet.ryggsacken() && window.djupet.dockan()))) fynna("spelaren", "säcken och dockan står inte öppna tillsammans");
+await granska(dator, sida(), "säcken och dockan");
+await bild("sacken-och-dockan");
 if (await spel(() => document.getElementById("journalen").hidden)) await dator.page.keyboard.press("j");
 await vantaPa("journalen med raderna", sida, () => !document.getElementById("journalen").hidden && document.querySelectorAll("#journalen li").length > 0, null, 5);
+if (await spel(() => window.djupet.ryggsacken() || window.djupet.dockan())) fynna("spelaren", "journalen fällde inte ihop säcken och dockan");
 await granska(dator, sida(), "fönstren");
 await bild("fonstren");
 

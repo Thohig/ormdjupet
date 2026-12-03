@@ -1,5 +1,9 @@
 # Förslag: kolumnen
 
+Kolumnen är ersatt 2026-12-03 av kartan i hela webbläsaren och knappar
+som fäller ut fönstren ([granssnittet.md](granssnittet.md)). Det här står
+kvar som historia.
+
 Användaren bad om ett förslag 2026-12-02: en kolumn till höger, utanför
 själva spelfönstret, där alla knappar finns. Allt i den ska vara ritat,
 som dockan och ryggsäcken, och kartan ska också stå där. Det som står i
