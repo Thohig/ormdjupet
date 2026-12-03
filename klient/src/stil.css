@@ -278,6 +278,23 @@ body.slut .ryggsacken, body.slut .kistan, body.slut .dockan { display: none; }
   border-color: #1a0f07; outline: 1px dashed var(--som); outline-offset: -6px;
 }
 .kistan { right: 348px; top: 150px; width: 220px; display: flex; flex-direction: column; gap: 8px; }
+/* Samtalet med en främling (src/samtalet.ts): mitt nere på kartan, som
+   kistans fönster, med motivet till vänster och valen under raden. */
+.samtalet {
+  position: absolute; z-index: 6; left: 50%; bottom: 90px; transform: translateX(-50%);
+  width: min(560px, calc(100% - 40px)); display: flex; gap: 12px; padding: 12px 14px;
+  background: #1d1a1f; color: var(--text); border-radius: 10px; border: 1px solid #3b3347;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .65); text-align: left;
+}
+.samtal-motiv { flex: 0 0 96px; height: 96px; background: #e9dcc0; border-radius: 6px; padding: 4px; }
+.samtal-motiv svg { width: 100%; height: 100%; display: block; }
+.samtal-text { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.samtalet h3 { margin: 0; font-size: 15px; color: var(--guld2); }
+.samtalet p { margin: 0; font-style: italic; line-height: 1.35; }
+.samtal-val { display: flex; flex-wrap: wrap; gap: 6px; }
+.samtal-val button { background: #6b4a24; color: #f3e6c4; border: 1px solid #6b4a24; }
+.samtal-val button:disabled { opacity: .45; cursor: default; }
+body.slut .samtalet { display: none; }
 /* Dockan till vänster, med figuren och platserna under. */
 .dockan { left: 14px; top: 96px; width: 300px; }
 /* Dockan: figuren i mitten och platserna som ramar runt den, med

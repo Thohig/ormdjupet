@@ -50,6 +50,8 @@ const I: Record<string, string> = {
     `<ellipse cx="50" cy="52" rx="35" ry="25" stroke-width="3" stroke-dasharray="5 4"/>` +
     `<circle cx="44" cy="56" r="5" fill="${GULD}" stroke="none"/><circle cx="56" cy="51" r="3.5" fill="${GULD}" stroke="none" opacity="0.8"/>`,
   // Dockan: en figur med huvud, kropp och armar.
+  // Två pratbubblor, för att tala med en främling (framlingar.go).
+  tala: `<path d="M14 22h44q6 0 6 6v20q0 6 -6 6H32l-12 10v-10h-6q-6 0 -6 -6V28q0 -6 6 -6z"/><path d="M70 40h12q6 0 6 6v18q0 6 -6 6h-4v10l-10 -10H50q-6 0 -6 -6v-4"/>`,
   docka: `<circle cx="50" cy="22" r="10"/><path d="M50 32v30M30 44h40M50 62l-14 24M50 62l14 24"/><path d="M36 44l-6 18M64 44l6 18"/>`,
   // Pergamentet: en rulle papper med en karta.
   pergament: `<path d="M22 22h50q8 0 8 8v52H30q-8 0 -8 -8z"/><path d="M22 22q-8 0 -8 8v6h8"/><path d="M34 40h14v12h14v14"/><circle cx="62" cy="66" r="4" fill="currentColor"/>`,

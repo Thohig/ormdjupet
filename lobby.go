@@ -84,6 +84,8 @@ type loggrad struct {
 	Natt     string `json:"natt,omitempty"`
 	Handelse string `json:"handelse,omitempty"`
 	Sen      bool   `json:"sen,omitempty"`
+	// Framling är en rad om en främling (framlingar.go).
+	Framling string `json:"framling,omitempty"`
 }
 
 func nyLobby(d *Data, min int) *lobby {
@@ -274,6 +276,12 @@ type spelarvy struct {
 	// något i vänster hand (dockan.go).
 	Pa     []foremalvy `json:"pa,omitempty"`
 	Slackt bool        `json:"slackt,omitempty"`
+	// Djupet lever (docs/djupet-lever.md): djuren och främlingarna man
+	// ser, samtalet man har öppnat, och främlingen bredvid som F talar med.
+	Djur       []djurvy     `json:"djur,omitempty"`
+	Framlingar []framlingvy `json:"framlingar,omitempty"`
+	Samtal     *samtalvy    `json:"samtal,omitempty"`
+	KanTala    string       `json:"kanTala,omitempty"`
 }
 
 // chunkvy är en chunk som sidan ritar: en bokstav per ruta, rad för rad
@@ -349,7 +357,9 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 		}
 		fore := len(v.Logg)
 		if r.Varelse != "" {
-			v.Logg = append(v.Logg, l.data.varelseText(r.Varelse, r.Text, r.Nr))
+			v.Logg = append(v.Logg, fyll(l.data.varelseText(r.Varelse, r.Text, r.Nr), r.Vars...))
+		} else if r.Framling != "" {
+			v.Logg = append(v.Logg, l.data.framlingText(r))
 		} else if r.Falla != "" {
 			v.Logg = append(v.Logg, l.data.fallaText(r.Falla, r.Nr))
 		} else if r.Handelse != "" {
@@ -499,6 +509,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 				// bredvid, tar en väggfackla, eller sätter upp en fackla ur
 				// packningen på muren.
 				if l.borjaVeva(p, v, takt) {
+				} else if v.Samtal == nil && l.tala(p.Nr, v) {
+					// F bredvid en främling öppnar samtalet (framlingar.go).
 				} else if l.vand.borjaOppna(v, takt, l.data) {
 				} else if _, vagg := l.vand.vaggfackla(v); vagg && l.taVaggfackla(v) {
 					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
@@ -559,6 +571,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 					case "s":
 						l.slappaForemal(v, id)
 					}
+				} else if val, ok := tolkaVal(o); ok {
+					l.valj(p.Nr, v, val)
 				} else if id, ok := tolkaAnfall(o); ok {
 					v.Anfaller = id
 					v.Hall, v.Minst = "", ""
@@ -589,6 +603,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		if e := l.vand.stega(p.Nr, v, takt, l.data); e != nil {
 			l.anfall(k, p.Nr, v, e)
 		}
+		l.samtalensTakt(p.Nr, v)
 		forut := v.Fackla
 		v.branna(l.data)
 		if forut > 0 && v.Fackla == 0 {
@@ -612,9 +627,13 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	}
 	l.vand.slocknaUppsatta(takt)
 	l.banornasTakt(takt)
-	l.vand.vakna(l.data)
+	l.vand.vakna(l.data, takt)
 	l.vand.skramla(l.data)
+	l.slackarna(takt)
 	l.vand.varelsernasTakt(k, l.data)
+	l.loggaKom()
+	l.djurensTakt(k)
+	l.horDjupet(takt)
 	for _, e := range l.vand.Varelser {
 		if e.Liv > 0 && l.vand.nara(e) {
 			if t := l.data.varelsetyp(e.Typ); t != nil {
@@ -626,6 +645,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 		slut = slut && (v.Uppe || v.Dod)
 	}
 	l.loggaSedda()
+	l.loggaFramlingar()
 	l.loggaTeman()
 	l.loggaPlatser()
 	l.loggaUppgangar()
@@ -716,6 +736,12 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 	}
 
 	v.Varelser = l.syndaVarelser(jag, takt)
+	v.Djur = l.syndaDjur(jag)
+	v.Framlingar = l.syndaFramlingar(jag)
+	v.Samtal = l.samtalet(jag)
+	if f, ok := l.vand.framlingBredvid(jag); ok && !jag.Uppe && !jag.Dod {
+		v.KanTala = f.t.Namn
+	}
 	v.Guld = jag.Guld
 	// Ryggsäcken och det som ligger bredvid i en hög eller en öppen kista
 	// (foremal.go).

@@ -1,0 +1,109 @@
+{
+  "_om": "Främlingarna (framlingar.go, docs/djupet-lever.md, del B): de i djupet som inte är varelser. De anfaller inte, varelserna rör dem inte, och de står still. F bredvid en öppnar samtalet. hors är hur många rutor bort man hör en främling man inte ser, och ljud_sekunder hur ofta. handel är den handelsresandes priser i guld: bas plus per_fran gånger nivån där föremålet först finns i kistorna, dryck för en dryck och fackla för en fackla, och per_niva hur mycket dyrare för varje nivå längre ner; salj är den del av priset han betalar när man säljer, packning hur många föremål han har och lyft hur många chunks längre bort de lottas. markligt är det han köper som inte är föremål: tid_sekunder av facklan för tid_pris, och ett hjärta för hjarta_pris. karta är kartritarens: trakten inom radie chunks för pris plus per_niva för varje nivå ner, kompass_radie för kompassen, och från nivå hjartat_fran hållet till hjärtat för hjartat_pris. Varje typ har en sort (handlare, kvarbliven, kartritare, fange eller lyssnare), namnet i bestämd form, chansen i en chunk på nivaer (1 överst) i teman (alla när de saknas), ljudet och raderna: mote första gången man ser henom, halsning när samtalet öppnas, hors när man hör henom ({hall}), rader om djupet från nivån fran, och svar efter ett val.",
+  "framlingarna": {
+    "hors": 10,
+    "ljud_sekunder": 9,
+    "handel": {"bas": 20, "per_fran": 6, "dryck": 25, "fackla": 15, "per_niva": 0.15, "salj": 0.4, "packning": 5, "lyft": 3},
+    "markligt": {"tid_sekunder": 120, "tid_pris": 35, "hjarta_pris": 80},
+    "karta": {"pris": 40, "per_niva": 10, "radie": 1, "kompass_radie": 2, "hjartat_pris": 60, "hjartat_fran": 6},
+    "typer": [
+      {
+        "id": "handelsresande", "sort": "handlare", "namn": "den handelsresande", "chans": 0.015, "nivaer": [1, 8], "ljud": "klirr",
+        "mote": [
+          "En man står alldeles stilla med en packning högre än han själv. Han har ingen fackla, men han ser dig ändå.",
+          "Någon står i mörkret med en packning som klirrar. Han nickar, som om ni hade bestämt att ses här."
+        ],
+        "halsning": [
+          "”Ah. Du igen. Eller var det någon annan? Det spelar ingen roll. Vad har du, och vad vill du ha?”",
+          "”Allt har ett pris här nere. Också sådant du inte tror att man kan sälja.”"
+        ],
+        "hors": ["Något klirrar i mörkret, {hall}, som glas mot metall.", "Ett svagt klirr, {hall}. Någon som packar om."],
+        "svar": {
+          "kopt": "”Bra. Det kommer till nytta. Eller inte.”",
+          "salt": "”Det här har jag sett förut. Det kommer tillbaka till mig, förr eller senare.”",
+          "markligt": "”Mycket bra. Du kommer inte att sakna det. Inte länge.”",
+          "inte_rad": "”Nej. Det har du inte råd med.”"
+        }
+      },
+      {
+        "id": "kvarbliven", "sort": "kvarbliven", "namn": "den kvarblivna", "chans": 0.4, "nivaer": [2, 8], "ljud": "host",
+        "mote": [
+          "Vid en släckt eld i hörnet sitter någon, insvept i trasor. Hen tittar upp, men inte på dig.",
+          "Någon sitter vid askan av en eld som slocknade för länge sedan. Hen har varit här nere länge."
+        ],
+        "halsning": [
+          "”Det grydde medan jag var här nere. Jag har väntat sedan dess. Har du en fackla?”",
+          "”Du har ljus. Det var länge sedan någon hade ljus.”"
+        ],
+        "hors": ["Någon hostar, {hall}, torrt och länge.", "En hosta i mörkret, {hall}, och sedan tystnad."],
+        "rader": [
+          {"fran": 2, "text": "”Längre ner sover något. Vi trodde att det var berget som andades.”"},
+          {"fran": 2, "text": "”Gå inte efter guldet. Gå efter trapporna. Guldet hittar dig ändå.”"},
+          {"fran": 3, "text": "”Varelserna här nere är inte vakna, inte riktigt. De drömmer om oss.”"},
+          {"fran": 4, "text": "”Jag hörde vagnarna en gång. Någon åkte ner och kom aldrig upp.”"},
+          {"fran": 5, "text": "”Revbenen i väggarna. Har du sett dem? De är alla från samma djur.”"},
+          {"fran": 6, "text": "”Det är varmare här nere. Som i ett bo.”"},
+          {"fran": 7, "text": "”Lyssna. Hör du hur det slår? Det har slagit så hela tiden.”"}
+        ],
+        "svar": {
+          "ge_fackla": "Hen tänder facklan med händer som skakar, och pekar {hall}: ”Trappan ner. Där. Jag har räknat stegen.”",
+          "inga_trappor": "Hen tänder facklan och skakar på huvudet: ”Det finns ingen väg längre ner. Bara hem.”"
+        }
+      },
+      {
+        "id": "kartritaren", "sort": "kartritare", "namn": "kartritaren", "chans": 0.025, "nivaer": [1, 8], "teman": ["salarna", "kryptorna"], "ljud": "skrap",
+        "mote": [
+          "Vid ett bord av staplade stenar sitter någon och ritar, med näsan nästan mot papperet. Runt henom ligger kartor i högar.",
+          "Någon sitter och ritar i skenet av en stump till ljus. Hen ser inte upp."
+        ],
+        "halsning": [
+          "”Allt jag har sett finns här. Allt. Vill du se det också? Det kostar.”",
+          "”Djupet ändrar sig inte. Det är vi som går vilse. Jag kan rita åt dig.”"
+        ],
+        "hors": ["En penna skrapar mot papper, {hall}.", "Någon river ut en sida, {hall}, och börjar om."],
+        "svar": {
+          "karta": "Hen ritar snabbt, utan att titta, och river av en bit. Trakten runt omkring står på ditt pergament nu.",
+          "kompass": "Hen vänder kompassen i handen länge. ”Den här visar rätt.” Sedan ritar hen mer än du hade räknat med.",
+          "hjartat": "Hen ritar inte. Hen pekar bara, rakt ner och {hall}. ”Där. Men inte hur.”"
+        }
+      },
+      {
+        "id": "fangen", "sort": "fange", "namn": "fången", "chans": 0.05, "nivaer": [2, 8], "teman": ["kryptorna"], "ljud": "kedja",
+        "mote": [
+          "Bakom ett rostigt galler sitter någon med kedjor runt fötterna. Hen reser sig när ljuset kommer.",
+          "I en gravnisch bakom järnstänger sitter någon levande. Det borde inte vara möjligt."
+        ],
+        "halsning": [
+          "”Snälla. Gallret. Har du något att öppna det med?”",
+          "”De låste in mig här för att hålla något annat ute. Tror jag. Släpp ut mig.”"
+        ],
+        "hors": ["En kedja rasslar, {hall}.", "Någon drar i en kedja, {hall}, länge."],
+        "svar": {
+          "dyrka": "Låset ger efter. Fången trycker något i din hand, och går sedan, utan ljus, uppåt in i mörkret.",
+          "utan_dyrkar": "”Inte med händerna. Du behöver dyrkar.”"
+        }
+      },
+      {
+        "id": "lyssnaren", "sort": "lyssnare", "namn": "den som lyssnar", "chans": 0.012, "nivaer": [6, 8], "ljud": "viskning",
+        "mote": [
+          "Någon står med örat tryckt mot väggen och rör sig inte. Hen lyfter en hand: tyst.",
+          "Någon lyssnar mot stenen, med slutna ögon. Hen har stått så länge att damm har lagt sig på axlarna."
+        ],
+        "halsning": [
+          "”Sch. Det sover. Ge mig det som inte är ditt, så får du något som är det.”",
+          "”Du bär på något som har ändrat sig. Jag hör det.”"
+        ],
+        "hors": ["Någon viskar, {hall}, alldeles tyst.", "Ett andetag till, {hall}, men inte det stora."],
+        "rader": [
+          {"fran": 6, "text": "”Det andas. Långsamt. Det har inte märkt dig än.”"},
+          {"fran": 6, "text": "”Det drömmer om ljus. Om ert ljus.”"},
+          {"fran": 7, "text": "”Om du tar det som ligger hos det, vaknar det. Det vet du redan.”"}
+        ],
+        "svar": {
+          "bytt": "Hen tar det, och lägger något annat i din hand utan att titta. ”Det här är ditt nu. Det andra var aldrig det.”",
+          "vaknat": "Hen öppnar ögonen. ”Det har vaknat. Det går uppåt nu. Efter dig.”"
+        }
+      }
+    ]
+  }
+}

@@ -191,6 +191,10 @@ export class Karta3d implements Kartvy {
   private siktCentrum = ""; // chunken mitt i siktbilden
   private bortaAntal = 0;
   private varelser = new Map<number, { figur: M.Figur; vinkel: number; forra: THREE.Vector3 | null; dog: number | null }>();
+  // Djuren och främlingarna man ser (docs/djupet-lever.md), främlingarna
+  // efter rutan de står på.
+  private djuren = new Map<number, { figur: M.Figur; vinkel: number }>();
+  private framlingar = new Map<string, { figur: M.Figur; vinkel: number }>();
   private hogGrupp = new THREE.Group(); // guld och packningar på golvet
   private vagnGrupp = new THREE.Group(); // gruvbanans vagnar (banan.go)
   private vagnNyckel = "";
@@ -976,6 +980,8 @@ export class Karta3d implements Kartvy {
       a.skylt.style.opacity = v.dod ? "0.5" : "1";
     }
     this.ritaVarelser(l, takt, t);
+    this.ritaDjur(l, takt, t);
+    this.ritaFramlingar(l, t);
     this.ritaHogar(l);
     this.ritaFallor(l);
     this.ritaUppsatta(l);
@@ -1101,7 +1107,7 @@ export class Karta3d implements Kartvy {
       let v = this.varelser.get(e.id);
       if (!v) {
         const f = M.varelse(e.typ) ?? M.vandrare("", "#c4483a");
-        const figur = M.miniatyr(f, 0x7a2418);
+        const figur = M.miniatyr(f, 0x7a2418, M.storVarelse(e.typ) ? 1.6 : 1);
         figur.grupp.traverse((o) => (o.castShadow = true));
         this.scene.add(figur.grupp);
         v = { figur, vinkel: 0, forra: null, dog: null };
@@ -1136,7 +1142,17 @@ export class Karta3d implements Kartvy {
           if (modell) modell.rotation.x = (Math.PI / 2.2) * fall;
         }
       } else {
-        v.figur.steg(t, gar);
+        // Sysslan syns (docs/djupet-lever.md, A2): den som sover ligger
+        // stilla och låg, och den som äter nickar ner mot golvet.
+        const modell = v.figur.grupp.userData.modell as THREE.Group | undefined;
+        if (e.syssla === "sover" && !M.storVarelse(e.typ)) {
+          if (modell) modell.rotation.x = 0;
+          if (modell) modell.scale.set(1.1, 0.55, 1.1);
+        } else {
+          if (modell) modell.scale.set(1, 1, 1);
+          if (modell) modell.rotation.x = e.syssla === "ater" ? 0.25 + Math.sin(t / 220) * 0.12 : 0;
+          v.figur.steg(t, gar);
+        }
         this.strid(v.figur, v.vinkel, takt, e.slag, e.traffad, l.taktMs);
       }
     }
@@ -1144,6 +1160,67 @@ export class Karta3d implements Kartvy {
       if (sedda.has(id)) continue;
       this.scene.remove(v.figur.grupp);
       this.varelser.delete(id);
+    }
+  }
+
+  // ritaDjur flyttar djuren man ser, som glider mellan rutorna och vänder
+  // sig åt det håll de springer.
+  private ritaDjur(l: Kartlage, takt: number, t: number) {
+    const sedda = new Set<number>();
+    for (const a of l.djur ?? []) {
+      let d = this.djuren.get(a.id);
+      if (!d) {
+        const figur = M.djur(a.typ);
+        if (!figur) continue;
+        this.scene.add(figur.grupp);
+        d = { figur, vinkel: 0 };
+        this.djuren.set(a.id, d);
+      }
+      sedda.add(a.id);
+      const f = Math.max(0, Math.min(1, (takt - a.steg) / a.tps));
+      const gar = f < 1 && (a.x !== a.franX || a.y !== a.franY);
+      if (gar) d.vinkel = Math.atan2(a.x - a.franX, a.y - a.franY);
+      d.figur.grupp.position.set(a.franX + (a.x - a.franX) * f + 0.5, 0, a.franY + (a.y - a.franY) * f + 0.5);
+      d.figur.grupp.rotation.y = d.vinkel;
+      d.figur.steg(t, gar);
+    }
+    for (const [id, d] of this.djuren) {
+      if (sedda.has(id)) continue;
+      this.scene.remove(d.figur.grupp);
+      this.djuren.delete(id);
+    }
+  }
+
+  // ritaFramlingar ställer främlingarna man ser på sina socklar, vända mot
+  // den egna vandraren.
+  private ritaFramlingar(l: Kartlage, t: number) {
+    const sedda = new Set<string>();
+    const jag = l.vandrare.find((v) => v.nr === l.du);
+    for (const fr of l.framlingar ?? []) {
+      const k = `${fr.x},${fr.y}`;
+      sedda.add(k);
+      let d = this.framlingar.get(k);
+      if (!d) {
+        const figur = M.miniatyr(M.framling(fr.sort), 0x8a7a4a);
+        figur.grupp.traverse((o) => (o.castShadow = true));
+        this.scene.add(figur.grupp);
+        d = { figur, vinkel: 0 };
+        this.framlingar.set(k, d);
+      }
+      if (jag && fr.sort !== "kvarbliven") {
+        const mal = Math.atan2(jag.x - fr.x, jag.y - fr.y);
+        let dv = mal - d.vinkel;
+        dv = Math.atan2(Math.sin(dv), Math.cos(dv));
+        d.vinkel += dv * 0.08;
+      }
+      d.figur.grupp.position.set(fr.x + 0.5, 0, fr.y + 0.5);
+      d.figur.grupp.rotation.y = d.vinkel;
+      d.figur.steg(t, false);
+    }
+    for (const [k, d] of this.framlingar) {
+      if (sedda.has(k)) continue;
+      this.scene.remove(d.figur.grupp);
+      this.framlingar.delete(k);
     }
   }
 

@@ -141,8 +141,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   sekunden. En **takt** är ett sådant avgörande, och allt i spelet räknas
   i takter. Det man vill göra är ett **önskemål** som tas emot mellan
   takterna, i den ordning de kom (`data/takt.json`): gå åt ett håll
-  (`g:n`), gå till en ruta (`m:x,y`), stanna (`sta`), gå upp (`upp`) och
-  gå ner (`ner`). Ett **steg** tar tre takter, och figuren **glider**
+  (`g:n`), gå till en ruta (`m:x,y`), stanna (`sta`), gå upp (`upp`),
+  gå ner (`ner`) och välja i ett samtal (`t:val`). Ett **steg** tar tre takter, och figuren **glider**
   mellan rutorna.
 - **djupet** (`djupet.go`): världen, i **chunks** på 32 × 32 **rutor**,
   byggd från fröet och chunkens läge (`grund.Delslump`). Varje kant mellan
@@ -281,6 +281,24 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   bro över en klyfta. **Spaden** gräver igenom ett ras, **kompassen**
   pekar mot trappan ner, och **lockpipan** och **rökpulvret** är drycker
   som inte dricks: de lockar varelserna eller får dem att tappa spåret.
+- **djupet lever** (`lever.go`, `docs/djupet-lever.md`): vandraren
+  **hör** varelserna, djuren och främlingarna genom väggarna, med en rad
+  i journalen om varifrån. Varelserna har **sysslor** medan de inte
+  jagar (`sysslor` i `data/varelser.json`): de **sover**, **äter**,
+  **vaktar** eller **släcker** väggfacklor. Efter halva natten slocknar
+  väggfacklorna och fler varelser vaknar. **Det som sover** (`sovaren`)
+  ligger vid kistan i hjärtat och följer efter uppåt när djupet har
+  vaknat.
+- **djuren** (`djuren.go`, `data/djuren.json`): råttor, fladdermöss,
+  kräftor och maskar i flockar efter temat, som flyr från facklan och
+  varelserna. Ingen strid.
+- **främlingarna** (`framlingar.go`, `data/framlingarna.json`,
+  `klient/src/samtalet.ts`): de i djupet som inte är varelser, **den
+  handelsresande**, **de kvarblivna**, **kartritaren**, **fången** och
+  **den som lyssnar**. De står still och i vägen, och varelserna rör dem
+  inte. F bredvid öppnar **samtalet**, med valen som önskemålet `t:val`;
+  man betalar med guld, och den handelsresande köper också facklans
+  minuter och ett hjärta.
 - **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång.
@@ -501,12 +519,12 @@ kvar som historia.
   [docs/framlingarna.md](docs/framlingarna.md): förslagen om ett djup som
   lever och om främlingarna, de i djupet som inte är varelser, samlade i
   djupet-lever.md.
-- [docs/djupet-lever.md](docs/djupet-lever.md): det samlade förslaget:
-  vandraren som hör djupet, varelsernas sysslor, djuren, natten, det som
-  sover i hjärtat, och främlingarna med samtalet, den handelsresande, de
-  kvarblivna, kartritaren, fången och den som lyssnar. Användaren har
-  svarat att främlingarna går ihop med att AI:n togs bort och att man kan
-  betala med guld; resten är skjutet till senare (docs/ideer.md).
+- [docs/djupet-lever.md](docs/djupet-lever.md): djupet lever, med
+  främlingarna: vandraren som hör djupet, varelsernas sysslor, djuren,
+  natten, det som sover i hjärtat, och främlingarna med samtalet, den
+  handelsresande, de kvarblivna, kartritaren, fången och den som lyssnar.
+  Byggt i ett svep 2026-12-03, med frågorna lösta där; bara varelserna
+  som slåss med varandra är kvar (docs/ideer.md).
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål

@@ -42,6 +42,9 @@ type Handelsetyp struct {
 	TextSen  string   `json:"text_sen,omitempty"`
 	Minus    int      `json:"minus,omitempty"`
 	Sekunder float64  `json:"sekunder,omitempty"`
+	// IgenSek är hur länge det går innan händelsen kan ske igen vid samma
+	// punkt, 0 för aldrig (docs/djupet-lever.md, A4).
+	IgenSek float64 `json:"igen_sekunder,omitempty"`
 }
 
 // handelsesorter är sorterna koden kan.
@@ -69,6 +72,9 @@ func (d *Handelsedata) kontrollera(k *grund.Kontroll, dj *Djupdata, motiv []stri
 		}
 		if t.Vikt < 0 || t.Radie < 1 || t.Radie > 12 {
 			k.Fel(fil, "%s: vikt 0 eller mer och radie 1–12", t.ID)
+		}
+		if t.IgenSek < 0 || t.IgenSek > 3600 || t.IgenSek > 0 && t.Sort == "port" {
+			k.Fel(fil, "%s: igen_sekunder ska vara 0–3600, och en port sker bara en gång", t.ID)
 		}
 		if t.Sort == "sikt" && (t.Minus < 1 || t.Minus > 8 || t.Sekunder <= 0 || t.Sekunder > 120) {
 			k.Fel(fil, "%s: minus ska vara 1–8 och sekunder över 0 och högst 120", t.ID)
@@ -175,7 +181,7 @@ func (l *lobby) handelserna(k *grund.Kvall) {
 					p := [2]int{bx*n + h.X, by*n + h.Y}
 					nyckel := chunkNyckel(p[0], p[1])
 					t := d.typ(h.Typ)
-					if t == nil || w.Handelser[nyckel] {
+					if t == nil || w.Handelser[nyckel] && (t.IgenSek <= 0 || takt-w.HandelseNar[nyckel] < l.data.takter(t.IgenSek)) {
 						continue
 					}
 					radie := t.Radie
@@ -190,6 +196,12 @@ func (l *lobby) handelserna(k *grund.Kvall) {
 							w.Handelser = map[string]bool{}
 						}
 						w.Handelser[nyckel] = true
+						if t.IgenSek > 0 {
+							if w.HandelseNar == nil {
+								w.HandelseNar = map[string]int{}
+							}
+							w.HandelseNar[nyckel] = takt
+						}
 						v.HandelseTakt = takt
 						break sok
 					}

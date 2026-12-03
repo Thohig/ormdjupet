@@ -51,7 +51,15 @@ export type Varelsevy = {
   slag: number;
   traffad: number;
   dog?: number; // takten då den dog
+  syssla?: string; // det den gör medan den inte jagar: sover, ater, vaktar eller slacker (lever.go)
 };
+
+// Djurvy är ett djur man ser (djuren.go): råttor, fladdermöss, kräftor och
+// maskar, som flyr från facklan.
+export type Djurvy = { id: number; typ: string; x: number; y: number; franX: number; franY: number; steg: number; tps: number; flyger?: boolean };
+
+// Framlingvy är en främling man ser (framlingar.go).
+export type Framlingvy = { typ: string; sort: string; x: number; y: number };
 
 // Uppsattvy är en fackla en vandrare har satt upp på en mur (sparen.go).
 export type Uppsattvy = { x: number; y: number; hall: number; tand?: boolean };
@@ -110,6 +118,8 @@ export type Kartlage = {
   natt?: Nattvy; // natten, med bågen runt minikartan och ljusschaktet
   nivaBand?: number; // hur många chunkrader isär nivåerna ligger (nivaer.go)
   vagnar?: Vagnvy[]; // gruvbanans vagnar nära (banan.go)
+  djur?: Djurvy[]; // djuren man ser (djuren.go)
+  framlingar?: Framlingvy[]; // främlingarna man ser (framlingar.go)
 };
 
 // Vagnvy är en av gruvbanans vagnar (vagnvy i banan.go): rutan den står
@@ -358,6 +368,24 @@ export class PlattKarta implements Kartvy {
       c.arc(sx, sy, r * 0.26, 0, Math.PI * 2);
       c.fillStyle = "#c4483a";
       c.fill();
+    }
+
+    // Djuren som små gråa prickar, och främlingarna som ljusa ringar.
+    for (const d of l.djur ?? []) {
+      const p = Math.max(0, Math.min(1, (this.taktNu() - d.steg) / d.tps));
+      const [sx, sy] = skarm(d.franX + (d.x - d.franX) * p, d.franY + (d.y - d.franY) * p);
+      c.beginPath();
+      c.arc(sx, sy, r * 0.1, 0, Math.PI * 2);
+      c.fillStyle = "#8a7f6e";
+      c.fill();
+    }
+    for (const f of l.framlingar ?? []) {
+      const [sx, sy] = skarm(f.x, f.y);
+      c.beginPath();
+      c.arc(sx, sy, r * 0.3, 0, Math.PI * 2);
+      c.strokeStyle = "#e9dcc0";
+      c.lineWidth = 2;
+      c.stroke();
     }
 
     // Vandrarna, med den egna överst.

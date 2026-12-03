@@ -9,6 +9,8 @@ package main
 
 import (
 	"math/rand/v2"
+	"slices"
+	"strings"
 
 	"djupet/grund"
 )
@@ -33,7 +35,33 @@ type Varelsetyp struct {
 	Vikter   []Avstvikt `json:"vikter"`
 	DykerUpp []string   `json:"dyker_upp"`
 	Dor      []string   `json:"dor"`
+	// Late är ljudet den gör när den rör sig, som vandraren hör genom
+	// väggarna, och Hors raderna när hen hör den (lever.go).
+	Late string   `json:"late"`
+	Hors []string `json:"hors"`
+	// Sysslor är hur ofta varelsen har var och en av sysslorna när den
+	// vaknar (docs/djupet-lever.md, A2).
+	Sysslor map[string]float64 `json:"sysslor,omitempty"`
+	// Hjartat är sant för det som sover i hjärtat (A5): det läggs bara
+	// vid hjärtat, sover tills djupet vaknar och följer sedan efter
+	// vandraren uppåt. HorsRutor är hur långt den hörs, i stället för hors.
+	Hjartat   bool `json:"hjartat,omitempty"`
+	HorsRutor int  `json:"hors_rutor,omitempty"`
 }
+
+// Syssla är det en varelse gör medan den inte jagar (lever.go): Hor är
+// en faktor på hur långt den hör, Syn hur mycket längre den ser (en
+// varelse med syn under 1 ser inget), Hors en faktor på hur långt den
+// hörs, och Rad raden när vandraren ser den, med {kort}.
+type Syssla struct {
+	Hor  float64 `json:"hor"`
+	Syn  int     `json:"syn"`
+	Hors float64 `json:"hors"`
+	Rad  string  `json:"rad,omitempty"`
+}
+
+// sysslorna är sysslorna koden kan.
+var sysslorna = []string{"sover", "ater", "vaktar", "slacker", "vandrar"}
 
 // Avstvikt är hur ofta något lottas från Fran chunks från ingången.
 type Avstvikt struct {
@@ -52,8 +80,23 @@ type Varelsedata struct {
 	Koppel int `json:"koppel"`
 	// Hor är hur många rutor bort en varelse hör ett steg genom väggarna,
 	// gånger vandrarens ljud (docs/botten.md, steg 1).
-	Hor   float64      `json:"hor"`
-	Typer []Varelsetyp `json:"typer"`
+	Hor float64 `json:"hor"`
+	// Hörseln åt andra hållet (lever.go): hur många rutor bort vandraren
+	// hör en varelse, och hur långt när hen har stått still i
+	// stilla_sekunder; hur ofta en varelse hörs, och hur ofta det blir en
+	// rad i journalen.
+	Hors       float64 `json:"hors"`
+	HorsStilla float64 `json:"hors_stilla"`
+	StillaSek  float64 `json:"stilla_sekunder"`
+	LateSek    float64 `json:"late_sekunder"`
+	HorsRadSek float64 `json:"hors_rad_sekunder"`
+	// Sysslorna (A2), hur långt från där den vaknade en varelse som
+	// släcker letar efter ljus, och hur länge det som sover i hjärtat
+	// dröjer innan det kommer efter till en annan nivå (A5).
+	Sysslor      map[string]Syssla `json:"sysslor"`
+	SlackerRadie int               `json:"slacker_radie"`
+	FoljerSek    float64           `json:"foljer_sekunder"`
+	Typer        []Varelsetyp      `json:"typer"`
 }
 
 func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
@@ -66,6 +109,21 @@ func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
 	}
 	if d.Hor < 0 || d.Hor > 20 {
 		k.Fel(fil, "hor ska vara 0–20 (%g)", d.Hor)
+	}
+	if d.Hors < 1 || d.Hors > 40 || d.HorsStilla < d.Hors || d.HorsStilla > 60 || d.StillaSek < 0 || d.StillaSek > 30 ||
+		d.LateSek < 0.5 || d.LateSek > 60 || d.HorsRadSek < 0 || d.HorsRadSek > 600 {
+		k.Fel(fil, "hors ska vara 1–40, hors_stilla minst hors och högst 60, stilla_sekunder 0–30, late_sekunder 0,5–60 och hors_rad_sekunder 0–600")
+	}
+	if d.SlackerRadie < 1 || d.SlackerRadie > 20 || d.FoljerSek < 1 || d.FoljerSek > 300 {
+		k.Fel(fil, "slacker_radie ska vara 1–20 och foljer_sekunder 1–300")
+	}
+	for id, s := range d.Sysslor {
+		if !slices.Contains(sysslorna, id) {
+			k.Fel(fil, "okänd syssla %q, ska vara en av %v", id, sysslorna)
+		}
+		if s.Hor < 0 || s.Hor > 3 || s.Hors < 0 || s.Hors > 3 || s.Syn < -30 || s.Syn > 10 {
+			k.Fel(fil, "sysslan %s: hor och hors ska vara 0–3 och syn -30–10", id)
+		}
 	}
 	if len(d.Typer) == 0 {
 		k.Fel(fil, "inga typer")
@@ -87,6 +145,17 @@ func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
 		}
 		if len(t.Vikter) == 0 || len(t.DykerUpp) == 0 || len(t.Dor) == 0 {
 			k.Fel(fil, "%s saknar vikter, dyker_upp eller dor", t.ID)
+		}
+		if !slices.Contains(djupljud, t.Late) || len(t.Hors) == 0 {
+			k.Fel(fil, "%s: late ska vara ett av %v, och hors behöver minst en rad", t.ID, djupljud)
+		}
+		for id, v := range t.Sysslor {
+			if _, ok := d.Sysslor[id]; !ok || v < 0 {
+				k.Fel(fil, "%s: sysslan %q finns inte under sysslor, eller har en vikt under 0", t.ID, id)
+			}
+		}
+		if t.HorsRutor < 0 || t.HorsRutor > 100 {
+			k.Fel(fil, "%s: hors_rutor ska vara 0–100", t.ID)
 		}
 		for i, v := range t.Vikter {
 			if v.Vikt < 0 || i > 0 && v.Fran <= t.Vikter[i-1].Fran {
@@ -172,7 +241,13 @@ func lottaTyp(typer []Varelsetyp, a int, r *rand.Rand, faktor map[string]float64
 			return t.ID
 		}
 	}
-	return typer[len(typer)-1].ID
+	// Avrundningen kan lämna lite över: den sista som kan lottas.
+	for i := len(typer) - 1; i >= 0; i-- {
+		if vikt(typer[i]) > 0 {
+			return typer[i].ID
+		}
+	}
+	return ""
 }
 
 // varelse är en varelse som har vaknat.
@@ -199,10 +274,20 @@ type varelse struct {
 	Sedd map[int]bool `json:"sedd,omitempty"`
 	// Laga är den dödas plats plus ett för en lågbärare (vackelsen.go).
 	Laga int `json:"laga,omitempty"`
+	// Syssla är det den gör medan den inte jagar, "" när den är vaken och
+	// bara vandrar; Lat takten då vandraren senast hörde den; Slackte sant
+	// när den har släckt en fackla (lever.go).
+	Syssla  string `json:"syssla,omitempty"`
+	Lat     int    `json:"lat,omitempty"`
+	Slackte bool   `json:"slackte,omitempty"`
+	// Foljer är takten då det som sover i hjärtat kommer upp efter
+	// vandraren, och FoljerTill rutan där hen kom till den nya nivån (A5).
+	Foljer     int     `json:"foljer,omitempty"`
+	FoljerTill *[2]int `json:"foljerTill,omitempty"`
 }
 
 // vakna väcker varelserna i chunkarna nära vandrarna som inte har vaknat.
-func (w *vandring) vakna(d *Data) {
+func (w *vandring) vakna(d *Data, takt int) {
 	dj := w.djup
 	if w.Vakna == nil {
 		w.Vakna = map[string]bool{}
@@ -224,13 +309,14 @@ func (w *vandring) vakna(d *Data) {
 					if t == nil {
 						continue
 					}
-					w.nastaID++
-					p := [2]int{x*dj.n + cv.X, y*dj.n + cv.Y}
-					w.Varelser = append(w.Varelser, &varelse{
-						ID: w.nastaID, Typ: t.ID, X: p[0], Y: p[1], FranX: p[0], FranY: p[1],
-						Liv: t.Liv, Hem: p, Jagar: -1, Steg: -1000, Slag: -1000,
-					})
+					w.lagVarelse(d, t, [2]int{x*dj.n + cv.X, y*dj.n + cv.Y})
 				}
+				// Det som sover i hjärtat, och varelserna som vaknar sent på
+				// natten (lever.go).
+				w.vaknaHjartat(d, x, y)
+				w.vaknaSent(d, x, y, takt)
+				// Djuren och främlingarna i chunken (djuren.go).
+				w.vaknaDjur(d, x, y)
 			}
 		}
 	}
@@ -294,7 +380,12 @@ func (w *vandring) serVandrare(e *varelse, t *Varelsetyp, d *Data) int {
 		if v.Uppe || v.Dod {
 			continue
 		}
-		syn := max(1, t.Syn+int(d.varde(v, "syn_mot", 0)))
+		// Den som sover ser inget, och den som äter sämre (lever.go).
+		plus := d.Varelser.Sysslor[e.Syssla].Syn
+		if t.Syn+plus < 1 || e.Syssla == "sover" {
+			return -1
+		}
+		syn := max(1, t.Syn+plus+int(d.varde(v, "syn_mot", 0)))
 		if v.Fackla <= 0 && !w.djup.iSken(v.X, v.Y) {
 			syn = min(syn, 2)
 		}
@@ -318,7 +409,11 @@ func (w *vandring) horVandrare(e *varelse, takt int, d *Data) ([2]int, bool) {
 			continue
 		}
 		p := [2]int{v.X, v.Y}
-		if float64(avstand([2]int{e.X, e.Y}, p)) <= d.Varelser.Hor*d.ljud(v) {
+		hor := d.Varelser.Hor
+		if s, ok := d.Varelser.Sysslor[e.Syssla]; ok {
+			hor *= s.Hor
+		}
+		if float64(avstand([2]int{e.X, e.Y}, p)) <= hor*d.ljud(v) {
 			return p, true
 		}
 	}
@@ -329,11 +424,18 @@ func (w *vandring) horVandrare(e *varelse, takt int, d *Data) ([2]int, bool) {
 func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 	takt := k.Takt()
 	for _, e := range w.Varelser {
-		if e.Liv <= 0 || !w.nara(e) {
+		if e.Liv <= 0 {
 			continue
 		}
 		t := d.varelsetyp(e.Typ)
 		if t == nil {
+			continue
+		}
+		// Det som sover i hjärtat följer efter, var det än är (lever.go).
+		if t.Hjartat && w.foljHjartat(e, t, takt, d) {
+			continue
+		}
+		if !w.nara(e) {
 			continue
 		}
 		// Långt hemifrån ger den upp jakten och går tillbaka.
@@ -346,6 +448,7 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 		if nr := w.serVandrare(e, t, d); nr >= 0 && avstand([2]int{e.X, e.Y}, e.Hem) <= d.Varelser.Koppel {
 			if e.Jagar == nr || e.Jagar < 0 && r.Float64() < t.Jagar/float64(d.Takt.TakterISekunden) {
 				e.Jagar = nr
+				e.Syssla = "" // den som jagar har lämnat det den gjorde
 			}
 			if e.Jagar == nr {
 				v := w.V[nr]
@@ -355,18 +458,30 @@ func (w *vandring) varelsernasTakt(k *grund.Kvall, d *Data) {
 			e.Jagar = -1 // tappade bort den och kom fram dit den sågs sist
 		}
 		// Den som inte jagar hör stegen genom väggarna och går dit.
-		if e.Jagar < 0 {
+		// Det som sover i hjärtat vaknar bara när djupet vaknar.
+		if e.Jagar < 0 && !(t.Hjartat && e.Syssla == "sover") {
 			if p, ok := w.horVandrare(e, takt, d); ok && avstand(p, e.Hem) <= d.Varelser.Koppel {
 				e.Mal = &p
+				// Den som sover eller äter vaknar av stegen; den som vaktar
+				// går dit och sedan tillbaka.
+				if e.Syssla == "sover" || e.Syssla == "ater" {
+					e.Syssla = ""
+				}
 			}
 		}
+		// Den som sover, äter eller vaktar vandrar inte, och den som
+		// vaktar går tillbaka till sin plats.
+		if e.Jagar < 0 && e.Mal == nil && e.Syssla == "vaktar" && [2]int{e.X, e.Y} != e.Hem {
+			e.Mal = &[2]int{e.Hem[0], e.Hem[1]}
+		}
+		stilla := e.Syssla == "sover" || e.Syssla == "ater" || e.Syssla == "vaktar"
 		// Annars vandrar den ibland runt där den vaknade.
 		// Efter dånet är de oroliga och vandrar oftare (natten.go).
 		oro := 1.0
 		if w.danat() {
 			oro = d.Natten.DanetOro
 		}
-		if e.Jagar < 0 && e.Mal == nil && r.Float64() < oro*t.Vandrar/float64(5*d.Takt.TakterISekunden) {
+		if !stilla && e.Jagar < 0 && e.Mal == nil && r.Float64() < oro*t.Vandrar/float64(5*d.Takt.TakterISekunden) {
 			for range 10 {
 				x, y := e.Hem[0]-4+r.IntN(9), e.Hem[1]-4+r.IntN(9)
 				if w.djup.Gangbar(x, y) {
@@ -425,6 +540,9 @@ type varelsevy struct {
 	Slag  int    `json:"slag"`
 	Traff int    `json:"traffad"`
 	Dog   int    `json:"dog,omitempty"` // takten då den dog
+	// Syssla är det den gör medan den inte jagar (lever.go), som figuren
+	// visar.
+	Syssla string `json:"syssla,omitempty"`
 }
 
 // syndaVarelser ger varelserna vandraren ser.
@@ -436,7 +554,7 @@ func (l *lobby) syndaVarelser(jag *vandrare, takt int) []varelsevy {
 			continue
 		}
 		if t := l.data.varelsetyp(e.Typ); t != nil {
-			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.vand.varelsensSteg(e, t, l.data), e.Liv, t.Liv, e.Slag, e.Traffad, e.Dog})
+			ut = append(ut, varelsevy{e.ID, e.Typ, e.X, e.Y, e.FranX, e.FranY, e.Steg, l.vand.varelsensSteg(e, t, l.data), e.Liv, t.Liv, e.Slag, e.Traffad, e.Dog, e.Syssla})
 		}
 	}
 	return ut
@@ -457,8 +575,14 @@ func (l *lobby) loggaSedda() {
 				e.Sedd = map[int]bool{}
 			}
 			e.Sedd[nr] = true
-			l.loggaTill(nr, loggrad{Varelse: e.Typ, Text: "dyker_upp", Nr: e.ID})
-			l.kortVarelse(v, e, "varelsen", false, l.data.varelseText(e.Typ, "dyker_upp", e.ID))
+			// Den som sover, äter eller vaktar syns med det den gör
+			// (lever.go); det som sover i hjärtat har sina egna rader.
+			slag := "dyker_upp"
+			if t := l.data.varelsetyp(e.Typ); t != nil && !t.Hjartat && l.data.Varelser.Sysslor[e.Syssla].Rad != "" {
+				slag = "syssla:" + e.Syssla
+			}
+			l.loggaTill(nr, loggrad{Varelse: e.Typ, Text: slag, Nr: e.ID})
+			l.kortVarelse(v, e, "varelsen", false, l.data.varelseText(e.Typ, slag, e.ID))
 		}
 	}
 }
@@ -469,9 +593,15 @@ func (d *Data) varelseText(typ, slag string, nr int) string {
 	if t == nil {
 		return ""
 	}
+	if s, ok := strings.CutPrefix(slag, "syssla:"); ok {
+		return storForsta(fyll(d.Varelser.Sysslor[s].Rad, "kort", t.Kort))
+	}
 	rader := t.DykerUpp
-	if slag == "dor" {
+	switch slag {
+	case "dor":
 		rader = t.Dor
+	case "hors":
+		rader = t.Hors
 	}
 	if len(rader) == 0 {
 		return ""

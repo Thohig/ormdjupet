@@ -1,4 +1,4 @@
-# Förslag: djupet lever, med främlingarna
+# Djupet lever, med främlingarna
 
 Användaren bad 2026-12-03 om förslag på hur spelet kan göras mer levande
 ([levande.md](levande.md)) och om npc:er i djupet
@@ -6,8 +6,10 @@ Användaren bad 2026-12-03 om förslag på hur spelet kan göras mer levande
 och bad om ett samlat förslag. Det här är det; de två står kvar som
 underlag.
 
-Det här är ett förslag. Inget byggs innan användaren har svarat på
-frågorna längst ner.
+Användaren bad samma dag att allt skulle byggas i ett svep och att
+frågorna skulle lösas utan att fråga. Svaren och hur det byggdes står
+längst ner. Allt är byggt utom steg 8, varelserna som slåss med
+varandra.
 
 ## Avgjort
 
@@ -255,3 +257,65 @@ förra.
 10. **Utan ljud.** Ska det man hör också synas, som en krusning i kanten
     av minikartan?
 11. **Namnet.** Heter de främlingarna?
+
+## Svaren
+
+Användaren lät frågorna vara öppna och bad att de skulle lösas utan att
+fråga (2026-12-03). Så här blev de; allt går att ändra i `data/`.
+
+1. **Ordningen.** Stegen 1–7 byggdes i ett svep, i en commit.
+2. **Varelserna mot varandra.** Nej, inte nu. Steg 8 står kvar i
+   [ideer.md](ideer.md).
+3. **Den som sover.** Inget extra: en sovande varelse jagar inte, så
+   hugget i ryggen gäller som förut, och slaget väcker den.
+4. **Hur sällsynt.** `chans` 0,015 per chunk på nivå 1–8. `-simulera`
+   ger 1,2–1,6 handelsresande per 100 chunks på varje nivå, ungefär ett
+   möte på varannan vandring.
+5. **Vad han minns.** Bara under vandringen. Det man säljer hamnar i hans
+   packning och går att köpa tillbaka, och packningen är med i bilden.
+   Att dela den mellan vandringar kräver servern ([servern.md](servern.md)).
+6. **Det märkliga.** Ja: han köper två minuter av facklan och ett av
+   hjärtana, som inte kommer tillbaka förrän man är uppe. Minnet av en
+   nivå är inte med, eftersom pergamentet inte glömmer något i dag.
+7. **Fången** går upp själv och ger ett föremål. Att följa med skulle
+   vara en AI-kamrat, som togs bort.
+8. **Djuren** bara flyr. Ingen strid och inga kort.
+9. **Det som sover** följer efter uppåt, `foljer_sekunder` efter att
+   vandraren har bytt nivå.
+10. **Utan ljud.** Det man hör står också i journalen, med varifrån, men
+    ingen krusning i kanten. Den kan komma senare.
+11. **Namnet.** Främlingarna.
+
+## Hur det byggdes
+
+- **Ljuden** (`lever.go`): `horDjupet` låter vandraren höra varelserna
+  som rör sig inom `hors` rutor, längre när hen har stått still, och
+  djuren och främlingarna. Raden i journalen säger åt vilket håll
+  (`hors_*`), sett från skärmen, och kommer högst var
+  `hors_rad_sekunder`. Ljuden är nya fall i `klient/src/ljuden.ts`.
+- **Sysslorna** (`varelser.go`, `lever.go`): en varelse lottar en
+  syssla när den vaknar, med vikterna i typen. Den som sover ser inget,
+  den som äter ser och hör sämre, vakten står kvar och hör bättre, och
+  den som släcker går till en väggfackla och släcker den. Kartan lägger
+  ner den som sover och låter den som äter nicka.
+- **Djuren** (`djuren.go`, `data/djuren.json`): råttor, fladdermöss,
+  kräftor och maskar i flockar efter temat, med en egen slump. De flyr
+  från facklan och från varelserna som är vakna.
+- **Natten** (`natten.go`, `lever.go`): efter `facklor_slocknar` av
+  natten slocknar väggfacklorna en efter en, utom i ingångsrummen, och
+  efter `sena_fran` vaknar fler varelser när man kommer till en ny chunk.
+- **Det som sover** (`sovaren` i `data/varelser.json`): ligger vid
+  kistan i hjärtat och hörs långt, vaknar när djupet vaknar, och följer
+  efter till en annan nivå.
+- **Främlingarna** (`framlingar.go`, `data/framlingarna.json`): högst en
+  i en chunk, med en egen slump, aldrig där de stänger en gång. De står
+  i vägen som en vägg men varelserna bryr sig inte om dem. F bredvid
+  öppnar samtalet (`klient/src/samtalet.ts`), valen är önskemålet `t:val`,
+  och Esc eller ett steg bort stänger det. Modellerna står i
+  `klient/src/modeller.ts` och motiven i `kortbilder.ts`.
+- **Prov:** `lever_test.go` prövar djuren och främlingarna ur fröet, den
+  handelsresande, fången, ljuden, den som sover, det som följer, facklorna
+  som slocknar och bilden. `-provspel` med fyra nätter från nivå 4 kom
+  upp alla fyra. Samtalet med den handelsresande är provat i webbläsaren,
+  med en främling som ställdes vid starten för provet; webbläsarprovet
+  har inget eget steg för det än.

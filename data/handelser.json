@@ -1,5 +1,5 @@
 {
-  "_om": "Händelserna (handelser.go, docs/rummen.md): något djupet gör en gång när en vandrare är nära. chans är chansen för en händelsepunkt i en chunk, min_sekunder hur länge det minst går mellan två händelser för en vandrare, natt_radie hur många rutor längre bort de sker när natten är sen. Varje händelse har en sort: rad (en rad och ett ljud), sikt (facklan lyser minus rutor kortare i sekunder) eller port (en gömd port vid punkten öppnas). teman är temana den kan ske i, vikt hur ofta, radie hur nära man ska vara, ljud det sidan spelar (damm, eko, knak, vagn, droppe, klang, puff, vag eller ras), text raden och text_sen raden när natten är sen.",
+  "_om": "Händelserna (handelser.go, docs/rummen.md): något djupet gör en gång när en vandrare är nära. chans är chansen för en händelsepunkt i en chunk, min_sekunder hur länge det minst går mellan två händelser för en vandrare, natt_radie hur många rutor längre bort de sker när natten är sen. Varje händelse har en sort: rad (en rad och ett ljud), sikt (facklan lyser minus rutor kortare i sekunder) eller port (en gömd port vid punkten öppnas). teman är temana den kan ske i, vikt hur ofta, radie hur nära man ska vara, ljud det sidan spelar (damm, eko, knak, vagn, droppe, klang, puff, vag eller ras), text raden och text_sen raden när natten är sen. igen_sekunder är hur länge det går innan händelsen kan ske igen vid samma punkt, så att det levande andas mer än en gång (docs/djupet-lever.md).",
   "handelser": {
     "chans": 0.33,
     "min_sekunder": 60,
@@ -16,8 +16,8 @@
       {"id": "sporerna", "sort": "sikt", "teman": ["svampdjupet"], "vikt": 1, "radie": 2, "ljud": "puff", "minus": 2, "sekunder": 20, "text": "Sporer puffar upp ur marken. Facklan lyser kortare en stund."},
       {"id": "vagen", "sort": "rad", "teman": ["svampdjupet"], "vikt": 0.8, "radie": 6, "ljud": "vag", "text": "Svamparna slocknar och tänds igen, i en våg genom grottan, som ett andetag.", "text_sen": "Svamparna slocknar i en våg, och tänds långsamt igen, som ett djupt andetag."},
       {"id": "gravstenen", "sort": "port", "teman": ["kryptorna"], "vikt": 1, "radie": 3, "ljud": "ras", "text": "En gravsten i muren glider undan med ett skrap. Bakom den går en gång."},
-      {"id": "andas", "sort": "rad", "teman": ["levande"], "vikt": 1.5, "radie": 6, "ljud": "vag", "text": "Väggarna häver sig, långsamt, och sjunker tillbaka. Det andas.", "text_sen": "Väggarna häver sig fortare nu, som något som håller på att vakna."},
-      {"id": "pulsen", "sort": "rad", "teman": ["levande"], "vikt": 1, "radie": 5, "ljud": "eko", "text": "Golvet slår under fötterna, ett slag i taget, långt ner."},
+      {"id": "andas", "sort": "rad", "teman": ["levande"], "vikt": 1.5, "radie": 6, "ljud": "vag", "text": "Väggarna häver sig, långsamt, och sjunker tillbaka. Det andas.", "text_sen": "Väggarna häver sig fortare nu, som något som håller på att vakna.", "igen_sekunder": 90},
+      {"id": "pulsen", "sort": "rad", "teman": ["levande"], "vikt": 1, "radie": 5, "ljud": "eko", "text": "Golvet slår under fötterna, ett slag i taget, långt ner.", "igen_sekunder": 120},
       {"id": "rotterna_drar", "sort": "port", "teman": ["grottorna", "svampdjupet"], "vikt": 1, "radie": 3, "ljud": "vag", "text": "Rötterna i väggen drar sig undan, långsamt, och lämnar en öppning efter sig."}
     ]
   }

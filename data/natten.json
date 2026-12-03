@@ -1,5 +1,5 @@
 {
-  "_om": "Natten (natten.go, docs/natten.md): vandringens längd. langder är valen i minuter, och forval valet en ny spelledare får. prov_minuter är en längd för webbläsarprovet, som går att ställa in men inte väljs annars (docs/losa-tradar-2.md). Ingen gräns finns bara för simuleringen och proven, med -natt 0 (docs/motet.md). danet_minuter före slutet dånar djupet (högst en tredjedel av natten): varelserna går danet_fart gånger fortare och vandrar danet_oro gånger oftare, kameran skakar skaka_sekunder, och ljusschaktet öppnas schakt_ensam rutor från vandraren. Dagsljuset ner genom schaktet lyser upp schakt_sken rutor. Raderna under natten står i stamningen.json (natten).",
+  "_om": "Natten (natten.go, docs/natten.md): vandringens längd. langder är valen i minuter, och forval valet en ny spelledare får. prov_minuter är en längd för webbläsarprovet, som går att ställa in men inte väljs annars (docs/losa-tradar-2.md). Ingen gräns finns bara för simuleringen och proven, med -natt 0 (docs/motet.md). danet_minuter före slutet dånar djupet (högst en tredjedel av natten): varelserna går danet_fart gånger fortare och vandrar danet_oro gånger oftare, kameran skakar skaka_sekunder, och ljusschaktet öppnas schakt_ensam rutor från vandraren. Dagsljuset ner genom schaktet lyser upp schakt_sken rutor. Raderna under natten står i stamningen.json (natten). facklor_slocknar är hur stor del av natten som har gått när väggfacklorna börjar slockna, en efter en vid sin egen tid, utom i ingångsrummen; sena_varelser är chansen att en chunk som vaknar efter sena_fran av natten får en varelse till (lever.go).",
   "natten": {
     "langder": [30, 60, 90],
     "forval": 60,
@@ -9,6 +9,9 @@
     "danet_oro": 4,
     "skaka_sekunder": 3,
     "schakt_ensam": 48,
-    "schakt_sken": 3
+    "schakt_sken": 3,
+    "facklor_slocknar": 0.5,
+    "sena_fran": 0.5,
+    "sena_varelser": 0.35
   }
 }

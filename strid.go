@@ -70,6 +70,7 @@ func (l *lobby) anfall(k *grund.Kvall, nr int, v *vandrare, e *varelse) {
 	if e.Jagar < 0 {
 		e.Jagar = nr
 	}
+	e.Syssla = "" // och den som sov eller åt är vaken nu (lever.go)
 	if e.Liv <= 0 {
 		l.vand.dor(e, takt, t, l.data)
 		l.loggaTill(nr, loggrad{Varelse: e.Typ, Text: "dor", Nr: e.ID})

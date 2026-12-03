@@ -131,7 +131,7 @@ export class Ljuden {
       case "vag":
         lj.brus("bandpass", 420, nu, 2.5, 0.2, till);
         break;
-      // En kedja som rasslar genom väggen från den andra spaken (tva.go).
+      // En kedja som rasslar genom väggen, som fångens.
       case "kedja":
         for (let i = 0; i < 6; i++) lj.brus("bandpass", 2600 - i * 120, nu + i * 0.09, 0.05, 0.3, till);
         lj.glidton("square", 140, 90, nu + 0.6, 0.15, 0.2, 700, till);
@@ -139,6 +139,57 @@ export class Ljuden {
       case "ras":
         lj.brus("lowpass", 600, nu, 1.1, 0.6, till);
         lj.glidton("square", 110, 45, nu, 0.5, 0.35, 500, till);
+        break;
+      // Djupet lever (lever.go, docs/djupet-lever.md): varelserna man hör
+      // genom väggarna, djuren som flyr och främlingarna.
+      case "krafs":
+        for (let i = 0; i < 5; i++) lj.brus("highpass", 3000 + Math.random() * 1500, nu + i * 0.07 + Math.random() * 0.03, 0.03, 0.22, till);
+        break;
+      case "vas":
+        lj.brus("highpass", 4200, nu, 0.9, 0.3, till);
+        break;
+      case "tunga_steg":
+        for (let i = 0; i < 3; i++) {
+          lj.brus("lowpass", 160, nu + i * 0.6, 0.12, 0.6, till);
+          lj.glidton("sine", 70, 45, nu + i * 0.6, 0.18, 0.45, 300, till);
+        }
+        break;
+      case "viskning":
+        for (let i = 0; i < 3; i++) lj.brus("bandpass", 2400 + Math.random() * 800, nu + i * 0.35, 0.25, 0.18, till);
+        break;
+      case "skrammel":
+        for (let i = 0; i < 6; i++) lj.glidton("triangle", 700 + Math.random() * 500, 400, nu + i * 0.06 + Math.random() * 0.04, 0.05, 0.3, 2500, till);
+        break;
+      case "andas":
+        lj.brus("lowpass", 220, nu, 2.2, 0.5, till);
+        lj.brus("lowpass", 180, nu + 2.6, 2.8, 0.45, till);
+        break;
+      case "gnag":
+        for (let i = 0; i < 8; i++) lj.brus("bandpass", 1500, nu + i * 0.11, 0.05, 0.2, till);
+        break;
+      case "klirr":
+        lj.klocka(2093, nu, 0.15, till);
+        lj.klocka(2637, nu + 0.12, 0.12, till);
+        lj.klocka(2349, nu + 0.3, 0.1, till);
+        break;
+      case "host":
+        lj.brus("bandpass", 700, nu, 0.18, 0.4, till);
+        lj.brus("bandpass", 650, nu + 0.35, 0.22, 0.35, till);
+        break;
+      case "flax":
+        for (let i = 0; i < 10; i++) lj.brus("bandpass", 900, nu + i * 0.06, 0.04, 0.25, till);
+        lj.glidton("sine", 5200, 4600, nu + 0.1, 0.05, 0.08, 9000, till);
+        break;
+      case "pip":
+        for (let i = 0; i < 3; i++) lj.glidton("sine", 3800, 4400, nu + i * 0.14, 0.06, 0.12, 9000, till);
+        break;
+      case "plask":
+        lj.brus("bandpass", 1200, nu, 0.3, 0.35, till);
+        lj.glidton("sine", 900, 400, nu + 0.02, 0.15, 0.2, 2500, till);
+        break;
+      case "skrap":
+        lj.brus("bandpass", 2800, nu, 0.6, 0.18, till);
+        lj.brus("bandpass", 2600, nu + 0.8, 0.5, 0.15, till);
         break;
     }
   }

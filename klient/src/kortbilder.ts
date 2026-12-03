@@ -137,6 +137,59 @@ B.gallgast = () => `<rect x="4" y="4" width="92" height="92" rx="6" fill="#2a2a1
 <ellipse cx="51" cy="58" rx="3.5" ry="5" fill="#1e2a16"/>
 <path d="M20 50q-6 6 0 12M82 46q6 6 0 12" fill="none" stroke="#7a9a64" stroke-width="1.4" opacity="0.7"/>`;
 
+// Det som sover i hjärtat: något stort av kött och revben runt en kista.
+B.sovaren = () => `<rect x="4" y="4" width="92" height="92" rx="6" fill="#1a0e0c" opacity="0.5"/>
+${golv(82)}
+<path d="M10 80q0 -44 40 -46q40 2 40 46z" fill="#7a3a34" stroke="${BLAECK}" stroke-width="1.4"/>
+${[0, 1, 2, 3, 4].map((i: number) => `<path d="M${22 + i * 14} 80q0 -${30 - Math.abs(i - 2) * 6} 6 -${36 - Math.abs(i - 2) * 6}" fill="none" stroke="#e0d4b8" stroke-width="3" stroke-linecap="round"/>`).join("")}
+<rect x="40" y="66" width="20" height="14" rx="2" fill="${BRUN}" stroke="${BLAECK}" stroke-width="1"/><rect x="48" y="70" width="4" height="4" fill="${GULD}"/>
+<ellipse cx="82" cy="70" rx="2.4" ry="1.4" fill="#ffb070"/>
+<path d="M30 26q6 -4 12 0M58 22q6 -4 12 0" fill="none" stroke="#c89a5a" stroke-width="1.2" opacity="0.6"/>`;
+
+// En gestalt i luva för en främling, med (x, y) vid fötterna och färgen.
+const gestalt = (x: number, y: number, farg: string) =>
+  `<path d="M${x - 12} ${y}l4 -36q8 -6 16 0l4 36z" fill="${farg}" stroke="${BLAECK}" stroke-width="1.2"/>
+<path d="M${x - 8} ${y - 36}q8 -20 16 0z" fill="${farg}" stroke="${BLAECK}" stroke-width="1.2"/>
+<ellipse cx="${x}" cy="${y - 38}" rx="4" ry="3" fill="#140e09"/>`;
+
+// Den handelsresande med en hög packning och en lykta.
+B.handelsresande = () => `${golv(84)}
+<rect x="22" y="26" width="26" height="40" rx="3" fill="${BRUN}" stroke="${BLAECK}" stroke-width="1.2"/>
+<circle cx="28" cy="24" r="7" fill="${ROD}" stroke="${BLAECK}" stroke-width="1"/><circle cx="42" cy="20" r="8" fill="#3a5a6a" stroke="${BLAECK}" stroke-width="1"/>
+${gestalt(50, 86, "#7a5a36")}
+<path d="M66 54v14" stroke="${JARN}" stroke-width="1.6"/><rect x="61" y="66" width="10" height="12" rx="2" fill="#2a2018" stroke="${JARN}" stroke-width="1.4"/>
+<circle cx="66" cy="72" r="9" fill="#e8a83a" opacity="0.3"/><circle cx="66" cy="72" r="3" fill="#fff0b0"/>
+<circle cx="80" cy="82" r="3" fill="${GULD}"/><circle cx="85" cy="84" r="3" fill="${GULD}"/>`;
+
+// En kvarbliven, hopsjunken mot väggen.
+B.kvarbliven = () => `${vagg()}
+<path d="M30 88q-2 -24 12 -34q14 -6 22 4q8 12 6 30z" fill="#5a5a5e" stroke="${BLAECK}" stroke-width="1.2"/>
+<path d="M40 56q8 -22 22 -6z" fill="#5a5a5e" stroke="${BLAECK}" stroke-width="1.2"/>
+<ellipse cx="51" cy="56" rx="5" ry="3" fill="#140e09"/>
+<path d="M70 86l10 -4" stroke="${BRUN}" stroke-width="3" stroke-linecap="round"/><path d="M80 82l3 -4" stroke="${JARN}" stroke-width="2"/>`;
+
+// Kartritaren med en karta utrullad.
+B.kartritaren = () => `${golv(84)}
+${gestalt(32, 86, "#4a6a5a")}
+<path d="M44 40h40v34H44z" fill="#e9dcc0" stroke="${BRUN}" stroke-width="1.2"/>
+<path d="M50 48h10v8h12v10M56 66h8" fill="none" stroke="${BLAECK}" stroke-width="1.4"/>
+<path d="M76 46l3 3M79 46l-3 3" stroke="${ROD}" stroke-width="1.4"/>
+<circle cx="44" cy="57" r="4" fill="#d8c8a0" stroke="${BRUN}" stroke-width="1"/><circle cx="84" cy="57" r="4" fill="#d8c8a0" stroke="${BRUN}" stroke-width="1"/>`;
+
+// Fången bakom gallret.
+B.fangen = () => `${vagg()}
+${gestalt(50, 84, "#6a6058")}
+<rect x="22" y="22" width="56" height="4" fill="${JARN}"/><rect x="22" y="84" width="56" height="4" fill="${JARN}"/>
+${[26, 36, 46, 56, 66, 76].map((x: number) => `<rect x="${x - 1.5}" y="24" width="3" height="62" fill="#7a7670" stroke="${BLAECK}" stroke-width="0.6"/>`).join("")}
+<rect x="44" y="52" width="12" height="9" rx="1" fill="${JARN}" stroke="${BLAECK}" stroke-width="0.8"/>`;
+
+// Den som lyssnar, med örat mot väggen.
+B.lyssnaren = () => `${vagg()}
+<rect x="70" y="6" width="24" height="88" fill="${MORK_STEN}" opacity="0.6"/>
+${gestalt(52, 86, "#3a3450")}
+<path d="M62 48l8 -2" stroke="#3a3450" stroke-width="5" stroke-linecap="round"/>
+<path d="M76 30q6 6 0 12M80 26q10 10 0 20M76 58q6 6 0 12" fill="none" stroke="#c89a5a" stroke-width="1.4" opacity="0.7"/>`;
+
 // Ett väsen av vita ben.
 B.benvaktare = () => `${vagg()}
 <circle cx="50" cy="24" r="12" fill="#f2ecdd" stroke="#8a8270" stroke-width="1"/>

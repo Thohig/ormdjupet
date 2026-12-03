@@ -35,7 +35,7 @@ func sprakEllerSvenska(sprak string) string {
 }
 
 // datafiler är filerna i data/, i den ordning de läses.
-var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json", "handelser.json", "lobbyn.json"}
+var datafiler = []string{"spelarsidan.json", "vardsidan.json", "namn.json", "natet.json", "takt.json", "djupet.json", "kartan.json", "sikten.json", "klasser.json", "strid.json", "varelser.json", "skatter.json", "fallor.json", "sparen.json", "spelkort.json", "kronikan.json", "foremal.json", "stamningen.json", "platser.json", "natten.json", "rummen.json", "handelser.json", "lobbyn.json", "djuren.json", "framlingarna.json"}
 
 // Data är allt innehåll på ett språk.
 type Data struct {
@@ -63,6 +63,9 @@ type Data struct {
 	Rummen      Rumdata           `json:"rummen"`
 	Handelser   Handelsedata      `json:"handelser"`
 	Lobbyn      Lobbydata         `json:"lobbyn"`
+	// Djupet lever (docs/djupet-lever.md): djuren och främlingarna.
+	Djuren       Djurdata      `json:"djuren"`
+	Framlingarna Framlingsdata `json:"framlingarna"`
 }
 
 // Striddata är siffrorna för striden ur data/strid.json (strid.go).
@@ -115,6 +118,9 @@ var oversattning = grund.Oversattningsregler{
 			strings.HasPrefix(s, ".klasser[") && (strings.HasSuffix(s, "].id") || strings.Contains(s, "].varden")) ||
 			(strings.HasPrefix(s, ".varelser.typer[") || strings.HasPrefix(s, ".fallor.typer[")) && strings.HasSuffix(s, "].id") ||
 			strings.HasPrefix(s, ".spelkort.") || strings.HasPrefix(s, ".kronikan.") ||
+			strings.HasPrefix(s, ".djuren.") && !strings.HasSuffix(s, "].namn") ||
+			strings.HasPrefix(s, ".framlingarna.") && !strings.HasSuffix(s, "].namn") && !strings.Contains(s, "].mote") && !strings.Contains(s, "].halsning") &&
+				!strings.Contains(s, "].hors") && !strings.HasSuffix(s, "].text") && !strings.Contains(s, "].svar") ||
 			strings.HasSuffix(s, "].bild") ||
 			strings.HasPrefix(s, ".sparen.tecken[") && (strings.HasSuffix(s, "].id") || strings.HasSuffix(s, "].glyf")) ||
 			strings.HasPrefix(s, ".platser.typer[") && !strings.HasSuffix(s, "].namn") ||
@@ -222,6 +228,12 @@ func laggTill(d, del *Data) {
 	if len(del.Lobbyn.Nivaer) > 0 {
 		d.Lobbyn = del.Lobbyn
 	}
+	if len(del.Djuren.Typer) > 0 {
+		d.Djuren = del.Djuren
+	}
+	if len(del.Framlingarna.Typer) > 0 {
+		d.Framlingarna = del.Framlingarna
+	}
 }
 
 // kontrollera letar efter värden utanför det tillåtna, så att felen syns
@@ -272,6 +284,8 @@ func (d *Data) kontrollera() error {
 	d.Natten.kontrollera(&k)
 	d.Rummen.kontrollera(&k, &d.Djupet)
 	d.Handelser.kontrollera(&k, &d.Djupet, d.Spelkort.Motiv)
+	d.Djuren.kontrollera(&k, &d.Djupet)
+	d.Framlingarna.kontrollera(&k, &d.Djupet, d.Spelkort.Motiv)
 	d.Platser.kontrollera(&k, &d.Djupet)
 	d.Kartan.kontrollera(&k, d.Spelarsidan)
 	d.Sikten.kontrollera(&k)

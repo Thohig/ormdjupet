@@ -36,44 +36,40 @@ som går efter vägen), och färre varelser med vilan vid trappan.
    långt från gränsen, så det väntar på fler provspel. Sedan steg 1 i
    [djupet-och-tyngden.md](djupet-och-tyngden.md) väger det man har på
    sig hälften, och gränsen är 12.
-4. **Hjärtat har inget som sover där** ([botten.md](botten.md), steg 4):
-   landmärket säger det med kött och revben, och djupet vaknar när man
-   öppnar kistan, men ingen varelse vaknar. En egen varelse vid hjärtat,
-   som bara rör sig när djupet har vaknat, vore nästa steg.
-5. **Repet är inte sett i webbläsaren.** Hoppet ner i en klyfta är provat
+4. **Repet är inte sett i webbläsaren.** Hoppet ner i en klyfta är provat
    där, och klättringen med kroken och repet upp är provade i
    `TestKlyftan`, men repet som syns i chunken har ingen sett.
-6. **Hörseln märks inte i provspelaren** ([botten.md](botten.md), steg 1):
+5. **Hörseln märks inte i provspelaren** ([botten.md](botten.md), steg 1):
    den slåss med allt den ser och smyger aldrig. Om varelserna hör för
    långt eller för kort vet bara den som spelar; `hor` står i
    `data/varelser.json`.
-7. **De bästa vandringarna ordnas inte efter talet.** Talet står efter
+6. **De bästa vandringarna ordnas inte efter talet.** Talet står efter
    raden, men ordningen är som förut: uppe först, sedan nivån och guldet.
    Ska talet avgöra ordningen bland dem som kom upp?
-8. **Kistans fönster i det nya gränssnittet** ([granssnittet.md](granssnittet.md)):
+7. **Kistans fönster i det nya gränssnittet** ([granssnittet.md](granssnittet.md)):
    i provspelet i steg 4 hade kistan bara guld, så fönstret med föremålen
    syns inte där. Korten i raden kan också hamna under ett öppet fönster
    nere till höger.
-9. **Krönikans karta efter ett hopp.** Vägen ritas som en rak linje
+8. **Krönikans karta efter ett hopp.** Vägen ritas som en rak linje
    mellan rutorna, så efter ett hopp ner i en klyfta eller en trappa kan
    den gå tvärs genom berget. Ingen har sett det i webbläsaren än.
-10. **Trappans topp på en Retina-skärm** ([introscenen.md](introscenen.md)):
+9. **Trappans topp på en Retina-skärm** ([introscenen.md](introscenen.md)):
     scenen ritas i högst 1,25 bildpunkter per punkt, för att den tog
     100 ms per bildruta utan grafikkort. Om den ser suddig ut kan taket
     höjas i `klient/src/lobbyscen.ts`, på bekostnad av datorer utan bra
     grafikkort.
-11. **Försmaken med `-niva`** ([introscenen.md](introscenen.md)): den
+10. **Försmaken med `-niva`** ([introscenen.md](introscenen.md)): den
     räknar alltid lagren från nivå 1, också när vandringen börjar längre
     ner. Det märks bara när man provar.
-12. **Lågan och väckelsen är kvar i koden** (sett 2026-12-03): lågan står
+11. **Lågan och väckelsen är kvar i koden** (sett 2026-12-03): lågan står
     bland föremålen i `data/foremal.json` med vikten 0, så att den aldrig
     går att få, sedan `vackelsen.go` togs bort med spelet för två
     (`35926b0`). Kvar är också `Laga` i `foremal.go`, `dockan.go` och
     `varelser.go`, `Slocknar` och `Dod` på föremålen, irrblossen i
     `karta3d.ts`, motivet i `kortbilder.ts` och texten `rad_laga`. Det
-    kan tas bort, men vänta tills [djupet-lever.md](djupet-lever.md) är
-    avgjort, ifall något av det behövs för främlingarna.
-13. **Hur lång är vägen hem från hjärtat?** Provspelaren kom upp med
+    kan tas bort: främlingarna i [djupet-lever.md](djupet-lever.md)
+    behövde det inte.
+12. **Hur lång är vägen hem från hjärtat?** Provspelaren kom upp med
     hjärtstenen 20 gånger av 30 ([botten.md](botten.md)), men nätterna
     började på nivå 8 och vägen upp tog en okänd tid. Den som börjar på
     nivå 1 har använt det mesta av natten innan hen kommer dit. Mät hur

@@ -114,6 +114,9 @@ type vandrare struct {
 	Vag      [][3]int `json:"vag,omitempty"`
 	Hojd     []hojd   `json:"hojd,omitempty"`
 	UppeTakt int      `json:"uppeTakt,omitempty"`
+	// SaltaHjartan är hur många hjärtan vandraren har sålt till den
+	// handelsresande (framlingar.go).
+	SaltaHjartan int `json:"saltaHjartan,omitempty"`
 	// SvarTakt är takten då vandraren senast fick veta att ett önskemål
 	// inte gjorde något (lobby.svara).
 	SvarTakt int `json:"svarTakt,omitempty"`
@@ -122,6 +125,11 @@ type vandrare struct {
 	ForTung bool `json:"forTung,omitempty"`
 	// DogAv är vad som dödade vandraren (v:varelse eller f:fälla).
 	DogAv string `json:"dogAv,omitempty"`
+	// HorsTakt är takten då journalen senast sa att vandraren hörde något
+	// genom väggarna, och Samtal främlingen hen talar med (lever.go,
+	// framlingar.go).
+	HorsTakt int     `json:"horsTakt,omitempty"`
+	Samtal   *samtal `json:"samtal,omitempty"`
 
 	// Fackla är så många takter den tända facklan har kvar, och Facklor
 	// hur många släckta vandraren bär.
@@ -195,7 +203,19 @@ type vandring struct {
 	// Banor är var gruvbanans vagnar står och hur långt vinscharna har
 	// vevat, efter chunken med nedfarten (banan.go), och ljudet det som
 	// varelserna hör i takten.
-	Banor   map[string]*banlage `json:"banor,omitempty"`
+	Banor map[string]*banlage `json:"banor,omitempty"`
+	// HandelseNar är takten då en händelse som kan ske igen senast skedde
+	// (handelser.go, igen_sekunder).
+	HandelseNar map[string]int `json:"handelseNar,omitempty"`
+	// Djur är djuren som har vaknat (djuren.go), Framlingar det som har
+	// hänt med främlingarna och Handlare den handelsresandes packning
+	// (framlingar.go).
+	Djur       []*djur                  `json:"djur,omitempty"`
+	Framlingar map[string]*framlingLage `json:"framlingar,omitempty"`
+	Handlare   *handlare                `json:"handlare,omitempty"`
+	// kom är det som sover i hjärtat när det just har kommit upp efter
+	// vandraren, så att lobbyn säger det (lever.go).
+	kom     []*varelse
 	ljudet  []skrammel
 	nastaID int
 	djup    *Djup
@@ -241,6 +261,8 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	w.djup.handelser = &d.Handelser
 	w.djup.fallor = &d.Fallor
 	w.djup.foremal = &d.Foremal
+	w.djup.djur = &d.Djuren
+	w.djup.framlingar = &d.Framlingarna
 	// Portarna öppnas sist: oppna bygger chunken, och den ska byggas med
 	// fällorna och föremålen, som när porten öppnades (docs/provspelet-5.md).
 	for _, q := range w.Oppnade {
@@ -417,6 +439,8 @@ const (
 	slumpVackelse
 	slumpKlyfta
 	slumpTva
+	slumpDjur
+	slumpHandlare
 )
 
 // lotta ger ett tal mellan de två, med slumpen r.
@@ -442,6 +466,9 @@ func tolkaOnskan(o string) (typ, hall string, ruta [2]int, ok bool) {
 	case strings.HasPrefix(o, "k:") || strings.HasPrefix(o, "p:") || strings.HasPrefix(o, "s:"):
 		sort, _, _, _, ok := tolkaForemal(o)
 		return sort, "", ruta, ok
+	case strings.HasPrefix(o, "t:"):
+		_, ok := tolkaVal(o)
+		return "t", "", ruta, ok
 	case strings.HasPrefix(o, "g:"):
 		h := o[2:]
 		_, ok := hallen[h]
@@ -518,7 +545,9 @@ func (w *vandring) nastaRuta(v *vandrare) (int, int, bool) {
 		}
 		// Vägen går runt fällor vandraren känner till och som inte har
 		// slagit till.
-		undvik := func(p [2]int) bool { return v.Kanda[chunkNyckel(p[0], p[1])] && !w.Utlosta[chunkNyckel(p[0], p[1])] }
+		undvik := func(p [2]int) bool {
+			return v.Kanda[chunkNyckel(p[0], p[1])] && !w.Utlosta[chunkNyckel(p[0], p[1])] || w.framlingVid(p) != nil
+		}
 		vag, ok := w.djup.vagenUndvik(har, *v.Mal, undvik)
 		if !ok {
 			// Ingen hel väg inom sökgränsen: gå mot den ruta som ligger
@@ -560,7 +589,8 @@ func (w *vandring) stega(nr int, v *vandrare, takt int, d *Data) *varelse {
 	if minst || v.Hall == v.Minst {
 		v.Minst = ""
 	}
-	if !ska || !w.djup.Gangbar(x, y) {
+	// En främling står i vägen som en vägg (framlingar.go).
+	if !ska || !w.djup.Gangbar(x, y) || w.framlingVid([2]int{x, y}) != nil {
 		return nil // väntar, som mot en vägg
 	}
 	if e := w.varelseVid(x, y); e != nil {

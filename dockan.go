@@ -153,7 +153,7 @@ func overlappar(a, b []string) bool {
 // sikten.
 func (l *lobby) efterDockan(v *vandrare) {
 	d := l.data
-	v.MaxLiv = max(1, d.Strid.Liv+d.klass(v.Klass).Liv+int(d.varde(v, "liv", 0)))
+	v.MaxLiv = max(1, d.Strid.Liv+d.klass(v.Klass).Liv+int(d.varde(v, "liv", 0))-v.SaltaHjartan)
 	v.Liv = max(1, min(v.Liv, v.MaxLiv))
 	v.sikt = nil
 }

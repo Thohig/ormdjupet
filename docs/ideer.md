@@ -20,27 +20,11 @@ Användaren bad samma dag om förslagen nedan och sköt dem sedan till
 senare. Inget av det är byggt. Varje förslag har sina frågor längst ner,
 och det som redan är avgjort står där.
 
-### Djupet lever, med främlingarna
+### Varelserna slåss med varandra
 
-[djupet-lever.md](djupet-lever.md), samlat ur [levande.md](levande.md)
-och [framlingarna.md](framlingarna.md), som står kvar som underlag.
-
-- **Djupet lever:** vandraren hör varelserna genom väggarna, varelserna
-  har sysslor (sover, äter, vaktar, släcker facklor), djur som flyr,
-  natten som släcker väggfacklorna och väcker fler, och något som sover
-  i hjärtat och följer efter uppåt när djupet vaknar.
-- **Främlingarna:** de i djupet som inte är varelser, med ett samtal (F):
-  den handelsresande, de kvarblivna, kartritaren, fången och den som
-  lyssnar.
-- **Den handelsresande** är användarens idé: märklig, köper och säljer
-  föremål, står still på en slumpad plats, är sällsynt och besväras aldrig
-  av varelser eller fällor.
-- **Avgjort:** främlingarna går ihop med att AI:n togs bort, och man kan
-  betala med guld.
-- **Öppet:** elva frågor, bland dem hur sällsynt den handelsresande är,
-  vad han minns och om han köper sådant som inte är föremål.
-- Punkt 4 och 6 i [todo.md](todo.md), det som sover i hjärtat och
-  hörseln, är med här.
+Steg 8 i [djupet-lever.md](djupet-lever.md), som inte byggdes med resten
+2026-12-03: varelser av olika slag som möts slåss, så att man kan höra
+det och gå runt. Där står också krusningen i kanten för det man hör.
 
 ### Servern
 
@@ -54,7 +38,8 @@ vandringar, inte en där man spelar tillsammans.
   kontrollera den mot fusk.
 - **Öppet:** åtta frågor, bland dem att CLAUDE.md säger att spelet körs
   utan server, domänen, kontot hos Hetzner och hur servern läggs ut.
-- Bygger på den handelsresande och de kvarblivna i djupet-lever.md.
+- Bygger på den handelsresande och de kvarblivna i djupet-lever.md, som
+  är byggda.
 
 ### Andra vandrare
 

@@ -33,6 +33,12 @@ type Nattdata struct {
 	SkakaSek     float64 `json:"skaka_sekunder"`
 	SchaktEnsam  int     `json:"schakt_ensam"`
 	SchaktSken   int     `json:"schakt_sken"`
+	// Djupet lever (lever.go, A4): hur stor del av natten som har gått
+	// när väggfacklorna börjar slockna, och chansen att en chunk som
+	// vaknar efter sena_fran av natten får en varelse till.
+	FacklorSlocknar float64 `json:"facklor_slocknar"`
+	SenaFran        float64 `json:"sena_fran"`
+	SenaVarelser    float64 `json:"sena_varelser"`
 }
 
 func (d *Nattdata) kontrollera(k *grund.Kontroll) {
@@ -54,6 +60,9 @@ func (d *Nattdata) kontrollera(k *grund.Kontroll) {
 	if d.SkakaSek < 0 || d.SkakaSek > 20 || d.SchaktEnsam < 4 || d.SchaktEnsam > 200 || d.SchaktSken < 0 || d.SchaktSken > 6 {
 		k.Fel(fil, "skaka_sekunder ska vara 0–20, schakt_ensam 4–200 och schakt_sken 0–6")
 	}
+	if d.FacklorSlocknar < 0 || d.FacklorSlocknar > 1 || d.SenaFran < 0 || d.SenaFran > 1 || d.SenaVarelser < 0 || d.SenaVarelser > 1 {
+		k.Fel(fil, "facklor_slocknar, sena_fran och sena_varelser ska vara 0–1")
+	}
 }
 
 // natt är nattens läge i vandringen, som sparas i bilden.
@@ -67,6 +76,8 @@ type natt struct {
 	Schakt *[2]int `json:"schakt,omitempty"`
 	// Grytt är sant när natten är slut.
 	Grytt bool `json:"grytt,omitempty"`
+	// Slocknat är sant när väggfacklorna har börjat slockna (lever.go).
+	Slocknat bool `json:"slocknat,omitempty"`
 }
 
 // nattMinuter ger nattens längd för ett val: ett av valen i datan,
@@ -109,6 +120,7 @@ func (l *lobby) nattensTakt(k *grund.Kvall) {
 	if n.Danat == 0 && takt >= n.Danet {
 		l.dana(k)
 	}
+	l.slocknaVaggfacklor(takt)
 	if takt >= n.Langd {
 		n.Grytt = true
 		l.logga("logg_gryningen")
@@ -135,6 +147,7 @@ func (l *lobby) djupetVaknar(v *vandrare, takt int) {
 	w.Vaknat = true
 	l.logga("logg_vaknar")
 	l.kortUr(v, "vaknar")
+	l.hjartatVaknar()
 	if n := w.Natt; n != nil && n.Danat == 0 {
 		n.Danat = max(1, takt)
 	}

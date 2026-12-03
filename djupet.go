@@ -70,6 +70,15 @@ const (
 	delBotten
 	// Gruvbanans nedfarter (banan.go).
 	delBana
+	// Djupet lever (lever.go, djuren.go, framlingar.go): varelsernas
+	// sysslor, varelserna som vaknar sent, väggfacklorna som slocknar,
+	// djuren, främlingarna och den handelsresandes packning.
+	delSyssla
+	delSenVarelse
+	delSlocknar
+	delDjur
+	delFramling
+	delHandlare
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -166,6 +175,10 @@ type Chunk struct {
 	Uppgang *ChunkUppgang
 	// Bana är chunkens nedfart med vagnen, nil för ingen (banan.go).
 	Bana *ChunkBana
+	// Djur är djuren i chunken (djuren.go), och Framling främlingen, nil
+	// för ingen (framlingar.go).
+	Djur     []ChunkDjur
+	Framling *ChunkFramling
 }
 
 // Hållen en fackla vetter åt. Kameran tittar från sydost, så facklorna
@@ -231,6 +244,10 @@ type Djup struct {
 	// handelser händelserna (handelser.go).
 	rummen    *Rumdata
 	handelser *Handelsedata
+	// djur är djuren och framlingar främlingarna, nil för ett djup utan
+	// dem (djuren.go, framlingar.go).
+	djur       *Djurdata
+	framlingar *Framlingsdata
 	// schakt är ljusschaktet efter dånet, och schaktSken hur långt det
 	// lyser (natten.go).
 	schakt *[2]int
@@ -632,6 +649,33 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	}
 	c.Bana = dj.banaFor(b, t, func(x, y int) bool { return upptagen[[2]int{x, y}] })
 	c.rensaBanan(dj)
+	// Djuren och främlingen läggs sist, med egna slumpar, så att resten av
+	// chunken blir som förut (djuren.go, framlingar.go). Främlingen står
+	// inte på något annat.
+	c.Djur = dj.lottaDjur(c)
+	for _, k := range c.Kistor {
+		upptagen[[2]int{k[0], k[1]}] = true
+	}
+	if ba := c.Bana; ba != nil {
+		upptagen[[2]int{ba.X, ba.Y}] = true
+		for _, r := range ba.Rals {
+			upptagen[r] = true
+		}
+		if ba.Vinsch != nil {
+			upptagen[*ba.Vinsch] = true
+		}
+	}
+	if u := c.Uppgang; u != nil {
+		upptagen[[2]int{u.X, u.Y}] = true
+	}
+	if p := c.Plats; p != nil {
+		for y := p.Y; y < p.Y+p.H; y++ {
+			for x := p.X; x < p.X+p.W; x++ {
+				upptagen[[2]int{x, y}] = true
+			}
+		}
+	}
+	c.Framling = dj.lottaFramling(b, c, upptagen)
 	return c
 }
 

@@ -13,7 +13,7 @@ import { platsfarg } from "./farger";
 import { visaDatorvarning } from "./datorvarning";
 import { sparaVandring, visaBasta } from "./basta";
 import { glomDelad, lankFor, lasDelad } from "./delad";
-import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Nattvy, type Uppsattvy, type Vagnvy, type Vandrarvy, type Varelsevy } from "./platt";
+import { PlattKarta, type Chunkvy, type Fallvy, type Hog, type Kartlage, type Kartvy, type Nal, type Nattvy, type Uppsattvy, type Vagnvy, type Vandrarvy, type Varelsevy, type Djurvy, type Framlingvy } from "./platt";
 import { Karta3d } from "./karta3d";
 import { Minne, type Siktvy } from "./minne";
 import { Minikartan } from "./minikartan";
@@ -25,6 +25,7 @@ import { Spelkort, type Kortvy } from "./spelkort";
 import { Kronikan, type Kronika } from "./kronikan";
 import { Ryggsacken, type Foremalvy } from "./ryggsacken";
 import { Dockan } from "./dockan";
+import { Samtalet, type Samtalvy } from "./samtalet";
 import { ikon } from "./ikoner";
 import { Fonstren } from "./grund/fonster";
 
@@ -89,6 +90,12 @@ type Spelvy = {
   tyngdGrans?: number;
   pa?: Foremalvy[];
   slackt?: boolean;
+  // Djupet lever (docs/djupet-lever.md): djuren och främlingarna man ser,
+  // samtalet man har öppnat och namnet på främlingen bredvid.
+  djur?: Djurvy[];
+  framlingar?: Framlingvy[];
+  samtal?: Samtalvy;
+  kanTala?: string;
 };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -162,6 +169,10 @@ const ljuden = new Ljuden();
 // Glimtarna i trappans topp hörs med samma ljud (lobbyglimtar.ts).
 if (lobbyscen) lobbyscen.ljud = (sort, styrka) => ljuden.glimt(sort, styrka);
 const spelkort = new Spelkort($("spelkort"), $("storkort"));
+// Samtalet med en främling (samtalet.ts): F bredvid öppnar det, och Esc
+// eller ett steg bort stänger det.
+const samtalet = new Samtalet($("samtalet"), $("samtalMotiv"), $("samtalNamn"), $("samtalRad"), $("samtalVal"), (o) => onska(o));
+
 // Ryggsäcken (I) och kistans fönster (ryggsacken.ts). Ett tryck på ett
 // föremål visar dess kort stort.
 // Dockan (P), med det man har på sig (dockan.ts).
@@ -683,7 +694,7 @@ const onska = (onskan: string) => {
 // Handlingen vid vandraren (docs/granssnittet.md, steg 2): det som går
 // att göra just nu, med sin tangent. Den byggs om bara när handlingen
 // byts, så att Safari inte släpper ett klick.
-type Handling = { onskan: string; ikon: string; text: string };
+type Handling = { onskan: string; ikon: string; text: string; vars?: Record<string, string> };
 let handling: Handling | null = null;
 let handlingNyckel = "";
 $("handlingen").onclick = () => {
@@ -697,6 +708,7 @@ function valjHandling(s: Spelvy, nere: boolean): Handling | null {
   if (s.paBana === "upp") return { onskan: "ta", ikon: "vinsch", text: "veva_upp" };
   if (s.paBana === "upp_tom") return { onskan: "ta", ikon: "vinsch", text: "veva_upp_tom" };
   if (s.paBana === "slapp") return { onskan: "ta", ikon: "vagn", text: "slapp_vagnen" };
+  if (s.kanTala && !s.samtal) return { onskan: "ta", ikon: "tala", text: "tala_med", vars: { namn: s.kanTala } };
   if (s.kanOppna) return { onskan: "ta", ikon: "kista", text: "oppna_kistan" };
   if (s.kanTa) return { onskan: "ta", ikon: "ta", text: "ta_facklan" };
   if (s.paNer) return { onskan: "ner", ikon: "ner", text: "ga_ner_trappa" };
@@ -707,13 +719,13 @@ function valjHandling(s: Spelvy, nere: boolean): Handling | null {
 }
 function visaHandling(h: Handling | null) {
   handling = h;
-  const nyckel = h ? h.onskan + "|" + h.ikon + "|" + h.text : "";
+  const nyckel = h ? h.onskan + "|" + h.ikon + "|" + h.text + "|" + JSON.stringify(h.vars ?? {}) : "";
   const b = $("handlingen");
   b.hidden = !h;
   if (nyckel === handlingNyckel || !h) return;
   handlingNyckel = nyckel;
   b.querySelector(".ikon-bild")!.innerHTML = ikon(h.ikon);
-  skriv($("handlingText"), t(h.text));
+  skriv($("handlingText"), t(h.text, h.vars));
 }
 
 // Tangenterna: piltangenterna och WASD går så länge de hålls. Hålls flera
@@ -751,6 +763,7 @@ window.addEventListener("keydown", (e) => {
     onska("sta");
     // Esc fäller också ihop fönstren och tangenterna (docs/granssnittet.md).
     if (e.key === "Escape") {
+      samtalet.stang();
       for (const f of ["dockan", "ryggsacken", "journalen"] as const) if (oppen(f)) stang(f);
       tangenterFasta = false;
       visaTangenterna(false);
@@ -896,6 +909,8 @@ function ritaVandringen(v: Vy, s: Spelvy) {
     natt: s.natt,
     nivaBand: s.nivaBand,
     vagnar: s.vagnar,
+    djur: s.djur,
+    framlingar: s.framlingar,
   };
   karta.uppdatera(lage);
   minikartan.uppdatera(lage);
@@ -912,6 +927,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   const nere = !slut && !!jag && !jag.uppe && !jag.dod;
   $("knappraden").hidden = slut || !jag || !!jag.uppe;
   visaHandling(valjHandling(s, nere));
+  samtalet.visa(nere ? s.samtal : undefined);
   namnge($("oppnaSacken"), t("ryggsacken_knapp"));
   namnge($("oppnaDockan"), t("dockan_knapp"));
   namnge($("oppnaPergamentet"), t("pergamentet_knapp"));

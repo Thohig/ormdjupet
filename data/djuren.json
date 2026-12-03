@@ -1,0 +1,13 @@
+{
+  "_om": "Djuren (djuren.go, docs/djupet-lever.md, A3): små djur som inte är farliga. De flyr från en vandrare med tänd fackla och från vakna varelser inom flyr rutor, och från en vandrare utan fackla när hen står bredvid. vandrar är chansen i sekunden att de flyttar sig ett steg av sig själva. Varje typ finns i sina teman, med chansen chans för en flock i en chunk, flock hur många som lägst och högst och steg_sekunder hur lång tid ett steg tar. vatten är sant för ett djur som bara finns i grunt vatten, och flyger för ett som flyger. ljud är det man hör när en flock flyr (ljuden.ts).",
+  "djuren": {
+    "flyr": 5,
+    "vandrar": 0.15,
+    "typer": [
+      {"id": "ratta", "namn": "råttor", "teman": ["salarna", "kryptorna", "gruvan"], "chans": 0.35, "flock": [1, 3], "steg_sekunder": 0.3, "ljud": "pip"},
+      {"id": "fladdermus", "namn": "fladdermöss", "teman": ["grottorna", "svampdjupet"], "chans": 0.35, "flock": [3, 6], "steg_sekunder": 0.2, "flyger": true, "ljud": "flax"},
+      {"id": "krafta", "namn": "blinda kräftor", "teman": ["grottorna"], "chans": 0.5, "flock": [1, 3], "steg_sekunder": 0.6, "vatten": true, "ljud": "plask"},
+      {"id": "mask", "namn": "maskar", "teman": ["levande"], "chans": 0.5, "flock": [2, 4], "steg_sekunder": 0.9, "ljud": "gnag"}
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "_om": "Varelserna (varelser.go, docs/varelserna.md). Generatorn lägger ut dem per chunk, fler och farligare längre från ingångarna: per_chunk säger hur många i snitt, och varje typs vikter hur ofta den lottas från så många chunks bort. En varelse ser en vandrare inom syn rutor med fri sikt (högst 2 när vandrarens fackla har slocknat), och jagar då med chansen jagar; annars vandrar den ibland (vandrar är chansen var femte sekund). steg_sekunder och slag_sekunder är hur lång tid ett steg och ett slag tar. guld tappar den när den dör, och tappar är chansen att den också tappar ett föremål (foremal.json). dyker_upp och dor är raderna i loggen. koppel är hur långt från där den vaknade en varelse jagar, i rutor, innan den går tillbaka. hor är hur många rutor bort en varelse som inte jagar hör ett steg genom väggarna, gånger vandrarens ljud (1, och faktorerna i det hen har på sig och har druckit), och går dit (docs/botten.md).",
+  "_om": "Varelserna (varelser.go, docs/varelserna.md). Generatorn lägger ut dem per chunk, fler och farligare längre från ingångarna: per_chunk säger hur många i snitt, och varje typs vikter hur ofta den lottas från så många chunks bort. En varelse ser en vandrare inom syn rutor med fri sikt (högst 2 när vandrarens fackla har slocknat), och jagar då med chansen jagar; annars vandrar den ibland (vandrar är chansen var femte sekund). steg_sekunder och slag_sekunder är hur lång tid ett steg och ett slag tar. guld tappar den när den dör, och tappar är chansen att den också tappar ett föremål (foremal.json). dyker_upp och dor är raderna i loggen. koppel är hur långt från där den vaknade en varelse jagar, i rutor, innan den går tillbaka. hor är hur många rutor bort en varelse som inte jagar hör ett steg genom väggarna, gånger vandrarens ljud (1, och faktorerna i det hen har på sig och har druckit), och går dit (docs/botten.md). Djupet lever (lever.go, docs/djupet-lever.md): hors är hur många rutor bort vandraren hör en varelse som rör sig genom väggarna, och hors_stilla hur långt när hen har stått still i stilla_sekunder. late_sekunder är hur ofta samma varelse hörs, och hors_rad_sekunder hur ofta det blir en rad i journalen; varje typ har sitt late (ljudet) och sina hors-rader, med {hall}. sysslor är det en varelse kan göra medan den inte jagar: hor är en faktor på hur långt den hör, syn hur mycket längre den ser (den som sover ser inget), hors en faktor på hur långt den hörs, och rad raden när man ser den, med {kort}. Varje typ har sina sysslor med vikter; vandrar är som förut. Den som släcker går till en fackla inom slacker_radie rutor från där den vaknade och släcker den. Typen med hjartat sover vid kistan i hjärtat tills djupet vaknar, hörs inom hors_rutor och kommer upp efter vandraren till en annan nivå efter foljer_sekunder.",
   "varelser": {
     "per_chunk": {
       "bas": 0.3,
@@ -8,6 +8,44 @@
     },
     "koppel": 14,
     "hor": 4,
+    "hors": 8,
+    "hors_stilla": 14,
+    "stilla_sekunder": 1.5,
+    "late_sekunder": 4,
+    "hors_rad_sekunder": 45,
+    "sysslor": {
+      "sover": {
+        "hor": 0.3,
+        "syn": -30,
+        "hors": 0.6,
+        "rad": "{kort} ligger hopkrupet på golvet och andas långsamt. Det har inte märkt dig."
+      },
+      "ater": {
+        "hor": 0.6,
+        "syn": -2,
+        "hors": 1.5,
+        "rad": "{kort} gnager på något i mörkret, med ryggen mot dig."
+      },
+      "vaktar": {
+        "hor": 1.5,
+        "syn": 1,
+        "hors": 1,
+        "rad": "{kort} står alldeles stilla, som om den vaktade något."
+      },
+      "slacker": {
+        "hor": 1,
+        "syn": 0,
+        "hors": 1,
+        "rad": "{kort} rör sig mot ljuset, som en mal."
+      },
+      "vandrar": {
+        "hor": 1,
+        "syn": 0,
+        "hors": 1
+      }
+    },
+    "slacker_radie": 8,
+    "foljer_sekunder": 25,
     "typer": [
       {
         "id": "krypare",
@@ -44,7 +82,18 @@
         ],
         "dor": [
           "Det bleka mångbenta krullar ihop sig och blir stilla. Under det ligger några mynt."
-        ]
+        ],
+        "late": "krafs",
+        "hors": [
+          "Något krafsar bakom muren, {hall}.",
+          "Många små ben skrapar mot sten, {hall}."
+        ],
+        "sysslor": {
+          "vandrar": 3,
+          "sover": 1,
+          "ater": 1,
+          "slacker": 1
+        }
       },
       {
         "id": "yngel",
@@ -77,7 +126,17 @@
         ],
         "dor": [
           "Den långa ormen slingrar sig en sista gång och ligger sedan stilla. I magen på den glimmar guld."
-        ]
+        ],
+        "late": "vas",
+        "hors": [
+          "Något väser i mörkret, {hall}.",
+          "Något långt glider över stenen, {hall}."
+        ],
+        "sysslor": {
+          "vandrar": 3,
+          "sover": 2,
+          "ater": 1
+        }
       },
       {
         "id": "fjallvakt",
@@ -110,7 +169,17 @@
         ],
         "dor": [
           "Gestalten faller ihop. Rustningen är tom, som ett ömsat skinn. Mynt rasslar ur den."
-        ]
+        ],
+        "late": "tunga_steg",
+        "hors": [
+          "Tunga steg, {hall}. Fjäll som skaver mot fjäll.",
+          "Något tungt går fram och tillbaka, {hall}."
+        ],
+        "sysslor": {
+          "vandrar": 1,
+          "vaktar": 3,
+          "sover": 1
+        }
       },
       {
         "id": "gallgast",
@@ -147,7 +216,17 @@
         ],
         "dor": [
           "Skepnaden löses upp i en bitter dimma. Kvar ligger det guld den aldrig fick med sig ut."
-        ]
+        ],
+        "late": "viskning",
+        "hors": [
+          "Någon viskar, {hall}. Orden går inte att höra.",
+          "En viskning glider genom stenen, {hall}."
+        ],
+        "sysslor": {
+          "vandrar": 2,
+          "slacker": 3,
+          "vaktar": 1
+        }
       },
       {
         "id": "benvaktare",
@@ -183,7 +262,52 @@
         ],
         "dor": [
           "Väsendet rasar ihop till en hög med revben. Mellan dem ligger guld."
-        ]
+        ],
+        "late": "skrammel",
+        "hors": [
+          "Ben som skramlar mot varandra, {hall}.",
+          "Något klapprar i mörkret, {hall}, som torra ben."
+        ],
+        "sysslor": {
+          "vandrar": 1,
+          "vaktar": 3,
+          "sover": 2
+        }
+      },
+      {
+        "id": "sovaren",
+        "namn": "Det som sover",
+        "kort": "något stort som andas",
+        "liv": 14,
+        "skada": 3,
+        "kraft": 3,
+        "forsvar": 2,
+        "guld": 150,
+        "tappar": 1,
+        "steg_sekunder": 0.75,
+        "slag_sekunder": 1.6,
+        "syn": 9,
+        "jagar": 1,
+        "vandrar": 0,
+        "vikter": [
+          {
+            "fran": 0,
+            "vikt": 0
+          }
+        ],
+        "dyker_upp": [
+          "Runt kistan ligger något stort hoprullat, av kött och revben, och andas. Varje andetag är långsamt som en årstid."
+        ],
+        "dor": [
+          "Det stora sjunker ihop, och andetagen tystnar. Det blir tyst i hela djupet, för första gången."
+        ],
+        "late": "andas",
+        "hors": [
+          "Något stort andas, {hall}, långt bort och nära på samma gång.",
+          "Ett andetag går genom stenen, {hall}, långsamt, och ett till."
+        ],
+        "hjartat": true,
+        "hors_rutor": 40
       }
     ]
   }

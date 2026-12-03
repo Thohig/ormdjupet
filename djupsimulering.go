@@ -9,6 +9,7 @@ import (
 	"io"
 	"maps"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -212,12 +213,17 @@ func simuleraNivaer(d *Data, antal int, fro uint64, ut io.Writer) {
 		// nedfarter är gruvbanans nedfarter inom sok chunks (banan.go),
 		// och sokta chunkarna som söktes.
 		nedfarter, sokta int
+		// framlingar är främlingarna av varje sort och djur djuren inom
+		// sok chunks (framlingar.go, djuren.go).
+		framlingar map[string]int
+		djur       int
 	}
 	m := make([]matt, nivaer)
 	for i := range antal {
 		dj := nyttDjup(fro+uint64(i), &d.Djupet, motesStandard)
 		dj.platser, dj.rummen, dj.handelser = &d.Platser, &d.Rummen, &d.Handelser
 		dj.varelser, dj.skatter = &d.Varelser, &d.Skatter
+		dj.djur, dj.framlingar = &d.Djuren, &d.Framlingarna
 		g := dj.Ingang(0)
 		in := [2]int{golvdiv(g[0], dj.n), golvdiv(g[1], dj.n)}
 		for niva := range nivaer {
@@ -242,7 +248,15 @@ func simuleraNivaer(d *Data, antal int, fro uint64, ut io.Writer) {
 			for cy := in[1] - sok; cy <= in[1]+sok; cy++ {
 				for cx := in[0] - sok; cx <= in[0]+sok; cx++ {
 					m[niva].sokta++
-					if dj.Chunk(cx, cy).Bana != nil {
+					c := dj.Chunk(cx, cy)
+					m[niva].djur += len(c.Djur)
+					if f := c.Framling; f != nil {
+						if m[niva].framlingar == nil {
+							m[niva].framlingar = map[string]int{}
+						}
+						m[niva].framlingar[f.Typ]++
+					}
+					if c.Bana != nil {
 						m[niva].nedfarter++
 					}
 				}
@@ -276,5 +290,10 @@ func simuleraNivaer(d *Data, antal int, fro uint64, ut io.Writer) {
 		snitt := func(a, b int) float64 { return float64(a) / float64(max(1, b)) }
 		fmt.Fprintf(ut, "  nivå %d: trappan ner %.1f chunks bort (%d hittade, %d inte), %.2f varelser per chunk med %.1f liv och %.1f skada, %.0f guld per chunk i kistorna, %.1f nedfarter till gruvbanan per 100 chunks\n",
 			niva+1, snitt(x.avst, x.hittade), x.hittade, x.saknas, snitt(x.varelser, x.chunks), snitt(x.liv, x.varelser), snitt(x.skada, x.varelser), snitt(x.guld, x.chunks), 100*snitt(x.nedfarter, x.sokta))
+		var f []string
+		for _, t := range d.Framlingarna.Typer {
+			f = append(f, fmt.Sprintf("%s %.1f", t.ID, 100*snitt(x.framlingar[t.ID], x.sokta)))
+		}
+		fmt.Fprintf(ut, "    djur %.1f per 100 chunks, främlingar per 100 chunks: %s\n", 100*snitt(x.djur, x.sokta), strings.Join(f, ", "))
 	}
 }
