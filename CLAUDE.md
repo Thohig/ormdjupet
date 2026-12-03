@@ -431,3 +431,10 @@ kvar som historia.
 - [docs/en-vandrare.md](docs/en-vandrare.md): en vandrare utan klass, med
   Legoknektens styrka, Tjuvens smygande och Magikerns stav som ett
   föremål. Allt är byggt.
+- [docs/provspelet-5.md](docs/provspelet-5.md): det femte provspelet, med
+  bilden efter en omladdning och djupet nivå för nivå. Fynd 1, 2, 3 och 5
+  är rättade; fynd 4 och 6 står i djupet-och-tyngden.md.
+- [docs/djupet-och-tyngden.md](docs/djupet-och-tyngden.md): varelserna och
+  vilan längre ner, de bästa vandringarna, tyngden av det man har på sig,
+  och `-niva` och provspelaren för att pröva djupt. Väntar på
+  godkännande.

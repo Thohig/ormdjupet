@@ -13,6 +13,10 @@ Trappan ner som syns dåligt under figuren och trapporna som är svåra att
 hitta är rättade 2026-12-03 ([trapporna.md](trapporna.md)): en trappa i
 varje kvarter, det kalla draget och en ring runt hålet.
 
+Punkt 1–3 och fynd 4 och 6 i [provspelet-5.md](provspelet-5.md) har en
+plan i [djupet-och-tyngden.md](djupet-och-tyngden.md), som väntar på
+godkännande.
+
 1. **Ingen har spelat flera nivåer ner.** Provspelaren kom till nivå 2
    med vandraren ([en-vandrare.md](en-vandrare.md)), men inte längre på
    en natt på 12 minuter. Hur nivå 3–8 känns, och om varelserna där är
