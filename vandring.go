@@ -84,6 +84,8 @@ type vandrare struct {
 	// (docs/djupet-och-tyngden.md, steg 3).
 	Borjan     int      `json:"borjan,omitempty"`
 	Nertrappor [][2]int `json:"nertrappor,omitempty"`
+	// Nedfarter är gruvbanans nedfarter hen har sett (banan.go).
+	Nedfarter [][2]int `json:"nedfarter,omitempty"`
 	// Drag är trapporna ner hen har känt draget från (docs/trapporna.md).
 	Drag [][2]int `json:"drag,omitempty"`
 	// På en nivå längre ner är NivaStart trappan hen kom ner för, som
@@ -187,7 +189,12 @@ type vandring struct {
 	Handelser map[string]bool `json:"handelser,omitempty"`
 	Oppnade   [][2]int        `json:"oppnade,omitempty"`
 	// Rep är repen man har klättrat ner längs i klyftorna (nivaer.go).
-	Rep     []repNer `json:"rep,omitempty"`
+	Rep []repNer `json:"rep,omitempty"`
+	// Banor är var gruvbanans vagnar står och hur långt vinscharna har
+	// vevat, efter chunken med nedfarten (banan.go), och ljudet det som
+	// varelserna hör i takten.
+	Banor   map[string]*banlage `json:"banor,omitempty"`
+	ljudet  []skrammel
 	nastaID int
 	djup    *Djup
 }

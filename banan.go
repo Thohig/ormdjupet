@@ -471,3 +471,160 @@ func (dj *Djup) ledigt(q [2]int) bool {
 		!slices.ContainsFunc(c.Kistor, func(k [3]int) bool { return k[0] == x && k[1] == y }) &&
 		!slices.ContainsFunc(c.Fallor, func(f ChunkFalla) bool { return f.X == x && f.Y == y })
 }
+
+// Åkturen (docs/vagnen.md, steg 2 och 3). Vagnen står överst tills någon
+// åker ner med den, och står sedan nere tills vinschen har dragit upp den.
+
+// banlage är var vagnen för en nedfart står och hur långt vinschen har
+// vevat, så att den som slutar kan fortsätta. Slapps är takten då en vagn
+// som släpptes från ändstationen är nere, 0 för ingen.
+type banlage struct {
+	Nere   bool `json:"nere,omitempty"`
+	Vevat  int  `json:"vevat,omitempty"`
+	Slapps int  `json:"slapps,omitempty"`
+}
+
+// banNyckel är nyckeln för nedfarten i chunken c i vandringens Banor.
+func banNyckel(c [2]int) string { return strconv.Itoa(c[0]) + "," + strconv.Itoa(c[1]) }
+
+// lage ger läget för vagnen vid nedfarten i chunken c.
+func (w *vandring) lage(c [2]int) *banlage {
+	if w.Banor == nil {
+		w.Banor = map[string]*banlage{}
+	}
+	k := banNyckel(c)
+	if w.Banor[k] == nil {
+		w.Banor[k] = &banlage{}
+	}
+	return w.Banor[k]
+}
+
+// skrammel är ett ljud som varelserna hör: rutan och hur många rutor bort.
+type skrammel struct {
+	P     [2]int
+	Radie float64
+}
+
+// skramla låter varelserna som inte jagar och som är inom radien gå mot
+// ljudet, om det inte är för långt hemifrån. Ljuden höras efter att
+// varelserna nära har vaknat, och glöms sedan.
+func (w *vandring) skramla(d *Data) {
+	for _, s := range w.ljudet {
+		for _, e := range w.Varelser {
+			if e.Liv <= 0 || e.Jagar >= 0 {
+				continue
+			}
+			if float64(avstand([2]int{e.X, e.Y}, s.P)) <= s.Radie && avstand(s.P, e.Hem) <= d.Varelser.Koppel {
+				p := s.P
+				e.Mal = &p
+			}
+		}
+	}
+	w.ljudet = nil
+}
+
+// akNer tar vandraren med vagnen från nedfarten i chunken c till
+// ändstationen. Svarar falskt när vagnen inte står där.
+func (l *lobby) akNer(nr int, v *vandrare, c [2]int, takt int) bool {
+	w, d := l.vand, l.data
+	lage := w.lage(c)
+	s, ok := w.djup.stationen(c)
+	if lage.Nere || !ok {
+		return false
+	}
+	lage.Nere, lage.Vevat = true, 0
+	w.flyttaTill(v, s.P, takt)
+	l.framme(nr, v, s.P, d.Djupet.Gruvbanan.Ljud)
+	if !slices.Contains(v.Uppgangar, s.P) {
+		v.Uppgangar = append(v.Uppgangar, s.P)
+	}
+	niva := strconv.Itoa(w.djup.nivaFor(v.Y) + 1)
+	l.loggaTill(nr, loggrad{Key: "logg_vagnen_ner", Vars: []string{"niva", niva}})
+	l.kortUr(v, "gruvbanan", kortrad{Text: d.Text("rad_niva", "niva", niva)})
+	w.sikten(v, d)
+	return true
+}
+
+// framme låter vagnen komma fram med ett dån vid p, som varelserna hör.
+func (l *lobby) framme(nr int, v *vandrare, p [2]int, radie float64) {
+	if radie > 0 {
+		l.vand.ljudet = append(l.vand.ljudet, skrammel{p, radie})
+	}
+}
+
+// loggaNedfarter säger till i loggen första gången vandraren ser en
+// nedfart, och hur långt ner den går.
+func (l *lobby) loggaNedfarter(nr int, v *vandrare) {
+	dj := l.vand.djup
+	cx, cy := golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)
+	for by := cy - 1; by <= cy+1; by++ {
+		for bx := cx - 1; bx <= cx+1; bx++ {
+			b := dj.Chunk(bx, by).Bana
+			if b == nil {
+				continue
+			}
+			p := [2]int{bx*dj.n + b.X, by*dj.n + b.Y}
+			if slices.Contains(v.Nedfarter, p) || !v.ser(p[0], p[1]) {
+				continue
+			}
+			v.Nedfarter = append(v.Nedfarter, p)
+			l.loggaTill(nr, loggrad{Key: "logg_nedfart_" + strconv.Itoa(b.Steg)})
+		}
+	}
+}
+
+// vagnvy är en vagn som sidan ritar: rutan den står på, och om den står
+// vid ändstationen.
+type vagnvy struct {
+	X    int  `json:"x"`
+	Y    int  `json:"y"`
+	Nere bool `json:"nere,omitempty"`
+}
+
+// vagnarNara ger vagnarna i chunkarna runt rutan p, överst och nere.
+func (w *vandring) vagnarNara(p [2]int) []vagnvy {
+	dj := w.djup
+	var ut []vagnvy
+	cx, cy := golvdiv(p[0], dj.n), golvdiv(p[1], dj.n)
+	for by := cy - chunkRadie; by <= cy+chunkRadie; by++ {
+		for bx := cx - chunkRadie; bx <= cx+chunkRadie; bx++ {
+			c := [2]int{bx, by}
+			if topp, ok := dj.nedfarten(c); ok && !w.lageNere(c) {
+				ut = append(ut, vagnvy{X: topp[0], Y: topp[1]})
+			}
+			for _, s := range dj.stationer(bx, by) {
+				if w.lageNere(s.Bana) {
+					ut = append(ut, vagnvy{X: s.P[0], Y: s.P[1], Nere: true})
+				}
+			}
+		}
+	}
+	return ut
+}
+
+// lageNere är sant när vagnen för nedfarten i chunken c står nere, utan att
+// lägga till ett läge.
+func (w *vandring) lageNere(c [2]int) bool {
+	l := w.Banor[banNyckel(c)]
+	return l != nil && l.Nere
+}
+
+// paBana säger vad vandraren kan göra med gruvbanan där hen står: "ner"
+// vid nedfarten med vagnen, "upp_tom" vid nedfarten när vagnen står nere,
+// "upp" vid ändstationen med vagnen och "slapp" vid ändstationen när
+// vagnen står överst. Tomt när hen inte står vid någon.
+func (w *vandring) paBana(v *vandrare) string {
+	c, nere, ok := w.djup.banaVid(v.X, v.Y)
+	switch {
+	case !ok:
+		return ""
+	case !nere && !w.lageNere(c):
+		return "ner"
+	case !nere:
+		return "upp_tom"
+	case w.lageNere(c):
+		return "upp"
+	default:
+		return "slapp"
+	}
+}

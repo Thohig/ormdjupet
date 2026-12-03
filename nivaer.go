@@ -212,6 +212,7 @@ func (l *lobby) loggaNertrappor() {
 				l.loggaTill(nr, loggrad{Key: "logg_trappa_ner"})
 			}
 		}
+		l.loggaNedfarter(nr, v)
 		l.kannDraget(nr, v)
 	}
 }

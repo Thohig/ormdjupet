@@ -468,3 +468,12 @@ export function bild(namn: string, opt: Bildval = {}): string {
   if (opt.fallen) inner = `<g opacity="0.6">${inner}</g>${KRYSS}`;
   return svg(inner);
 }
+
+// Gruvbanans vagn som rusar ner längs rälsen i mörkret (docs/vagnen.md).
+B.vagn = () => `<rect x="4" y="4" width="92" height="92" rx="6" fill="#1a130c" opacity="0.85"/>
+<path d="M6 34l88 44M6 44l88 44" stroke="${JARN}" stroke-width="2.4"/>
+${[0, 1, 2, 3, 4, 5].map((i: number) => `<path d="M${12 + i * 15} ${34 + i * 7.5}l-3 9" stroke="${BRUN}" stroke-width="2.6"/>`).join("")}
+<g transform="rotate(26.6 46 46)"><path d="M28 26h36l-5 20H33z" fill="#5e4128" stroke="${BLAECK}" stroke-width="1.6"/>
+<path d="M30 31h32" stroke="#7a5a34" stroke-width="1.2"/>
+<circle cx="38" cy="49" r="4.5" fill="${JARN}" stroke="${BLAECK}" stroke-width="1"/><circle cx="54" cy="49" r="4.5" fill="${JARN}" stroke="${BLAECK}" stroke-width="1"/></g>
+<path d="M14 20q8 -2 14 2M10 28q8 -2 14 2" fill="none" stroke="#c89a5a" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>`;

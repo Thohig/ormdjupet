@@ -150,3 +150,23 @@ nivå 1–4, och kompassen pekar bara mot trappan ner.
   `-simulera` säger hur många nedfarter det finns per 100 chunks på varje
   nivå: med 30 frön 3,6–7,7, flest på nivå 3 där gruvan är vanligast.
 - `TestNedfarterna` och `TestRalsBitarna`.
+
+**Steg 2**, åkturen ner:
+
+- **N vid nedfarten** (`akNer` i `banan.go`), när vagnen står där, tar
+  vandraren till ändstationen två eller tre nivåer ner. Vagnen står sedan
+  nere (`Banor` i vandringen, efter chunken med nedfarten, som kommer med
+  i bilden), och ändstationen läggs bland vägarna upp, så att pilen hem
+  pekar dit. Utan vagn säger journalen att den står nere och att vinschen
+  kan dra upp den.
+- **Dånet**: varelserna som inte jagar och som är inom `ljud` (16) rutor
+  från ändstationen går dit (`skramla`), efter att de nära har vaknat,
+  som när de hör ett steg.
+- Första gången man ser en nedfart säger journalen det, och hur långt ner
+  draget kommer ifrån (`logg_nedfart_2` och `_3`).
+- Kortet **Gruvbanan** med motivet `vagn`, en vagn som rusar ner längs
+  rälsen, och nivån. Det är av sorten uppe, så det är alltid en höjdpunkt
+  i krönikan.
+- Sidan får vad man kan göra där man står (`paBana`) och vagnarna nära
+  (`vagnar`), som steg 4 ritar.
+- `TestAkturenNer`.

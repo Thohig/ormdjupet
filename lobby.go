@@ -232,6 +232,10 @@ type spelarvy struct {
 	// på (1 överst), och NivaBand hur många chunkrader isär nivåerna ligger
 	// (nivaer.go).
 	PaNer bool `json:"paNer,omitempty"`
+	// PaBana är det den egna vandraren kan göra med gruvbanan där hen
+	// står, och Vagnar vagnarna nära (banan.go).
+	PaBana string   `json:"paBana,omitempty"`
+	Vagnar []vagnvy `json:"vagnar,omitempty"`
 	// VidKlyfta är sant när vandraren står vid en klyfta, där N tar en ner
 	// (docs/botten.md, steg 5).
 	VidKlyfta bool    `json:"vidKlyfta,omitempty"`
@@ -502,8 +506,13 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 				l.tandFacklan(v)
 			default:
 				if o == "ner" {
-					// En trappa ner tar en till nästa nivå (nivaer.go).
-					if l.vand.paNer(v) {
+					// En trappa ner tar en till nästa nivå (nivaer.go), och
+					// gruvbanans vagn två eller tre (banan.go).
+					if c, nere, ok := l.vand.djup.banaVid(v.X, v.Y); ok && !nere {
+						if !l.akNer(p.Nr, v, c, takt) {
+							l.svara(p, v, takt, "logg_vagnen_ar_nere")
+						}
+					} else if l.vand.paNer(v) {
 						l.bytNiva(p, v, 1, takt)
 					} else if l.nerIKlyftan(k, p, v, takt) {
 					} else {
@@ -587,6 +596,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	}
 	l.vand.slocknaUppsatta(takt)
 	l.vand.vakna(l.data)
+	l.vand.skramla(l.data)
 	l.vand.varelsernasTakt(k, l.data)
 	for _, e := range l.vand.Varelser {
 		if e.Liv > 0 && l.vand.nara(e) {
@@ -712,6 +722,10 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 	v.PaUppgang = !jag.Uppe && !jag.Dod && l.vand.paUppgang(jag)
 	v.PaNer = !jag.Uppe && !jag.Dod && l.vand.paNer(jag)
 	v.VidKlyfta = !jag.Uppe && !jag.Dod && !v.PaNer && l.vand.vidKlyfta(jag)
+	if !jag.Uppe && !jag.Dod {
+		v.PaBana = l.vand.paBana(jag)
+		v.Vagnar = l.vand.vagnarNara([2]int{jag.X, jag.Y})
+	}
 	v.Niva, v.NivaBand = l.vand.djup.nivaFor(jag.Y)+1, l.data.Djupet.Nivaer.Band
 	if !jag.Uppe && !jag.Dod {
 		// Efter dånet pekar pilen mot ljusschaktet (natten.go).

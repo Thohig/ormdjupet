@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // banaNara ger chunken med den närmaste nedfarten till chunken (cx, cy), på
 // samma nivå.
@@ -115,4 +118,63 @@ func TestRalsBitarna(t *testing.T) {
 			t.Fatalf("%d–%d gav %s %d, inte %s %d", f.a, f.b, d.Typ, d.Vrid, f.typ, f.vrid)
 		}
 	}
+}
+
+// TestAkturenNer: N vid nedfarten tar vandraren med vagnen till
+// ändstationen två eller tre nivåer ner, där vagnen sedan står, och
+// ändstationen är en väg upp som pilen hem pekar mot. Varelserna nere hör
+// dånet, och vid nedfarten utan vagn händer inget.
+func TestAkturenNer(t *testing.T) {
+	k, l, a, _ := provvandring(t)
+	var c [2]int
+	var s station
+	k.Gor(func() {
+		lugn(l)
+		w := l.vand
+		dj := w.djup
+		v := w.V[0]
+		start := [2]int{golvdiv(v.X, dj.n), golvdiv(v.Y, dj.n)}
+		c = banaNara(t, dj, start[0], start[1]+dj.d.Nivaer.Band)
+		topp, _ := dj.nedfarten(c)
+		s, _ = dj.stationen(c)
+		v.X, v.Y = topp[0], topp[1]
+		if w.paBana(v) != "ner" {
+			t.Fatalf("vid nedfarten: %q", w.paBana(v))
+		}
+		// En varelse nära ändstationen som inte jagar.
+		e := &varelse{ID: 701, Typ: "krypare", X: s.P[0] + 6, Y: s.P[1], Liv: 2, Jagar: -1, Hem: [2]int{s.P[0] + 6, s.P[1]}}
+		w.Varelser = []*varelse{e}
+	})
+	onska(t, a, k, "ner")
+	takter(k, 1)
+	k.Gor(func() {
+		w := l.vand
+		dj := w.djup
+		v := w.V[0]
+		b := dj.Chunk(c[0], c[1]).Bana
+		if [2]int{v.X, v.Y} != s.P || dj.nivaFor(v.Y) != dj.niva(c[1])+b.Steg {
+			t.Fatalf("efter åkturen: (%d, %d) på nivå %d, ändstationen (%d, %d)", v.X, v.Y, dj.nivaFor(v.Y)+1, s.P[0], s.P[1])
+		}
+		if !w.lageNere(c) || w.paBana(v) != "upp" {
+			t.Fatalf("vagnen står inte nere: %q", w.paBana(v))
+		}
+		if v.hem(dj) != s.P {
+			t.Fatal("pilen hem pekar inte mot ändstationen")
+		}
+		if v.Djupast != dj.nivaFor(v.Y) {
+			t.Fatal("den djupaste nivån räknades inte")
+		}
+		if e := w.Varelser[0]; e.Mal == nil || *e.Mal != s.P {
+			t.Fatal("varelsen hörde inte vagnen")
+		}
+		if !slices.ContainsFunc(v.Hojd, func(h hojd) bool { return h.Kort.Bild == "vagn" }) {
+			t.Fatalf("inget kort för gruvbanan: %+v", v.Hojd)
+		}
+		// Tillbaka vid nedfarten står ingen vagn.
+		topp, _ := dj.nedfarten(c)
+		v.X, v.Y = topp[0], topp[1]
+		if w.paBana(v) != "upp_tom" || l.akNer(0, v, c, 50) {
+			t.Fatal("åkte ner utan vagn")
+		}
+	})
 }
