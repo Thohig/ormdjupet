@@ -97,7 +97,7 @@ func (l *lobby) taPa(v *vandrare, id int) bool {
 		return false
 	}
 	platser := platserFor(t.Plats)
-	if t.Dryck != nil || t.Laga || l.sitterFast(v, platser) {
+	if t.Dryck != nil || l.sitterFast(v, platser) {
 		return false
 	}
 	v.Ryggsack = slices.Delete(v.Ryggsack, i, i+1)

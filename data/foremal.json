@@ -566,15 +566,6 @@
         "tyngd": 3,
         "vikter": [{ "fran": 0, "vikt": 0 }],
         "varden": {"liv": 1}
-      },
-      {
-        "id": "lagan",
-        "namn": "lågan",
-        "bild": "laga",
-        "kort": "En låga som inte är din. Den brinner i handen utan att bränna, och den vill tillbaka.",
-        "tyngd": 0,
-        "vikter": [{ "fran": 0, "vikt": 0 }],
-        "laga": true
       }
     ]
   }

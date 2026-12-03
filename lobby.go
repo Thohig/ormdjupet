@@ -351,7 +351,7 @@ func (l *lobby) Tillstand(k *grund.Kvall, p *grund.Plats) any {
 			v.Intro = append(v.Intro, t.Text)
 		}
 		v.IntroMsPerRad = l.data.Stamningen.IntroMsPerRad
-		v.Forsmak = l.data.forsmak(k.Fro.Nasta, l.mote)
+		v.Forsmak = l.data.forsmak(k.Fro.Nasta, l.mote, l.niva)
 	}
 	for _, r := range l.logg {
 		if r.Till != 0 && (p == nil || r.Till != p.Nr+1) {

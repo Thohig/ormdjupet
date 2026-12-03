@@ -167,7 +167,6 @@ export class Karta3d implements Kartvy {
   private data = new Map<string, Chunkvy>(); // "cx,cy" → chunken
   private byggda = new Map<string, Byggd>();
   private aktorer = new Map<number, Aktor>();
-  // Irrblossen, ett för varje död vars låga brinner (vackelsen.go).
   private igang = false;
   private forraBild = 0;
   private niva: number; // index i nivaer

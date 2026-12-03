@@ -205,11 +205,23 @@ export class Kronikan {
         g.beginPath();
         vag.forEach(([x, y], i) => {
           const [sx, sy] = skarm(x + 0.5, y + 0.5);
-          if (i === 0) g.moveTo(sx, sy);
+          if (i === 0 || hopp(vag[i - 1], [x, y])) g.moveTo(sx, sy);
           else g.lineTo(sx, sy);
         });
         g.stroke();
       }
+      // Där vägen hoppade, nedför en trappa, i en klyfta eller med vagnen,
+      // börjar den om med en liten ring i stället för att gå genom berget
+      // (docs/punkterna.md, T4).
+      g.strokeStyle = platsfarg(v.nr);
+      g.lineWidth = 1.5;
+      vag.forEach((p, i) => {
+        if (i === 0 || !hopp(vag[i - 1], p)) return;
+        const [sx, sy] = skarm(p[0] + 0.5, p[1] + 0.5);
+        g.beginPath();
+        g.arc(sx, sy, 4, 0, Math.PI * 2);
+        g.stroke();
+      });
       // Ingången, och där vägen slutade: ett kors för den som dog.
       const [ix, iy] = skarm(v.ingang[0] + 0.5, v.ingang[1] + 0.5);
       g.strokeStyle = platsfarg(v.nr);
@@ -243,4 +255,10 @@ export class Kronikan {
       }
     }
   }
+}
+
+// hopp är sant när vägen gick från a till b utan att gå steg för steg, som
+// nedför en trappa eller med vagnen.
+export function hopp(a: [number, number], b: [number, number]): boolean {
+  return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) > 1;
 }

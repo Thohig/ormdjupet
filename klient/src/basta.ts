@@ -1,8 +1,8 @@
 // De bästa vandringarna (docs/ensam.md, steg 5): när en vandring är slut
 // sparas hur djupt den gick och guldet som bars upp i webbläsaren, och
-// lobbyn visar de fem bästa. De som kom upp står först, djupast och sedan
-// mest guld, och sedan de som dog eller blev kvar, djupast först
-// (docs/djupet-och-tyngden.md, steg 2).
+// lobbyn visar de fem bästa. De som kom upp står först, med det högsta
+// talet först (docs/punkterna.md, T2), och sedan de som dog eller blev
+// kvar, djupast först (docs/djupet-och-tyngden.md, steg 2).
 import { el } from "./grund/vy";
 
 const NYCKEL = "djupet-basta";
@@ -14,7 +14,9 @@ export type Vandring = { id: string; niva: number; guld: number; hur: "uppe" | "
 // battre ordnar två vandringar: den bästa först.
 function battre(a: Vandring, b: Vandring): number {
   const uppe = (v: Vandring) => (v.hur === "uppe" ? 1 : 0);
-  return uppe(b) - uppe(a) || b.niva - a.niva || b.guld - a.guld || a.tid - b.tid;
+  // Talet räknar redan in nivån, guldet och hjärtstenen.
+  const tal = uppe(a) && uppe(b) ? (b.tal ?? b.guld) - (a.tal ?? a.guld) : 0;
+  return uppe(b) - uppe(a) || tal || b.niva - a.niva || b.guld - a.guld || a.tid - b.tid;
 }
 
 // lasBasta läser listan och sorterar den, så att en lista som sparades i

@@ -138,21 +138,23 @@ const forsmakRadie = 1
 // Försmaken räknas en gång per frö och mötesläge, och sparas.
 var forsmakMinne struct {
 	sync.Mutex
-	data *Data
-	fro  uint64
-	mote string
-	vy   *forsmakvy
+	data  *Data
+	fro   uint64
+	mote  string
+	start int
+	vy    *forsmakvy
 }
 
-// forsmak ger försmaken för vandringen med fröet fro.
-func (d *Data) forsmak(fro uint64, mote string) *forsmakvy {
+// forsmak ger försmaken för vandringen med fröet fro, som börjar på nivån
+// start (1 överst, längre ner med -niva): lagren räknas därifrån.
+func (d *Data) forsmak(fro uint64, mote string, start int) *forsmakvy {
 	if fro == 0 || len(d.Lobbyn.Nivaer) == 0 {
 		return nil
 	}
 	m := &forsmakMinne
 	m.Lock()
 	defer m.Unlock()
-	if m.vy != nil && m.data == d && m.fro == fro && m.mote == mote {
+	if m.vy != nil && m.data == d && m.fro == fro && m.mote == mote && m.start == start {
 		return m.vy
 	}
 	dj := nyttDjup(fro, &d.Djupet, mote)
@@ -162,6 +164,7 @@ func (d *Data) forsmak(fro uint64, mote string) *forsmakvy {
 	v := &forsmakvy{Fro: fro, Teman: []string{}, Varelser: []string{}, Fallor: []string{}}
 	ix, iy := dj.ingangX[0], dj.ingangY[0]
 	for _, niva := range d.Lobbyn.Nivaer {
+		niva = min(niva+max(1, start)-1, d.Djupet.Nivaer.Max)
 		cy := iy + (niva-1)*d.Djupet.Nivaer.Band
 		// Temat är det vanligaste runt trappan; trappan själv har temat
 		// runt sig, och ingången alltid det första.
@@ -198,6 +201,6 @@ func (d *Data) forsmak(fro uint64, mote string) *forsmakvy {
 	}
 	slices.Sort(v.Varelser)
 	slices.Sort(v.Fallor)
-	m.data, m.fro, m.mote, m.vy = d, fro, mote, v
+	m.data, m.fro, m.mote, m.start, m.vy = d, fro, mote, start, v
 	return v
 }

@@ -275,8 +275,6 @@ type varelse struct {
 	// Sedd är de vandrare som har sett den, så att loggen bara säger till
 	// första gången.
 	Sedd map[int]bool `json:"sedd,omitempty"`
-	// Laga är den dödas plats plus ett för en lågbärare (vackelsen.go).
-	Laga int `json:"laga,omitempty"`
 	// Syssla är det den gör medan den inte jagar, "" när den är vaken och
 	// bara vandrar; Lat takten då vandraren senast hörde den; Slackte sant
 	// när den har släckt en fackla (lever.go).

@@ -37,9 +37,6 @@ type Foremalstyp struct {
 	Vander *Vandning `json:"vander,omitempty"`
 	// Dryck är det en dryck gör; en dryck har ingen plats (drycker.go).
 	Dryck *Dryck `json:"dryck,omitempty"`
-	// Laga är sant för lågan, som man bär tillbaka till den döda
-	// (vackelsen.go).
-	Laga bool `json:"laga,omitempty"`
 	// Teman ger vikten en faktor i de temana, så att något mest finns där.
 	Teman map[string]float64 `json:"teman,omitempty"`
 	// Bruket (bruket.go): det som kastas, läggs ut eller lever, vad F gör
@@ -128,9 +125,9 @@ func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
 			k.Fel(fil, "%s saknar namn eller kort", t.ID)
 		}
 		switch {
-		case t.Dryck != nil || t.Laga:
-			if t.Plats != "" || t.Dryck != nil && t.Laga {
-				k.Fel(fil, "%s: en dryck och lågan har ingen plats, och inget är båda", t.ID)
+		case t.Dryck != nil:
+			if t.Plats != "" {
+				k.Fel(fil, "%s: en dryck har ingen plats", t.ID)
 			}
 		case t.Plats == "" && len(t.Varden) == 0:
 			// Det som bara ligger i säcken (bruket.go).
@@ -205,10 +202,6 @@ type foremal struct {
 	// har vänt (verkan.go).
 	Buren int  `json:"buren,omitempty"`
 	Vant  bool `json:"vant,omitempty"`
-	// Slocknar är takten då lågan slocknar, och Dod den dödas plats plus
-	// ett (vackelsen.go).
-	Slocknar int `json:"slocknar,omitempty"`
-	Dod      int `json:"dod,omitempty"`
 	// Dor är takten då ett djur i säcken dör, och Anv hur många gånger
 	// föremålet har använts (bruket.go).
 	Dor int `json:"dor,omitempty"`
@@ -552,8 +545,6 @@ func (d *Data) foremalsRaderFor(t *Foremalstyp, f foremal) []kortrad {
 	switch {
 	case t.Dryck != nil:
 		return []kortrad{{t.Dryck.Text, "gold"}}
-	case t.Laga:
-		return []kortrad{{d.Text("rad_laga"), "gold"}}
 	case t.Plats == "":
 		// Det som bara ligger i säcken säger själv vad det gör
 		// (bruket.go).

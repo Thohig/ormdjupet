@@ -560,18 +560,13 @@ B.rep = () => `${ljus}
 ${[0, 1, 2, 3].map((i: number) => `<ellipse cx="50" cy="${44 + i * 6}" rx="${24 - i}" ry="10" fill="none" stroke="#b08a50" stroke-width="5"/>`).join("")}
 <path d="M72 60q12 10 4 26" stroke="#b08a50" stroke-width="5" fill="none" stroke-linecap="round"/>`;
 
-// --- Delade händelser (docs/delade.md) och väckelsen (docs/vackelsen.md) ---
+// --- Delade händelser (docs/delade.md) ---
 
 B.spegel = () => `${vagg()}
 <ellipse cx="50" cy="48" rx="20" ry="28" fill="#c8d8e0" stroke="#7a5a2a" stroke-width="5"/>
 <path d="M40 34q6 -6 14 -4" stroke="#ffffff" stroke-width="2.4" fill="none" opacity="0.8"/>
 <circle cx="54" cy="52" r="6" fill="${BLAECK}" opacity="0.35"/>
 <path d="M44 86l6 -10 6 10" fill="${BRUN}"/>`;
-
-B.laga = () => `<rect x="0" y="0" width="100" height="100" fill="#1a120c" opacity="0.15"/>
-<circle cx="50" cy="52" r="30" fill="#8fd0ff" opacity="0.15"/>
-${laga(50, 70, 40)}
-<path d="M50 30q-6 10 0 16" stroke="#8fd0ff" stroke-width="2" fill="none" opacity="0.8"/>`;
 
 // --- Det som kräver två (tva.go, docs/motet.md) ---
 

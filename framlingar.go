@@ -499,10 +499,9 @@ func (l *lobby) pris(v *vandrare, t *Foremalstyp) int {
 	return femtal(bas * l.nivaFaktor(v))
 }
 
-// saljbar är sant för det den handelsresande köper: inte hjärtstenen och
-// inte lågan.
+// saljbar är sant för det den handelsresande köper: inte hjärtstenen.
 func saljbar(t *Foremalstyp) bool {
-	return t != nil && t.ID != "hjartstenen" && !t.Laga
+	return t != nil && t.ID != "hjartstenen"
 }
 
 // valvy är ett val i samtalet: önskemålets val, texten och om det går.

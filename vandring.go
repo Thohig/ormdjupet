@@ -460,7 +460,7 @@ const (
 	slumpStrid
 	slumpNatt
 	slumpDryck
-	slumpVackelse
+	_ // förut väckelsen, som är borta
 	slumpKlyfta
 	slumpTva
 	slumpDjur
