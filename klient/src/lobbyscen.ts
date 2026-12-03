@@ -1,39 +1,34 @@
-// Lobbyn som trappans topp (docs/lobbyn.md): de två vandrarna står överst i
-// trappan ner i djupet, i sin klass och sin färg, var och en med en fackla
-// som säger läget: tänd för den som är redo, osande för den som väntar och
-// släckt för den som är borta. Nedanför trappan är det mörkt, med damm i
-// luften och en svag dager uppifrån bakom dem. När ni går ner går de ner
-// för trappan. Scenen ritas bara medan den syns. Färgerna och ljuset står
-// i data/kartan.json (lobbyn).
+// Lobbyn som trappans topp (docs/lobbyn.md, docs/introscenen.md):
+// vandraren står ensam överst i trappan ner i djupet, i kappa och luva med
+// skölden på ryggen och facklan i vänster hand. Hen väntar inte stilla:
+// höjer facklan mot trappan, vänder huvudet och flyttar vikten. Nedanför
+// trappan är det mörkt, med damm i luften och en svag dager uppifrån
+// bakom. När vandringen börjar går hen ner för trappan. Scenen ritas bara
+// medan den syns. Färgerna och ljuset står i data/kartan.json (lobbyn)
+// och data/lobbyn.json.
 import * as THREE from "three";
 import kartan from "../../data/kartan.json";
+import lobbyn from "../../data/lobbyn.json";
 import { murverk, sken, stengolv } from "./grund/stil";
-import { platsfarg } from "./farger";
 import * as M from "./modeller";
 
 const K = kartan.kartan;
 const L = K.lobbyn;
+const LB = lobbyn.lobbyn;
 
-// Facklans läge vid en vandrare.
-export type Facklelage = "tand" | "osar" | "slocknad";
-
-// Lobbyplats är det scenen behöver veta om en vandrare.
-export type Lobbyplats = { nr: number; namn: string; klass: string; lage: Facklelage };
+// Lobbyvandrare är det scenen behöver veta om vandraren: namnet.
+export type Lobbyvandrare = { namn: string };
 
 type Figur = {
-  nr: number;
-  klass: string;
-  lage: Facklelage;
   grupp: THREE.Group;
   figur: M.Figur;
   laga: THREE.Sprite;
   ljus: THREE.PointLight;
-  rok: THREE.Sprite;
-  skylt: HTMLDivElement;
+  facklan: THREE.Group;
 };
 
-// Var de två står, och vart de vänder sig: mot trappan.
-const PLATSER = [new THREE.Vector3(-0.75, 0, 0.1), new THREE.Vector3(0.75, 0, 0.1)];
+// Där vandraren står, mitt på avsatsen, vänd mot trappan.
+const PLATS = new THREE.Vector3(0, 0, 0.1);
 const STEG = 12; // trappsteg ner i mörkret
 const STEG_DJUP = 0.34;
 const STEG_HOJD = 0.2;
@@ -46,7 +41,8 @@ export class Lobbyscen {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private kamera = new THREE.PerspectiveCamera(42, 1, 0.1, 40);
-  private figurer = new Map<number, Figur>();
+  private vandraren: Figur;
+  private skylt = document.createElement("div");
   private damm: THREE.Points;
   private syns = false;
   private igang = false;
@@ -67,6 +63,10 @@ export class Lobbyscen {
     this.bygg();
     this.damm = this.byggDamm();
     this.scene.add(this.damm);
+    this.vandraren = this.byggVandraren();
+    this.skylt.className = "skylt";
+    this.skylt.style.color = LB.vandraren.farg;
+    this.skyltar.append(this.skylt);
     document.addEventListener("visibilitychange", () => this.starta());
   }
 
@@ -120,63 +120,35 @@ export class Lobbyscen {
     return new THREE.Points(g, m);
   }
 
-  // figur bygger en vandrare med sin fackla, eller bygger om den när
-  // klassen har bytts.
-  private figur(p: Lobbyplats, i: number): Figur {
-    let f = this.figurer.get(p.nr);
-    if (f && f.klass === p.klass) return f;
-    if (f) {
-      this.scene.remove(f.grupp);
-      f.skylt.remove();
-    }
-    const farg = platsfarg(p.nr);
-    const figur = M.miniatyr(M.vandrare(p.klass, farg), farg);
+  // byggVandraren bygger vandraren med facklan i vänster hand: ett skaft,
+  // en låga och ett ljus, i en egen grupp som kan höjas.
+  private byggVandraren(): Figur {
+    const farg = LB.vandraren.farg;
+    const figur = M.miniatyr(M.vandrare("vandraren", farg), farg);
     const grupp = new THREE.Group();
     grupp.add(figur.grupp);
-    const plats = PLATSER[i % PLATSER.length];
-    grupp.position.copy(plats);
-    grupp.rotation.y = 0; // mot trappan, +z
-    // Facklan i vänster hand: ett skaft, en låga, rök och ett ljus.
+    grupp.position.copy(PLATS);
+    const facklan = new THREE.Group();
+    facklan.position.set(0.34, 0.75, 0.12);
     const skaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.025, 0.42, 6), new THREE.MeshLambertMaterial({ color: 0x5a3e24 }));
-    skaft.position.set(0.34, 0.95, 0.12);
+    skaft.position.set(0, 0.2, 0);
     skaft.rotation.z = -0.25;
     const laga = new THREE.Sprite(new THREE.SpriteMaterial({ map: sken(), color: K.farger.flamma, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    laga.position.set(0.4, 1.22, 0.12);
+    laga.position.set(0.06, 0.47, 0);
     laga.scale.setScalar(0.42);
-    const rok = new THREE.Sprite(new THREE.SpriteMaterial({ map: sken(), color: 0x8a8378, transparent: true, opacity: 0, depthWrite: false }));
-    rok.position.set(0.4, 1.4, 0.12);
-    rok.scale.setScalar(0.3);
     const ljus = new THREE.PointLight(0xffa64a, 0, 5, 1.6);
-    ljus.position.set(0.4, 1.3, 0.3);
-    grupp.add(skaft, laga, rok, ljus);
+    ljus.position.set(0.06, 0.55, 0.18);
+    facklan.add(skaft, laga, ljus);
+    grupp.add(facklan);
     this.scene.add(grupp);
-    const skylt = document.createElement("div");
-    skylt.className = "skylt";
-    this.skyltar.append(skylt);
-    f = { nr: p.nr, klass: p.klass, lage: p.lage, grupp, figur, laga, ljus, rok, skylt };
-    this.figurer.set(p.nr, f);
-    return f;
+    return { grupp, figur, laga, ljus, facklan };
   }
 
   // --- Läget ----------------------------------------------------------
 
-  // uppdatera ställer vandrarna efter lobbyn: vilka som finns, klassen och
-  // facklan.
-  uppdatera(platser: Lobbyplats[]) {
-    const sedda = new Set<number>();
-    platser.slice(0, 2).forEach((p, i) => {
-      const f = this.figur(p, i);
-      f.lage = p.lage;
-      f.skylt.textContent = p.namn;
-      f.skylt.style.color = platsfarg(p.nr);
-      sedda.add(p.nr);
-    });
-    for (const [nr, f] of this.figurer) {
-      if (sedda.has(nr)) continue;
-      this.scene.remove(f.grupp);
-      f.skylt.remove();
-      this.figurer.delete(nr);
-    }
+  // uppdatera ställer vandraren efter lobbyn: namnet under figuren.
+  uppdatera(v: Lobbyvandrare) {
+    if (this.skylt.textContent !== v.namn) this.skylt.textContent = v.namn;
   }
 
   // visa sätter på och av scenen, när lobbyn syns eller inte.
@@ -185,7 +157,7 @@ export class Lobbyscen {
     this.starta();
   }
 
-  // gaNer låter vandrarna gå ner för trappan på ms millisekunder.
+  // gaNer låter vandraren gå ner för trappan på ms millisekunder.
   gaNer(ms: number): Promise<void> {
     return new Promise((klar) => {
       this.ner = { start: performance.now(), ms, klar };
@@ -194,12 +166,12 @@ export class Lobbyscen {
     });
   }
 
-  // lage är det webbläsarprovet läser: vandrarna och hur lång tid en
-  // bildruta tar (median, i ms).
+  // lage är det webbläsarprovet läser: namnet under vandraren och hur
+  // lång tid en bildruta tar (median, i ms).
   lage() {
     const t = [...this.tider].sort((a, b) => a - b);
     return {
-      figurer: [...this.figurer.values()].map((f) => ({ nr: f.nr, klass: f.klass, lage: f.lage })),
+      vandraren: this.skylt.textContent ?? "",
       ms: t.length ? t[Math.floor(t.length / 2)] : 0,
     };
   }
@@ -240,7 +212,7 @@ export class Lobbyscen {
     this.kamera.position.set(2.1 + Math.sin(s * 0.13) * 0.2, 3.3 + Math.sin(s * 0.09) * 0.06, 6.8);
     this.kamera.lookAt(0, -0.6, 0.3);
 
-    // Nedgången: de vänder sig mot trappan och går ner i mörkret.
+    // Nedgången: vandraren går ner i mörkret.
     let ner = 0;
     if (this.ner) {
       ner = Math.min(1, (t - this.ner.start) / this.ner.ms);
@@ -250,27 +222,24 @@ export class Lobbyscen {
         klar();
       }
     }
-    let i = 0;
-    for (const f of this.figurer.values()) {
-      const plats = PLATSER[i++ % PLATSER.length];
-      const steg = ner * 7;
-      f.grupp.position.set(plats.x * (1 - ner * 0.5), -Math.max(0, steg - 1) * STEG_HOJD, plats.z + steg * STEG_DJUP);
-      f.figur.steg(t, ner > 0);
-      // Facklan: tänd, osande eller släckt.
-      const fladder = 0.85 + 0.1 * Math.sin(t / 90 + f.nr) + 0.05 * Math.sin(t / 37 + f.nr * 2);
-      const tand = f.lage === "tand", osar = f.lage === "osar";
-      f.laga.visible = tand || osar;
-      f.laga.scale.setScalar(tand ? 0.42 * fladder : 0.12);
-      f.ljus.intensity = tand ? L.fackla_styrka * fladder : osar ? L.fackla_styrka * 0.08 : 0;
-      const rokFas = (t / 2400 + f.nr * 0.5) % 1;
-      (f.rok.material as THREE.SpriteMaterial).opacity = osar ? 0.35 * (1 - rokFas) : 0;
-      f.rok.position.y = 1.3 + rokFas * 0.6;
-      // Namnet under figuren.
-      const p = f.grupp.position.clone().add(new THREE.Vector3(0, -0.12, 0.4)).project(this.kamera);
-      f.skylt.style.left = ((p.x + 1) / 2) * w + "px";
-      f.skylt.style.top = ((1 - p.y) / 2) * h + "px";
-      f.skylt.style.opacity = String(1 - ner);
-    }
+    const f = this.vandraren;
+    const steg = ner * 7;
+    f.grupp.position.set(PLATS.x, -Math.max(0, steg - 1) * STEG_HOJD, PLATS.z + steg * STEG_DJUP);
+    f.figur.steg(t, ner > 0);
+    // Medan hen väntar: höjer facklan mot trappan ibland, vänder huvudet
+    // och flyttar vikten. Långsamma vågor, så att det inte upprepar sig.
+    const hoj = ner > 0 ? 0 : Math.max(0, Math.sin(s * 0.21) * 1.4 - 0.4);
+    f.facklan.position.set(0.34, 0.75 + hoj * 0.22, 0.12 + hoj * 0.18);
+    f.figur.grupp.rotation.y = ner > 0 ? 0 : Math.sin(s * 0.17 + 1) * 0.35 * Math.max(0, Math.sin(s * 0.05));
+    f.figur.grupp.rotation.z = ner > 0 ? 0 : Math.sin(s * 0.31) * 0.025;
+    const fladder = 0.85 + 0.1 * Math.sin(t / 90) + 0.05 * Math.sin(t / 37);
+    f.laga.scale.setScalar(0.42 * fladder);
+    f.ljus.intensity = L.fackla_styrka * fladder;
+    // Namnet under figuren.
+    const p = f.grupp.position.clone().add(new THREE.Vector3(0, -0.12, 0.4)).project(this.kamera);
+    this.skylt.style.left = ((p.x + 1) / 2) * w + "px";
+    this.skylt.style.top = ((1 - p.y) / 2) * h + "px";
+    this.skylt.style.opacity = String(1 - ner);
     // Dammet stiger sakta och börjar om.
     const pos = this.damm.geometry.getAttribute("position") as THREE.BufferAttribute;
     for (let j = 0; j < pos.count; j++) {

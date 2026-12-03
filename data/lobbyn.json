@@ -1,0 +1,6 @@
+{
+  "_om": "Trappans topp bakom lobbyn (klient/src/lobbyscen.ts, docs/introscenen.md): vandraren överst i trappan ner i djupet. vandraren är figurens färg, som på kartan.",
+  "lobbyn": {
+    "vandraren": { "farg": "#e6b450" }
+  }
+}

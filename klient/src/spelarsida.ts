@@ -137,7 +137,7 @@ if (harWebGL()) {
     lobbyscen = null; // lobbyn blir som förut
   }
 }
-let nerfard = false; // vandrarna går ner för trappan i lobbyns scen
+let nerfard = false; // vandraren går ner för trappan i lobbyns scen
 let efterNerfard: (() => void) | null = null; // nedstigningen, som väntar på den
 if (harWebGL()) {
   $("karta").hidden = true;
@@ -429,7 +429,7 @@ const kanal = oppnaKanal({
         const forut = vy?.fas;
         vy = m.grund as Vy;
         spel = m.spel as Spelvy;
-        // Från lobbyn går vandrarna ner för trappan innan nedstigningen.
+        // Från lobbyn går vandraren ner för trappan innan nedstigningen.
         if (forut === "lobby" && vy.fas === "omgang" && lobbyscen && !$("lobbyscen").hidden && (tittar < 0 || sjalvTittar)) {
           nerfard = true;
           $("lobbyscen").classList.add("nerfard");
@@ -819,21 +819,14 @@ function rita() {
 
   const harPlats = !!vy && vy.du >= 0 && besked !== "annanflik" && besked !== "stangt";
   $("lobbyn").hidden = !harPlats || vy!.fas !== "lobby";
-  // Trappans topp syns bakom lobbyn, och medan vandrarna går ner.
+  // Trappans topp syns bakom lobbyn, och medan vandraren går ner.
   const lobby3d = !!lobbyscen && !$("lobbyn").hidden;
   $("lobbyscen").hidden = !lobby3d && !nerfard;
   document.body.classList.toggle("lobby3d", lobby3d);
   lobbyscen?.visa(lobby3d || nerfard);
-  if (lobby3d && vy && spel) {
-    const redo = new Set(spel.redo);
-    lobbyscen!.uppdatera(
-      vy.platser.map((p) => ({
-        nr: p.nr,
-        namn: p.namn,
-        klass: spel!.klass?.[String(p.nr)] || "vandraren",
-        lage: !p.ai && !p.ansluten ? "slocknad" : redo.has(p.nr) ? "tand" : "osar",
-      })),
-    );
+  if (lobby3d && vy) {
+    const jag = vy.platser.find((p) => p.nr === vy!.du) ?? vy.platser[0];
+    lobbyscen!.uppdatera({ namn: jag?.namn ?? "" });
   }
   const iVandring = harPlats && vy!.fas !== "lobby" && !!spel?.chunkSida;
   $("vandringen").hidden = !iVandring;
