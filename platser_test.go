@@ -9,7 +9,7 @@ import (
 func provdjupMedPlatser(t *testing.T, fro uint64, chans float64) *Djup {
 	t.Helper()
 	d := provdata(t, "sv")
-	dj := nyttDjup(fro, &d.Djupet, "ibland")
+	dj := nyttDjup(fro, utanRam(&d.Djupet), "ibland")
 	p := d.Platser
 	p.Chans = chans
 	dj.platser = &p

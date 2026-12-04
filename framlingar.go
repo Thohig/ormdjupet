@@ -211,9 +211,19 @@ func (dj *Djup) lottaFramling(b *bygget, c *Chunk, upptagen map[[2]int]bool) *Ch
 		}
 		return true
 	}
+	// Med en ram har varje nivå en handelsresande, i en chunk som fröet
+	// lottar, och ingen annanstans (docs/storleken.md).
+	handlarNiva := dj.begransad() && dj.d.Nivaer.MinstHandlare > 0
 	for _, t := range d.Typer {
 		x := r.Float64() // dras alltid, så att ordningen inte ändrar slumpen
-		if niva < t.Nivaer[0] || niva > t.Nivaer[1] || len(t.Teman) > 0 && !slices.Contains(t.Teman, c.Tema) ||
+		forsok := 60
+		if handlarNiva && t.Sort == "handlare" {
+			if h := dj.handlarChunken(niva - 1); h == nil || *h != [2]int{c.CX, c.CY} || niva < t.Nivaer[0] || niva > t.Nivaer[1] {
+				continue
+			}
+			x, forsok = 0, 1000
+		}
+		if niva < t.Nivaer[0] || niva > t.Nivaer[1] || len(t.Teman) > 0 && !slices.Contains(t.Teman, c.Tema) && forsok == 60 ||
 			(t.Sort == "kvarbliven") != ingang || x >= t.Chans {
 			continue
 		}
@@ -228,7 +238,7 @@ func (dj *Djup) lottaFramling(b *bygget, c *Chunk, upptagen map[[2]int]bool) *Ch
 			}
 			continue
 		}
-		for range 60 {
+		for range forsok {
 			x, y := 2+r.IntN(n-4), 2+r.IntN(n-4)
 			if ledig(x, y) && !b.skyddad(x, y) {
 				return &ChunkFramling{t.ID, x, y}
@@ -236,6 +246,28 @@ func (dj *Djup) lottaFramling(b *bygget, c *Chunk, upptagen map[[2]int]bool) *Ch
 		}
 	}
 	return nil
+}
+
+// handlarChunken ger chunken på nivån (0 överst) där den handelsresande
+// står, när nivån har en ram: en lottad chunk innanför, inte ett
+// ingångsrum och inte hjärtat.
+func (dj *Djup) handlarChunken(niva int) *[2]int {
+	if h, ok := dj.handlarChunk[niva]; ok {
+		return h
+	}
+	var ut *[2]int
+	alla := dj.chunkarInom(niva)
+	for _, i := range dj.slump(delFramling, int64(niva), -3).Perm(len(alla)) {
+		if c := alla[i]; !dj.arIngang(c[0], c[1]) && !dj.arBotten(c[0], c[1]) {
+			ut = &c
+			break
+		}
+	}
+	if dj.handlarChunk == nil {
+		dj.handlarChunk = map[int]*[2]int{}
+	}
+	dj.handlarChunk[niva] = ut
+	return ut
 }
 
 // framlingLage är det som har hänt med en främling under vandringen:
@@ -675,6 +707,7 @@ func (l *lobby) valj(nr int, v *vandrare, id string) {
 			v.Guld -= d.Framlingarna.Karta.Pris + d.Framlingarna.Karta.PerNiva*l.vand.djup.nivaFor(v.Y)
 			lg.Gav = true
 			l.ritaIn(v, d.Framlingarna.Karta.Radie)
+			l.ritaInTrapporna(v)
 			s.Rad = t.Svar["karta"]
 			l.laggKort(v, spelkort{Slag: "motet", Bild: motivFor(t.Bild, t.ID), Rubrik: t.Namn, Text: s.Rad})
 		case "kompass":
@@ -883,6 +916,9 @@ func (l *lobby) ritaIn(v *vandrare, radie int) {
 	cx, cy := golvdiv(v.X, n), golvdiv(v.Y, n)
 	for by := cy - radie; by <= cy+radie; by++ {
 		for bx := cx - radie; bx <= cx+radie; bx++ {
+			if !dj.inom(bx, by) {
+				continue // berget utanför nivån (docs/storleken.md)
+			}
 			c := dj.Chunk(bx, by)
 			for i, r := range c.Rutor {
 				x, y := i%n, i/n
@@ -893,6 +929,28 @@ func (l *lobby) ritaIn(v *vandrare, radie int) {
 			}
 			l.skickaChunkIgen([2]int{bx * n, by * n})
 		}
+	}
+}
+
+// ritaInTrapporna ritar in trapporna ner på nivån, med rummet runt dem,
+// när nivån har en ram (docs/storleken.md): kartritaren vet var de är.
+func (l *lobby) ritaInTrapporna(v *vandrare) {
+	dj := l.vand.djup
+	n, h := dj.n, dj.d.Ingangsrum/2+1
+	for _, k := range dj.chunkarInom(dj.nivaFor(v.Y)) {
+		if !dj.arNer(k[0], k[1]) {
+			continue
+		}
+		m := dj.mitten(k[0], k[1])
+		for y := m[1] - h; y <= m[1]+h; y++ {
+			for x := m[0] - h; x <= m[0]+h; x++ {
+				v.markera(n, x, y)
+			}
+		}
+		if !slices.Contains(v.Nertrappor, m) {
+			v.Nertrappor = append(v.Nertrappor, m)
+		}
+		l.skickaChunkIgen([2]int{k[0] * n, k[1] * n})
 	}
 }
 

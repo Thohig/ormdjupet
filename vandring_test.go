@@ -225,7 +225,7 @@ func TestMalLangtBortGarMot(t *testing.T) {
 	var mal [2]int
 	k.Gor(func() {
 		dj := l.vand.djup
-		mal = golvruta(dj, golvdiv(start.X, dj.n)+12, golvdiv(start.Y, dj.n), [2]int{start.X, start.Y}, 0)
+		mal = golvruta(dj, golvdiv(start.X, dj.n)+5, golvdiv(start.Y, dj.n), [2]int{start.X, start.Y}, 0)
 	})
 	onska(t, a, k, "m:"+itoa(mal[0])+","+itoa(mal[1]))
 	takter(k, 60*l.data.Takt.TakterPerSteg)

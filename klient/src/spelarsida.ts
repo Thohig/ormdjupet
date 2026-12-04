@@ -70,6 +70,7 @@ type Spelvy = {
   vevar?: number;
   niva?: number; // nivån den egna vandraren är på, 1 överst
   nivaBand?: number; // hur många chunkrader isär nivåerna ligger
+  sedd?: number; // hur många procent av nivån man har sett (docs/storleken.md)
   natt?: Nattvy; // natten, utan gräns ingen (natten.go)
   hem?: [number, number]; // den närmaste väg upp man känner till
   ner?: [number, number]; // den närmaste trappan ner, med kompassen
@@ -1023,6 +1024,8 @@ function ritaVandringen(v: Vy, s: Spelvy) {
     ner: s.ner,
     natt: s.natt,
     nivaBand: s.nivaBand,
+    niva: s.niva,
+    sedd: s.sedd,
     vagnar: s.vagnar,
     djur: s.djur,
     framlingar: s.framlingar,

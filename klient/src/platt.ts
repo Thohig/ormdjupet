@@ -124,6 +124,8 @@ export type Kartlage = {
   ner?: [number, number]; // den närmaste trappan ner, för den som har kompassen (docs/botten.md)
   natt?: Nattvy; // natten, med bågen runt minikartan och ljusschaktet
   nivaBand?: number; // hur många chunkrader isär nivåerna ligger (nivaer.go)
+  niva?: number; // nivån den egna vandraren är på, 1 överst
+  sedd?: number; // hur många procent av nivån man har sett (docs/storleken.md)
   vagnar?: Vagnvy[]; // gruvbanans vagnar nära (banan.go)
   djur?: Djurvy[]; // djuren man ser (djuren.go)
   bruk?: Brukvy[]; // det utlagda, elden och betena (bruket.go)

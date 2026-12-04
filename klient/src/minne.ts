@@ -124,6 +124,12 @@ export class Minne {
     return dx >= 0 && dy >= 0 && dx < s.b && dy < s.h && this.serBitar[dy * s.b + dx] === 1;
   }
 
+  // settI är sant när man har sett något i chunken (docs/storleken.md).
+  settI(cx: number, cy: number): boolean {
+    const b = this.sett.get(cx + "," + cy);
+    return !!b && b.includes(1);
+  }
+
   // harSett är sant när man har sett rutan någon gång.
   harSett(x: number, y: number): boolean {
     const n = this.n;

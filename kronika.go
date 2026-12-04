@@ -70,6 +70,9 @@ type kronvandrare struct {
 	// kartan visar: den hen var på sist (nivaer.go).
 	Djupast int `json:"djupast"`
 	Niva    int `json:"niva"`
+	// Sedd är hur många procent av den djupaste nivån hen såg, när den
+	// har en ram (docs/storleken.md).
+	Sedd int `json:"sedd,omitempty"`
 	// Borjan är nivån vandringen började på med -niva, 1 överst, och 0
 	// för en vandring från toppen (docs/djupet-och-tyngden.md, steg 3).
 	Borjan int `json:"borjan,omitempty"`
@@ -133,6 +136,9 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 		// Vägen på den nivå vandraren var på sist, som kartan visar.
 		niva := w.djup.nivaFor(v.Y)
 		kv.Djupast, kv.Niva = v.Djupast+1, niva+1
+		if a, ok := w.djup.andelSedd(v, v.Djupast); ok {
+			kv.Sedd = max(1, int(math.Round(100*a)))
+		}
 		if v.Borjan > 0 {
 			kv.Borjan = v.Borjan + 1
 		}

@@ -81,6 +81,7 @@ func main() {
 		if *sim > 0 {
 			simuleraDjupet(&d.Djupet, &d.Platser, &d.Rummen, *mote, *sim, f, *rader, os.Stdout)
 			simuleraNivaer(d, *sim, f, os.Stdout)
+			simuleraRamarna(d, *sim, f, os.Stdout)
 			return
 		}
 		fil, err := os.Create(*karta)

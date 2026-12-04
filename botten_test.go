@@ -113,7 +113,7 @@ func TestNivaernasTeman(t *testing.T) {
 	}
 }
 
-// TestBotten: på den nedersta nivån har varje kvarter hjärtat, med
+// TestBotten: mitt i den nedersta nivån ligger hjärtat, med
 // hjärtstenen och guldet i kistan, och den som öppnar den väcker djupet
 // utan ljusschakt (docs/botten.md, steg 4).
 func TestBotten(t *testing.T) {
@@ -126,33 +126,31 @@ func TestBotten(t *testing.T) {
 		if b == nil {
 			t.Fatal("ingen botten i platser.json")
 		}
-		// Kvarteret med chunkarna 0–3 längst ner har en botten.
+		// Den nedersta nivån har en botten, mitt i (docs/storleken.md).
 		var kista [2]int
 		hittad := 0
-		for cy := 0; cy < nv.Kvarter; cy++ {
-			for cx := 0; cx < nv.Kvarter; cx++ {
-				y := cy + (nv.Max-1)*nv.Band
-				if !dj.arBotten(cx, y) {
-					continue
-				}
-				hittad++
-				c := dj.Chunk(cx, y)
-				if c.Plats == nil || c.Plats.ID != b.ID {
-					t.Fatalf("chunken med botten har platsen %+v", c.Plats)
-				}
-				for i, kk := range c.Kistor {
-					p := [2]int{cx*dj.n + kk[0], y*dj.n + kk[1]}
-					if dj.iBotten(p) {
-						kista = p
-						if kk[2] != b.KistGuld || c.KistForemal[i] != b.KistForemal {
-							t.Fatalf("bottens kista har %d guld och %q", kk[2], c.KistForemal[i])
-						}
+		for _, ch := range dj.chunkarInom(nv.Max - 1) {
+			cx, y := ch[0], ch[1]
+			if !dj.arBotten(cx, y) {
+				continue
+			}
+			hittad++
+			c := dj.Chunk(cx, y)
+			if c.Plats == nil || c.Plats.ID != b.ID {
+				t.Fatalf("chunken med botten har platsen %+v", c.Plats)
+			}
+			for i, kk := range c.Kistor {
+				p := [2]int{cx*dj.n + kk[0], y*dj.n + kk[1]}
+				if dj.iBotten(p) {
+					kista = p
+					if kk[2] != b.KistGuld || c.KistForemal[i] != b.KistForemal {
+						t.Fatalf("bottens kista har %d guld och %q", kk[2], c.KistForemal[i])
 					}
 				}
 			}
 		}
 		if hittad != 1 || kista == [2]int{} {
-			t.Fatalf("%d bottnar i kvarteret, kistan %v", hittad, kista)
+			t.Fatalf("%d bottnar på nivån, kistan %v", hittad, kista)
 		}
 		if dj.arBotten(0, 0) {
 			t.Fatal("botten på den översta nivån")

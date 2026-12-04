@@ -6,6 +6,7 @@ package main
 
 import (
 	"encoding/json"
+	"math"
 	"slices"
 	"sort"
 	"strconv"
@@ -250,7 +251,8 @@ type spelarvy struct {
 	VidKlyfta bool    `json:"vidKlyfta,omitempty"`
 	Niva      int     `json:"niva,omitempty"`
 	NivaBand  int     `json:"nivaBand,omitempty"`
-	Hem       *[2]int `json:"hem,omitempty"` // den närmaste väg upp den egna vandraren känner till
+	Sedd      int     `json:"sedd,omitempty"` // hur många procent av nivån vandraren har sett (docs/storleken.md)
+	Hem       *[2]int `json:"hem,omitempty"`  // den närmaste väg upp den egna vandraren känner till
 	// Ner är den närmaste trappan ner, för den som har kompassen
 	// (docs/botten.md, steg 2).
 	Ner      *[2]int     `json:"ner,omitempty"`
@@ -808,6 +810,11 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 		v.Vagnar = l.vand.vagnarNara([2]int{jag.X, jag.Y})
 	}
 	v.Niva, v.NivaBand = l.vand.djup.nivaFor(jag.Y)+1, l.data.Djupet.Nivaer.Band
+	// Hur mycket av nivån vandraren har sett, när den har en ram
+	// (docs/storleken.md).
+	if a, ok := l.vand.djup.andelSedd(jag, v.Niva-1); ok && !jag.Uppe {
+		v.Sedd = max(1, int(math.Round(100*a)))
+	}
 	if !jag.Uppe && !jag.Dod {
 		// Efter dånet pekar pilen mot ljusschaktet (natten.go).
 		hem := jag.hem(l.vand.djup)

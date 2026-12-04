@@ -23,6 +23,15 @@ func provdata(t *testing.T, sprak string) *Data {
 	return d
 }
 
+// utanRam ger djupets siffror med nivåer utan slut, för proven av
+// generatorn långt från ingångarna, där en nivå med en ram bara har berg
+// (docs/storleken.md).
+func utanRam(d *Djupdata) *Djupdata {
+	u := *d
+	u.Nivaer.Storlek = nil
+	return &u
+}
+
 func TestDatafilerna(t *testing.T) {
 	d := provdata(t, "sv")
 	if d.Text("redo") == "" || d.Vardtext("rubrik") == "" {

@@ -11,7 +11,7 @@ import { ritaUtlagda } from "./utlagda";
 import kartan from "../../data/kartan.json";
 import { platsfarg } from "./farger";
 import { t } from "./grund/texter";
-import { el } from "./grund/vy";
+import { el, skriv } from "./grund/vy";
 import type { Chunkvy, Kartlage } from "./platt";
 
 const P = kartan.kartan.pergamentet;
@@ -241,7 +241,11 @@ export class Pergamentet {
     // Murarna vid kanten beror på grannarna, så bilden ritas också om när
     // en granne kommer.
     const m0 = l.minne;
-    const version = [m0.chunkVersion(c.cx, c.cy), ...[[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => (m0.chunken(c.cx + dx, c.cy + dy) ? 1 : 0))].join(",");
+    // Berget utanför nivåns ram skrafferas efter det man har sett i
+    // grannarna, så det ritas om när de ändras (docs/storleken.md).
+    const berg = c.sort === "berg";
+    const grannar = berg ? [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const version = [m0.chunkVersion(c.cx, c.cy), ...grannar.map(([dx, dy]) => (berg ? (m0.settI(c.cx + dx, c.cy + dy) ? 1 : 0) + ":" + (m0.chunken(c.cx + dx, c.cy + dy)?.sort ?? "") : m0.chunken(c.cx + dx, c.cy + dy) ? 1 : 0))].join(",");
     const har = this.bilder.get(k);
     if (har && har.version === version) return har.canvas;
     const canvas = har?.canvas ?? document.createElement("canvas");
@@ -408,6 +412,10 @@ export class Pergamentet {
       ritaNal(c, sx, sy, n.typ);
     }
 
+    // Nivån och hur mycket av den man har sett (docs/storleken.md).
+    const rubrik = this.rot.querySelector<HTMLElement>(".pergament-rubrik");
+    if (rubrik) skriv(rubrik, l.sedd && l.niva ? t("pergamentet_sedd", { niva: l.niva, n: l.sedd }) : "");
+
     // Halvt genomskinligt när en varelse syns eller man nyss blev träffad.
     const fara = l.varelser.some((e) => e.liv > 0) || performance.now() - this.traffadTid < P.fara_ms;
     this.rot.classList.toggle("fara", fara);
@@ -470,7 +478,57 @@ export function ritaPapper(w: number, h: number): HTMLCanvasElement {
 export type Blackminne = {
   harSett(x: number, y: number): boolean;
   ruta(x: number, y: number): string;
+  // Chunkarna och om man har sett något i en, för berget utanför nivåns
+  // ram (docs/storleken.md); krönikan har inget berg.
+  chunken?(cx: number, cy: number): Chunkvy | undefined;
+  settI?(cx: number, cy: number): boolean;
 };
+
+// ritaBerg skrafferar berget utanför nivåns ram (docs/storleken.md) med
+// täta snedstreck längs kanten mot en granne där man har sett något,
+// tätast vid kanten och borta efter berg_rutor rutor, så att nivåns kant
+// syns där man har varit.
+function ritaBerg(g: CanvasRenderingContext2D, c: Chunkvy, n: number, m: Blackminne) {
+  if (!m.chunken || !m.settI) return;
+  const d = P.berg_rutor;
+  // Hur långt in i berget varje ruta ligger från en sedd granne, eller
+  // mer än d.
+  const djup = new Array<number>(n * n).fill(d + 1);
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      if (dx === 0 && dy === 0) continue;
+      const nb = m.chunken(c.cx + dx, c.cy + dy);
+      if (!nb || nb.sort === "berg" || !m.settI(c.cx + dx, c.cy + dy)) continue;
+      for (let y = 0; y < n; y++) {
+        for (let x = 0; x < n; x++) {
+          const ax = dx > 0 ? n - x : dx < 0 ? x + 1 : 0;
+          const ay = dy > 0 ? n - y : dy < 0 ? y + 1 : 0;
+          const a = Math.max(ax, ay);
+          if (a < djup[y * n + x]) djup[y * n + x] = a;
+        }
+      }
+    }
+  }
+  g.strokeStyle = F.berg;
+  g.lineWidth = 1;
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      const a = djup[y * n + x];
+      if (a > d) continue;
+      g.globalAlpha = 0.85 * (1 - (a - 1) / d);
+      const px = x * PPR, py = y * PPR;
+      g.beginPath();
+      for (let i = 0; i <= PPR; i += 3) {
+        g.moveTo(px + i, py);
+        g.lineTo(px, py + i);
+        g.moveTo(px + PPR, py + i);
+        g.lineTo(px + i, py + PPR);
+      }
+      g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+}
 
 // ritaBlack ritar chunkens bläck i canvasen: golvet som en svag lavering,
 // murarna som darriga streck, de stängda portarna och trapporna.
@@ -480,6 +538,10 @@ export function ritaBlack(canvas: HTMLCanvasElement, c: Chunkvy, n: number, m: B
   const g = canvas.getContext("2d")!;
   g.clearRect(0, 0, canvas.width, canvas.height);
   const ox = c.cx * n, oy = c.cy * n;
+  if (c.sort === "berg") {
+    ritaBerg(g, c, n, m);
+    return;
+  }
   // Golvet som en svag lavering.
   g.fillStyle = F.golv;
   for (let y = 0; y < n; y++) {

@@ -15,6 +15,7 @@ package main
 
 import (
 	"math"
+	"math/bits"
 	"slices"
 	"strconv"
 
@@ -46,6 +47,18 @@ type Nivadata struct {
 	// utan teman lottar efter avståndet, och utan faktor får den alla.
 	Teman   []map[string]float64 `json:"teman"`
 	Facklor []float64            `json:"facklor"`
+	// Storlek är bredden och höjden i chunks på varje nivå, överst först,
+	// och utanför den är berget (docs/storleken.md). Utan storlek är
+	// nivåerna utan slut. Horn är hur djupt hörnen högst lottas bort, i
+	// chunks, och MinstNer hur många trappor ner en nivå har minst.
+	Storlek  [][2]int `json:"storlek"`
+	Horn     int      `json:"horn"`
+	MinstNer int      `json:"minst_ner"`
+	// MinstLandmarken och MinstHandlare är hur många landmärken och
+	// handelsresande en nivå med en ram har minst, 0 eller 1: får ingen
+	// chunk ett av sin egen slump, får en lottad chunk ett ändå.
+	MinstLandmarken int `json:"minst_landmarken"`
+	MinstHandlare   int `json:"minst_handlare"`
 }
 
 func (d *Nivadata) kontrollera(k *grund.Kontroll) {
@@ -63,6 +76,249 @@ func (d *Nivadata) kontrollera(k *grund.Kontroll) {
 			k.Fel("djupet.json", "nivaer.facklor: varje faktor ska vara 0–1 (%g)", f)
 		}
 	}
+	if len(d.Storlek) > 0 && len(d.Storlek) != d.Max {
+		k.Fel("djupet.json", "nivaer.storlek ska ha en storlek för var och en av de %d nivåerna", d.Max)
+	}
+	for i, s := range d.Storlek {
+		if s[0] < 3 || s[1] < 3 || s[0] > 64 || s[1] > 64 {
+			k.Fel("djupet.json", "nivaer.storlek: bredd och höjd ska vara 3–64 (nivå %d)", i+1)
+		}
+		// Tratten: ingen nivå är större än den ovanför, så att allt som
+		// leder ner landar innanför.
+		if i > 0 && (s[0] > d.Storlek[i-1][0] || s[1] > d.Storlek[i-1][1]) {
+			k.Fel("djupet.json", "nivaer.storlek: nivå %d är större än nivån ovanför", i+1)
+		}
+	}
+	if d.Horn < 0 || d.Horn > 4 || d.MinstNer < 0 || d.MinstNer > 8 || d.MinstLandmarken < 0 || d.MinstLandmarken > 1 || d.MinstHandlare < 0 || d.MinstHandlare > 1 {
+		k.Fel("djupet.json", "nivaer: horn ska vara 0–4, minst_ner 0–8, och minst_landmarken och minst_handlare 0 eller 1")
+	}
+}
+
+// Ramen (docs/storleken.md): varje nivå är en rektangel av chunks med
+// hörnen bortlottade, och utanför den är berget. Nivåerna ligger mitt
+// under varandra, runt mitten mellan ingångarna, och blir smalare nedåt,
+// som en tratt mot hjärtat. Den översta är alltid så stor att ingångarna
+// har en chunk innanför kanten.
+
+// ram är en nivås ram: chunkarna x0–x1 och y0–y1, båda ändarna med, och
+// hur djupt hörnen nordväst, nordost, sydost och sydväst är bortlottade.
+type ram struct {
+	x0, y0, x1, y1 int
+	horn           [4]int
+}
+
+// begransad är sant när nivåerna har en storlek.
+func (dj *Djup) begransad() bool { return len(dj.d.Nivaer.Storlek) > 0 && dj.d.Nivaer.Band > 0 }
+
+// mitt ger chunken mitt i nivån niva, rakt under mitten mellan ingångarna.
+func (dj *Djup) mitt(niva int) [2]int {
+	return [2]int{golvdiv(dj.ingangX[0]+dj.ingangX[1], 2), golvdiv(dj.ingangY[0]+dj.ingangY[1], 2) + niva*dj.d.Nivaer.Band}
+}
+
+// ramFor ger ramen för nivån, och falskt när nivån inte finns eller är
+// utan slut.
+func (dj *Djup) ramFor(niva int) (ram, bool) {
+	nv := dj.d.Nivaer
+	if !dj.begransad() || niva < 0 || niva >= len(nv.Storlek) {
+		return ram{}, false
+	}
+	if r, ok := dj.ramar[niva]; ok {
+		return r, true
+	}
+	w, h := nv.Storlek[niva][0], nv.Storlek[niva][1]
+	m := dj.mitt(niva)
+	r := ram{x0: m[0] - (w-1)/2, y0: m[1] - (h-1)/2}
+	r.x1, r.y1 = r.x0+w-1, r.y0+h-1
+	if niva == 0 {
+		// Ingångarna har en chunk innanför kanten.
+		r.x0 = min(r.x0, min(dj.ingangX[0], dj.ingangX[1])-1)
+		r.x1 = max(r.x1, max(dj.ingangX[0], dj.ingangX[1])+1)
+		r.y0 = min(r.y0, min(dj.ingangY[0], dj.ingangY[1])-1)
+		r.y1 = max(r.y1, max(dj.ingangY[0], dj.ingangY[1])+1)
+	}
+	// Hörnen lottas bort, men aldrig så djupt att nivån går isär eller
+	// att en ingång hamnar i berget.
+	hogst := min(nv.Horn, (min(r.x1-r.x0, r.y1-r.y0))/2)
+	sl := dj.slump(delRam, int64(niva))
+	for i := range r.horn {
+		d := sl.IntN(hogst + 1)
+		for d > 0 && niva == 0 && (r.iHorn(i, d, dj.ingangX[0], dj.ingangY[0]) || r.iHorn(i, d, dj.ingangX[1], dj.ingangY[1])) {
+			d--
+		}
+		r.horn[i] = d
+	}
+	if dj.ramar == nil {
+		dj.ramar = map[int]ram{}
+	}
+	dj.ramar[niva] = r
+	return r, true
+}
+
+// iHorn är sant när chunken ligger i hörnet i, när det är bortlottat d
+// chunks djupt.
+func (r ram) iHorn(i, d, cx, cy int) bool {
+	dx, dy := cx-r.x0, cy-r.y0
+	switch i {
+	case 1:
+		dx = r.x1 - cx
+	case 2:
+		dx, dy = r.x1-cx, r.y1-cy
+	case 3:
+		dy = r.y1 - cy
+	}
+	return dx+dy < d
+}
+
+// har är sant när chunken ligger innanför ramen.
+func (r ram) har(cx, cy int) bool {
+	if cx < r.x0 || cx > r.x1 || cy < r.y0 || cy > r.y1 {
+		return false
+	}
+	for i, d := range r.horn {
+		if r.iHorn(i, d, cx, cy) {
+			return false
+		}
+	}
+	return true
+}
+
+// inom är sant för en chunk innanför sin nivås ram, och alltid när
+// nivåerna är utan slut.
+func (dj *Djup) inom(cx, cy int) bool {
+	if !dj.begransad() {
+		return true
+	}
+	r, ok := dj.ramFor(dj.niva(cy))
+	return ok && r.har(cx, cy)
+}
+
+// narmastInom ger chunken innanför ramen närmast (cx, cy) på samma nivå.
+func (dj *Djup) narmastInom(cx, cy int) (int, int) {
+	r, ok := dj.ramFor(dj.niva(cy))
+	if !ok || r.har(cx, cy) {
+		return cx, cy
+	}
+	bx, by, bast := cx, cy, -1
+	for y := r.y0; y <= r.y1; y++ {
+		for x := r.x0; x <= r.x1; x++ {
+			if a := max(abs(x-cx), abs(y-cy))*4 + abs(x-cx) + abs(y-cy); r.har(x, y) && (bast < 0 || a < bast) {
+				bx, by, bast = x, y, a
+			}
+		}
+	}
+	return bx, by
+}
+
+// inomRutor flyttar rutan p in i ramen på sin nivå, några rutor från
+// kanten, när den ligger utanför.
+func (dj *Djup) inomRutor(p [2]int) [2]int {
+	n := dj.n
+	cx, cy := golvdiv(p[0], n), golvdiv(p[1], n)
+	nx, ny := dj.narmastInom(cx, cy)
+	if nx == cx && ny == cy {
+		return p
+	}
+	return [2]int{min(max(p[0], nx*n+3), nx*n+n-4), min(max(p[1], ny*n+3), ny*n+n-4)}
+}
+
+// chunkarInom ger alla chunkar innanför ramen på nivån, rad för rad.
+func (dj *Djup) chunkarInom(niva int) [][2]int {
+	r, ok := dj.ramFor(niva)
+	if !ok {
+		return nil
+	}
+	var ut [][2]int
+	for y := r.y0; y <= r.y1; y++ {
+		for x := r.x0; x <= r.x1; x++ {
+			if r.har(x, y) {
+				ut = append(ut, [2]int{x, y})
+			}
+		}
+	}
+	return ut
+}
+
+// golvmask ger chunkens golv som en bitmask, en bit per ruta som sett
+// (sikt.go): det man kan gå på, vattnet och klyftorna.
+func (dj *Djup) golvmask(cx, cy int) []uint64 {
+	k := [2]int{cx, cy}
+	if m, ok := dj.golvmasker[k]; ok {
+		return m
+	}
+	n := dj.n
+	m := make([]uint64, (n*n+63)/64)
+	for i, r := range dj.Chunk(cx, cy).Rutor {
+		if gangbar(r) || r == rutaDjupt || r == rutaKlyfta {
+			m[i/64] |= 1 << (i % 64)
+		}
+	}
+	if dj.golvmasker == nil {
+		dj.golvmasker = map[[2]int][]uint64{}
+	}
+	dj.golvmasker[k] = m
+	return m
+}
+
+// andelSedd ger hur stor del av golvet på nivån vandraren har sett, 0–1,
+// och falskt när nivån är utan slut (docs/storleken.md).
+func (dj *Djup) andelSedd(v *vandrare, niva int) (float64, bool) {
+	alla := dj.chunkarInom(niva)
+	if len(alla) == 0 {
+		return 0, false
+	}
+	sett, golv := 0, 0
+	for _, k := range alla {
+		m := dj.golvmask(k[0], k[1])
+		s := v.Sett[chunkNyckel(k[0], k[1])]
+		for i, g := range m {
+			golv += bits.OnesCount64(g)
+			if s != nil {
+				sett += bits.OnesCount64(g & s[i])
+			}
+		}
+	}
+	return float64(sett) / float64(max(1, golv)), true
+}
+
+// nerPaNiva ger trapporna ner på en nivå med en ram: en i varje kvarter
+// som ramen rör vid, där en kan stå, och fler tills nivån har minst_ner.
+func (dj *Djup) nerPaNiva(niva int) map[[2]int]bool {
+	if s, ok := dj.nerNiva[niva]; ok {
+		return s
+	}
+	ut := map[[2]int]bool{}
+	if r, ok := dj.ramFor(niva); ok {
+		k := max(1, dj.d.Nivaer.Kvarter)
+		for by := golvdiv(r.y0, k); by <= golvdiv(r.y1, k); by++ {
+			for bx := golvdiv(r.x0, k); bx <= golvdiv(r.x1, k); bx++ {
+				for _, i := range dj.slump(delNer, int64(bx), int64(by)).Perm(k * k) {
+					if x, y := bx*k+i%k, by*k+i/k; dj.kanNer(x, y) {
+						ut[[2]int{x, y}] = true
+						break
+					}
+				}
+			}
+		}
+		alla := dj.chunkarInom(niva)
+		for _, i := range dj.slump(delNer, int64(niva), -1).Perm(len(alla)) {
+			if len(ut) >= dj.d.Nivaer.MinstNer {
+				break
+			}
+			if c := alla[i]; !ut[c] && dj.kanNer(c[0], c[1]) {
+				ut[c] = true
+			}
+		}
+	}
+	for _, c := range dj.nerVidIngang {
+		if dj.niva(c[1]) == niva {
+			ut[c] = true
+		}
+	}
+	if dj.nerNiva == nil {
+		dj.nerNiva = map[int]map[[2]int]bool{}
+	}
+	dj.nerNiva[niva] = ut
+	return ut
 }
 
 // nivansTeman ger temanas vikter på nivån, eller nil när nivån lottar
@@ -101,6 +357,9 @@ func (dj *Djup) nivaFor(y int) int { return dj.niva(golvdiv(y, dj.n)) }
 // kvarter av kvarter × kvarter chunks har en, i den första chunken i en
 // ordning som fröet lottar där en trappa kan stå.
 func (dj *Djup) arNer(cx, cy int) bool {
+	if dj.begransad() {
+		return dj.nerPaNiva(dj.niva(cy))[[2]int{cx, cy}]
+	}
 	if slices.Contains(dj.nerVidIngang, [2]int{cx, cy}) {
 		return true
 	}
@@ -132,7 +391,7 @@ func (dj *Djup) lottaNerVidIngang() {
 		r := dj.slump(delNerVidIngang, int64(i))
 		r.Shuffle(len(granne), func(a, b int) { granne[a], granne[b] = granne[b], granne[a] })
 		for _, c := range granne {
-			if c[0]%2 == 0 && dj.niva(c[1]) == 0 && !dj.arHuvudingang(c[0], c[1]) && !slices.Contains(dj.nerVidIngang, c) {
+			if c[0]%2 == 0 && dj.niva(c[1]) == 0 && !dj.arHuvudingang(c[0], c[1]) && !slices.Contains(dj.nerVidIngang, c) && dj.inom(c[0], c[1]) && dj.inom(c[0], c[1]+nv.Band) {
 				dj.nerVidIngang = append(dj.nerVidIngang, c)
 				break
 			}
@@ -150,6 +409,15 @@ func (dj *Djup) kanNer(cx, cy int) bool {
 	niva := dj.niva(cy)
 	if nv.Band <= 0 || niva < 0 || niva >= nv.Max-1 || (cx+niva)%2 != 0 || dj.arHuvudingang(cx, cy) {
 		return false
+	}
+	if dj.begransad() {
+		// Med en ram står trappan innanför, och leder till en chunk
+		// innanför nivån under, men aldrig till hjärtat mitt på botten.
+		// Bara överst ska den stå en bit från ingången.
+		if !dj.inom(cx, cy) || !dj.inom(cx, cy+nv.Band) || niva == nv.Max-2 && [2]int{cx, cy + nv.Band} == dj.mitt(nv.Max-1) {
+			return false
+		}
+		return niva > 0 || dj.Avstand(cx, cy) >= 2
 	}
 	return dj.Avstand(cx, cy)-niva*nv.Avstand >= 2
 }
@@ -382,10 +650,14 @@ func (dj *Djup) narmasteChunk(x, y int, ar func(cx, cy int) bool, ruta func(cx, 
 }
 
 // arBotten är sant för chunken med botten, hjärtat, på den nedersta
-// nivån (docs/botten.md, steg 4): en i varje kvarter, i en chunk som
-// fröet lottar och som inte är ett ingångsrum.
+// nivån (docs/botten.md, steg 4): på nivåer utan slut en i varje
+// kvarter, i en chunk som fröet lottar och som inte är ett ingångsrum. Med en ram är det bara
+// ett, mitt i den nedersta nivån (docs/storleken.md).
 func (dj *Djup) arBotten(cx, cy int) bool {
 	nv := dj.d.Nivaer
+	if dj.begransad() {
+		return dj.niva(cy) == nv.Max-1 && [2]int{cx, cy} == dj.mitt(nv.Max-1)
+	}
 	k := nv.Kvarter
 	if k <= 0 || nv.Band <= 0 || dj.niva(cy) != nv.Max-1 {
 		return false
@@ -460,6 +732,8 @@ func (dj *Djup) landningDar(x, y, steg int, passar func([2]int) bool) ([2]int, b
 	n := dj.n
 	cx, cy := golvdiv(x, n), golvdiv(y, n)+steg*dj.d.Nivaer.Band
 	lx, ly := x-golvdiv(x, n)*n, y-golvdiv(y, n)*n
+	// Under en smalare nivå landar man i den närmaste chunken innanför.
+	cx, cy = dj.narmastInom(cx, cy)
 	c := dj.Chunk(cx, cy)
 	harKista := func(px, py int) bool {
 		return slices.ContainsFunc(c.Kistor, func(k [3]int) bool { return k[0] == px && k[1] == py })

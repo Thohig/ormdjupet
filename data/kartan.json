@@ -150,8 +150,11 @@
         "falla": "#a8321f",
         "uppgang": "#2f6a8a",
         "bana": "#6b4420",
-        "schakt": "#c0841c"
-      }
+        "schakt": "#c0841c",
+        "berg": "#5b4128"
+      },
+      "_berg": "Berget utanför nivåns ram (docs/storleken.md) skrafferas berg_rutor rutor in från kanten mot en chunk där man har sett något.",
+      "berg_rutor": 3
     }
   }
 }

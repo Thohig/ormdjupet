@@ -7,7 +7,7 @@ import (
 // provdjupMedRummen är ett djup med allt generatorn lägger ut.
 func provdjupMedRummen(t *testing.T, d *Data, fro uint64) *Djup {
 	t.Helper()
-	dj := nyttDjup(fro, &d.Djupet, "ibland")
+	dj := nyttDjup(fro, utanRam(&d.Djupet), "ibland")
 	dj.platser, dj.skatter, dj.rummen, dj.varelser, dj.fallor = &d.Platser, &d.Skatter, &d.Rummen, &d.Varelser, &d.Fallor
 	return dj
 }

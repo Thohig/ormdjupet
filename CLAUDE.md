@@ -1,9 +1,10 @@
 # Ormdjupet
 
-Ormdjupet är en oändlig dungeon crawler för en spelare i webbläsaren:
-gå djupt, ta guld och kom upp innan natten är slut. Spelet går i realtid
-på ett rutnät, och världen genereras i chunks från fröet. Det körs i
-spelarens flik utan server.
+Ormdjupet är en dungeon crawler för en spelare i webbläsaren: gå djupt,
+ta guld och kom upp innan natten är slut. Spelet går i realtid på ett
+rutnät, och världen genereras i chunks från fröet, ny för varje frö:
+åtta nivåer som smalnar nedåt mot hjärtat. Det körs i spelarens flik
+utan server.
 
 Spelet var först för två, som anade varandra i djupet. Användaren valde
 2026-12-02 att göra det till ett spel för en, med nivåer nedåt
@@ -171,6 +172,18 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   ingångschunken (`trappa_vid_ingangen`), och **draget kommer igen**
   när man har gått två chunks utan att komma närmare (`drag_igen`,
   `docs/provspelet-6.md`).
+- **ramen** och **berget** (`ram` i `nivaer.go`, `nivaer.storlek`,
+  `docs/storleken.md`, användaren 2026-12-04): varje nivå har en
+  storlek i chunks, en rektangel med **hörnen** bortlottade, och utanför
+  den är berget, utan portar ut. Nivåerna ligger mitt under varandra och
+  blir smalare nedåt, som en **tratt** mot hjärtat. En trappa ner, en
+  nedfart och en klyfta leder bara till en chunk innanför nivån under.
+  Varje nivå har minst två trappor ner (`minst_ner`), ett landmärke och
+  en handelsresande. Pergamentet skrafferar berget längs kanten där man
+  har varit och säger hur mycket av nivån man har **sett**
+  (`andelSedd`), och krönikan hur mycket av den djupaste. Utan
+  `storlek` är nivåerna utan slut, som proven av generatorn använder
+  (`utanRam`).
 - **gruvbanan** (`banan.go`, `gruvbanan` i `data/djupet.json`,
   `docs/vagnen.md`): en genväg ner i gruvan på nivå 1–4. **Rälsen** leder
   till en **nedfart**, ett sluttande hål i muren med en **vagn**, och N
@@ -183,8 +196,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   som man inte har sett hör man **skramlet**, järn mot järn, med en rad
   om varifrån (`docs/provspelet-6.md`).
 - **botten** och **hjärtat** (`arBotten` i `nivaer.go`,
-  `data/platser.json`, `docs/botten.md`): på den nedersta nivån har varje
-  kvarter landmärket hjärtat, med en kista med **hjärtstenen**. Öppnar man
+  `data/platser.json`, `docs/botten.md`): mitt i den nedersta nivån ligger
+  landmärket hjärtat, det enda, med en kista med **hjärtstenen**. Öppnar man
   den **vaknar djupet** (`djupetVaknar` i `natten.go`): dånet kommer
   genast, men inget ljusschakt.
 - **temana** (`teman.go`, `data/djupet.json`, `docs/miljoerna.md`):
@@ -591,6 +604,10 @@ kvar som historia.
   är byggt 2026-12-04. Vägen hem från hjärtat mättes sedan med
   `-hjartat`, och repet, håven och spegeln sågs i webbläsaren
   (docs/botten.md, Vägen hem).
+- [docs/storleken.md](docs/storleken.md): varje nivå med en storlek,
+  berg runt om och en tratt mot det enda hjärtat, med kanten och hur
+  mycket man har sett på pergamentet. Användaren valde tratten
+  2026-12-04, och allt byggdes i ett svep samma dag.
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål

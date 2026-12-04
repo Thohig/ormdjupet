@@ -1,7 +1,8 @@
 package main
 
-// Djupet (docs/generatorn.md): en värld som aldrig tar slut, i chunks som
-// byggs från fröet och chunkens läge. Varje kant mellan två chunks har
+// Djupet (docs/generatorn.md): en värld i chunks som byggs från fröet och
+// chunkens läge. Varje nivå har en ram, och utanför den är berget
+// (nivaer.go, docs/storleken.md); utan ram tar den aldrig slut. Varje kant mellan två chunks har
 // portar som båda är överens om, eftersom de lottas från kanten själv, och
 // allt inuti en chunk binds ihop, så att hela djupet hänger ihop. Några
 // portar är stängda (rasade, låsta eller gömda), men bara där kanten har
@@ -37,10 +38,12 @@ func gangbar(r byte) bool { return r == rutaGolv || r == rutaTrappa || r == ruta
 // lång tid (docs/miljoerna-b.md).
 func (dj *Djup) IVatten(x, y int) bool { return dj.Ruta(x, y) == rutaGrunt }
 
-// Sorterna av chunks.
+// Sorterna av chunks. Berget är det som ligger utanför en nivås ram
+// (docs/storleken.md).
 const (
 	sortSalar   = "salar"
 	sortGrottor = "grottor"
+	sortBerg    = "berg"
 )
 
 // Det slumpen för olika delar av djupet lottas med, så att de aldrig får
@@ -85,6 +88,8 @@ const (
 	delKvarterBana
 	// Vad kistorna har (skatter.go).
 	delKistSort
+	// Hörnen som lottas bort ur nivåernas ramar (nivaer.go).
+	delRam
 )
 
 // Djupdata är djupets siffror ur data/djupet.json.
@@ -267,6 +272,18 @@ type Djup struct {
 	// nerVidIngang är chunkarna med trappan ner bredvid ingångarna
 	// (nivaer.go).
 	nerVidIngang [][2]int
+	// ramar är nivåernas ramar, och nerNiva trapporna ner på varje nivå
+	// med en ram, när de har räknats fram (nivaer.go, docs/storleken.md).
+	ramar   map[int]ram
+	nerNiva map[int]map[[2]int]bool
+	// golvmasker är golvet i varje chunk som en bitmask, för hur mycket
+	// av en nivå vandraren har sett.
+	golvmasker map[[2]int][]uint64
+	// tvingadePlatser är landmärket varje nivå får när ingen chunk fick ett
+	// av sin egen slump, och handlarChunk chunken där en handelsresande
+	// alltid står (platser.go, framlingar.go).
+	tvingadePlatser map[int]*tvingad
+	handlarChunk    map[int]*[2]int
 }
 
 // nyttDjup lägger ut ingångarna och rämnan för fröet. Chunkarna byggs när
@@ -387,6 +404,10 @@ type port struct {
 // kantportar ger portarna på kanten öster om (cx, cy) när ost är sant,
 // annars söder om. Båda chunkarna vid kanten får samma.
 func (dj *Djup) kantportar(cx, cy int, ost bool) []port {
+	// Mot berget utanför ramen finns inga portar.
+	if ox, oy := cx+boolInt(ost), cy+boolInt(!ost); !dj.inom(cx, cy) || !dj.inom(ox, oy) {
+		return nil
+	}
 	riktning := int64(0)
 	if ost {
 		riktning = 1
@@ -547,6 +568,9 @@ func (b *bygget) bind(punkter [][2]int, bred [2]int, extra float64) {
 // bygg bygger chunken (cx, cy).
 func (dj *Djup) bygg(cx, cy int) *Chunk {
 	n := dj.n
+	if !dj.inom(cx, cy) {
+		return dj.berg(cx, cy)
+	}
 	r := dj.slump(delChunk, int64(cx), int64(cy))
 	b := &bygget{n: n, rutor: make([]byte, n*n), r: r}
 	for i := range b.rutor {
@@ -694,6 +718,16 @@ func (dj *Djup) bygg(cx, cy int) *Chunk {
 	}
 	c.Framling = dj.lottaFramling(b, c, upptagen)
 	return c
+}
+
+// berg är en chunk utanför nivåns ram: bara berg, med temat från trakten
+// så att murarna har samma färg som innanför.
+func (dj *Djup) berg(cx, cy int) *Chunk {
+	rutor := make([]byte, dj.n*dj.n)
+	for i := range rutor {
+		rutor[i] = rutaVagg
+	}
+	return &Chunk{CX: cx, CY: cy, Sort: sortBerg, Tema: dj.temaFor(cx, cy).ID, Rutor: rutor}
 }
 
 // losaFacklor lägger släckta facklor på golvet, fler längre från

@@ -230,6 +230,9 @@ func simuleraNivaer(d *Data, antal int, fro uint64, ut io.Writer) {
 			// Chunkarna runt där man kommer in.
 			for cy := in[1] - runt; cy <= in[1]+runt; cy++ {
 				for cx := in[0] - runt; cx <= in[0]+runt; cx++ {
+					if !dj.inom(cx, cy) {
+						continue // berget utanför ramen
+					}
 					c := dj.Chunk(cx, cy)
 					m[niva].chunks++
 					for _, v := range c.Varelser {
@@ -247,6 +250,9 @@ func simuleraNivaer(d *Data, antal int, fro uint64, ut io.Writer) {
 			// Gruvbanans nedfarter runt där man kommer in.
 			for cy := in[1] - sok; cy <= in[1]+sok; cy++ {
 				for cx := in[0] - sok; cx <= in[0]+sok; cx++ {
+					if !dj.inom(cx, cy) {
+						continue
+					}
 					m[niva].sokta++
 					c := dj.Chunk(cx, cy)
 					m[niva].djur += len(c.Djur)
@@ -295,5 +301,50 @@ func simuleraNivaer(d *Data, antal int, fro uint64, ut io.Writer) {
 			f = append(f, fmt.Sprintf("%s %.1f", t.ID, 100*snitt(x.framlingar[t.ID], x.sokta)))
 		}
 		fmt.Fprintf(ut, "    djur %.1f per 100 chunks, främlingar per 100 chunks: %s\n", 100*snitt(x.djur, x.sokta), strings.Join(f, ", "))
+	}
+}
+
+// simuleraRamarna mäter nivåerna med en ram (docs/storleken.md) för antal
+// frön från fro: hur många chunkar, trappor ner, nedfarter, kistor,
+// varelser, främlingar och landmärken varje hel nivå har.
+func simuleraRamarna(d *Data, antal int, fro uint64, ut io.Writer) {
+	nv := d.Djupet.Nivaer
+	if len(nv.Storlek) == 0 {
+		return
+	}
+	type matt struct {
+		chunks, ner, nedfarter, kistor, guld, varelser, framlingar, platser, hjartan int
+	}
+	m := make([]matt, nv.Max)
+	for i := range antal {
+		dj := nyttDjup(fro+uint64(i), &d.Djupet, motesStandard)
+		dj.platser, dj.rummen, dj.handelser = &d.Platser, &d.Rummen, &d.Handelser
+		dj.varelser, dj.skatter = &d.Varelser, &d.Skatter
+		dj.djur, dj.framlingar = &d.Djuren, &d.Framlingarna
+		for niva := range nv.Max {
+			for _, k := range dj.chunkarInom(niva) {
+				c := dj.Chunk(k[0], k[1])
+				x := &m[niva]
+				x.chunks++
+				x.ner += boolInt(dj.arNer(k[0], k[1]))
+				x.hjartan += boolInt(dj.arBotten(k[0], k[1]))
+				x.nedfarter += boolInt(c.Bana != nil)
+				x.kistor += len(c.Kistor)
+				for _, ki := range c.Kistor {
+					x.guld += ki[2]
+				}
+				x.varelser += len(c.Varelser)
+				x.framlingar += boolInt(c.Framling != nil)
+				x.platser += boolInt(c.Plats != nil)
+			}
+		}
+	}
+	fmt.Fprintf(ut, "\nHela nivåerna med sin ram, i snitt för %d frön från %d:\n", antal, fro)
+	fmt.Fprintln(ut, "Nivå  chunkar  trappor ner  nedfarter  kistor  guld  varelser  främlingar  landmärken  hjärtan")
+	a := float64(max(1, antal))
+	for niva, x := range m {
+		fmt.Fprintf(ut, "%4d  %7.1f  %11.1f  %9.1f  %6.1f  %4.0f  %8.1f  %10.1f  %10.1f  %7.1f\n", niva+1,
+			float64(x.chunks)/a, float64(x.ner)/a, float64(x.nedfarter)/a, float64(x.kistor)/a, float64(x.guld)/a,
+			float64(x.varelser)/a, float64(x.framlingar)/a, float64(x.platser)/a, float64(x.hjartan)/a)
 	}
 }

@@ -2,6 +2,22 @@
 
 Nyast först.
 
+## 2026-12-04, nivåerna har en kant
+
+- **Varje nivå har en storlek.** Nivå 1 är ungefär nio gånger sju
+  chunks, och nivåerna blir smalare nedåt, som en tratt, ner till tre
+  gånger tre längst ner. Runt om är berget, och hörnen är ibland
+  rasade. Varje frö ger ett nytt djup, så länkar som delades före den
+  här ändringen ger en annan vandring.
+- **Ett hjärta**, mitt i den nedersta nivån, i stället för ett i varje
+  kvarter.
+- **Varje nivå har minst två trappor ner, ett landmärke och en
+  handelsresande.**
+- **Pergamentet** skrafferar berget längs kanten där du har varit, och
+  säger hur mycket av nivån du har sett. Krönikan säger hur mycket du såg
+  av den djupaste.
+- **Kartritaren** ritar också in var trapporna ner på nivån är.
+
 ## 2026-12-04, det levande, slagsmålen och vägen hem
 
 - **Varelserna slåss med varandra.** Benväktaren och blekkryparen,

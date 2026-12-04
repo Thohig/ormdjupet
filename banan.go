@@ -141,6 +141,10 @@ func (dj *Djup) banaFor(b *bygget, t *tema, upptagen func(x, y int) bool) *Chunk
 	}
 	steg, _ := strconv.Atoi(lottaNamn(r, vikter))
 	steg = min(steg, dj.d.Nivaer.Max-1-niva)
+	// Ändstationen ligger innanför nivån därnere (docs/storleken.md).
+	for steg >= 2 && !dj.inom(b.cx, b.cy+steg*dj.d.Nivaer.Band) {
+		steg--
+	}
 	if steg < 2 {
 		return nil
 	}
@@ -202,7 +206,9 @@ func (dj *Djup) arKvarterBana(cx, cy int) bool {
 	}
 	bx, by := golvdiv(cx, k), golvdiv(cy, k)
 	ordning := dj.slump(delKvarterBana, int64(bx), int64(by)).Perm(k * k)
-	kan := func(x, y int) bool { return dj.niva(y) == niva && !dj.arIngang(x, y) }
+	kan := func(x, y int) bool {
+		return dj.niva(y) == niva && dj.inom(x, y) && dj.inom(x, y+2*dj.d.Nivaer.Band) && !dj.arIngang(x, y)
+	}
 	for _, i := range ordning {
 		x, y := bx*k+i%k, by*k+i/k
 		if kan(x, y) && slices.Contains(d.Teman, dj.temaFor(x, y).ID) {

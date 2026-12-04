@@ -33,8 +33,8 @@ type Platstyp struct {
 	Vikt    float64           `json:"vikt"`
 	Ritning []string          `json:"ritning"`
 	Dekor   map[string]string `json:"dekor"`
-	// Botten är platsen längst ner, en i varje kvarter på den nedersta
-	// nivån, som aldrig lottas (docs/botten.md, steg 4). KistForemal och
+	// Botten är platsen längst ner, mitt i den nedersta nivån (en i varje
+	// kvarter när nivåerna är utan slut), som aldrig lottas (docs/botten.md, steg 4). KistForemal och
 	// KistGuld är det som ligger i dess kista.
 	Botten      bool   `json:"botten,omitempty"`
 	KistForemal string `json:"kist_foremal,omitempty"`
@@ -85,32 +85,11 @@ func (dj *Djup) lottaPlats(cx, cy int) platsLott {
 	if l, ok := dj.platsLotter[k]; ok {
 		return l
 	}
-	l := platsLott{}
-	d := dj.platser
-	if b := d.bottenTyp(); b != nil && dj.arBotten(cx, cy) {
-		// Botten går före grannarnas platser.
-		l = platsLott{b, -1}
-	} else if d != nil && !dj.arIngang(cx, cy) {
-		r := dj.slump(delPlats, int64(cx), int64(cy))
-		if tal := r.Float64(); tal < d.Chans {
-			a, tema := dj.Avstand(cx, cy), dj.temaFor(cx, cy).ID
-			var passar []*Platstyp
-			summa := 0.0
-			for i := range d.Typer {
-				t := &d.Typer[i]
-				if a >= t.Fran && t.Vikt > 0 && slices.Contains(t.Teman, tema) {
-					passar = append(passar, t)
-					summa += t.Vikt
-				}
-			}
-			v := r.Float64() * summa
-			for _, t := range passar {
-				v -= t.Vikt
-				if v < 0 {
-					l = platsLott{t, tal}
-					break
-				}
-			}
+	l := dj.lottaPlatsSjalv(cx, cy)
+	// Med en ram har varje nivå minst ett landmärke (docs/storleken.md).
+	if l.typ == nil && dj.inom(cx, cy) {
+		if t := dj.tvingadPlats(dj.niva(cy)); t != nil && t.chunk == k {
+			l = platsLott{t.typ, -0.5}
 		}
 	}
 	if dj.platsLotter == nil {
@@ -118,6 +97,101 @@ func (dj *Djup) lottaPlats(cx, cy int) platsLott {
 	}
 	dj.platsLotter[k] = l
 	return l
+}
+
+// lottaPlatsSjalv lottar chunkens plats bara efter dess egen slump.
+func (dj *Djup) lottaPlatsSjalv(cx, cy int) platsLott {
+	d := dj.platser
+	if b := d.bottenTyp(); b != nil && dj.arBotten(cx, cy) {
+		// Botten går före grannarnas platser.
+		return platsLott{b, -1}
+	}
+	if d == nil || dj.arIngang(cx, cy) || !dj.inom(cx, cy) {
+		return platsLott{}
+	}
+	r := dj.slump(delPlats, int64(cx), int64(cy))
+	if tal := r.Float64(); tal < d.Chans {
+		if t := dj.lottaPlatstyp(r, cx, cy, false); t != nil {
+			return platsLott{t, tal}
+		}
+	}
+	return platsLott{}
+}
+
+// lottaPlatstyp lottar en plats som passar chunkens tema och avstånd, och
+// utan avståndet när utanFran är sant.
+func (dj *Djup) lottaPlatstyp(r *rand.Rand, cx, cy int, utanFran bool) *Platstyp {
+	d := dj.platser
+	a, tema := dj.Avstand(cx, cy), dj.temaFor(cx, cy).ID
+	var passar []*Platstyp
+	summa := 0.0
+	for i := range d.Typer {
+		t := &d.Typer[i]
+		if (utanFran || a >= t.Fran) && t.Vikt > 0 && !t.Botten && slices.Contains(t.Teman, tema) {
+			passar = append(passar, t)
+			summa += t.Vikt
+		}
+	}
+	v := r.Float64() * summa
+	for _, t := range passar {
+		v -= t.Vikt
+		if v < 0 {
+			return t
+		}
+	}
+	return nil
+}
+
+// tvingad är en plats som en nivå får för att den annars inte hade fått
+// någon: chunken och typen.
+type tvingad struct {
+	chunk [2]int
+	typ   *Platstyp
+}
+
+// tvingadPlats ger platsen nivån får när ingen chunk på den har fått en av
+// sin egen slump, eller nil. Den nedersta nivån har hjärtat.
+func (dj *Djup) tvingadPlats(niva int) *tvingad {
+	if t, ok := dj.tvingadePlatser[niva]; ok {
+		return t
+	}
+	var ut *tvingad
+	alla := dj.chunkarInom(niva)
+	if dj.platser != nil && dj.d.Nivaer.MinstLandmarken > 0 && niva < dj.d.Nivaer.Max-1 {
+		vinner := func(c [2]int) bool {
+			l := dj.lottaPlatsSjalv(c[0], c[1])
+			if l.typ == nil {
+				return false
+			}
+			for dy := -1; dy <= 1; dy++ {
+				for dx := -1; dx <= 1; dx++ {
+					g := dj.lottaPlatsSjalv(c[0]+dx, c[1]+dy)
+					if (dx != 0 || dy != 0) && g.typ != nil && g.tal <= l.tal {
+						return false
+					}
+				}
+			}
+			return true
+		}
+		if !slices.ContainsFunc(alla, vinner) {
+			r := dj.slump(delPlats, int64(niva), -2)
+			for _, i := range r.Perm(len(alla)) {
+				c := alla[i]
+				if dj.arIngang(c[0], c[1]) {
+					continue
+				}
+				if t := dj.lottaPlatstyp(r, c[0], c[1], true); t != nil {
+					ut = &tvingad{c, t}
+					break
+				}
+			}
+		}
+	}
+	if dj.tvingadePlatser == nil {
+		dj.tvingadePlatser = map[int]*tvingad{}
+	}
+	dj.tvingadePlatser[niva] = ut
+	return ut
 }
 
 // platsFor ger platsen chunken (cx, cy) har, eller nil. Lottar två grannar

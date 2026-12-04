@@ -7,7 +7,7 @@ import (
 
 func provdjup(t *testing.T, fro uint64, mote string) *Djup {
 	t.Helper()
-	return nyttDjup(fro, &provdata(t, "sv").Djupet, mote)
+	return nyttDjup(fro, utanRam(&provdata(t, "sv").Djupet), mote)
 }
 
 func TestSammaFroGerSammaChunkIVilkenOrdningSomHelst(t *testing.T) {

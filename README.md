@@ -1,7 +1,8 @@
 # Ormdjupet
 
-En oändlig dungeon crawler för en spelare i webbläsaren. Under jorden
-finns ett djup som aldrig tar slut. Du går ner en natt, nivå för nivå, tar
+En dungeon crawler för en spelare i webbläsaren. Under jorden finns ett
+djup som är nytt för varje frö, åtta nivåer som smalnar mot hjärtat
+längst ner. Du går ner en natt, nivå för nivå, tar
 det du hittar och försöker komma upp med det innan natten är slut. Spelet
 går i realtid på ett rutnät, och världen genereras från fröet.
 
@@ -55,8 +56,10 @@ klicka på den, och G anfaller den närmaste.
   eller trappan man kom ner för. Pilen hem på minikartan pekar mot den
   närmaste man har sett.
 - **N** går ner för en **trappa ner**, ett mörkt hål med en kall ring,
-  till nästa nivå. Den står mitt i ett rum, som ingången, och det finns
-  en i varje kvarter av djupet och en nära ingången på nivå 1. Nära en
+  till nästa nivå. Den står mitt i ett rum, som ingången, och varje nivå
+  har några, en nära ingången på nivå 1. Varje nivå har en kant med berg
+  runt om, och de blir smalare nedåt. Pergamentet säger hur mycket av
+  nivån du har sett. Nära en
   känner man ett **kallt drag**, och journalen säger från vilket håll det
   kommer, igen om man går en bit utan att komma närmare. I gruvan på nivå
   1–4 tar N en med **vagnen** två eller tre nivåer ner, och skramlet säger
@@ -135,7 +138,9 @@ spelet med en telefon får en varning och kan spela ändå.
 - `-karta karta.png` ritar djupet runt ingångarna för fröet (`-fro`) som
   en bild och avslutar; `-rader` säger hur många chunkrader åt varje håll
 - `-simulera 500` bygger djupet för så många frön från `-fro` och skriver
-  hur det blev, och nivåerna (se Simulera)
+  hur det blev, nivåerna, och vad varje hel nivå har innanför sin kant:
+  trapporna ner, nedfarterna, kistorna, varelserna, främlingarna och
+  landmärkena (se Simulera)
 - `-strid 2000` låter vandraren möta varje varelse så många gånger, med
   och utan trollstaven och med och utan hugget i ryggen, och skriver hur
   ofta hen vinner och hur många liv det kostar
@@ -145,7 +150,8 @@ spelet med en telefon får en varning och kan spela ändå.
   vandringen börjar, med id:n ur `data/foremal.json`, för att prova dem;
   en sådan vandring sparas inte heller bland de bästa
 - `-provspel 20` låter provspelaren spela så många nätter från `-fro`,
-  med `-natt` och `-niva`, och skriver hur det gick (se Simulera)
+  med `-natt` och `-niva`, och skriver hur det gick, med hur mycket av
+  varje nivå den såg (se Simulera)
 - `-hjartat` med `-provspel`: provspelaren börjar på den nedersta nivån
   och går direkt till kistan i hjärtat, för att mäta vägen hem
 
@@ -307,7 +313,7 @@ nyckeln, som `kronika_langst_en`.
 - `lobby.go` lobbyn och vandringens takt, `vard.go` det spelarsidan gör
   med kvällen
 - `djupet.go` generatorn, med `kartbild.go` (`-karta`) och
-  `djupsimulering.go` (`-simulera`); `nivaer.go` nivåerna och trapporna;
+  `djupsimulering.go` (`-simulera`); `nivaer.go` nivåerna, deras kant och trapporna;
   `teman.go`, `terrang.go`, `rummen.go`, `platser.go`, `handelser.go` och
   `uppgangar.go` temana, terrängen, rummen, landmärkena, händelserna och
   vägarna upp; `banan.go` gruvbanan

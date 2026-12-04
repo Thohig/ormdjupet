@@ -125,6 +125,25 @@
         "haven,spegel,bete,klatterkrok,rep,kastkniv,saltpase"
       ],
       "port": 8097
+    },
+    {
+      "name": "kanten",
+      "runtimeExecutable": "go",
+      "runtimeArgs": [
+        "run",
+        ".",
+        "-addr",
+        "0.0.0.0:8098",
+        "-installningar",
+        "",
+        "-fro",
+        "5",
+        "-niva",
+        "8",
+        "-natt",
+        "30"
+      ],
+      "port": 8098
     }
   ]
 }

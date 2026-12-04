@@ -62,7 +62,7 @@
         ],
         "hors": ["En penna skrapar mot papper, {hall}.", "Någon river ut en sida, {hall}, och börjar om."],
         "svar": {
-          "karta": "Hen ritar snabbt, utan att titta, och river av en bit. Trakten runt omkring står på ditt pergament nu.",
+          "karta": "Hen ritar snabbt, utan att titta, och river av en bit. Trakten runt omkring står på ditt pergament nu, och var trapporna ner går.",
           "kompass": "Hen vänder kompassen i handen länge. ”Den här visar rätt.” Sedan ritar hen mer än du hade räknat med.",
           "hjartat": "Hen ritar inte. Hen pekar bara, rakt ner och {hall}. ”Där. Men inte hur.”"
         }

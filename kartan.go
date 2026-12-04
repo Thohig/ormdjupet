@@ -65,12 +65,15 @@ type Kartdata struct {
 		Darr     float64           `json:"darr"`
 		FaraMs   float64           `json:"fara_ms"`
 		Farger   map[string]string `json:"farger"`
+		// BergRutor är hur många rutor ut från det man har sett berget
+		// utanför nivåns ram skrafferas (docs/storleken.md).
+		BergRutor int `json:"berg_rutor"`
 	} `json:"pergamentet"`
 	Nalar Nalar `json:"nalar"`
 }
 
 // pergamentetsFarger är färgerna pergamentet behöver.
-var pergamentetsFarger = []string{"papper", "flack", "kant", "black", "golv", "vatten", "klyfta", "ras", "galler", "kista", "falla", "uppgang", "schakt", "bana"}
+var pergamentetsFarger = []string{"papper", "flack", "kant", "black", "golv", "vatten", "klyfta", "ras", "galler", "kista", "falla", "uppgang", "schakt", "bana", "berg"}
 
 // minikartansFarger är färgerna minikartan behöver.
 var minikartansFarger = []string{"bakgrund", "golv", "minne", "vatten", "djupt", "klyfta", "mur", "ras", "galler", "kista", "oppnad", "falla", "uppgang", "schakt", "natt", "natt_sen", "kant", "kompass", "bana"}
@@ -168,8 +171,8 @@ func (d *Kartdata) kontrollera(k *grund.Kontroll, spelarsidan map[string]string)
 	if p.RutorMin < 5 || p.Rutor < p.RutorMin || p.RutorMax < p.Rutor || p.RutorMax > 600 {
 		k.Fel(fil, "pergamentet: rutor_min ska vara 5 eller mer, rutor mellan rutor_min och rutor_max, och rutor_max högst 600")
 	}
-	if p.Darr < 0 || p.Darr > 0.5 || p.FaraMs < 0 || p.FaraMs > 20000 {
-		k.Fel(fil, "pergamentet: darr ska vara 0–0,5 och fara_ms 0–20000")
+	if p.Darr < 0 || p.Darr > 0.5 || p.FaraMs < 0 || p.FaraMs > 20000 || p.BergRutor < 1 || p.BergRutor > 8 {
+		k.Fel(fil, "pergamentet: darr ska vara 0–0,5, fara_ms 0–20000 och berg_rutor 1–8")
 	}
 	for _, namn := range pergamentetsFarger {
 		if !fargform.MatchString(p.Farger[namn]) {

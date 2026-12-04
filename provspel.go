@@ -63,6 +63,9 @@ type provspelsresultat struct {
 	paNiva    map[int]int // takter på varje nivå
 	akNer     int         // åkturer ner med gruvbanan
 	akUpp     int         // åkturer upp med gruvbanan
+	// sedd är hur stor del av varje nivå provspelaren hade sett när natten
+	// var slut, för nivåerna med en ram (docs/storleken.md).
+	sedd map[int]float64
 }
 
 // provspela spelar natter nätter från fröet fro, med en natt på minuter
@@ -110,7 +113,12 @@ func skrivProvspel(alla []provspelsresultat, ut io.Writer, tps int) {
 	orsak := map[string]int{}
 	summa, vackte, vackteUppe := 0, 0, 0
 	paNiva := map[int]int{}
+	sedd, seddAntal := map[int]float64{}, map[int]int{}
 	for _, r := range alla {
+		for n, a := range r.sedd {
+			sedd[n] += a
+			seddAntal[n]++
+		}
 		if r.hjarta {
 			vackte++
 			if r.hur == "uppe" {
@@ -169,14 +177,19 @@ func skrivProvspel(alla []provspelsresultat, ut io.Writer, tps int) {
 	}
 	// Hur farlig varje nivå är: döda per tio minuter där, så att det inte
 	// beror på hur länge provspelaren stannade.
-	fmt.Fprintln(ut, "Nivå  minuter där  dog  dog per 10 minuter")
+	// Med en ram: hur stor del av nivån de som kom dit hade sett.
+	fmt.Fprintln(ut, "Nivå  minuter där  dog  dog per 10 minuter  sett av nivån")
 	for _, n := range slices.Sorted(maps.Keys(paNiva)) {
 		min := float64(paNiva[n]) / float64(max(1, tps)) / 60
 		per := 0.0
 		if min > 0 {
 			per = float64(dog[n]) / min * 10
 		}
-		fmt.Fprintf(ut, "%4d  %11.1f  %3d  %17.2f\n", n, min, dog[n], per)
+		andel := "-"
+		if seddAntal[n] > 0 {
+			andel = fmt.Sprintf("%.0f %%", 100*sedd[n]/float64(seddAntal[n]))
+		}
+		fmt.Fprintf(ut, "%4d  %11.1f  %3d  %17.2f  %13s\n", n, min, dog[n], per, andel)
 	}
 }
 
@@ -223,6 +236,12 @@ func provspelaNatt(d *Data, fro uint64, niva int, minuter float64, hjartat bool)
 			res.akNer, res.akUpp = s.akNer, s.akUpp
 			res.djupast = v.Djupast + 1
 			res.niva = l.vand.djup.nivaFor(v.Y) + 1
+			res.sedd = map[int]float64{}
+			for n := range v.Djupast + 1 {
+				if a, ok := l.vand.djup.andelSedd(v, n); ok {
+					res.sedd[n+1] = a
+				}
+			}
 			res.sek = k.Takt() / max(1, d.Takt.TakterISekunden)
 			switch {
 			case v.Uppe:

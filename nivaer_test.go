@@ -85,8 +85,12 @@ func TestNerOchUpp(t *testing.T) {
 func TestKvarteren(t *testing.T) {
 	d := provdata(t, "sv")
 	k, b := d.Djupet.Nivaer.Kvarter, d.Djupet.Nivaer.Band
+	// Kvarteren gäller som de är på nivåer utan slut; med en ram kommer
+	// fler trappor till (TestTratten).
+	dd := d.Djupet
+	dd.Nivaer.Storlek = nil
 	for fro := uint64(1); fro <= 3; fro++ {
-		dj := nyttDjup(fro, &d.Djupet, motesStandard)
+		dj := nyttDjup(fro, &dd, motesStandard)
 		for niva := 0; niva < 3; niva++ {
 			for by := -4; by < 4; by++ {
 				for bx := -4; bx < 4; bx++ {

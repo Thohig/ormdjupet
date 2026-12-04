@@ -190,7 +190,8 @@ func (w *vandring) placeraSchakt(k *grund.Kvall, d *Data) ([2]int, bool) {
 	v := taktslump(k, slumpNatt).Float64() * 2 * math.Pi
 	r := float64(d.Natten.SchaktEnsam)
 	mitt := [2]int{nere[0][0] + int(r*math.Cos(v)), nere[0][1] + int(r*math.Sin(v))}
-	return w.djup.golvNara(mitt, 64)
+	// Schaktet öppnas innanför nivåns ram (docs/storleken.md).
+	return w.djup.golvNara(w.djup.inomRutor(mitt), 64)
 }
 
 // golvNara ger den golvruta närmast p, inom radien, som inte redan är en

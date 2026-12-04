@@ -49,7 +49,7 @@ func TestKistorRikareLangreBort(t *testing.T) {
 	// att grottorna, som inte har några rum, är fler längre bort.)
 	nara, langt := 0, 0
 	for fro := uint64(1); fro <= 20; fro++ {
-		dj := nyttDjup(fro, &d.Djupet, "ibland")
+		dj := nyttDjup(fro, utanRam(&d.Djupet), "ibland")
 		dj.skatter = &d.Skatter
 		for _, c := range []*Chunk{dj.Chunk(dj.ingangX[0]-1, 0), dj.Chunk(dj.ingangX[0], 1)} {
 			for _, k := range c.Kistor {

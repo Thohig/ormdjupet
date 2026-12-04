@@ -8,7 +8,7 @@ func TestVarelserFlerLangreBort(t *testing.T) {
 	d := provdata(t, "sv")
 	nara, langt := 0, 0
 	for fro := uint64(1); fro <= 10; fro++ {
-		dj := nyttDjup(fro, &d.Djupet, "ibland")
+		dj := nyttDjup(fro, utanRam(&d.Djupet), "ibland")
 		dj.varelser = &d.Varelser
 		for _, x := range []int{dj.ingangX[0], dj.ingangX[0] - 1} {
 			nara += len(dj.Chunk(x, 0).Varelser)

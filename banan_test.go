@@ -267,7 +267,7 @@ func TestVagnIVarjeKvarter(t *testing.T) {
 	k, band := d.Djupet.Nivaer.Kvarter, d.Djupet.Nivaer.Band
 	kvarter, med := 0, 0
 	for fro := uint64(1); fro <= 3; fro++ {
-		dj := nyttDjup(fro, &d.Djupet, motesStandard)
+		dj := nyttDjup(fro, utanRam(&d.Djupet), motesStandard)
 		for _, n := range d.Djupet.Gruvbanan.KvarterNivaer {
 			for by := -1; by <= 1; by++ {
 				for bx := -2; bx <= 1; bx++ {
