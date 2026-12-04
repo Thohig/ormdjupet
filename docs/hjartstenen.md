@@ -219,7 +219,7 @@ alla steg:
 | - | -: | -: | -: | -: | -: |
 | Före | 21 | 75 | – | 20 | 48 |
 | Efter steg 1 | 45 | 75 | – | 44 | 27 |
-| Efter alla steg | 36 | 75 | 61 | 35 | 36 |
+| Efter alla steg | 33 | 75 | 61 | 32 | 39 |
 
 Steg 3 gjorde det svårare igen: hjärtstenen väger, så man går
 långsammare med mycket guld, och varelserna ser en längre. Av dem som
@@ -229,15 +229,29 @@ steg 4. Nu dör de på vägen upp, inte vid kistan.
 
 Valet, med samma 100 nätter:
 
-| | Uppe | Talet för dem som kom upp | Talet i snitt för alla |
-| - | -: | -: | -: |
-| Tar hjärtstenen | 36 | 6814 | 2453 |
-| Låter kistan vara (`-vander 1000000`) | 73 | 1956 | 1428 |
+| | Uppe | Djupast i snitt | Talet för dem som kom upp | Talet i snitt för alla |
+| - | -: | -: | -: | -: |
+| Tar hjärtstenen | 33 | 7,3 | 6502 | 2145 |
+| Låter kistan vara (`-vander 1000000`) | 73 | 7,3 | 1986 | 1450 |
+| Vänder vid 3000 | 73 | 7,2 | 1908 | 1393 |
+| Vänder vid 1000 | 76 | 6,5 | 1325 | 1007 |
 
 Den som tar hjärtstenen får i snitt ett högre tal, men dör dubbelt så
 ofta. Den som låter kistan vara tar mer ur kistorna på vägen upp, men
-utan stenens dubbla tal. Det är valet planen ville ha.
+utan stenens dubbla tal. Att vända tidigt är säkrast men ger minst. Det
+är valet planen ville ha. Gränsen 3000 nås sällan före botten, så den
+är nästan som att låta kistan vara.
 
-`-vander` med lägre gränser mättes inte klart: provspelaren som vänder
-hem utan att djupet har vaknat går mycket långsammare upp, så 100 nätter
-tar runt en kvart (todo.md).
+### Provspelaren som gick vilse hem
+
+Först tog 100 nätter med `-vander` runt en kvart. När provspelaren skulle
+upp från en nivå där den inte kände någon väg upp, för att den kom dit
+med gruvbanan eller genom en klyfta, gick den mot ingången överst, på en
+annan nivå. Spelets vägsökning letade då igenom allt den kunde i varje
+steg, och provspelaren stod kvar tills dånet öppnade ljusschaktet.
+
+Nu väljer den aldrig ett mål på en annan nivå (`vagUpp`). Den går till
+en uppgång den har sett, eller tillbaka dit den kom ner på nivån när det
+är en trappa upp eller en ändstation med vagnen, och annars utforskar den
+tills den ser en. 100 nätter med `-vander` tar nu en halv minut, som
+utan. Siffrorna ovan är mätta efter rättelsen.

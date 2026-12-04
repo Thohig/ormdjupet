@@ -53,6 +53,9 @@ type provspelare struct {
 	vidVagn  bool        // stod vid ändstationen med vagnen förra takten
 	vander   int         // vänder hem när guldet är värt så mycket uppe, och låter kistan i hjärtat vara
 	vant     bool        // har vänt hem med -vander
+	// kom är rutan där den kom ner på varje nivå (0 överst), så att den
+	// hittar tillbaka till trappan eller ändstationen när den ska upp.
+	kom map[int][2]int
 }
 
 // provspelsresultat är hur en natt gick.
@@ -311,6 +314,12 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 	}
 	s.vidVagn = w.paBana(v) == "upp"
 	if n := w.djup.nivaFor(v.Y); n != s.niva || s.nivaTakt == 0 {
+		if n > s.niva && s.nivaTakt > 0 {
+			if s.kom == nil {
+				s.kom = map[int][2]int{}
+			}
+			s.kom[n] = har
+		}
 		s.niva, s.nivaTakt, s.harMal = n, takt, false
 	}
 	gaTill := func(m [2]int) string {
@@ -380,7 +389,9 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 		if l.kanRasa(v) != nil {
 			return "ta"
 		}
-		return s.hemat(w, v, gaTill)
+		if o, ok := s.hemat(w, v, gaTill); ok {
+			return o
+		}
 	}
 	if fiende != nil {
 		nara := avstand(har, [2]int{fiende.X, fiende.Y})
@@ -457,12 +468,16 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 		if l.kanRasa(v) != nil {
 			return "ta"
 		}
-		return s.hemat(w, v, gaTill)
+		// Känner den ingen väg upp på nivån utforskar den, nedan, tills
+		// den ser en.
+		if o, ok := s.hemat(w, v, gaTill); ok {
+			return o
+		}
 	}
 
 	// På den nedersta nivån går den till hjärtat och öppnar kistan
 	// (docs/botten.md).
-	if s.niva == d.Djupet.Nivaer.Max-1 && takt-s.nivaTakt > s.utforska {
+	if !hem && s.niva == d.Djupet.Nivaer.Max-1 && takt-s.nivaTakt > s.utforska {
 		if m, ok := w.djup.narmasteBotten(v.X, v.Y); ok {
 			if _, _, nara := w.kistaNara(v); nara {
 				return "ta"
@@ -476,7 +491,7 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 	}
 
 	// Efter en stund på nivån går den ner.
-	if takt-s.nivaTakt > s.utforska && s.niva < d.Djupet.Nivaer.Max-1 {
+	if !hem && takt-s.nivaTakt > s.utforska && s.niva < d.Djupet.Nivaer.Max-1 {
 		if w.paBana(v) == "ner" {
 			s.akNer++
 			return "ner"
@@ -512,40 +527,53 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 	return ""
 }
 
-// hemat tar provspelaren ett steg hemåt, trappa för trappa.
-func (s *provspelare) hemat(w *vandring, v *vandrare, gaTill func([2]int) string) string {
+// hemat tar provspelaren ett steg hemåt, trappa för trappa, och svarar
+// falskt när den inte känner någon väg upp på nivån.
+func (s *provspelare) hemat(w *vandring, v *vandrare, gaTill func([2]int) string) (string, bool) {
 	// Vid ändstationen med vagnen vevar den sig upp (docs/vagnen.md).
 	if w.paBana(v) == "upp" {
 		if v.Vevar != nil {
-			return ""
+			return "", true
 		}
-		return "ta"
+		return "ta", true
 	}
 	if w.paUppgang(v) || w.djup.nivatrappaVid(v.X, v.Y) {
-		return "upp"
+		return "upp", true
 	}
-	return gaTill(s.vagUpp(w, v))
+	m, ok := s.vagUpp(w, v)
+	if !ok {
+		return "", false
+	}
+	return gaTill(m), true
 }
 
-// vagUpp ger den närmaste väg upp på nivån vandraren är på: trappan upp
-// längre ner, och överst ingången eller en annan uppgång hen har sett.
-func (s *provspelare) vagUpp(w *vandring, v *vandrare) [2]int {
+// vagUpp ger den närmaste väg upp på nivån vandraren är på som hen känner
+// till: överst ingången, de uppgångar hen har sett, och trappan upp eller
+// ändstationen där hen kom ner på nivån. Aldrig en ruta på en annan nivå.
+func (s *provspelare) vagUpp(w *vandring, v *vandrare) ([2]int, bool) {
+	dj := w.djup
 	har := [2]int{v.X, v.Y}
-	bast, bastAvst := v.Ingang, -1
-	if s.niva > 0 {
-		bastAvst = -1
-	} else {
-		bastAvst = avstand(har, v.Ingang)
+	var kand [][2]int
+	if dj.nivaFor(v.Ingang[1]) == s.niva {
+		kand = append(kand, v.Ingang)
 	}
-	for _, u := range v.Uppgangar {
-		if w.djup.nivaFor(u[1]) != s.niva {
+	kand = append(kand, v.Uppgangar...)
+	if k, ok := s.kom[s.niva]; ok {
+		// Ändstationen bara när vagnen står där, så att den kan vevas upp.
+		if c, nere, bana := dj.banaVid(k[0], k[1]); dj.nivatrappaVid(k[0], k[1]) || bana && nere && w.lageNere(c) {
+			kand = append(kand, k)
+		}
+	}
+	bast, bastAvst := [2]int{}, -1
+	for _, u := range kand {
+		if dj.nivaFor(u[1]) != s.niva {
 			continue
 		}
 		if a := avstand(har, u); bastAvst < 0 || a < bastAvst {
 			bast, bastAvst = u, a
 		}
 	}
-	return bast
+	return bast, bastAvst >= 0
 }
 
 // nedfart ger den närmaste nedfarten på nivån som vandraren har sett och
