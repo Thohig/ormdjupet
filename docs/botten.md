@@ -243,3 +243,10 @@ en klyfta, djur och en gallgast ligger nära där vandringen börjar
 vandraren ner till nivå 3 och upp igen, och repet syns som en lina i
 ljuset från klyftan. Kortet när man klättrar ner hade mörkrets motiv;
 nu har det repets.
+
+## Senare
+
+Med nivåernas storlek ([storleken.md](storleken.md), 2026-12-04) finns
+bara ett hjärta, mitt i den nedersta nivån, i stället för ett i varje
+kvarter, och den som hoppar eller klättrar ner i en klyfta landar i den
+närmaste chunken innanför när nivån under är smalare.

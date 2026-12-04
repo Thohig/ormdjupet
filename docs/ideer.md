@@ -26,4 +26,7 @@ varelserna som slåss med varandra, det levande med magen, strupen,
 Facklan och oljan och repet vid en trappa ströks (användaren bad om alla
 förslag, och förslaget var att stryka dem).
 
+Nivåerna med en storlek, en tratt mot det enda hjärtat, är byggda
+2026-12-04 ([storleken.md](storleken.md)).
+
 Det finns inga idéer kvar just nu.

@@ -59,3 +59,10 @@ av användaren, när spelet skulle få en enda vandrare
 ([en-vandrare.md](en-vandrare.md)). D gjordes med vandraren: med frö 11
 kom provspelaren ner till nivå 2 efter fyra minuter, och den närmaste
 trappan ligger 30–40 sekunders gång från ingången i åtta frön.
+
+## Senare
+
+Med nivåernas storlek ([storleken.md](storleken.md), 2026-12-04) har
+varje nivå en ram. Kvarteren gäller som förut, men bara de som ramen rör
+vid får en trappa, en trappa ner står bara där chunken under ligger
+innanför nivån under, och varje nivå har minst två (`minst_ner`).

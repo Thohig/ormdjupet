@@ -30,5 +30,10 @@ gjorda 2026-12-04: provspelaren mäter vägen hem från hjärtat
 sedda i webbläsaren med ett frö där de ligger nära (`prova` i
 `.claude/launch.json`: `-fro 2 -niva 2`).
 
-Det finns inga lösa trådar just nu. Betet mot en varelse är bara provat
-i `TestBetet`.
+Betet mot en varelse är bara provat i `TestBetet`.
+
+- **Botten är farligare med ramen** ([storleken.md](storleken.md),
+  Mätningarna): provspelaren dör 4,1 gånger per tio minuter på nivå 8
+  mot 1,9 förut, eftersom det som sover alltid ligger mitt i den lilla
+  nivån, nära där man kommer ner. Botten kan bli större än 3 × 3, eller
+  trapporna ner till den hamna längre från hjärtat.

@@ -57,17 +57,20 @@ klicka på den, och G anfaller den närmaste.
   närmaste man har sett.
 - **N** går ner för en **trappa ner**, ett mörkt hål med en kall ring,
   till nästa nivå. Den står mitt i ett rum, som ingången, och varje nivå
-  har några, en nära ingången på nivå 1. Varje nivå har en kant med berg
-  runt om, och de blir smalare nedåt. Pergamentet säger hur mycket av
-  nivån du har sett. Nära en
-  känner man ett **kallt drag**, och journalen säger från vilket håll det
-  kommer, igen om man går en bit utan att komma närmare. I gruvan på nivå
+  har minst två, en nära ingången på nivå 1. Nära en känner man ett
+  **kallt drag**, och journalen säger från vilket håll det kommer, igen
+  om man går en bit utan att komma närmare. I gruvan på nivå
   1–4 tar N en med **vagnen** två eller tre nivåer ner, och skramlet säger
   åt vilket håll en vagn står. Vid en **klyfta** tar N en ner, med kroken
   längs ett rep som blir en väg upp. Längre ner är varelserna
   farligare och skatterna rikare, och det är längre hem. Nivån står i
   toppen. Vid en trappa, i rummet runt den, finns inga varelser, och där
   vilar man tre gånger fortare.
+- **Nivåerna** har en kant med berg runt om och blir smalare nedåt, från
+  ungefär nio gånger sju chunks överst till tre gånger tre längst ner,
+  där hjärtat ligger mitt i. Varje nivå har ett landmärke och en
+  handelsresande. Pergamentet skrafferar berget där du har varit och
+  säger hur mycket av nivån du har sett.
 - **I** öppnar ryggsäcken, **P** dockan med det du har på dig, **J**
   journalen, **K** pergamentet med allt du har utforskat och **M**
   minikartan. Z, + och − byter hur nära kartan går, och **?** visar alla
@@ -194,7 +197,10 @@ roll har en ram i rollens färg. Simuleringen skriver hur stor del av
 chunkarna som är av varje tema, och hur många rum av varje roll och
 chunks av varje variant det blir per frö, och för nivåerna hur långt
 det är till en trappa ner och hur många varelser och hur mycket guld det
-finns, nivå för nivå.
+finns, nivå för nivå. Sist kommer en tabell över vad varje hel nivå har
+innanför sin kant: chunkar, trappor ner, nedfarter, kistor, guld,
+varelser, främlingar, landmärken och hjärtan. Utanför kanten är kartbilden
+mörk, som berget.
 
 ```bash
 go run . -strid 2000
@@ -212,8 +218,8 @@ go run . -provspel 20 -niva 5 -natt 30
 
 låter provspelaren (`provspel.go`) spela så många nätter, utan
 webbläsare, och skriver för varje natt hur djupt den kom och hur det
-slutade, och sedan hur många minuter den var på varje nivå och hur många
-gånger den dog där per tio minuter. Den går runt en minut på varje nivå,
+slutade, och sedan hur många minuter den var på varje nivå, hur många
+gånger den dog där per tio minuter och hur mycket av nivån den hade sett. Den går runt en minut på varje nivå,
 tar ur kistorna, slåss med det som jagar den och går sedan ner, och när
 djupet dånar går den till ljusschaktet. 20 nätter på en timme tar ungefär
 20 sekunder. Med `-niva` börjar den längre ner, och med `-hjartat` går
@@ -224,6 +230,13 @@ För att spela själv längre ner:
 
 ```bash
 go run . -niva 5 -natt 30 -oppna
+```
+
+För att se kanten och berget på botten, med frö 5 (`kanten` i
+`.claude/launch.json`):
+
+```bash
+go run . -fro 5 -niva 8 -natt 30 -oppna
 ```
 
 och för att prova föremålen utan att leta efter dem:

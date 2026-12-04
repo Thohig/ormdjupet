@@ -153,12 +153,13 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   men bara där kanten har en öppen till. Vandraren börjar vid
   **ingången**, en trappa mitt i **ingångsrummet**. Generatorn lägger
   fortfarande två ingångar, så att samma frö ger samma djup; den andra är
-  en väg upp till.
+  en väg upp till. Varje nivå har en **ram**, och utanför den är
+  **berget** (se ramen nedan).
 - **nivåerna** (`nivaer.go`, `data/djupet.json`, `docs/ensam.md`): djupet
   går nedåt. Varje nivå är ett eget **band** av chunks i samma djup,
   `band` chunkrader söder om nivån ovanför. En **trappa ner** (`>`, ett
   mörkt hål med en kall ring) står mitt i ett ingångsrum, en i varje
-  **kvarter** av chunks, och nära en känner man **draget** från den
+  **kvarter** av chunks (minst två per nivå), och nära en känner man **draget** från den
   (`docs/trapporna.md`); **N** tar en ner till **trappan upp** rakt
   under, och **U** där tar en tillbaka. Längre ner räknas djupet som längre bort
   (`avstand` chunks per nivå), så att varelserna, skatterna och temana
@@ -339,7 +340,9 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   inte. F bredvid öppnar **samtalet**, med valen som önskemålet `t:val`;
   man betalar med guld, och den handelsresande köper också facklans
   minuter och ett hjärta. Den som lyssnar äter en **mask** och säger åt
-  vilket håll hjärtat ligger, med en nål (`docs/punkterna.md`).
+  vilket håll hjärtat ligger, med en nål (`docs/punkterna.md`). Varje
+  nivå har precis en handelsresande (`handlarChunken`), och kartritarens
+  karta visar också var trapporna ner är (`docs/storleken.md`).
 - **fällorna** (`fallor.go`, `data/fallor.json`): man **känner till** en
   fälla när den syns inom facklans radie, en **gömd** först bredvid. Den
   **utlöses** en gång.
@@ -386,7 +389,9 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   **bågen**. M döljer och visar den.
 - **pergamentet** (`klient/src/pergamentet.ts`, `pergamentet.go`): allt
   man har utforskat med bläck på papper, öppnat med K eller ett klick på
-  minikartan, med **nålarna** man sätter med ett högerklick.
+  minikartan, med **nålarna** man sätter med ett högerklick. Överst står
+  hur mycket av nivån man har **sett**, och berget utanför nivåns ram är
+  skrafferat där man har varit (`docs/storleken.md`).
 - **spåren** (`sparen.go`, `data/sparen.json`): det man lämnar efter sig:
   **uppsatta facklor**, facklor på golvet, tomma fästen, öppna kistor och
   fallna varelser.
@@ -399,7 +404,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
 - **krönikan** (`kronika.go`, `klient/src/kronikan.ts`,
   `data/kronikan.json`): det som står över spelarsidan när vandringen är
   slut: **krönikans karta** med vägen på nivån man var på sist,
-  **höjdpunkterna** med minikort, den djupaste nivån och hur det slutade.
+  **höjdpunkterna** med minikort, den djupaste nivån, hur mycket av den
+  man såg och hur det slutade.
   Den byggs en gång och sparas i bilden. Den som kom upp får **talet**
   (guldet, mer värt längre ner och dubbelt med hjärtstenen), och
   **länken** (`klient/src/delad.ts`) delar vandringen med fröet, så att
@@ -558,7 +564,8 @@ kvar som historia.
   lobbyn och dockan på små skärmar. Fynd 1–6 är rättade.
 - [docs/trapporna.md](docs/trapporna.md): en trappa ner i varje kvarter,
   det kalla draget och ringen runt hålet. Allt är byggt, och provspelet
-  gjordes med vandraren.
+  gjordes med vandraren. Med ramen i storleken.md har varje nivå också
+  minst två.
 - [docs/en-vandrare.md](docs/en-vandrare.md): en vandrare utan klass, med
   Legoknektens styrka, Tjuvens smygande och Magikerns stav som ett
   föremål. Allt är byggt.
@@ -568,7 +575,8 @@ kvar som historia.
 - [docs/botten.md](docs/botten.md): idéerna som var kvar: varelserna som
   hör, fyra föremål, nivåernas teman och det levande, hjärtat längst ner,
   klyftorna som väg ner, talet och länken, och minikorten i journalen.
-  Allt är byggt.
+  Allt är byggt. Hjärtat i varje kvarter blev ett, mitt på botten, i
+  storleken.md.
 - [docs/djupet-och-tyngden.md](docs/djupet-och-tyngden.md): varelserna och
   vilan längre ner, de bästa vandringarna, tyngden av det man har på sig,
   och `-niva` och provspelaren för att pröva djupt. Allt är byggt, och
