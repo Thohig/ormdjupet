@@ -616,6 +616,9 @@ kvar som historia.
   berg runt om och en tratt mot det enda hjärtat, med kanten och hur
   mycket man har sett på pergamentet. Användaren valde tratten
   2026-12-04, och allt byggdes i ett svep samma dag.
+- [docs/hjartstenen.md](docs/hjartstenen.md): slutet på vandringen,
+  med det som sover som vaknar långsamt, jakten upp, valet som syns
+  och provspelaren som mäter det, i fyra steg. Väntar på användaren.
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål
