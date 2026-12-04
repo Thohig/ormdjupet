@@ -27,6 +27,9 @@ type Foremalstyp struct {
 	Tyngd  float64            `json:"tyngd"`
 	Vikter []Avstvikt         `json:"vikter"`
 	Varden map[string]float64 `json:"varden"`
+	// Buren är värden som gäller var man än bär föremålet, på sig eller i
+	// säcken, som hjärtstenens sken (docs/hjartstenen.md, steg 3).
+	Buren map[string]float64 `json:"buren,omitempty"`
 	// Lagan är sant för något i vänster hand som facklan sitter kvar
 	// bredvid, som fackelskölden (dockan.go).
 	Lagan bool `json:"lagan,omitempty"`
@@ -158,6 +161,7 @@ func (d *Data) kontrolleraForemal(k *grund.Kontroll) {
 			k.Fel(fil, "%s saknar vikter", t.ID)
 		}
 		kanda(t.ID, "varden", t.Varden)
+		kanda(t.ID, "buren", t.Buren)
 		if !slices.Contains(d.Spelkort.Motiv, motivFor(t.Bild, t.ID)) {
 			k.Fel(fil, "%s har motivet %q, som inte står i spelkort.json", t.ID, motivFor(t.Bild, t.ID))
 		}
@@ -561,6 +565,9 @@ func (d *Data) foremalsRaderFor(t *Foremalstyp, f foremal) []kortrad {
 			ton = "dim"
 		}
 		rader = append(rader, kortrad{storForsta(varden(t.Varden)) + ".", ton})
+	}
+	if len(t.Buren) > 0 {
+		rader = append(rader, kortrad{d.Text("rad_buren", "varden", varden(t.Buren)), "gold"})
 	}
 	if vn := t.Vander; vn != nil {
 		n := d.tal(vn.Fran)

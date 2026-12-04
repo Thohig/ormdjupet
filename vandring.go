@@ -216,6 +216,9 @@ type vandring struct {
 	// portarna de har öppnat (handelser.go).
 	Handelser map[string]bool `json:"handelser,omitempty"`
 	Oppnade   [][2]int        `json:"oppnade,omitempty"`
+	// Rasade är trapporna ner som vandraren har fått att rasa med spaden
+	// (docs/hjartstenen.md, steg 2).
+	Rasade [][2]int `json:"rasade,omitempty"`
 	// Rep är repen man har klättrat ner längs i klyftorna (nivaer.go).
 	Rep []repNer `json:"rep,omitempty"`
 	// Banor är var gruvbanans vagnar står och hur långt vinscharna har
@@ -293,6 +296,9 @@ func (w *vandring) byggDjupet(k *grund.Kvall, d *Data) {
 	// fällorna och föremålen, som när porten öppnades (docs/provspelet-5.md).
 	for _, q := range w.Oppnade {
 		w.djup.oppna(q)
+	}
+	for _, q := range w.Rasade {
+		w.djup.rasa(q)
 	}
 	for _, r := range w.Rep {
 		w.djup.lagRep(r)

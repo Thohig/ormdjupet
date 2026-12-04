@@ -263,6 +263,10 @@ func (dj *Djup) oppna(q [2]int) {
 	dj.ljusversion++
 }
 
+// rasa fyller en trappa ner med sten, så att den blir golv
+// (docs/hjartstenen.md, steg 2).
+func (dj *Djup) rasa(q [2]int) { dj.oppna(q) }
+
 // skickaChunkIgen låter alla sidor få chunken med p igen, med den öppnade
 // porten.
 func (l *lobby) skickaChunkIgen(p [2]int) {

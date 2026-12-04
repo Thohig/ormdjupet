@@ -157,6 +157,9 @@ spelet med en telefon får en varning och kan spela ändå.
   varje nivå den såg (se Simulera)
 - `-hjartat` med `-provspel`: provspelaren börjar på den nedersta nivån
   och går direkt till kistan i hjärtat, för att mäta vägen hem
+- `-vander 1000` med `-provspel`: provspelaren vänder hem när guldet den
+  bär är värt så mycket uppe, eller på botten, och låter kistan i
+  hjärtat vara (docs/hjartstenen.md)
 
 ## Sidan på GitHub Pages
 
@@ -224,7 +227,11 @@ tar ur kistorna, slåss med det som jagar den och går sedan ner, och när
 djupet dånar går den till ljusschaktet. 20 nätter på en timme tar ungefär
 20 sekunder. Med `-niva` börjar den längre ner, och med `-hjartat` går
 den direkt till kistan i hjärtat och skriver hur lång tid vägen hem tog.
-Det som sover vid kistan låter den vara, och när det har vaknat flyr den.
+Det som sover vid kistan låter den vara, och när det har vaknat flyr den,
+med spaden rasar den trappan bakom sig. Den skriver också talet i snitt
+och hur många som kom upp från botten efter kistan. Med `-vander` vänder
+den tidigare och låter kistan i hjärtat vara, så att talen går att
+jämföra.
 
 För att spela själv längre ner:
 

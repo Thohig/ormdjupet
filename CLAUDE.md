@@ -200,7 +200,10 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   `data/platser.json`, `docs/botten.md`): mitt i den nedersta nivån ligger
   landmärket hjärtat, det enda, med en kista med **hjärtstenen**. Öppnar man
   den **vaknar djupet** (`djupetVaknar` i `natten.go`): dånet kommer
-  genast, men inget ljusschakt.
+  genast, men inget ljusschakt. Det som sover ligger en bit från kistan
+  och **reser sig** några sekunder innan det jagar; man ser vad guldet är
+  värt uppe i toppen, och med spaden kan man **rasa** trappan bakom sig
+  (`docs/hjartstenen.md`).
 - **temana** (`teman.go`, `data/djupet.json`, `docs/miljoerna.md`):
   djupets karaktär i ett område, **de gamla salarna**, **kryptorna**,
   **gruvan**, **de våta grottorna**, **svampdjupet** eller **det
@@ -267,7 +270,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   ger vandraren föremål vid start, för att prova dem; som med `-niva`
   sparas vandringen inte bland de bästa (`docs/punkterna.md`), och
   `-hjartat` låter provspelaren gå direkt till kistan i hjärtat och mäta
-  vägen hem (`docs/botten.md`, Vägen hem).
+  vägen hem (`docs/botten.md`, Vägen hem), och med `-vander` vänder den
+  tidigare och låter kistan vara (`docs/hjartstenen.md`).
 - **vandraren** som klass (`data/klasser.json`, `docs/en-vandrare.md`):
   den enda klassen, som ingen väljer. Hen **smyger**, så att varelserna
   ser henom på närmare håll, och gör ett **hugg i ryggen** mot en varelse
@@ -318,7 +322,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   **vaktar** eller **släcker** väggfacklor. Efter halva natten slocknar
   väggfacklorna och fler varelser vaknar. **Det som sover** (`sovaren`)
   ligger vid kistan i hjärtat och följer efter uppåt när djupet har
-  vaknat. **Fienderna** (`fiender`, `slagsmal.go`) **slåss** med
+  vaknat; journalen säger hur långt efter det är, och minikartan visar
+  åt vilket håll man hör det. **Fienderna** (`fiender`, `slagsmal.go`) **slåss** med
   varandra när de ser varandra, och vandraren hör det genom väggarna.
 - **bruket** (`bruket.go`, `docs/fler-foremal-2.md`): de andra sätten
   att använda föremålen. Man **kastar** ett föremål med `kast` genom att
@@ -618,7 +623,8 @@ kvar som historia.
   2026-12-04, och allt byggdes i ett svep samma dag.
 - [docs/hjartstenen.md](docs/hjartstenen.md): slutet på vandringen,
   med det som sover som vaknar långsamt, jakten upp, valet som syns
-  och provspelaren som mäter det, i fyra steg. Väntar på användaren.
+  och provspelaren som mäter det, i fyra steg. Byggt i ett svep
+  2026-12-04, med frågorna lösta där.
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål

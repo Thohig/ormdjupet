@@ -30,13 +30,19 @@ type Musikdata struct {
 	HandlarenRutor int                    `json:"handlaren_rutor"`
 	Fraser         map[string]Musikstycke `json:"fraser"`
 	Kort           map[string]string      `json:"kort"`
-	Jakten         struct {
-		Tempo  float64 `json:"tempo"`
-		Trumma string  `json:"trumma"`
-		Puls   string  `json:"puls"`
-		InSek  float64 `json:"in_sek"`
-		UtSek  float64 `json:"ut_sek"`
-	} `json:"jakten"`
+	Jakten         Jakt                   `json:"jakten"`
+	// JaktenHjartat spelar i stället när djupet har vaknat och det som sov
+	// i hjärtat är efter en (docs/hjartstenen.md, steg 2).
+	JaktenHjartat Jakt `json:"jakten_hjartat"`
+}
+
+// Jakt är pulsen och trumman under bädden när något jagar.
+type Jakt struct {
+	Tempo  float64 `json:"tempo"`
+	Trumma string  `json:"trumma"`
+	Puls   string  `json:"puls"`
+	InSek  float64 `json:"in_sek"`
+	UtSek  float64 `json:"ut_sek"`
 }
 
 // Musikinstrument är en ton (Instrument i klient/src/grund/ljud.ts).
@@ -112,13 +118,14 @@ func (d *Data) kontrolleraMusiken(k *grund.Kontroll) {
 	if m.HandlarenRutor < 1 || m.HandlarenRutor > 64 {
 		k.Fel(fil, "handlaren_rutor ska vara 1–64 (%d)", m.HandlarenRutor)
 	}
-	j := m.Jakten
-	if j.Tempo < 30 || j.Tempo > 240 || j.InSek <= 0 || j.UtSek <= 0 {
-		k.Fel(fil, "jakten: tempo 30–240, in_sek och ut_sek över 0")
-	}
-	for _, n := range []string{j.Trumma, j.Puls} {
-		if _, ok := d.Ljuden.Ljud[n]; !ok {
-			k.Fel(fil, "jakten: ljudet %q saknas i ljuden.json", n)
+	for namn, j := range map[string]Jakt{"jakten": m.Jakten, "jakten_hjartat": m.JaktenHjartat} {
+		if j.Tempo < 30 || j.Tempo > 240 || j.InSek <= 0 || j.UtSek <= 0 {
+			k.Fel(fil, "%s: tempo 30–240, in_sek och ut_sek över 0", namn)
+		}
+		for _, n := range []string{j.Trumma, j.Puls} {
+			if _, ok := d.Ljuden.Ljud[n]; !ok {
+				k.Fel(fil, "%s: ljudet %q saknas i ljuden.json", namn, n)
+			}
 		}
 	}
 }

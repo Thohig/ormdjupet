@@ -94,6 +94,10 @@ type kronvandrare struct {
 	// Hjarta är sant för den som bar upp det som låg längst ner
 	// (docs/botten.md, steg 4).
 	Hjarta bool `json:"hjarta,omitempty"`
+	// Vackte är sant när djupet vaknade under vandringen, och Botten när
+	// vandraren stod på den nedersta nivån (docs/hjartstenen.md, steg 3).
+	Vackte bool `json:"vackte,omitempty"`
+	Botten bool `json:"botten,omitempty"`
 	// Tal är vandringens tal, för den som kom upp (talet).
 	Tal  int `json:"tal,omitempty"`
 	UppX int `json:"uppX,omitempty"`
@@ -154,6 +158,8 @@ func (l *lobby) byggKronika(k *grund.Kvall) {
 			kv.Ingang = kv.Vag[0]
 		}
 		kv.Hojd = l.hojdpunkter(v)
+		kv.Vackte = w.Vaknat
+		kv.Botten = w.djup.begransad() && v.Djupast+1 >= l.data.Djupet.Nivaer.Max
 		switch {
 		case v.Dod:
 			kv.Takter = v.DogTakt

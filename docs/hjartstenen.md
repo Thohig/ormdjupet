@@ -2,7 +2,9 @@
 
 Plan (2026-12-04): vandringens slut, från kistan i hjärtat till ytan,
 ska bli en flykt man kan klara och ett val man gör, i stället för en
-död som kommer några sekunder efter kistan. Väntar på användaren.
+död som kommer några sekunder efter kistan. Användaren bad 2026-12-04
+att alla steg byggs i ett svep, med problemen lösta under vägen; se
+Så blev det sist.
 
 ## Hur det är idag
 
@@ -131,3 +133,111 @@ prova. Steg 1 ensamt gör mest.
    men också till en börda för den som bara vill se botten.
 5. "Värt 300 uppe" i toppen: rätt sätt att visa valet, eller räcker det
    att talet står när man håller musen över guldet?
+
+## Så blev det
+
+Allt byggdes 2026-12-04, i ett svep. Frågorna löstes så här:
+
+1. **Det som sover går att döda**, som förut. Det har 14 liv, och ingen
+   ändring.
+2. **Sex sekunder** (`vaknar_sekunder`). Den som väcker det med ett slag
+   väcker det direkt, som förut, eftersom uppvaknandet bara gäller när
+   djupet vaknar.
+3. **Raset finns**, men bara med spaden på sig och bara på trappan ner
+   man står på när det som sover är vaket längre ner. Det gör jakten
+   längre, inte slut: det kommer upp ändå, vid den närmaste andra
+   trappan.
+4. **Hjärtstenen är tyngre och lyser**: tyngd 6 och `buren`
+   `{"syn_mot": 2}`.
+5. **Toppen visar vad guldet är värt uppe**, bara när det är mer än
+   guldet.
+
+### Steg 1: uppvaknandet
+
+- `vaknar_sekunder` (6) och `sover_avstand` (3) på det som sover i
+  `data/varelser.json`. Det läggs minst tre rutor från kistan, med fri
+  sikt dit (`friRutaFran` i `lever.go`).
+- När djupet vaknar sätts `Fast` och `Reser` (`hjartatVaknar`). Medan det
+  reser sig rör det sig inte och slår inte (`foljHjartat` och striden
+  ser på `Fast`), och vandraren hör det andas var 1,5 sekund. När det
+  står upp skriker det och journalen säger "Det stora står upp och
+  vänder sig mot dig." (`loggaReste`).
+- Kameran skakar när djupet vaknar, också när det redan har dånat
+  (`djupetVaknar` sätter `Danat` igen).
+- Ser man det igen efter att det har vaknat kommer raderna i `vaken`, inte
+  de om hur det ligger hoprullat.
+
+### Steg 2: jakten upp
+
+- Journalen säger om det kom upp nära eller långt bakom en
+  (`foljer_nara`, 15 rutor, och `logg_hjartat_foljer_langt`).
+- Minikartan visar en röd fläck (`sovaren` i `data/kartan.json`) där man
+  hör det, eller i kanten åt det hållet, när djupet har vaknat och det
+  är på samma nivå (`horSovaren` och `sovaren` i vyn).
+- **Raset** (`rasaTrappan`, `kanRasa`): med spaden på sig och det som
+  sover vaket längre ner blir handlingen "Rasa trappan (F)". Trappan ner
+  blir golv (`Rasade` i vandringen, med i bilden), kompassen pekar inte
+  dit, och det som sover kommer upp vid den närmaste andra trappan ner
+  (`annanTrappa`), `foljer_sekunder` senare än annars. Det tar halva
+  spadens grävtid.
+- Varelserna blir oroliga när djupet vaknar, eftersom det räknas som
+  dånet; det var redan så.
+- `jakten_hjartat` i `data/musiken.json`, med en ny trumma som slår som
+  ett hjärta (`hjart_trumma`), spelar när djupet har vaknat. Den finns i
+  `ljudbilder.html`.
+
+### Steg 3: valet syns
+
+- Toppen: "415 guld · värt 3735 uppe · nivå 8" (`varde` i vyn, med
+  `talet` och hjärtstenen).
+- Hjärtstenen väger 6 och har `buren`, värden som gäller var man än bär
+  föremålet (`varde` i `dockan.go`); kortet säger det.
+- Krönikan säger "Väckte det som sov i hjärtat", "… och kom undan, men
+  utan hjärtstenen" och "Stod på djupets botten och lät kistan vara"
+  (`vackte` och `botten`), och de bästa vandringarna ", väckte djupet".
+
+### Steg 4: provspelaren
+
+- `-vander n`: den vänder hem när guldet är värt `n` uppe, eller på
+  botten, och öppnar aldrig kistan i hjärtat. Den kommer ihåg att den har
+  vänt.
+- Den skriver talet för varje natt, talet i snitt, och hur många som kom
+  upp från botten efter kistan och hur fort. Med spaden rasar den
+  trappan bakom sig.
+- Proven: `TestDetSomSoverReserSig`, `TestHjartatLiggerEnBitBort`,
+  `TestRasaTrappan` och `TestHjartstenenLyser` (`hjartstenen_test.go`).
+- `hjartat` i `.claude/launch.json` börjar på nivå 8 med spaden, och i
+  webbläsaren sågs uppvaknandet, raderna, toppen, raset, fläcken på
+  minikartan, jaktmusiken och krönikan.
+
+### Mätningarna
+
+`go run . -provspel 100 -natt 60`, före planen, efter steg 1 och efter
+alla steg:
+
+| | Uppe | Öppnade kistan | Kom upp från botten efter den | Upp med hjärtstenen | Dog av det som sover |
+| - | -: | -: | -: | -: | -: |
+| Före | 21 | 75 | – | 20 | 48 |
+| Efter steg 1 | 45 | 75 | – | 44 | 27 |
+| Efter alla steg | 36 | 75 | 61 | 35 | 36 |
+
+Steg 3 gjorde det svårare igen: hjärtstenen väger, så man går
+långsammare med mycket guld, och varelserna ser en längre. Av dem som
+öppnar kistan kommer fyra av fem upp från botten, på 25 sekunder i snitt,
+och knappt hälften kommer hela vägen upp med hjärtstenen. Det är målet i
+steg 4. Nu dör de på vägen upp, inte vid kistan.
+
+Valet, med samma 100 nätter:
+
+| | Uppe | Talet för dem som kom upp | Talet i snitt för alla |
+| - | -: | -: | -: |
+| Tar hjärtstenen | 36 | 6814 | 2453 |
+| Låter kistan vara (`-vander 1000000`) | 73 | 1956 | 1428 |
+
+Den som tar hjärtstenen får i snitt ett högre tal, men dör dubbelt så
+ofta. Den som låter kistan vara tar mer ur kistorna på vägen upp, men
+utan stenens dubbla tal. Det är valet planen ville ha.
+
+`-vander` med lägre gränser mättes inte klart: provspelaren som vänder
+hem utan att djupet har vaknat går mycket långsammare upp, så 100 nätter
+tar runt en kvart (todo.md).

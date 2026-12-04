@@ -93,7 +93,7 @@
     "manljus": 0.15,
     "_trogt": "Tar en bildruta längre än så många millisekunder (median) slås konturerna och skuggorna av och upplösningen sänks.",
     "trogt_ms": 40,
-    "_minikartan": "Minikartan i kolumnen (klient/src/minikartan.ts, docs/pergamentet.md). storlek är sidan i punkter och radie hur många rutor från vandraren den visar. Den ritas från det man har sett: golvet, murarna som gränsar till golv, kistorna (oppnad när den har öppnats), fällorna, den egna ingången, vägarna upp man har sett (uppgang), ljusschaktet efter dånet (schakt), det som återstår av natten som en båge i kanten (natt, och natt_sen efter dånet), och en pil hem i kanten när den närmaste vägen upp ligger utanför, och med kompassen en kall pil (kompass) mot den närmaste trappan ner (docs/botten.md).",
+    "_minikartan": "Minikartan i kolumnen (klient/src/minikartan.ts, docs/pergamentet.md). storlek är sidan i punkter och radie hur många rutor från vandraren den visar. Den ritas från det man har sett: golvet, murarna som gränsar till golv, kistorna (oppnad när den har öppnats), fällorna, den egna ingången, vägarna upp man har sett (uppgang), ljusschaktet efter dånet (schakt), det som återstår av natten som en båge i kanten (natt, och natt_sen efter dånet), och en pil hem i kanten när den närmaste vägen upp ligger utanför, och med kompassen en kall pil (kompass) mot den närmaste trappan ner (docs/botten.md). sovaren är den mörka fläcken åt det håll man hör det som sover när djupet har vaknat (docs/hjartstenen.md).",
     "minikartan": {
       "storlek": 150,
       "radie": 20,
@@ -116,7 +116,8 @@
         "natt": "#8796b8",
         "natt_sen": "#d0503f",
         "kant": "#c9b48a",
-        "kompass": "#8fd0e8"
+        "kompass": "#8fd0e8",
+        "sovaren": "#ff2d6a"
       }
     },
     "_pergamentet": "Pergamentet (klient/src/pergamentet.ts, docs/pergamentet.md): allt man har utforskat under vandringen, med bläck på gulnat papper. rutor är så många rutor som syns tvärs över den smalaste ledden när det öppnas, och rutor_min och rutor_max hur nära och långt man kan zooma. darr är hur mycket murarnas streck darrar, i rutor. fara_ms är hur länge det är halvt genomskinligt efter att man blivit träffad.",

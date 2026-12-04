@@ -24,6 +24,7 @@ export type Musiklage = {
   y: number;
   varelser: Varelsevy[];
   framlingar: Framlingvy[];
+  vaknat?: boolean; // djupet har vaknat, och det som sov i hjärtat är efter en
 };
 
 export class Musiken {
@@ -168,8 +169,11 @@ export class Musiken {
     const dt = (nu - this.senast) / 1000;
     this.senast = nu;
     const l = this.lage;
-    const jagas = !!l?.nere && !this.pausad && l.varelser.some((v) => v.jagar);
-    const j = M.jakten;
+    // När djupet har vaknat är det som sov i hjärtat alltid efter en, och
+    // jakten är långsammare och tyngre (docs/hjartstenen.md).
+    const vaknat = !!l?.nere && !!l.vaknat;
+    const jagas = !!l?.nere && !this.pausad && (vaknat || l.varelser.some((v) => v.jagar));
+    const j = vaknat ? M.jakten_hjartat : M.jakten;
     this.jakt = jagas ? Math.min(1, this.jakt + dt / j.in_sek) : Math.max(0, this.jakt - dt / j.ut_sek);
     if (document.hidden || !this.ljuden.ljud.igang()) return;
     // Webbläsaren tillåter ljud först efter ett tryck, så visan i lobbyn

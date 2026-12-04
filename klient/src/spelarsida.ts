@@ -62,6 +62,9 @@ type Spelvy = {
   kanOppna?: boolean;
   paUppgang?: boolean; // den egna vandraren står på en väg upp
   paNer?: boolean; // den egna vandraren står på en trappa ner (nivaer.go)
+  kanRasa?: boolean; // spaden kan få trappan ner att rasa (docs/hjartstenen.md)
+  sovaren?: [number, number]; // det som sover, när man hör det efter att djupet har vaknat
+  varde?: number; // vad guldet man bär är värt uppe (docs/hjartstenen.md)
   vidKlyfta?: boolean; // den egna vandraren står vid en klyfta (nivaer.go)
   // Gruvbanan (banan.go): det man kan göra där man står (ner, upp, upp_tom
   // eller slapp), vagnarna nära och hur långt vinschen har kommit, 0–1.
@@ -554,7 +557,7 @@ const kanal = oppnaKanal({
             sparaVandring({
               id: [spel.kronika.takter, jag.namn, jag.ingang.join(",")].join(":"), niva: jag.djupast ?? 1,
               guld: jag.uppe ? jag.guld : 0, hur: jag.uppe ? "uppe" : jag.dod ? "dod" : "kvar", tid: Date.now(),
-              tal: jag.tal, hjarta: jag.hjarta,
+              tal: jag.tal, hjarta: jag.hjarta, vackte: jag.vackte,
             });
           }
         }
@@ -792,6 +795,7 @@ function valjHandling(s: Spelvy, nere: boolean): Handling | null {
   if (s.kanTala && !s.samtal) return { onskan: "ta", ikon: "tala", text: "tala_med", vars: { namn: s.kanTala } };
   if (s.kanOppna) return { onskan: "ta", ikon: "kista", text: "oppna_kistan" };
   if (s.kanTa) return { onskan: "ta", ikon: "ta", text: "ta_facklan" };
+  if (s.kanRasa) return { onskan: "ta", ikon: "ner", text: "rasa_trappan" };
   if (s.paNer) return { onskan: "ner", ikon: "ner", text: "ga_ner_trappa" };
   if (s.vidKlyfta) return { onskan: "ner", ikon: "ner", text: "ga_ner_klyfta" };
   if (s.paUppgang) return { onskan: "upp", ikon: "upp", text: "ga_upp" };
@@ -1022,6 +1026,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
     nalar: s.nalar ?? [], uppsatta: s.uppsatta ?? [],
     hem: s.hem,
     ner: s.ner,
+    sovaren: s.sovaren,
     natt: s.natt,
     nivaBand: s.nivaBand,
     niva: s.niva,
@@ -1061,6 +1066,7 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   } else badden.tyst();
   musiken.uppdatera(jag && nere ? {
     nere, niva: s.niva ?? 1, x: jag.x, y: jag.y, varelser: s.varelser ?? [], framlingar: s.framlingar ?? [],
+    vaknat: !!s.natt?.vaknat,
   } : null);
   placeraKorten();
   namnge($("oppnaSacken"), t("ryggsacken_knapp"));
@@ -1089,7 +1095,9 @@ function ritaVandringen(v: Vy, s: Spelvy) {
   $("hjartan").replaceChildren(
     ...Array.from({ length: jag?.maxLiv ?? 0 }, (_, i) => el("span", i < liv ? "hjarta" : "hjarta tomt", "♥")),
   );
-  skriv($("guldet"), t("guld", { guld: s.guld ?? 0 }) + (s.niva ? " · " + t("niva", { niva: s.niva }) : ""));
+  // Vad guldet är värt uppe, när det är mer än guldet (docs/hjartstenen.md).
+  const varde = nere && s.varde && s.varde > (s.guld ?? 0) ? t("guld_varde", { varde: s.varde }) : "";
+  skriv($("guldet"), t("guld", { guld: s.guld ?? 0 }) + varde + (s.niva ? " · " + t("niva", { niva: s.niva }) : ""));
   $<HTMLButtonElement>("oppnaSacken").disabled = !nere;
   $<HTMLButtonElement>("oppnaDockan").disabled = !nere;
   // De nya raderna syns inte när hela journalen är öppen.

@@ -147,8 +147,9 @@ func (l *lobby) djupetVaknar(v *vandrare, takt int) {
 	w.Vaknat = true
 	l.logga("logg_vaknar")
 	l.kortUr(v, "vaknar")
-	l.hjartatVaknar()
-	if n := w.Natt; n != nil && n.Danat == 0 {
+	l.hjartatVaknar(takt)
+	// Kameran skakar också när djupet redan har dånat (docs/hjartstenen.md).
+	if n := w.Natt; n != nil {
 		n.Danat = max(1, takt)
 	}
 }

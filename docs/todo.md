@@ -32,6 +32,12 @@ sedda i webbläsaren med ett frö där de ligger nära (`prova` i
 
 Betet mot en varelse är bara provat i `TestBetet`.
 
+- **Provspelaren går långsamt hem** ([hjartstenen.md](hjartstenen.md),
+  Mätningarna): när den vänder utan att djupet har vaknat tar 100 nätter
+  med `-provspel` runt en kvart i stället för en minut, och nätterna blir
+  dubbelt så långa. Den letar kistor på vägen upp och söker väg till
+  ingången överst från varje nivå. Det gör `-vander` dyrt att mäta.
+
 Att botten var farligare med ramen var en följd av hur det mättes: lika
 många dör där, men man är där kortare tid ([storleken.md](storleken.md),
 Är botten farligare?).

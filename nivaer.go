@@ -437,7 +437,7 @@ func (dj *Djup) mitten(cx, cy int) [2]int {
 // nerVid är sant när rutan (x, y) är en trappa ner.
 func (dj *Djup) nerVid(x, y int) bool {
 	cx, cy := golvdiv(x, dj.n), golvdiv(y, dj.n)
-	return dj.mitten(cx, cy) == [2]int{x, y} && dj.arNer(cx, cy)
+	return dj.mitten(cx, cy) == [2]int{x, y} && dj.arNer(cx, cy) && dj.Ruta(x, y) == rutaNer
 }
 
 // nivatrappaVid är sant när rutan (x, y) är trappan upp på en nivå längre
@@ -606,9 +606,13 @@ func (w *vandring) borjaPa(v *vandrare, niva, takt int) bool {
 }
 
 // narmasteNer ger trappan ner närmast rutan (x, y) på samma nivå, sökt i
-// ringar av chunks.
+// ringar av chunks, men inte en som har rasat (docs/hjartstenen.md).
 func (dj *Djup) narmasteNer(x, y int) ([2]int, bool) {
-	return dj.narmasteChunk(x, y, dj.arNer, dj.mitten)
+	oppen := func(cx, cy int) bool {
+		m := dj.mitten(cx, cy)
+		return dj.arNer(cx, cy) && dj.Ruta(m[0], m[1]) == rutaNer
+	}
+	return dj.narmasteChunk(x, y, oppen, dj.mitten)
 }
 
 // narmasteBotten ger kistan i botten närmast rutan (x, y) på den nedersta

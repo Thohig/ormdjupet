@@ -294,6 +294,21 @@ export class Minikartan {
       c.restore();
     };
     if (l.ner) pil(l.ner, F.kompass, 0.75);
+    // Det som sover, när djupet har vaknat och man hör det: en mörk fläck
+    // i kanten åt det hållet, eller där det är (docs/hjartstenen.md).
+    if (l.sovaren && !jag.uppe) {
+      const hx = l.sovaren[0] - jag.x, hy = l.sovaren[1] - jag.y;
+      const d = Math.hypot(hx, hy);
+      const ut = Math.min(mitt - 10, (d / R) * mitt);
+      const fx = mitt + (d > 0 ? (hx / d) * ut : 0), fy = mitt + (d > 0 ? (hy / d) * ut : 0);
+      const puls = 0.75 + 0.25 * Math.sin(performance.now() / 300);
+      const g = c.createRadialGradient(fx, fy, 0, fx, fy, 16 * puls);
+      g.addColorStop(0, F.sovaren);
+      g.addColorStop(0.35, F.sovaren + "aa");
+      g.addColorStop(1, "rgba(0, 0, 0, 0)");
+      c.fillStyle = g;
+      c.fillRect(fx - 18, fy - 18, 36, 36);
+    }
     pil(l.hem ?? jag.ingang, platsfarg(jag.nr), 1);
 
     // Det som återstår av natten, som en tunn båge i kanten som krymper

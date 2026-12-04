@@ -8,6 +8,8 @@ package main
 // Allt sker nära vandraren, i de chunks där varelserna redan är vakna, och
 // allt kommer från fröet och taktslumpen.
 
+import "slices"
+
 // lagVarelse lägger till en vaken varelse av typen t på p, med en syssla
 // ur typens vikter. Sysslan har en egen slump för rutan, så att samma frö
 // ger samma syssla.
@@ -76,11 +78,35 @@ func (w *vandring) vaknaHjartat(d *Data, cx, cy int) {
 		if !dj.iBotten(p) {
 			continue
 		}
-		if q, ok := w.friRutaNara(p, 4, false); ok {
+		// Det ligger hoprullat en bit från kistan, så att den som öppnar
+		// den inte står inom räckhåll (docs/hjartstenen.md, steg 1).
+		if q, ok := w.friRutaFran(p, t.SoverAvstand, t.SoverAvstand+4); ok {
+			w.lagVarelse(d, t, q)
+		} else if q, ok := w.friRutaNara(p, 4, false); ok {
 			w.lagVarelse(d, t, q)
 		}
 		return
 	}
+}
+
+// friRutaFran ger en fri golvruta minst fran och högst till rutor från p,
+// den närmaste först, som man kan gå till från p.
+func (w *vandring) friRutaFran(p [2]int, fran, till int) ([2]int, bool) {
+	for r := max(1, fran); r <= till; r++ {
+		for dy := -r; dy <= r; dy++ {
+			for dx := -r; dx <= r; dx++ {
+				if max(abs(dx), abs(dy)) != r {
+					continue
+				}
+				q := [2]int{p[0] + dx, p[1] + dy}
+				if w.djup.Gangbar(q[0], q[1]) && w.varelseVid(q[0], q[1]) == nil && !w.upptagen(-1, q[0], q[1]) &&
+					w.framlingVid(q) == nil && !w.djup.iIngangsrum(q[0], q[1]) && w.djup.fritt(p, q) {
+					return q, true
+				}
+			}
+		}
+	}
+	return p, false
 }
 
 // friRutaNara ger den golvruta närmast p, inom radien, där ingen varelse
@@ -138,6 +164,17 @@ func (w *vandring) foljHjartat(e *varelse, t *Varelsetyp, takt int, d *Data) boo
 	if e.Syssla == "sover" {
 		return false
 	}
+	// Medan det reser sig rör det sig inte, men andas allt tätare.
+	if takt < e.Fast {
+		if (e.Fast-takt)%max(1, d.takter(1.5)) == 0 {
+			for _, v := range w.vandrare() {
+				if !v.Uppe && !v.Dod {
+					v.later(t.Late, e.X-v.X, e.Y-v.Y)
+				}
+			}
+		}
+		return true
+	}
 	nr, v := -1, (*vandrare)(nil)
 	for n, o := range w.vandrare() {
 		if !o.Uppe && !o.Dod {
@@ -178,13 +215,124 @@ func (w *vandring) foljHjartat(e *varelse, t *Varelsetyp, takt int, d *Data) boo
 	return false
 }
 
-// hjartatVaknar väcker det som sover i hjärtat, när djupet vaknar.
-func (l *lobby) hjartatVaknar() {
+// hjartatVaknar väcker det som sover i hjärtat, när djupet vaknar. Det
+// reser sig under vaknar_sekunder innan det rör sig (docs/hjartstenen.md,
+// steg 1).
+func (l *lobby) hjartatVaknar(takt int) {
 	for _, e := range l.vand.Varelser {
 		if t := l.data.varelsetyp(e.Typ); t != nil && t.Hjartat && e.Liv > 0 && e.Syssla == "sover" {
 			e.Syssla = ""
+			e.Fast = max(e.Fast, takt+l.data.takter(t.VaknarSek))
+			e.Reser = e.Fast
 			l.logga("logg_hjartat_vaknar")
 		}
+	}
+}
+
+// horSovaren ger var det som sover i hjärtat är, när det är vaket och
+// vandraren hör det på samma nivå (docs/hjartstenen.md, steg 2).
+func (l *lobby) horSovaren(v *vandrare) *[2]int {
+	if !l.vand.Vaknat {
+		return nil
+	}
+	dj := l.vand.djup
+	for _, e := range l.vand.Varelser {
+		t := l.data.varelsetyp(e.Typ)
+		if t == nil || !t.Hjartat || e.Liv <= 0 || e.Syssla == "sover" || dj.nivaFor(e.Y) != dj.nivaFor(v.Y) {
+			continue
+		}
+		if t.HorsRutor > 0 && avstand([2]int{e.X, e.Y}, [2]int{v.X, v.Y}) > t.HorsRutor {
+			continue
+		}
+		return &[2]int{e.X, e.Y}
+	}
+	return nil
+}
+
+// barHjartstenen är sant när vandraren bär föremålet ur kistan i hjärtat.
+func (l *lobby) barHjartstenen(v *vandrare) bool {
+	b := l.data.Platser.botten()
+	return b != nil && b.KistForemal != "" &&
+		slices.ContainsFunc(slices.Concat(v.Pa, v.Ryggsack), func(f foremal) bool { return f.Typ == b.KistForemal })
+}
+
+// rasaTrappan låter vandraren med spaden få trappan ner hen står på att
+// rasa, när det som sover är vaket på en nivå längre ner, så att det måste
+// ta en annan väg och kommer upp senare (docs/hjartstenen.md, steg 2).
+func (l *lobby) rasaTrappan(nr int, v *vandrare, takt int) bool {
+	d, w := l.data, l.vand
+	dj := w.djup
+	sovaren := l.kanRasa(v)
+	if sovaren == nil {
+		return false
+	}
+	sek := d.varde(v, "grava", 0)
+	p := [2]int{v.X, v.Y}
+	w.Rasade = append(w.Rasade, p)
+	dj.rasa(p)
+	l.skickaChunkIgen(p)
+	// Det tar en annan trappa: den närmaste andra trappan ner på nivån,
+	// och kommer upp en stund senare än annars.
+	annan := dj.annanTrappa(p)
+	if sovaren.FoljerTill != nil && dj.nivaFor(sovaren.FoljerTill[1]) == dj.nivaFor(v.Y) {
+		sovaren.Foljer += d.takter(d.Varelser.FoljerSek)
+	} else {
+		sovaren.Foljer = takt + 2*d.takter(d.Varelser.FoljerSek)
+	}
+	sovaren.FoljerTill = &annan
+	v.later("grava", 0, 0)
+	v.Hall, v.Mal, v.Minst = "", nil, ""
+	v.FastTill = max(v.FastTill, takt+d.takter(sek/2))
+	l.loggaTill(nr, loggrad{Key: "logg_rasar_trappan"})
+	return true
+}
+
+// annanTrappa ger den trappa ner på samma nivå som p som ligger närmast,
+// utom den på p, eller p när det inte finns någon annan.
+func (dj *Djup) annanTrappa(p [2]int) [2]int {
+	bast, bastAvst := p, -1
+	for c := range dj.nerPaNiva(dj.nivaFor(p[1])) {
+		q := dj.mitten(c[0], c[1])
+		if q == p || dj.Ruta(q[0], q[1]) != rutaNer {
+			continue
+		}
+		if a := avstand(p, q); bastAvst < 0 || a < bastAvst {
+			bast, bastAvst = q, a
+		}
+	}
+	return bast
+}
+
+// kanRasa ger det som sover i hjärtat när vandraren kan få trappan ner
+// hen står på att rasa: med spaden, och när det är vaket längre ner.
+func (l *lobby) kanRasa(v *vandrare) *varelse {
+	d, w := l.data, l.vand
+	if v.Uppe || v.Dod || !w.Vaknat || d.varde(v, "grava", 0) <= 0 || !w.paNer(v) {
+		return nil
+	}
+	dj := w.djup
+	for _, e := range w.Varelser {
+		if t := d.varelsetyp(e.Typ); t != nil && t.Hjartat && e.Liv > 0 && e.Syssla != "sover" && dj.nivaFor(e.Y) > dj.nivaFor(v.Y) {
+			return e
+		}
+	}
+	return nil
+}
+
+// loggaReste säger till när det som sover i hjärtat har rest sig och
+// börjar gå.
+func (l *lobby) loggaReste(takt int) {
+	for _, e := range l.vand.Varelser {
+		if e.Reser == 0 || takt < e.Reser || e.Liv <= 0 {
+			continue
+		}
+		e.Reser = 0
+		for _, v := range l.vand.vandrare() {
+			if !v.Uppe && !v.Dod {
+				v.later("skrik", e.X-v.X, e.Y-v.Y)
+			}
+		}
+		l.logga("logg_hjartat_reser")
 	}
 }
 
@@ -196,7 +344,12 @@ func (l *lobby) loggaKom() {
 			if v.Uppe || v.Dod {
 				continue
 			}
-			l.loggaTill(nr, loggrad{Key: "logg_hjartat_foljer"})
+			// Journalen säger hur långt efter det är (docs/hjartstenen.md).
+			nyckel := "logg_hjartat_foljer"
+			if avstand([2]int{e.X, e.Y}, [2]int{v.X, v.Y}) > l.data.Varelser.FoljerNara {
+				nyckel = "logg_hjartat_foljer_langt"
+			}
+			l.loggaTill(nr, loggrad{Key: nyckel})
 			l.kortVarelse(v, e, "varelsen", false, l.data.Text("kort_hjartat_foljer_text"))
 		}
 	}

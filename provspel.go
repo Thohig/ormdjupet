@@ -16,6 +16,12 @@ package main
 // sett tar den hellre än trappan, och vid ändstationen vevar den sig upp
 // (docs/vagnen.md). Vägen hittar spelet självt (m:x,y),
 // så provspelaren går vilse lika lite som en spelare med kartan.
+//
+// Med -vander n vänder den hem när guldet den bär är värt n uppe, eller
+// när den har kommit till botten, och öppnar aldrig kistan i hjärtat
+// (docs/hjartstenen.md, steg 4). Så går det att jämföra talet för den
+// som vänder tidigt, den som låter kistan vara och den som tar
+// hjärtstenen.
 
 import (
 	"fmt"
@@ -45,6 +51,8 @@ type provspelare struct {
 	akNer    int         // åkturer ner med gruvbanan
 	akUpp    int         // åkturer upp med gruvbanan
 	vidVagn  bool        // stod vid ändstationen med vagnen förra takten
+	vander   int         // vänder hem när guldet är värt så mycket uppe, och låter kistan i hjärtat vara
+	vant     bool        // har vänt hem med -vander
 }
 
 // provspelsresultat är hur en natt gick.
@@ -59,6 +67,10 @@ type provspelsresultat struct {
 	// hjartaSek är sekunden då kistan i botten öppnades (docs/punkterna.md,
 	// T8), så att vägen hem därifrån kan mätas.
 	hjartaSek int
+	// trappaSek är sekunden då den kom upp från botten efter att ha väckt
+	// djupet, och tal talet för den som kom upp (docs/hjartstenen.md).
+	trappaSek int
+	tal       int
 	sek       int
 	paNiva    map[int]int // takter på varje nivå
 	akNer     int         // åkturer ner med gruvbanan
@@ -73,7 +85,7 @@ type provspelsresultat struct {
 //
 // Med hjartat börjar den på den nedersta nivån och går direkt till kistan
 // i hjärtat, för att mäta vägen hem (docs/botten.md, Vägen hem).
-func provspela(d *Data, natter int, fro uint64, niva int, minuter float64, hjartat bool, ut io.Writer) {
+func provspela(d *Data, natter int, fro uint64, niva int, minuter float64, hjartat bool, vander int, ut io.Writer) {
 	if hjartat {
 		niva = d.Djupet.Nivaer.Max
 	}
@@ -83,17 +95,20 @@ func provspela(d *Data, natter int, fro uint64, niva int, minuter float64, hjart
 	} else if niva > 1 {
 		fmt.Fprintf(ut, ", från nivå %d", niva)
 	}
+	if vander > 0 {
+		fmt.Fprintf(ut, ", vänder vid %d", vander)
+	}
 	fmt.Fprintln(ut, ":")
 	var alla []provspelsresultat
 	for i := range natter {
-		r := provspelaNatt(d, fro+uint64(i), niva, minuter, hjartat)
+		r := provspelaNatt(d, fro+uint64(i), niva, minuter, hjartat, vander)
 		alla = append(alla, r)
 		rad := fmt.Sprintf("  frö %d: nivå %d som djupast, %s på nivå %d", r.fro, r.djupast, r.hur, r.niva)
 		if r.orsak != "" {
 			rad += " (" + r.orsak + ")"
 		}
 		if r.hur == "uppe" {
-			rad += fmt.Sprintf(" med %d guld", r.guld)
+			rad += fmt.Sprintf(" med %d guld (talet %d)", r.guld, r.tal)
 		}
 		if r.hjarta {
 			rad += fmt.Sprintf(", väckte djupet efter %d:%02d", r.hjartaSek/60, r.hjartaSek%60)
@@ -138,11 +153,18 @@ func skrivProvspel(alla []provspelsresultat, ut io.Writer, tps int) {
 	fmt.Fprintf(ut, "Uppe %d, dog %d, blev kvar %d av %d. Djupast i snitt nivå %.1f.\n",
 		hur["uppe"], hur["dog"], hur["kvar"], len(alla), float64(summa)/float64(len(alla)))
 	// Vägen hem från hjärtat, för dem som kom upp med hjärtstenen.
-	hem := 0
+	hem, tal, talUppe := 0, 0, 0
 	for _, r := range alla {
 		if r.hjarta && r.hur == "uppe" {
 			hem += r.sek - r.hjartaSek
 		}
+		if r.hur == "uppe" {
+			tal += r.tal
+			talUppe++
+		}
+	}
+	if talUppe > 0 {
+		fmt.Fprintf(ut, "Talet i snitt: %d för dem som kom upp, %d för alla.\n", tal/talUppe, tal/len(alla))
 	}
 
 	akNer, akUpp, dogEfter := 0, 0, 0
@@ -158,6 +180,17 @@ func skrivProvspel(alla []provspelsresultat, ut io.Writer, tps int) {
 	}
 	if vackte > 0 {
 		fmt.Fprintf(ut, "Öppnade kistan i botten %d gånger och kom upp med den %d.\n", vackte, vackteUppe)
+		// Hur många som kom upp från botten efter kistan, och hur fort.
+		nadde, sek := 0, 0
+		for _, r := range alla {
+			if r.trappaSek > 0 {
+				nadde++
+				sek += r.trappaSek - r.hjartaSek
+			}
+		}
+		if nadde > 0 {
+			fmt.Fprintf(ut, "Kom upp från botten efter kistan %d gånger, efter %d sekunder i snitt.\n", nadde, sek/nadde)
+		}
 		if vackteUppe > 0 {
 			snitt := hem / vackteUppe
 			fmt.Fprintf(ut, "Vägen hem från hjärtat tog %d:%02d i snitt.\n", snitt/60, snitt%60)
@@ -194,10 +227,10 @@ func skrivProvspel(alla []provspelsresultat, ut io.Writer, tps int) {
 }
 
 // provspelaNatt spelar en natt och svarar med hur den gick.
-func provspelaNatt(d *Data, fro uint64, niva int, minuter float64, hjartat bool) provspelsresultat {
+func provspelaNatt(d *Data, fro uint64, niva int, minuter float64, hjartat bool, vander int) provspelsresultat {
 	l := nyLobby(d, 1)
 	l.natt, l.niva = minuter, niva
-	s := &provspelare{r: rand.New(rand.NewPCG(fro, 7)), kistor: map[[2]int]bool{}, utforska: d.takter(60), paNiva: map[int]int{}}
+	s := &provspelare{r: rand.New(rand.NewPCG(fro, 7)), kistor: map[[2]int]bool{}, utforska: d.takter(60), paNiva: map[int]int{}, vander: vander}
 	if hjartat {
 		s.utforska = 0 // ingen stund att utforska först
 	}
@@ -225,6 +258,13 @@ func provspelaNatt(d *Data, fro uint64, niva int, minuter float64, hjartat bool)
 			if l.vand != nil && l.vand.Vaknat && res.hjartaSek == 0 {
 				res.hjartaSek = max(1, k.Takt()/max(1, d.Takt.TakterISekunden))
 			}
+			if l.vand != nil && res.hjartaSek > 0 && res.trappaSek == 0 {
+				for _, v := range l.vand.vandrare() {
+					if v.Uppe || !v.Dod && l.vand.djup.nivaFor(v.Y) < d.Djupet.Nivaer.Max-1 {
+						res.trappaSek = max(1, k.Takt()/max(1, d.Takt.TakterISekunden))
+					}
+				}
+			}
 		})
 		if slut {
 			break
@@ -246,6 +286,7 @@ func provspelaNatt(d *Data, fro uint64, niva int, minuter float64, hjartat bool)
 			switch {
 			case v.Uppe:
 				res.hur, res.guld = "uppe", v.Guld
+				res.tal = d.Kronikan.tal(v.Guld, v.Djupast+1, l.barHjartstenen(v))
 			case v.Dod:
 				res.hur, res.orsak = "dog", v.DogAv
 			}
@@ -302,6 +343,11 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 	// När halva natten har gått, eller djupet har vaknat, vänder den hem,
 	// trappa för trappa.
 	hem := w.Natt != nil && takt*2 >= w.Natt.Langd || w.Vaknat
+	// Med -vander vänder den när guldet är värt nog uppe, eller på botten.
+	if s.vander > 0 && (d.Kronikan.tal(v.Guld, v.Djupast+1, false) >= s.vander || s.niva == d.Djupet.Nivaer.Max-1) {
+		s.vant = true
+	}
+	hem = hem || s.vant
 
 	// Läkedrycken med halva liven.
 	if v.Liv*2 <= v.MaxLiv {
@@ -331,6 +377,9 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 		}
 	}
 	if flyr {
+		if l.kanRasa(v) != nil {
+			return "ta"
+		}
 		return s.hemat(w, v, gaTill)
 	}
 	if fiende != nil {
@@ -395,8 +444,8 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 		return "pa:" + strconv.Itoa(f.ID)
 	}
 
-	// Kistorna den ser i närheten.
-	if _, _, ok := w.kistaNara(v); ok {
+	// Kistorna den ser i närheten, men med -vander aldrig den i hjärtat.
+	if p, _, ok := w.kistaNara(v); ok && !(s.vander > 0 && w.djup.iBotten(p)) {
 		return "ta"
 	}
 	if m, ok := s.kistaAttNa(w, v); ok {
@@ -404,6 +453,10 @@ func (s *provspelare) onskan(k *grund.Kvall, p *grund.Plats, l *lobby) string {
 	}
 
 	if hem {
+		// Med spaden får den trappan att rasa bakom sig (docs/hjartstenen.md).
+		if l.kanRasa(v) != nil {
+			return "ta"
+		}
 		return s.hemat(w, v, gaTill)
 	}
 
@@ -524,7 +577,7 @@ func (s *provspelare) kistaAttNa(w *vandring, v *vandrare) ([2]int, bool) {
 		for bx := cx - 1; bx <= cx+1; bx++ {
 			for _, kista := range dj.Chunk(bx, by).Kistor {
 				p := [2]int{bx*n + kista[0], by*n + kista[1]}
-				if dj.borta[p] || s.kistor[p] || avstand(p, har) > 12 || !v.harSett(n, p[0], p[1]) {
+				if dj.borta[p] || s.kistor[p] || avstand(p, har) > 12 || !v.harSett(n, p[0], p[1]) || s.vander > 0 && dj.iBotten(p) {
 					continue
 				}
 				s.kistor[p] = true

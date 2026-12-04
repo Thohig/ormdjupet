@@ -122,6 +122,7 @@ export type Kartlage = {
   uppsatta?: Uppsattvy[];
   hem?: [number, number]; // den närmaste väg upp man känner till, dit pilen hem pekar
   ner?: [number, number]; // den närmaste trappan ner, för den som har kompassen (docs/botten.md)
+  sovaren?: [number, number]; // det som sover, när man hör det efter att djupet har vaknat (docs/hjartstenen.md)
   natt?: Nattvy; // natten, med bågen runt minikartan och ljusschaktet
   nivaBand?: number; // hur många chunkrader isär nivåerna ligger (nivaer.go)
   niva?: number; // nivån den egna vandraren är på, 1 överst

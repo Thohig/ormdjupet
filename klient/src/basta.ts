@@ -9,7 +9,7 @@ const NYCKEL = "djupet-basta";
 const ANTAL = 5;
 
 // tal och hjarta finns från docs/botten.md, steg 6.
-export type Vandring = { id: string; niva: number; guld: number; hur: "uppe" | "dod" | "kvar"; tid: number; tal?: number; hjarta?: boolean };
+export type Vandring = { id: string; niva: number; guld: number; hur: "uppe" | "dod" | "kvar"; tid: number; tal?: number; hjarta?: boolean; vackte?: boolean };
 
 // battre ordnar två vandringar: den bästa först.
 function battre(a: Vandring, b: Vandring): number {
@@ -55,6 +55,7 @@ export function visaBasta(rot: HTMLElement, lista: HTMLElement, t: (key: string,
     ...alla.map((v) => {
       let text = t("basta_rad", { niva: v.niva, guld: v.guld, hur: t("basta_" + v.hur) });
       if (v.hjarta) text += t("basta_hjarta");
+      else if (v.vackte) text += t("basta_vackte");
       if (v.tal) text += t("basta_tal", { tal: v.tal });
       return el("li", "", text);
     }),

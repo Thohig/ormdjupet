@@ -34,7 +34,10 @@ type Varelsetyp struct {
 	Vandrar  float64    `json:"vandrar"`
 	Vikter   []Avstvikt `json:"vikter"`
 	DykerUpp []string   `json:"dyker_upp"`
-	Dor      []string   `json:"dor"`
+	// Vaken är raderna när man ser det som sov i hjärtat efter att det
+	// har vaknat, i stället för dyker_upp (docs/hjartstenen.md).
+	Vaken []string `json:"vaken,omitempty"`
+	Dor   []string `json:"dor"`
 	// Late är ljudet den gör när den rör sig, som vandraren hör genom
 	// väggarna, och Hors raderna när hen hör den (lever.go).
 	Late string   `json:"late"`
@@ -45,8 +48,13 @@ type Varelsetyp struct {
 	// Hjartat är sant för det som sover i hjärtat (A5): det läggs bara
 	// vid hjärtat, sover tills djupet vaknar och följer sedan efter
 	// vandraren uppåt. HorsRutor är hur långt den hörs, i stället för hors.
-	Hjartat   bool `json:"hjartat,omitempty"`
-	HorsRutor int  `json:"hors_rutor,omitempty"`
+	// VaknarSek är hur länge det reser sig när djupet vaknar, innan det rör
+	// sig, och SoverAvstand hur många rutor från kistan det sover minst
+	// (docs/hjartstenen.md, steg 1).
+	Hjartat      bool    `json:"hjartat,omitempty"`
+	HorsRutor    int     `json:"hors_rutor,omitempty"`
+	VaknarSek    float64 `json:"vaknar_sekunder,omitempty"`
+	SoverAvstand int     `json:"sover_avstand,omitempty"`
 	// Fruktar är det varelsen inte går över eller flyr från (bruket.go):
 	// salt, spegel och vigt (vatten).
 	Fruktar []string `json:"fruktar,omitempty"`
@@ -108,6 +116,10 @@ type Varelsedata struct {
 	Sysslor      map[string]Syssla `json:"sysslor"`
 	SlackerRadie int               `json:"slacker_radie"`
 	FoljerSek    float64           `json:"foljer_sekunder"`
+	// FoljerNara är hur många rutor bort det som sover är när journalen
+	// säger att det är nära, när det kommer upp efter vandraren
+	// (docs/hjartstenen.md, steg 2).
+	FoljerNara int `json:"foljer_nara"`
 	// Slagsmal är hur nära två fiender ser varandra och hur långt
 	// slagsmålet hörs, i rutor (slagsmal.go).
 	Slagsmal struct {
@@ -132,8 +144,8 @@ func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
 		d.LateSek < 0.5 || d.LateSek > 60 || d.HorsRadSek < 0 || d.HorsRadSek > 600 {
 		k.Fel(fil, "hors ska vara 1–40, hors_stilla minst hors och högst 60, stilla_sekunder 0–30, late_sekunder 0,5–60 och hors_rad_sekunder 0–600")
 	}
-	if d.SlackerRadie < 1 || d.SlackerRadie > 20 || d.FoljerSek < 1 || d.FoljerSek > 300 {
-		k.Fel(fil, "slacker_radie ska vara 1–20 och foljer_sekunder 1–300")
+	if d.SlackerRadie < 1 || d.SlackerRadie > 20 || d.FoljerSek < 1 || d.FoljerSek > 300 || d.FoljerNara < 1 || d.FoljerNara > 100 {
+		k.Fel(fil, "slacker_radie ska vara 1–20, foljer_sekunder 1–300 och foljer_nara 1–100")
 	}
 	for id, s := range d.Sysslor {
 		if !slices.Contains(sysslorna, id) {
@@ -185,6 +197,9 @@ func (d *Varelsedata) kontrollera(k *grund.Kontroll) {
 		}
 		if t.HorsRutor < 0 || t.HorsRutor > 100 {
 			k.Fel(fil, "%s: hors_rutor ska vara 0–100", t.ID)
+		}
+		if t.VaknarSek < 0 || t.VaknarSek > 60 || t.SoverAvstand < 0 || t.SoverAvstand > 6 {
+			k.Fel(fil, "%s: vaknar_sekunder ska vara 0–60 och sover_avstand 0–6", t.ID)
 		}
 		for i, v := range t.Vikter {
 			if v.Vikt < 0 || i > 0 && v.Fran <= t.Vikter[i-1].Fran {
@@ -313,6 +328,9 @@ type varelse struct {
 	// vandraren, och FoljerTill rutan där hen kom till den nya nivån (A5).
 	Foljer     int     `json:"foljer,omitempty"`
 	FoljerTill *[2]int `json:"foljerTill,omitempty"`
+	// Reser är takten då det som sover i hjärtat har rest sig, medan det
+	// reser sig (docs/hjartstenen.md, steg 1).
+	Reser int `json:"reser,omitempty"`
 	// Fast är takten en fälla håller den till, och Radd takten den flyr
 	// från spegeln till (bruket.go).
 	Fast int `json:"fast,omitempty"`
@@ -641,6 +659,8 @@ func (l *lobby) loggaSedda() {
 			slag := "dyker_upp"
 			if t := l.data.varelsetyp(e.Typ); t != nil && !t.Hjartat && l.data.Varelser.Sysslor[e.Syssla].Rad != "" {
 				slag = "syssla:" + e.Syssla
+			} else if t != nil && t.Hjartat && e.Syssla != "sover" && len(t.Vaken) > 0 {
+				slag = "vaken"
 			}
 			l.loggaTill(nr, loggrad{Varelse: e.Typ, Text: slag, Nr: e.ID})
 			l.kortVarelse(v, e, "varelsen", false, l.data.varelseText(e.Typ, slag, e.ID))
@@ -663,6 +683,8 @@ func (d *Data) varelseText(typ, slag string, nr int) string {
 		rader = t.Dor
 	case "hors":
 		rader = t.Hors
+	case "vaken":
+		rader = t.Vaken
 	}
 	if len(rader) == 0 {
 		return ""

@@ -37,6 +37,8 @@ type KronVandrare = {
   borjan?: number; // nivån vandringen började på med -niva (docs/djupet-och-tyngden.md)
   gavs?: boolean; // föremål från början med -ge (docs/punkterna.md)
   hjarta?: boolean; // bar upp hjärtstenen från botten (docs/botten.md)
+  vackte?: boolean; // djupet vaknade under vandringen (docs/hjartstenen.md)
+  botten?: boolean; // stod på den nedersta nivån
   tal?: number; // vandringens tal, för den som kom upp (docs/botten.md, steg 6)
   langstBort: number;
   takter: number;
@@ -114,6 +116,9 @@ export class Kronikan {
       if (v.djupast && v.djupast > 1) d.append(el("div", "", t("kronika_djupast", { niva: v.djupast })));
       if (v.sedd) d.append(el("div", "svag", t("kronika_sedd", { niva: v.djupast ?? 1, n: v.sedd })));
       if (v.hjarta) d.append(el("div", "", t("kronika_hjarta")));
+      // Valet vid kistan i hjärtat (docs/hjartstenen.md, steg 3).
+      if (v.vackte && !v.hjarta) d.append(el("div", "", t(v.uppe ? "kronika_vackte_undan" : "kronika_vackte")));
+      else if (v.botten && !v.vackte && v.uppe) d.append(el("div", "", t("kronika_lat_bli")));
       if (v.tal) d.append(el("div", "", t("kronika_tal", { tal: v.tal })));
       if (v.borjan) d.append(el("div", "svag", t("kronika_borjan", { niva: v.borjan })));
       d.append(el("div", "svag", t("kronika_langst", { n: v.langstBort, tid: tid(v.takter) })));

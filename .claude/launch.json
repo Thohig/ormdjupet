@@ -144,6 +144,27 @@
         "30"
       ],
       "port": 8098
+    },
+    {
+      "name": "hjartat",
+      "runtimeExecutable": "go",
+      "runtimeArgs": [
+        "run",
+        ".",
+        "-addr",
+        "0.0.0.0:8099",
+        "-installningar",
+        "",
+        "-fro",
+        "1",
+        "-niva",
+        "8",
+        "-natt",
+        "30",
+        "-ge",
+        "spade"
+      ],
+      "port": 8099
     }
   ]
 }

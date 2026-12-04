@@ -72,6 +72,7 @@ rad("musiken", [
   ["den handelsresande nära", () => musiken.uppdatera({ ...musiklage, framlingar: [{ typ: "", sort: "handlare", x: 2, y: 0 }] })],
   ["den handelsresande långt bort", () => musiken.uppdatera({ ...musiklage, framlingar: [{ typ: "", sort: "handlare", x: 12, y: 0 }] })],
   ["något jagar", () => musiken.uppdatera({ ...musiklage, varelser: [{ jagar: true } as Varelsevy] })],
+  ["djupet har vaknat", () => musiken.uppdatera({ ...musiklage, vaknat: true })],
   ["tyst", () => {
     musiken.iLobbyn(false);
     musiken.uppdatera(null);

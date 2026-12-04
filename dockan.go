@@ -51,6 +51,12 @@ func (d *Data) varde(v *vandrare, namn string, annars float64) float64 {
 			lagg(e.Varden)
 		}
 	}
+	// Det som gäller var man än bär det (docs/hjartstenen.md, steg 3).
+	for _, f := range slices.Concat(v.Pa, v.Ryggsack) {
+		if t := d.foremalstyp(f.Typ); t != nil {
+			lagg(t.Buren)
+		}
+	}
 	return x
 }
 

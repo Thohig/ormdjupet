@@ -242,6 +242,9 @@ type spelarvy struct {
 	// på (1 överst), och NivaBand hur många chunkrader isär nivåerna ligger
 	// (nivaer.go).
 	PaNer bool `json:"paNer,omitempty"`
+	// KanRasa är sant när spaden kan få trappan ner att rasa bakom en
+	// (docs/hjartstenen.md, steg 2).
+	KanRasa bool `json:"kanRasa,omitempty"`
 	// PaBana är det den egna vandraren kan göra med gruvbanan där hen
 	// står, och Vagnar vagnarna nära (banan.go).
 	PaBana string   `json:"paBana,omitempty"`
@@ -255,7 +258,13 @@ type spelarvy struct {
 	Hem       *[2]int `json:"hem,omitempty"`  // den närmaste väg upp den egna vandraren känner till
 	// Ner är den närmaste trappan ner, för den som har kompassen
 	// (docs/botten.md, steg 2).
-	Ner      *[2]int     `json:"ner,omitempty"`
+	Ner *[2]int `json:"ner,omitempty"`
+	// Sovaren är där det som sover i hjärtat är, när djupet har vaknat och
+	// vandraren hör det på samma nivå (docs/hjartstenen.md, steg 2).
+	Sovaren *[2]int `json:"sovaren,omitempty"`
+	// Varde är vad guldet vandraren bär är värt uppe, med talet för den
+	// djupaste nivån och hjärtstenen (docs/hjartstenen.md, steg 3).
+	Varde    int         `json:"varde,omitempty"`
 	Natt     *nattvy     `json:"natt,omitempty"`     // natten, nil utan gräns (natten.go)
 	Oppnar   float64     `json:"oppnar,omitempty"`   // hur långt den har kommit med kistan, 0–1
 	Vevar    float64     `json:"vevar,omitempty"`    // hur långt vinschen har kommit, 0–1 (banan.go)
@@ -537,6 +546,8 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 					l.kortUr(v, "fackla_tagen", l.radFacklor(v))
 				} else if l.brukaPaDjupet(p.Nr, v, takt) {
 					// Oljan i en släckt väggfackla, eller spegeln (bruket.go).
+				} else if l.rasaTrappan(p.Nr, v, takt) {
+					// Spaden får trappan att rasa bakom en (lever.go).
 				} else if l.borjaDyrka(p.Nr, v, takt) {
 				} else if !l.taTillbaka(p.Nr, v) {
 					if l.vand.sattUpp(p.Nr, v, takt, l.data) {
@@ -671,6 +682,7 @@ func (l *lobby) Takt(k *grund.Kvall, onskan map[int][]string) bool {
 	l.slagsmalen(k)
 	l.utlagdasTakt(k)
 	l.loggaKom()
+	l.loggaReste(takt)
 	l.djurensTakt(k)
 	l.horDjupet(takt)
 	for _, e := range l.vand.Varelser {
@@ -783,6 +795,10 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 		v.KanTala = f.t.Namn
 	}
 	v.Guld = jag.Guld
+	if !jag.Uppe && !jag.Dod {
+		v.Varde = l.data.Kronikan.tal(jag.Guld, jag.Djupast+1, l.barHjartstenen(jag))
+		v.Sovaren = l.horSovaren(jag)
+	}
 	// Ryggsäcken och det som ligger bredvid i en hög eller en öppen kista
 	// (foremal.go).
 	v.Ryggsack = l.data.foremalvyer(jag.Ryggsack)
@@ -804,6 +820,7 @@ func (l *lobby) sikt(k *grund.Kvall, v *spelarvy, kl *grund.Klient, nr, takt int
 	_, v.KanTa = l.vand.vaggfackla(jag)
 	v.PaUppgang = !jag.Uppe && !jag.Dod && l.vand.paUppgang(jag)
 	v.PaNer = !jag.Uppe && !jag.Dod && l.vand.paNer(jag)
+	v.KanRasa = l.kanRasa(jag) != nil
 	v.VidKlyfta = !jag.Uppe && !jag.Dod && !v.PaNer && l.vand.vidKlyfta(jag)
 	if !jag.Uppe && !jag.Dod {
 		v.PaBana = l.vand.paBana(jag)
