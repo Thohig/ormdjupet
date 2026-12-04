@@ -307,6 +307,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   (`pa:id`, `av:id`), öppnad med P. Det lägger sina **värden** till
   vandrarens. **Facklan sitter i vänster
   hand**: en sköld eller ett vapen för båda händerna **släcker** den.
+  Värdena under `buren` gäller var man än bär föremålet, också i
+  säcken, som hjärtstenens sken (`docs/hjartstenen.md`).
 - **dryckerna** och föremålens egna regler (`drycker.go`, `verkan.go`,
   `docs/fler-foremal.md`): en **dryck** dricks med `pa:id` och kan
   **verka** en stund. Ett föremål kan **vända** (efter dånet, djupt nere
@@ -383,15 +385,17 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   hjärtat, mörkare längre ner och när facklan nästan har brunnit ut.
 - **musiken** (`klient/src/musiken.ts`, `data/musiken.json`,
   `musiken.go`): **visan** på trappans topp, som också hörs långt bort i
-  djupet ibland, den handelsresandes visa, **jakten** när något jagar och
-  **fraserna** för de stora korten och en ny djupaste nivå.
+  djupet ibland, den handelsresandes visa, **jakten** när något jagar
+  (`jakten_hjartat`, tyngre, när djupet har vaknat) och **fraserna** för
+  de stora korten och en ny djupaste nivå.
 - **journalen**: allt som har hänt under vandringen, med tiden (J). En
   rad som kom med ett spelkort har kortets minikort framför sig. De **nya
   raderna** står också nere till vänster på kartan, högst tre, och tonar
   bort.
 - **minikartan** (`klient/src/minikartan.ts`): det runda fältet uppe
-  till höger, med det man har sett runt vandraren, **pilen hem** och
-  **bågen**. M döljer och visar den.
+  till höger, med det man har sett runt vandraren, **pilen hem**,
+  **bågen** och, när djupet har vaknat, en röd fläck där man hör det som
+  sov i hjärtat. M döljer och visar den.
 - **pergamentet** (`klient/src/pergamentet.ts`, `pergamentet.go`): allt
   man har utforskat med bläck på papper, öppnat med K eller ett klick på
   minikartan, med **nålarna** man sätter med ett högerklick. Överst står
@@ -410,7 +414,8 @@ Så här skiljer vi på sakerna när användaren ger instruktioner.
   `data/kronikan.json`): det som står över spelarsidan när vandringen är
   slut: **krönikans karta** med vägen på nivån man var på sist,
   **höjdpunkterna** med minikort, den djupaste nivån, hur mycket av den
-  man såg och hur det slutade.
+  man såg och hur det slutade, och om man väckte djupet eller lät kistan
+  i hjärtat vara.
   Den byggs en gång och sparas i bilden. Den som kom upp får **talet**
   (guldet, mer värt längre ner och dubbelt med hjärtstenen), och
   **länken** (`klient/src/delad.ts`) delar vandringen med fröet, så att
@@ -624,7 +629,9 @@ kvar som historia.
 - [docs/hjartstenen.md](docs/hjartstenen.md): slutet på vandringen,
   med det som sover som vaknar långsamt, jakten upp, valet som syns
   och provspelaren som mäter det, i fyra steg. Byggt i ett svep
-  2026-12-04, med frågorna lösta där.
+  2026-12-04, med frågorna lösta där, och samma dag rättades
+  provspelaren som gick vilse hem med `-vander`. Mätningarna av valet
+  står där.
 - [docs/servern.md](docs/servern.md): förslaget om en server på Hetzner
   som minns andras vandringar: den handelsresandes packning, de
   kvarblivna från andra spelare och dagens djup, med inspelade önskemål

@@ -86,6 +86,16 @@ en av dem öppnar ett samtal. Varelser som är fiender slåss med varandra
 när de möts, och du hör det. Längst ner, i det levande, ligger något och
 sover vid hjärtat, och där finns iglar som suger ljuset ur facklan.
 
+Kistan i hjärtat har **hjärtstenen**, som dubblar vandringens tal
+([docs/hjartstenen.md](docs/hjartstenen.md)). Öppnar du den vaknar
+djupet, och det som sov reser sig och kommer efter dig, några sekunder
+senare. Spring. Journalen säger när det kommer upp efter dig och om det
+är nära, och minikartan visar en röd fläck där du hör det. Med spaden på
+dig kan du få trappan bakom dig att rasa (F), så att det måste ta en
+annan väg. Hjärtstenen är tung och lyser, så att varelserna ser dig på
+längre håll. Toppen visar vad guldet du bär är värt uppe, så att du kan
+välja när du vänder.
+
 Föremålen i säcken används på fler sätt än att ha dem på sig eller dricka
 dem ([docs/fler-foremal-2.md](docs/fler-foremal-2.md)):
 
@@ -244,6 +254,13 @@ För att se kanten och berget på botten, med frö 5 (`kanten` i
 
 ```bash
 go run . -fro 5 -niva 8 -natt 30 -oppna
+```
+
+För att prova slutet, med frö 1 på botten och spaden i säcken (`hjartat`
+i `.claude/launch.json`); kistan i hjärtat ligger rakt söder om trappan:
+
+```bash
+go run . -fro 1 -niva 8 -natt 30 -ge spade -oppna
 ```
 
 och för att prova föremålen utan att leta efter dem:
