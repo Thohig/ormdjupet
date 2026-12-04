@@ -230,6 +230,24 @@ lilla nivån där man kommer ner. Provspelaren går nästan raka vägen ner
 och ser 3–7 % av nivå 1–5 och 11–22 % av nivå 6–8; den som utforskar ser
 mer.
 
+### Är botten farligare? (2026-12-04)
+
+Det stod i todo.md att botten är farligare med ramen. Mätt igen med
+`go run . -provspel 100 -natt 60`, med och utan `storlek`:
+
+| | Uppe | Dog på nivå 8 | Av det som sover | Kistan i hjärtat |
+| - | -: | -: | -: | -: |
+| Med ramen | 21 | 48 | 48 | 75 |
+| Utan ramen | 22 | 39 | 36 | 56 |
+
+Med 30 nätter dog provspelaren 16 gånger på nivå 8 både med och utan
+ramen, men var där 33 minuter mot 83. Botten är alltså inte farligare.
+Med ramen hittar man hjärtat fortare, så man är där kortare tid, och
+döda per tio minuter blir fler fast lika många dör. Av dem som öppnar
+kistan dör ungefär lika många med och utan ramen (64 % mot 70 %), nästan
+alla av det som sover alldeles efteråt, som i [botten.md](botten.md),
+Vägen hem. Lika många kommer upp. Därför ändrades inget.
+
 ## Frågor
 
 1. Tratten (B) eller samma storlek på alla nivåer (A)? **Tratten**

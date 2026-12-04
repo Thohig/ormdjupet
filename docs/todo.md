@@ -32,8 +32,6 @@ sedda i webbläsaren med ett frö där de ligger nära (`prova` i
 
 Betet mot en varelse är bara provat i `TestBetet`.
 
-- **Botten är farligare med ramen** ([storleken.md](storleken.md),
-  Mätningarna): provspelaren dör 4,1 gånger per tio minuter på nivå 8
-  mot 1,9 förut, eftersom det som sover alltid ligger mitt i den lilla
-  nivån, nära där man kommer ner. Botten kan bli större än 3 × 3, eller
-  trapporna ner till den hamna längre från hjärtat.
+Att botten var farligare med ramen var en följd av hur det mättes: lika
+många dör där, men man är där kortare tid ([storleken.md](storleken.md),
+Är botten farligare?).
